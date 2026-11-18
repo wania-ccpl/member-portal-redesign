@@ -1,0 +1,303 @@
+/*
+  CCPL ERP design tokens — one source of truth, taken from the CCPL ERP Design
+  System (https://claude.ai/artifact/R6BoDDyscTFSfDXXAVp1rU), which was itself
+  taken from the Executive dashboard.
+
+  1. Design-system tokens: light on :root, dark on :root[data-theme="dark"]
+     (the toggle in the top bar, src/lib/theme.ts). Only these hold literal
+     colours.
+  2. The section accent pair used by the .a-* classes.
+
+  Two design-system names are spelled differently here:
+    - the section teal is --teal-sec (the Executive dashboard keeps its own --teal
+      inside .xd);
+    - the blue for links and text accents is --link (--accent-ink is the text colour
+      on a section tint).
+*/
+
+/* ---------------------------------------------------------------- 1. tokens */
+:root {
+  color-scheme: light;
+
+  /* the Crescent Care logo's red, green and blue: only for the brand stripe on the top bar */
+  --brand-red: #e8402f;
+  --brand-green: #2aa14a;
+  --brand-blue: #2d3e9c;
+
+  /* ground and surfaces */
+  --bg: #f3f6fb;
+  --hero: #e7eff9;
+  --hero-dots: rgba(45, 111, 200, 0.11);
+  --hero-line: rgba(18, 26, 38, 0.08);
+  --surface: #ffffff;
+  --surface-2: #f5f8fc;
+  --line: #dde6f2;
+  --hair: #edf2f8;
+  --panel: rgba(255, 255, 255, 0.8);
+  --panel-line: #d3e1f2;
+  --field: #ffffff;
+  --field-line: #8a9bb0;
+  --scrim: rgba(18, 26, 38, 0.35);
+
+  /* text */
+  --ink: #121a26;
+  --body: #434c58;
+  --mute: #5b6573;
+  --grey: #a0a5ab;
+
+  /* brand blue */
+  --accent: #2d6fc8;
+  --link: #2d6fc8;
+  --on-accent: #ffffff;
+  --soft: #cfe4fb;
+  --soft-hover: #b9d7f8;
+  --soft-line: #93b4dc;
+  --on-soft: #121a26;
+  /* a selected row, tab or chip with --ink text on it: the soft blue in light, a dark blue in dark */
+  --selected: var(--soft);
+  --selected-hover: var(--soft-hover);
+  --sky: #93b4dc;
+  --sky-2: #c9dff7;
+  --bar-dim: #c9dff7;
+  --track: #eaf1f9;
+  /* the highlight that sweeps across a loading skeleton */
+  --skel-shine: rgba(255, 255, 255, 0.7);
+  --focus: #2d6fc8;
+
+  /* section teal (Claims and AI assessment) */
+  --teal-sec: #0e6e7a;
+  --teal-sec-soft: #e3f3f5;
+  --teal-sec-ink: #0a5560;
+  --on-teal-sec: #ffffff;
+
+  /* states */
+  --success: #1e7b52;
+  --success-soft: #e6f3ec;
+  --success-ink: #15603f;
+  --warn: #b45f1a;
+  --warn-soft: #fdf1e4;
+  --warn-ink: #8a4a12;
+  --danger: #b0322b;
+  --danger-soft: #f9e8e7;
+  --danger-ink: #8a2620;
+  --danger-line: #f0cfcd;
+  --on-danger: #ffffff;
+  --badge: #b0322b;
+  --on-badge: #ffffff;
+  /* text on dark fills (tooltips, the AI panel) and on strong coloured fills, in both themes */
+  --on-dark: #ffffff;
+
+  /* charts */
+  --series-a: #2d6fc8;
+  --series-b: #0f8d99;
+  --r1: #2d6fc8;
+  --r2: #4f86d0;
+  --r3: #6f9bd8;
+  --r4: #93b4dc;
+  --r5: #adc7e6;
+  --r6: #c9dff7;
+  --age1: #2d6fc8;
+  --age2: #93b4dc;
+  --age3: #e0a768;
+  --age4: #b45f1a;
+  --age5: #b0322b;
+  --tip: #121a26;
+
+  /* type */
+  --font-ui: var(--font-instrument-sans), system-ui, sans-serif;
+  --font-mono: var(--font-ibm-plex-mono), ui-monospace, monospace;
+
+  /* radii */
+  --radius-card: 18px;
+  --radius-card-dense: 14px;
+  --radius-tile: 14px;
+  --radius-stat: 12px;
+  --radius-control: 10px;
+  --radius-swatch: 3px;
+  --radius-pill: 999px;
+
+  /* shadows */
+  --shadow-card: 0 1px 2px rgba(18, 26, 38, 0.04), 0 12px 32px -18px rgba(18, 26, 38, 0.18);
+  --shadow-hover: 0 1px 2px rgba(18, 26, 38, 0.04), 0 22px 44px -20px rgba(18, 26, 38, 0.28);
+  --shadow-ribbon: 0 24px 48px -28px rgba(18, 26, 38, 0.4);
+  --shadow-menu: 0 12px 30px rgba(18, 26, 38, 0.16);
+
+  /* spacing */
+  --space-gutter: 28px;
+  --space-section: 28px;
+  --space-row: 24px;
+  --space-card: 22px;
+  --space-card-dense: 16px;
+  --space-tile: 14px;
+  --space-inline: 8px;
+  --space-dot-grid: 22px;
+
+  /* motion */
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --dur-fast: 0.15s;
+  --dur-base: 0.15s;
+  --dur-panel: 0.28s;
+  /* Claim aging zones, as the legacy Aging Dashboard colours them (validated: colour-blind + normal-vision separation pass;
+     the zone name is always shown beside the colour). */
+  --zone-green: #069341;
+  --zone-blue: #0D6ABF;
+  --zone-red: #D64550;
+  --zone-abnormal: #D98A00;
+  --zone-requirement: #5B6472;
+  --zone-preauth: #A3AAB5;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #0d141f;
+  --hero: #070c14;
+  --hero-dots: rgba(255, 255, 255, 0.05);
+  --hero-line: rgba(255, 255, 255, 0.07);
+  --surface: #121a26;
+  --surface-2: #172131;
+  --line: #222e40;
+  --hair: #1b2635;
+  --panel: rgba(255, 255, 255, 0.04);
+  --panel-line: rgba(255, 255, 255, 0.09);
+  --field: #0f1621;
+  --field-line: rgba(255, 255, 255, 0.22);
+  --scrim: rgba(3, 6, 10, 0.6);
+
+  --ink: #f2f6fb;
+  --body: #c2cad5;
+  --mute: #95a1b2;
+  --grey: #5f6b7d;
+
+  --accent: #5b9cf0;
+  --link: #8ab9f5;
+  --on-accent: #08111d;
+  --soft: #cfe4fb;
+  --soft-hover: #b9d7f8;
+  --soft-line: #93b4dc;
+  --on-soft: #121a26;
+  --selected: #24364f;
+  --selected-hover: #2c4566;
+  --sky: #47689a;
+  --sky-2: #24364f;
+  --bar-dim: #2c4566;
+  --track: #1c2838;
+  --skel-shine: rgba(255, 255, 255, 0.06);
+  --focus: #8ab9f5;
+
+  --teal-sec: #3fb3bf;
+  --teal-sec-soft: rgba(63, 179, 191, 0.14);
+  --teal-sec-ink: #86d6de;
+  --on-teal-sec: #04161a;
+
+  --success: #3fbf83;
+  --success-soft: rgba(63, 191, 131, 0.14);
+  --success-ink: #86dfb2;
+  --warn: #e8944f;
+  --warn-soft: rgba(232, 148, 79, 0.14);
+  --warn-ink: #f4b47f;
+  --danger: #ef6a5f;
+  --danger-soft: rgba(239, 106, 95, 0.14);
+  --danger-ink: #f7a39a;
+  --danger-line: rgba(239, 106, 95, 0.35);
+  --on-danger: #1a0605;
+
+  --series-a: #cfe4fb;
+  --series-b: #5fbcc6;
+  --r1: #cfe4fb;
+  --r2: #93b4dc;
+  --r3: #7aa9ea;
+  --r4: #5b8fd6;
+  --r5: #4474b6;
+  --r6: #355d93;
+  --age1: #5b9cf0;
+  --age2: #47689a;
+  --age3: #a8743f;
+  --age4: #e8944f;
+  --age5: #ef6a5f;
+  --tip: #03060a;
+
+  --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.03), 0 16px 40px -24px rgba(0, 0, 0, 0.7);
+  --shadow-hover: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 26px 50px -24px rgba(0, 0, 0, 0.85);
+  --shadow-ribbon: 0 24px 48px -24px rgba(0, 0, 0, 0.8);
+  --shadow-menu: 0 12px 30px rgba(0, 0, 0, 0.55);
+  /* Claim aging zones on the dark surface (Abnormal amber a step darker to stay in the lightness band). */
+  --zone-green: #069341;
+  --zone-blue: #0D6ABF;
+  --zone-red: #D64550;
+  --zone-abnormal: #C98000;
+  --zone-requirement: #A3AAB5;
+  --zone-preauth: #5B6472;
+}
+
+@media (max-width: 640px) {
+  :root { --space-gutter: 16px; }
+}
+
+/* ------------------------------------------- 2. section accent pair
+   The .a-* classes below re-point --accent, --tint (a soft fill in the accent) and --accent-ink (text on that
+   fill) for a section. Default: the brand blue. */
+:root {
+  --tint: var(--track);
+  --accent-ink: var(--ink);
+}
+
+/* Section accents. `.a-teal` keeps its old name and means the brand blue. */
+.a-teal, .a-blue, .a-indigo { --accent: var(--link); --tint: var(--track); --accent-ink: var(--ink); }
+.a-violet, .a-claims { --accent: var(--teal-sec); --tint: var(--teal-sec-soft); --accent-ink: var(--teal-sec-ink); }
+.a-amber { --accent: var(--warn); --tint: var(--warn-soft); --accent-ink: var(--warn-ink); }
+.a-green { --accent: var(--success); --tint: var(--success-soft); --accent-ink: var(--success-ink); }
+.a-red { --accent: var(--danger); --tint: var(--danger-soft); --accent-ink: var(--danger-ink); }
+
+/* Focus: 2px solid ring with 2px offset on every control. */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+/* A search box (ds.css .cc-search) shows focus on its rounded border (:focus-within), so its bare input draws no ring of its own:
+   the ring above would be a square box inside the rounded one. Kept here, next to the ring, because ds.css sits in a lower layer. */
+.cc-search input:focus-visible {
+  outline: none;
+}
+
+/* Tailwind white utilities used as surfaces follow the theme's surface.
+   (text-white stays white: it sits on coloured fills and dark overlays.) */
+:root[data-theme="dark"] .bg-white { background-color: var(--surface); }
+:root[data-theme="dark"] .bg-white\/95 { background-color: color-mix(in srgb, var(--surface) 95%, transparent); }
+:root[data-theme="dark"] .bg-white\/70 { background-color: color-mix(in srgb, var(--surface) 70%, transparent); }
+:root[data-theme="dark"] .bg-white\/60 { background-color: color-mix(in srgb, var(--surface) 60%, transparent); }
+
+/* Chrome paints autofilled inputs light; keep them on the dark field. */
+:root[data-theme="dark"] input:-webkit-autofill,
+:root[data-theme="dark"] input:-webkit-autofill:hover,
+:root[data-theme="dark"] input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--ink);
+  -webkit-box-shadow: 0 0 0 1000px var(--field) inset;
+  caret-color: var(--ink);
+}
+
+/* Tailwind palette classes still in markup (bg-slate-50, text-emerald-700 …) follow the theme:
+   -50/-100 fills are soft fills, -200/-300 are lines, -600 and darker are inks. */
+:root[data-theme="dark"] {
+  --color-slate-50: var(--surface-2); --color-slate-100: var(--surface-2); --color-slate-200: var(--line); --color-slate-300: var(--field-line);
+  --color-slate-400: var(--grey); --color-slate-500: var(--mute); --color-slate-600: var(--mute); --color-slate-700: var(--body);
+  --color-gray-50: var(--surface-2); --color-gray-100: var(--surface-2); --color-gray-200: var(--line); --color-gray-300: var(--field-line);
+  --color-gray-400: var(--mute); --color-gray-500: var(--mute); --color-gray-600: var(--mute); --color-gray-700: var(--body);
+  --color-emerald-50: var(--success-soft); --color-emerald-100: var(--success-soft); --color-emerald-200: var(--success-soft);
+  --color-emerald-600: var(--success); --color-emerald-700: var(--success-ink); --color-emerald-800: var(--success-ink); --color-emerald-900: var(--success-ink);
+  --color-green-50: var(--success-soft); --color-green-600: var(--success); --color-green-700: var(--success-ink);
+  --color-amber-50: var(--warn-soft); --color-amber-700: var(--warn-ink);
+  --color-red-50: var(--danger-soft); --color-red-600: var(--danger); --color-rose-600: var(--danger);
+  --color-blue-50: var(--track); --color-blue-200: var(--sky-2); --color-blue-700: var(--link);
+  --color-indigo-50: var(--track); --color-indigo-700: var(--link);
+  --color-violet-50: var(--teal-sec-soft); --color-violet-600: var(--teal-sec);
+  --color-purple-50: var(--teal-sec-soft); --color-purple-700: var(--teal-sec-ink);
+}
+
+/* Theme toggle: no transitions while the colours swap (src/lib/theme.ts). */
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  transition: none !important;
+}
+

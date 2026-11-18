@@ -1,0 +1,64 @@
+# Crescent Care Member Portal (frontend)
+
+The member-facing web app from the merged scope document *Member Portal — Scope Document (merged)*.
+It is for the policyholder: cover, health cards, claims, usage, panel hospitals, Doctor online, help and
+profile, for them and their family.
+
+It uses the CCPL ERP design system (`src/styles/tokens.css` is copied verbatim from `CCPL-ERP-Frontend`),
+but is laid out as a consumer app: 44px touch targets, one clear call to action per screen, a bottom tab
+bar on phones, plain-language statuses, English and Urdu (right to left), light and dark.
+
+## Run
+
+```powershell
+npm install
+npm run dev        # http://localhost:5177
+```
+
+Or start `member-portal-web` from `EFU-PAS/.claude/launch.json`.
+
+Checks: `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`.
+
+## Demo sign-in (mock mode, made-up data)
+
+| | |
+| --- | --- |
+| CNIC | 35202-1234567-1 |
+| Password | Member@123 |
+| One-time code | 123456 (new device, activation) |
+| Activation link | http://localhost:5177/activate?token=demo |
+
+Profile > *Reset demo data* puts the demo back to its starting state.
+
+## API modes
+
+`VITE_API_MODE=mock` (default) uses `src/api/mock`, an in-browser stand-in for the ccpl-api member module.
+`VITE_API_MODE=live` uses `src/api/http-api.ts`, which calls `/api/member/*` (proxied to ccpl-api on port 3001
+in dev). Both implement `src/api/contract.ts`, so screens don't change when the backend arrives. The proposed
+endpoint paths in `http-api.ts` still need agreeing with the backend.
+
+## Structure
+
+```
+src/
+  api/            contract.ts (the member API), types.ts, mock/, http-api.ts, queries.ts (TanStack Query hooks)
+  components/     ui/ (primitives), layout/ (shell, sign-in layout), domain.tsx, document-picker.tsx, qr-code.tsx
+  lib/            claim-status.ts (devser status → member status), format.ts, i18n.ts, theme.ts
+  routes/         file-based routes; _app/* are the signed-in screens
+  store/          session.ts (token in sessionStorage; language and chosen policy in localStorage)
+  styles/         tokens.css (ERP, verbatim), components.css (mp-* member components)
+```
+
+## Screens (scope document → route)
+
+Sign in `/login` · Activation `/activate` · Forgot password `/forgot-password` · Home `/` · Coverage `/coverage` ·
+Health card `/card` · Claims `/claims` · New claim `/claims/new` · Claim detail `/claims/:id` · Usage `/usage` ·
+My family `/family` · Hospitals `/hospitals` · Doctor online `/doctor` · Help `/help` · Profile `/profile` ·
+Notifications `/notifications`. The policy switcher shows on Coverage, Health card, Claims and Usage.
+
+## Not done yet
+
+- Backend: the ccpl-api member module and its endpoints; the policy schedule and approval-letter PDFs are placeholders.
+- Offline health card (needs a service worker); the web manifest is in place.
+- Urdu covers navigation, statuses and main labels; longer help text is still English pending a native review.
+- Doctor online opens the teleconsult app's patient page; single sign-on hand-over needs consult-api support.

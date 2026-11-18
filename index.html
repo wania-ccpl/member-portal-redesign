@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="/assets/images/ccpl-mark.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#2d6fc8" />
+    <meta name="description" content="Crescent Care member portal: your cover, health card, claims and panel hospitals in one place." />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <title>Crescent Care · Member portal</title>
+    <!-- Theme before first paint: the saved choice, else the system setting (src/lib/theme.ts). -->
+    <script>
+      (function () {
+        var theme = null;
+        try { theme = localStorage.getItem("mp-theme"); } catch (e) {}
+        if (theme !== "light" && theme !== "dark") {
+          theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
+  </head>
+  <body class="antialiased">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

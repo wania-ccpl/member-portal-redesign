@@ -1,0 +1,9 @@
+{
+  "name": "Crescent Care Member Portal",
+  "short_name": "Crescent Care",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f3f6fb",
+  "theme_color": "#2d6fc8",
+  "icons": [{ "src": "/assets/images/ccpl-mark.png", "sizes": "any", "type": "image/png" }]
+}
