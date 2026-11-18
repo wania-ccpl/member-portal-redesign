@@ -62,7 +62,7 @@ function NewClaim() {
   const set = (patch: Partial<Draft>) => { setD((x) => ({ ...x, ...patch })); setErrors({}) }
   const person = family.data?.find((p) => p.id === d.patientId)
   const policy = policies.data?.find((p) => p.id === d.policyId)
-  const benefit = policy?.plans.find((p) => p.isMine)?.benefits.find((b) => b.code === d.benefitCode)
+  const benefit = policy?.plan.benefits.find((b) => b.code === d.benefitCode)
   const amount = Number(d.amount.replace(/,/g, ''))
 
   function validate(s: number): boolean {
@@ -107,11 +107,11 @@ function NewClaim() {
   if (family.isPending || policies.isPending) return <LoadingCards />
 
   return (
-    <div className="mx-auto max-w-2xl">
+    <div>
       <Link to="/claims" className="mb-4 inline-flex items-center gap-1.5 text-[14px] font-medium"><ArrowLeft className="size-4 rtl:rotate-180" />Claims</Link>
       <p className="mp-eyebrow">New claim · Step {step + 1} of {STEPS.length}</p>
       <h1 className="mp-h1 mt-1.5">{['Who was treated?', 'What is the claim for?', 'When and where?', 'How much did you pay?', 'Check and send'][step]}</h1>
-      <ol className="mb-6 mt-4 grid grid-cols-5 gap-1.5 p-0" aria-label="Steps">
+      <ol className="mb-6 mt-4 grid max-w-4xl grid-cols-5 gap-1.5 p-0" aria-label="Steps">
         {STEPS.map((s, i) => (
           <li key={s} className="list-none" aria-current={i === step ? 'step' : undefined}>
             <span className={`block h-1.5 rounded-full ${i <= step ? 'bg-[var(--accent)]' : 'bg-[var(--track)]'}`} />
@@ -120,6 +120,8 @@ function NewClaim() {
         ))}
       </ol>
 
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_360px] xl:gap-8">
+      <div>
       <Card>
         {step === 0 ? <StepPatient family={family.data ?? []} value={d.patientId} onPick={(id) => set({ patientId: id, policyId: '', benefitCode: '' })} error={errors.patient} /> : null}
         {step === 1 && person ? <StepBenefit person={person} policies={policies.data ?? []} policyId={d.policyId} benefitCode={d.benefitCode} onPick={(policyId, benefitCode) => set({ policyId, benefitCode })} error={errors.benefit} /> : null}
@@ -144,7 +146,39 @@ function NewClaim() {
           <Button variant="solid" className="ms-auto" loading={submit.isPending} disabled={!me?.ibanMasked} onClick={send} icon={<CheckCircle2 />}>Send claim</Button>
         )}
       </div>
+      </div>
+      <ClaimSummary person={person} benefitName={benefit?.name} policyName={policy?.name} d={d} docs={docs.length} />
+      </div>
     </div>
+  )
+}
+
+/** Wide screens: what has been entered so far and what to have ready, beside the form. */
+function ClaimSummary({ person, benefitName, policyName, d, docs }: { person?: Person; benefitName?: string; policyName?: string; d: Draft; docs: number }) {
+  const amount = Number(d.amount.replace(/,/g, ''))
+  const dash = <span className="font-normal text-faint">Not yet</span>
+  return (
+    <aside className="hidden content-start gap-4 lg:grid">
+      <Card>
+        <h2 className="mp-h3 mb-2">Your claim</h2>
+        <dl className="mp-divide m-0">
+          <DetailRow label="Patient">{person?.name ?? dash}</DetailRow>
+          <DetailRow label="Claim for">{benefitName ? <>{benefitName}<br /><span className="text-[13px] font-normal text-mute">{policyName}</span></> : dash}</DetailRow>
+          <DetailRow label="Treatment">{d.from ? (d.to && d.to !== d.from ? `${date(d.from)} – ${date(d.to)}` : date(d.from)) : dash}</DetailRow>
+          <DetailRow label="Where">{d.hospital.trim() || dash}</DetailRow>
+          <DetailRow label="Amount">{amount > 0 ? <span className="num">{money(amount)}</span> : dash}</DetailRow>
+          <DetailRow label="Documents">{docs ? `${docs} file${docs === 1 ? '' : 's'}` : dash}</DetailRow>
+        </dl>
+      </Card>
+      <Card>
+        <h2 className="mp-h3 mb-2">Have these ready</h2>
+        <ul className="m-0 grid gap-2 p-0 text-[14px] text-body">
+          {['The bill or invoice, with the hospital or pharmacy name and date', 'The doctor’s prescription for any medicines', 'Lab or scan reports, if you had tests', 'The discharge summary, for a hospital stay'].map((x) => (
+            <li key={x} className="flex list-none gap-2"><CheckCircle2 className="mt-0.5 size-4 flex-none text-success" />{x}</li>
+          ))}
+        </ul>
+      </Card>
+    </aside>
   )
 }
 
@@ -169,7 +203,7 @@ function StepBenefit({ person, policies, policyId, benefitCode, onPick, error }:
   return (
     <div className="grid gap-5">
       {theirs.map((pol) => {
-        const plan = pol.plans.find((p) => p.isMine)!
+        const plan = pol.plan
         const options = plan.benefits.filter((b) => b.covered)
         return (
           <fieldset key={pol.id} className="m-0 grid gap-2 border-0 p-0">

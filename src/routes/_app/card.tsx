@@ -56,7 +56,7 @@ function HealthCard({ policy }: { policy: Policy }) {
                     <p className="text-[11px] uppercase tracking-[.12em] text-white/75">{policy.name}</p>
                   </div>
                 </div>
-                <span className="rounded-full bg-white/15 px-2.5 py-1 text-[11.5px] font-semibold">{policy.planName}</span>
+                <span className="rounded-full bg-white/15 px-2.5 py-1 text-[11.5px] font-semibold">{policy.plan.name}</span>
               </div>
               <div className="mt-auto flex items-end justify-between gap-3">
                 <div className="min-w-0">

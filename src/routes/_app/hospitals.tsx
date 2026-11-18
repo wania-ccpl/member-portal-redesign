@@ -65,7 +65,7 @@ function Hospitals() {
       ) : (
         <>
           <p className="mb-2 text-[13.5px] text-mute" aria-live="polite">{list.length} hospital{list.length === 1 ? '' : 's'}</p>
-          <div className="grid gap-3 md:grid-cols-2">{list.map((h) => <HospitalCard key={h.id} h={h} />)}</div>
+          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{list.map((h) => <HospitalCard key={h.id} h={h} />)}</div>
         </>
       )}
     </>

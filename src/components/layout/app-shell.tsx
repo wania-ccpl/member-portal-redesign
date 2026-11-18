@@ -62,7 +62,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-50 mp-btn mp-btn--secondary">Skip to content</a>
       <header className="mp-topbar">
         <BrandHairline />
-        <div className="mx-auto flex h-16 max-w-[var(--shell-max)] items-center gap-3 px-4 sm:px-6">
+        <div className="mp-shell flex h-16 items-center gap-3">
           <Link to="/" className="flex min-w-0 items-center gap-2.5 !no-underline" aria-label="Crescent Care member portal, home">
             <Logo />
             <span className="hidden min-w-0 flex-col leading-tight sm:flex">
@@ -88,7 +88,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         {showSwitcher ? <PolicySwitcher /> : null}
       </header>
 
-      <main id="main" className="mx-auto max-w-[var(--shell-max)] px-4 pt-5 sm:px-6 sm:pt-8">{children}</main>
+      <main id="main" className="mp-shell pt-5 sm:pt-8">{children}</main>
 
       {/* Phone tab bar */}
       <nav className="mp-bottomnav lg:hidden" aria-label="Main">
@@ -149,7 +149,7 @@ function PolicySwitcher() {
   if (!policies.length) return null
   return (
     <div className="border-t border-hair bg-surface-2/60">
-      <div className="mx-auto flex max-w-[var(--shell-max)] items-center gap-3 px-4 py-2 sm:px-6">
+      <div className="mp-shell flex items-center gap-3 py-2">
         <span className="mp-eyebrow hidden sm:inline">{t('policy')}</span>
         <div className="mp-seg" role="tablist" aria-label="Choose a policy">
           {policies.map((p) => (

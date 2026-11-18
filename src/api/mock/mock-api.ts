@@ -83,7 +83,7 @@ function counted(policy: Policy) {
 }
 
 function computeUsage(policy: Policy): PolicyUsage {
-  const plan = policy.plans.find((p) => p.isMine)!
+  const plan = policy.plan
   const people = seed.family.filter((f) => f.cover.some((c) => c.policyId === policy.id))
   const used = counted(policy)
   const benefits: BenefitUsage[] = plan.benefits

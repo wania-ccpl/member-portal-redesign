@@ -57,49 +57,35 @@ const PERIOD = { startDate: '2026-04-01', endDate: '2027-03-31' }
 export const policies: Policy[] = [
   {
     id: 'pol-opd', policyNo: 'CC-OPD-00412/26', line: 'opd', name: 'Outpatient (OPD)', insurer: 'Crescent Takaful',
-    ...PERIOD, status: 'active', cardNo: 'CC26-NWT-0100-0418', planName: 'Plan A', sumInsured: 15000, hasSchedulePdf: true,
-    plans: [
-      { code: 'A', name: 'Plan A', isMine: true, roomEntitlement: null, benefits: [
-        { code: 'OPD', name: 'Doctor visits and medicines', limit: 15000, covered: true, scope: 'person', needsPreAuth: false, panelOnly: false },
-        { code: 'DIAG', name: 'Lab tests and scans', limit: null, covered: true, note: 'Within the OPD limit', scope: 'person', needsPreAuth: false, panelOnly: false },
-        { code: 'DENT', name: 'Dental treatment', limit: 5000, covered: true, scope: 'person', needsPreAuth: false, panelOnly: true },
-        { code: 'OPTI', name: 'Glasses and eye tests', limit: null, covered: false, note: 'Not covered', scope: 'person', needsPreAuth: false, panelOnly: false },
-      ] },
-      { code: 'B', name: 'Plan B', isMine: false, roomEntitlement: null, benefits: [
-        { code: 'OPD', name: 'Doctor visits and medicines', limit: 25000, covered: true, scope: 'person', needsPreAuth: false, panelOnly: false },
-        { code: 'DENT', name: 'Dental treatment', limit: 8000, covered: true, scope: 'person', needsPreAuth: false, panelOnly: true },
-      ] },
-    ],
+    ...PERIOD, status: 'active', cardNo: 'CC26-NWT-0100-0418', sumInsured: 15000, hasSchedulePdf: true,
+    plan: { code: 'A', name: 'Plan A', roomEntitlement: null, benefits: [
+      { code: 'OPD', name: 'Doctor visits and medicines', limit: 15000, covered: true, scope: 'person', needsPreAuth: false, panelOnly: false },
+      { code: 'DIAG', name: 'Lab tests and scans', limit: null, covered: true, note: 'Within the OPD limit', scope: 'person', needsPreAuth: false, panelOnly: false },
+      { code: 'DENT', name: 'Dental treatment', limit: 5000, covered: true, scope: 'person', needsPreAuth: false, panelOnly: true },
+      { code: 'OPTI', name: 'Glasses and eye tests', limit: null, covered: false, note: 'Not covered', scope: 'person', needsPreAuth: false, panelOnly: false },
+    ] },
   },
   {
     id: 'pol-fh', policyNo: 'CC-GHI-00413/26', line: 'family_hospitalisation', name: 'Family hospitalisation', insurer: 'Crescent Takaful',
-    ...PERIOD, status: 'active', cardNo: 'CC26-NWT-0300-0418', planName: 'Plan A', sumInsured: 300000, hasSchedulePdf: true,
-    plans: [
-      { code: 'A', name: 'Plan A', isMine: true, roomEntitlement: 'Private room', benefits: [
-        { code: 'HOSP', name: 'Hospital stay and surgery', limit: 300000, covered: true, scope: 'family', needsPreAuth: true, panelOnly: false },
-        { code: 'MAT-N', name: 'Normal delivery', limit: 60000, covered: true, scope: 'family', needsPreAuth: true, panelOnly: false },
-        { code: 'MAT-C', name: 'Caesarean delivery', limit: 90000, covered: true, scope: 'family', needsPreAuth: true, panelOnly: false },
-        { code: 'DAYC', name: 'Day-care procedures', limit: null, covered: true, note: 'Within the hospital limit', scope: 'family', needsPreAuth: true, panelOnly: true },
-        { code: 'PREPOST', name: 'Before and after hospital stay (30 days)', limit: 20000, covered: true, scope: 'family', needsPreAuth: false, panelOnly: false },
-        { code: 'AMB', name: 'Ambulance', limit: 5000, covered: true, scope: 'family', needsPreAuth: false, panelOnly: false },
-      ] },
-      { code: 'B', name: 'Plan B', isMine: false, roomEntitlement: 'Semi-private room', benefits: [
-        { code: 'HOSP', name: 'Hospital stay and surgery', limit: 200000, covered: true, scope: 'family', needsPreAuth: true, panelOnly: false },
-        { code: 'MAT-N', name: 'Normal delivery', limit: 40000, covered: true, scope: 'family', needsPreAuth: true, panelOnly: false },
-      ] },
-    ],
+    ...PERIOD, status: 'active', cardNo: 'CC26-NWT-0300-0418', sumInsured: 300000, hasSchedulePdf: true,
+    plan: { code: 'A', name: 'Plan A', roomEntitlement: 'Private room', benefits: [
+      { code: 'HOSP', name: 'Hospital stay and surgery', limit: 300000, covered: true, scope: 'family', needsPreAuth: true, panelOnly: false },
+      { code: 'MAT-N', name: 'Normal delivery', limit: 60000, covered: true, scope: 'family', needsPreAuth: true, panelOnly: false },
+      { code: 'MAT-C', name: 'Caesarean delivery', limit: 90000, covered: true, scope: 'family', needsPreAuth: true, panelOnly: false },
+      { code: 'DAYC', name: 'Day-care procedures', limit: null, covered: true, note: 'Within the hospital limit', scope: 'family', needsPreAuth: true, panelOnly: true },
+      { code: 'PREPOST', name: 'Before and after hospital stay (30 days)', limit: 20000, covered: true, scope: 'family', needsPreAuth: false, panelOnly: false },
+      { code: 'AMB', name: 'Ambulance', limit: 5000, covered: true, scope: 'family', needsPreAuth: false, panelOnly: false },
+    ] },
   },
   {
     id: 'pol-ph', policyNo: 'CC-GHI-00414/26', line: 'parents_hospitalisation', name: 'Parents hospitalisation', insurer: 'Crescent Takaful',
-    ...PERIOD, status: 'active', cardNo: 'CC26-NWT-0400-0418', planName: 'Plan A', sumInsured: 250000, hasSchedulePdf: true,
-    plans: [
-      { code: 'A', name: 'Plan A', isMine: true, roomEntitlement: 'Semi-private room', benefits: [
-        { code: 'HOSP', name: 'Hospital stay and surgery', limit: 250000, covered: true, scope: 'family', needsPreAuth: true, panelOnly: false },
-        { code: 'DAYC', name: 'Day-care procedures', limit: null, covered: true, note: 'Within the hospital limit', scope: 'family', needsPreAuth: true, panelOnly: true },
-        { code: 'AMB', name: 'Ambulance', limit: 5000, covered: true, scope: 'family', needsPreAuth: false, panelOnly: false },
-        { code: 'MAT-N', name: 'Maternity', limit: null, covered: false, note: 'Not covered', scope: 'family', needsPreAuth: false, panelOnly: false },
-      ] },
-    ],
+    ...PERIOD, status: 'active', cardNo: 'CC26-NWT-0400-0418', sumInsured: 250000, hasSchedulePdf: true,
+    plan: { code: 'A', name: 'Plan A', roomEntitlement: 'Semi-private room', benefits: [
+      { code: 'HOSP', name: 'Hospital stay and surgery', limit: 250000, covered: true, scope: 'family', needsPreAuth: true, panelOnly: false },
+      { code: 'DAYC', name: 'Day-care procedures', limit: null, covered: true, note: 'Within the hospital limit', scope: 'family', needsPreAuth: true, panelOnly: true },
+      { code: 'AMB', name: 'Ambulance', limit: 5000, covered: true, scope: 'family', needsPreAuth: false, panelOnly: false },
+      { code: 'MAT-N', name: 'Maternity', limit: null, covered: false, note: 'Not covered', scope: 'family', needsPreAuth: false, panelOnly: false },
+    ] },
   },
 ]
 

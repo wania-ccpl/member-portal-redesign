@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import type { Benefit, Policy } from '@/api/types'
 import { WithPolicy } from '@/components/domain'
-import { Banner, Button, Card, DetailRow, EmptyState, PageHeader, Pill, Segmented } from '@/components/ui'
+import { Button, Card, DetailRow, EmptyState, PageHeader, Pill } from '@/components/ui'
 import { date, money } from '@/lib/format'
 import { useT } from '@/lib/i18n'
 
@@ -12,10 +12,8 @@ export const Route = createFileRoute('/_app/coverage')({ component: () => <WithP
 
 function Coverage({ policy }: { policy: Policy }) {
   const { t } = useT()
-  const mine = policy.plans.find((p) => p.isMine) ?? policy.plans[0]!
-  const [planCode, setPlanCode] = useState(mine.code)
+  const { plan } = policy
   const [q, setQ] = useState('')
-  const plan = policy.plans.find((p) => p.code === planCode) ?? mine
   const benefits = useMemo(() => {
     const s = q.trim().toLowerCase()
     return s ? plan.benefits.filter((b) => b.name.toLowerCase().includes(s)) : plan.benefits
@@ -27,16 +25,6 @@ function Coverage({ policy }: { policy: Policy }) {
 
       <div className="grid gap-5 lg:grid-cols-[1fr_320px]">
         <div className="grid gap-4">
-          {policy.plans.length > 1 ? (
-            <Segmented
-              label="Plans on this policy"
-              value={plan.code}
-              onChange={setPlanCode}
-              options={policy.plans.map((p) => ({ value: p.code, label: <>{p.name}{p.isMine ? <span className="ms-1.5 text-link">· {t('yourPlan')}</span> : null}</> }))}
-            />
-          ) : null}
-          {!plan.isMine ? <Banner tone="info">You are viewing {plan.name}, which other employees on this policy have. Your plan is {mine.name}.</Banner> : null}
-
           <div className="mp-field flex items-center gap-2 !px-3.5 focus-within:border-[var(--accent)]">
             <Search className="size-5 text-mute" />
             <input
@@ -66,6 +54,7 @@ function Coverage({ policy }: { policy: Policy }) {
             <dl className="mp-divide m-0">
               <DetailRow label="Policy number"><span className="num font-mono text-[13px]">{policy.policyNo}</span></DetailRow>
               <DetailRow label="Your card number"><span className="num font-mono text-[13px]">{policy.cardNo}</span></DetailRow>
+              <DetailRow label={t('yourPlan')}>{plan.name}</DetailRow>
               <DetailRow label="Status"><Pill tone={policy.status === 'active' ? 'success' : 'mute'}>{policy.status === 'active' ? 'Active' : 'Expired'}</Pill></DetailRow>
               <DetailRow label="Cover period"><span className="num">{date(policy.startDate)} – {date(policy.endDate)}</span></DetailRow>
               <DetailRow label="Takaful operator">{policy.insurer}</DetailRow>
@@ -79,7 +68,7 @@ function Coverage({ policy }: { policy: Policy }) {
           ) : null}
           <Card>
             <h2 className="mp-h3">Policy schedule</h2>
-            <p className="mp-sub mt-1">The full terms for the whole policy: every plan, limit and condition.</p>
+            <p className="mp-sub mt-1">The full terms of your cover: every limit and condition.</p>
             <Button
               className="mt-4"
               block

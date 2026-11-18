@@ -146,3 +146,7 @@ select.mp-field { cursor: pointer; }
   .print-card, .print-card * { visibility: visible; }
   .print-card { position: fixed; top: 15mm; left: 15mm; width: 86mm; box-shadow: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* Page width: the header, policy bar and content share one column. Up to 1920px wide, with side
+   padding from 16px on a phone to 48px on a large screen. */
+.mp-shell { width: 100%; max-width: var(--shell-max); margin-inline: auto; padding-inline: clamp(16px, 3vw, 48px); }

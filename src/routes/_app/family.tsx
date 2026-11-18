@@ -17,7 +17,7 @@ function Family() {
     <>
       <PageHeader eyebrow={t('navFamily')} title="Your family" sub="Everyone covered through you, each listed once with the policies that cover them." />
       {family.isError ? <QueryError error={family.error} onRetry={() => family.refetch()} /> : family.isPending ? <LoadingCards /> : (
-        <div className="grid gap-3 md:grid-cols-2">{family.data.map((p, i) => <PersonCard key={p.id} person={p} tone={i} />)}</div>
+        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{family.data.map((p, i) => <PersonCard key={p.id} person={p} tone={i} />)}</div>
       )}
       <div className="mt-6">
         <Banner tone="info" title="Adding a newborn or a spouse?">

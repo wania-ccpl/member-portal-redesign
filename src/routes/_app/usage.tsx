@@ -19,7 +19,7 @@ function Usage({ policy }: { policy: Policy }) {
       {usage.isError ? <QueryError error={usage.error} onRetry={() => usage.refetch()} /> : usage.isPending ? <LoadingCards /> : usage.data.benefits.length === 0 ? (
         <Card><EmptyState icon={<PieChart />} title="No limits to show" body="This policy's benefits don't have their own limits. See Coverage for details." /></Card>
       ) : (
-        <div className="grid gap-3">{usage.data.benefits.map((b) => <BenefitCard key={b.benefitCode} policy={policy} b={b} />)}</div>
+        <div className="grid items-start gap-3 xl:grid-cols-2">{usage.data.benefits.map((b) => <BenefitCard key={b.benefitCode} policy={policy} b={b} />)}</div>
       )}
       <p className="mt-4 text-[13px] text-mute">Only approved and paid claims count against your limits. Claims still under review are not included yet.</p>
     </>

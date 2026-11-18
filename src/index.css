@@ -15,7 +15,8 @@
   --radius-card: 20px;
   --radius-control: 12px;
   --control-h: 44px;
-  --shell-max: 1180px;
+  /* Wide enough to use a desktop screen; the side padding grows with the window (see .mp-shell). */
+  --shell-max: 1920px;
   --bottom-nav-h: 64px;
 }
 

@@ -59,8 +59,6 @@ export interface Benefit {
 export interface Plan {
   code: string
   name: string
-  /** the member's own plan on this policy; shown first, marked "Your plan" */
-  isMine: boolean
   roomEntitlement: string | null
   benefits: Benefit[]
 }
@@ -76,10 +74,10 @@ export interface Policy {
   status: 'active' | 'expired' | 'suspended'
   /** the member's own card number on this policy */
   cardNo: string
-  planName: string
   /** overall limit of the member's plan, for the Home tile */
   sumInsured: number
-  plans: Plan[]
+  /** the member's own plan only. Other employees' plans on the same group policy are never sent. */
+  plan: Plan
   hasSchedulePdf: boolean
 }
 
