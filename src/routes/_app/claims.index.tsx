@@ -3,7 +3,7 @@ import { FilePlus2, FileText, SlidersHorizontal } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import type { MemberClaimStatus, Policy } from '@/api/types'
 import { useClaims, useFamily } from '@/api/queries'
-import { ClaimRow, QueryError, WithPolicy } from '@/components/domain'
+import { ClaimRow, PolicyPicker, QueryError, WithPolicy, policyLabel } from '@/components/domain'
 import { Card, EmptyState, LoadingCards, PageHeader, Segmented, SelectField, TextField } from '@/components/ui'
 import { isOpen } from '@/lib/claim-status'
 import { money } from '@/lib/format'
@@ -38,10 +38,10 @@ function Claims({ policy }: { policy: Policy }) {
   return (
     <>
       <PageHeader
-        eyebrow={`${t('navClaims')} · ${policy.name}`}
+        eyebrow={`${t('navClaims')} · ${policyLabel(policy)}`}
         title="Claims"
         sub="Claims you sent us and hospital pre-approvals, from submission to payment."
-        action={<Link to="/claims/new" className="mp-btn mp-btn--solid"><FilePlus2 />{t('newClaim')}</Link>}
+        action={<><PolicyPicker /><Link to="/claims/new" className="mp-btn mp-btn--solid"><FilePlus2 />{t('newClaim')}</Link></>}
       />
 
       <div className="mb-4 grid grid-cols-2 gap-3 sm:max-w-md">

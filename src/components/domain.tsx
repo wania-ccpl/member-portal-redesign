@@ -7,6 +7,7 @@ import { useCurrentPolicy, useFamily } from '@/api/queries'
 import { ErrorState, LoadingCards, StatusPill } from '@/components/ui'
 import { dayMonth, money } from '@/lib/format'
 import { useT } from '@/lib/i18n'
+import { useSession } from '@/store/session'
 
 export function usePeople() {
   const { data } = useFamily()
@@ -19,6 +20,38 @@ export function WithPolicy({ children }: { children: (policy: Policy) => ReactNo
   if (isLoading) return <LoadingCards />
   if (!policy) return <ErrorState message="We couldn't find a policy on your account. Please contact Crescent Care." />
   return <>{children(policy)}</>
+}
+
+/** "Group Health Takaful · Northwind Textiles", "Personal Health Plan · just you" */
+export function policyLabel(p: Policy): string {
+  return `${p.name} · ${p.company ?? 'Personal'}`
+}
+
+/**
+ * Pick which policy a screen shows. One CNIC can be on several policies (an employer's group policy and
+ * one bought personally, say); a member with only one never sees this.
+ */
+export function PolicyPicker() {
+  const { policy, policies } = useCurrentPolicy()
+  const setPolicyId = useSession((s) => s.setPolicyId)
+  if (policies.length < 2 || !policy) return null
+  return (
+    <label className="flex w-full min-w-0 items-center gap-2 text-[13.5px] text-mute sm:w-auto">
+      <span className="hidden sm:inline">Policy</span>
+      {/* Full width on phones (a select is as wide as its longest option otherwise), its own width above. */}
+      <select className="mp-field min-w-0 flex-1 truncate !pe-9 font-medium sm:max-w-[420px] sm:flex-none" value={policy.id} onChange={(e) => setPolicyId(e.target.value)} aria-label="Choose a policy">
+        {policies.map((p) => <option key={p.id} value={p.id}>{policyLabel(p)}</option>)}
+      </select>
+    </label>
+  )
+}
+
+/** "Covers you and 4 family members" / "Covers only you"; short: "You and 4 family members" / "Only you" */
+export function CoverTypeNote({ policy, short }: { policy: Policy; short?: boolean }) {
+  const family = useFamily().data ?? []
+  const others = family.filter((f) => f.relation !== 'self' && f.cover.some((c) => c.policyId === policy.id)).length
+  if (policy.coverType === 'self' || others === 0) return <>{short ? 'Only you' : 'Covers only you'}</>
+  return <>{short ? 'You and' : 'Covers you and'} {others} family member{others === 1 ? '' : 's'}</>
 }
 
 export function QueryError({ error, onRetry }: { error: unknown; onRetry?: () => void }) {

@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 import { messageOf, type Claim, type MemberClaimStatus } from '@/api'
 import { useClaim, usePolicies, useUploadMissing } from '@/api/queries'
-import { QueryError, usePeople } from '@/components/domain'
+import { QueryError, policyLabel, usePeople } from '@/components/domain'
 import { DocumentPicker, type PickedDoc } from '@/components/document-picker'
 import { Banner, Button, Card, DetailRow, LoadingCards, Pill, StatusPill } from '@/components/ui'
 import { STATUS_STEPS } from '@/lib/claim-status'
@@ -90,7 +90,8 @@ function Detail({ claim }: { claim: Claim }) {
           <h2 className="mp-h3 mb-2">Details</h2>
           <dl className="mp-divide m-0">
             <DetailRow label="Patient">{person ? `${person.name} (${t(`rel_${person.relation}`)})` : '—'}</DetailRow>
-            <DetailRow label="Policy">{policy?.name ?? '—'}</DetailRow>
+            <DetailRow label="Benefit">{policy?.plan.benefits.find((b) => b.code === claim.benefitCode)?.name ?? claim.claimType}</DetailRow>
+            <DetailRow label="Policy">{policy ? policyLabel(policy) : '—'}</DetailRow>
             <DetailRow label="Treatment">{claim.treatmentFrom === claim.treatmentTo ? date(claim.treatmentFrom) : `${date(claim.treatmentFrom)} – ${date(claim.treatmentTo)}`}</DetailRow>
             <DetailRow label="Submitted">{date(claim.submittedAt)}</DetailRow>
           </dl>

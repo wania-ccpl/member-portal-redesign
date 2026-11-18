@@ -10,9 +10,10 @@ import type {
   AppNotification, BenefitUsage, ChangeRequest, Claim, ClaimCheck, Device, ID, NewClaimInput, Policy,
   PolicyUsage, Ticket,
 } from '../types'
+import { peopleFor } from '@/lib/cover'
 import * as seed from './seed'
 
-const DB_KEY = 'mp-mock-db-v1'
+const DB_KEY = 'mp-mock-db-v2'
 const TRUSTED_KEY = 'mp-mock-trusted-device'
 /** Filing window after treatment, until the open question on deadlines is answered. */
 export const CLAIM_DEADLINE_DAYS = 90
@@ -83,31 +84,43 @@ function counted(policy: Policy) {
 }
 
 function computeUsage(policy: Policy): PolicyUsage {
-  const plan = policy.plan
-  const people = seed.family.filter((f) => f.cover.some((c) => c.policyId === policy.id))
   const used = counted(policy)
-  const benefits: BenefitUsage[] = plan.benefits
+  const benefits: BenefitUsage[] = policy.plan.benefits
     .filter((b) => b.covered && b.limit !== null)
     .map((b) => {
-      const forBenefit = used.filter((c) => c.benefitCode === b.code)
+      // A claim under a sub-limit (dental within OPD) also uses up the main benefit.
+      const codes = new Set([b.code, ...policy.plan.benefits.filter((x) => x.sublimitOf === b.code).map((x) => x.code)])
+      const forBenefit = used.filter((c) => codes.has(c.benefitCode))
+      const people = peopleFor(policy, b, seed.family)
       const byPerson = people.map((p) => ({
         personId: p.id,
         used: forBenefit.filter((c) => c.patientId === p.id).reduce((s, c) => s + (c.approved ?? 0), 0),
         limit: b.limit!,
       }))
       const total = byPerson.reduce((s, x) => s + x.used, 0)
-      return { benefitCode: b.code, name: b.name, scope: b.scope, limit: b.scope === 'family' ? b.limit! : b.limit! * people.length, used: total, byPerson }
+      return {
+        benefitCode: b.code, name: b.name, category: b.category, sublimitOf: b.sublimitOf, scope: b.scope,
+        limit: b.scope === 'family' ? b.limit! : b.limit! * people.length, used: total, byPerson,
+      }
     })
-  const head = benefits[0]
-  return { policyId: policy.id, limit: head?.limit ?? 0, used: head?.used ?? 0, benefits }
+  return { benefits }
 }
 
-function remainingFor(policy: Policy, patientId: ID, benefitCode: string): number {
-  const usage = computeUsage(policy).benefits.find((b) => b.benefitCode === benefitCode)
-  if (!usage) return 0
+function leftOn(usage: BenefitUsage | undefined, patientId: ID): number | null {
+  if (!usage) return null
   if (usage.scope === 'family') return Math.max(0, usage.limit - usage.used)
   const mine = usage.byPerson.find((p) => p.personId === patientId)
   return mine ? Math.max(0, mine.limit - mine.used) : 0
+}
+
+/** What's left for this person under a benefit: its own limit and, for a sub-limit, the main benefit's. */
+function remainingFor(policy: Policy, patientId: ID, benefitCode: string): number {
+  const all = computeUsage(policy).benefits
+  const benefit = policy.plan.benefits.find((b) => b.code === benefitCode)
+  const own = leftOn(all.find((u) => u.benefitCode === benefitCode), patientId)
+  const main = benefit?.sublimitOf ? leftOn(all.find((u) => u.benefitCode === benefit.sublimitOf), patientId) : null
+  const limits = [own, main].filter((x): x is number => x !== null)
+  return limits.length ? Math.min(...limits) : 0
 }
 
 function claimOrThrow(id: ID): Claim {

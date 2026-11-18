@@ -3,7 +3,7 @@ import { AlertCircle, CalendarClock, ChevronRight, CreditCard, FilePlus2, FileTe
 import type { ReactNode } from 'react'
 import { useAllClaims, useMe, usePolicies, useUsage } from '@/api/queries'
 import type { Claim, Policy } from '@/api/types'
-import { ClaimRow, QueryError, usePeople } from '@/components/domain'
+import { ClaimRow, CoverTypeNote, QueryError, usePeople } from '@/components/domain'
 import { Card, EmptyState, Meter, Pill, SectionTitle, Skeleton } from '@/components/ui'
 import { date, daysUntil, firstName, greeting, money } from '@/lib/format'
 import { useT } from '@/lib/i18n'
@@ -27,7 +27,7 @@ function Home() {
       <section className="mp-hero p-5 sm:p-8">
         <p className="mp-eyebrow">{me.data?.company ?? ' '}</p>
         <h1 className="mp-h1 mt-1.5">{me.data ? `${greeting()}, ${firstName(me.data.name)}` : <Skeleton className="h-8 w-64" />}</h1>
-        <p className="mp-sub mt-1.5">Here&rsquo;s your family&rsquo;s cover at a glance.</p>
+        <p className="mp-sub mt-1.5">Here&rsquo;s your cover at a glance.</p>
         <div className="mt-5 grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap">
           <Link to="/claims/new" className="mp-btn mp-btn--solid col-span-2 sm:col-span-1"><FilePlus2 />{t('newClaim')}</Link>
           <Link to="/card" className="mp-btn mp-btn--secondary"><CreditCard />{t('showCard')}</Link>
@@ -43,7 +43,7 @@ function Home() {
             {attention.map((c) => <ActionClaim key={c.id} claim={c} />)}
             {upcoming.map((c) => <UpcomingAdmission key={c.id} claim={c} />)}
             {expiring.map((p) => (
-              <AttentionCard key={p.id} tone="warn" icon={<CalendarClock />} title={`${p.name} ends on ${date(p.endDate)}`} body="Your employer renews this policy. If you leave the company, cover ends on your last day." />
+              <AttentionCard key={p.id} tone="warn" icon={<CalendarClock />} title={`${p.name} ends on ${date(p.endDate)}`} body={p.company ? "Your employer renews this policy. If you leave the company, cover ends on your last day." : "Renew it before then to stay covered."} />
             ))}
           </div>
         </section>
@@ -52,8 +52,8 @@ function Home() {
       <section aria-labelledby="policies">
         <SectionTitle id="policies">{t('homeYourPolicies')}</SectionTitle>
         {policies.isError ? <QueryError error={policies.error} onRetry={() => policies.refetch()} /> : (
-          <div className="grid gap-3 md:grid-cols-3">
-            {policies.data ? policies.data.map((p) => <PolicyTile key={p.id} policy={p} />) : [0, 1, 2].map((i) => <Skeleton key={i} className="h-44 rounded-[var(--radius-card)]" />)}
+          <div className="grid gap-3 xl:grid-cols-2">
+            {policies.data ? policies.data.map((p) => <PolicyTile key={p.id} policy={p} />) : [0, 1].map((i) => <Skeleton key={i} className="h-56 rounded-[var(--radius-card)]" />)}
           </div>
         )}
       </section>
@@ -74,34 +74,42 @@ function Home() {
   )
 }
 
+/** One policy: who it covers, and what's left on each main benefit (OPD, hospitalisation, maternity …). */
 function PolicyTile({ policy }: { policy: Policy }) {
   const { t } = useT()
   const usage = useUsage(policy.id).data
   const setPolicyId = useSession((s) => s.setPolicyId)
-  const left = usage ? usage.limit - usage.used : null
-  const head = usage?.benefits[0]
+  const main = usage?.benefits.filter((b) => !b.sublimitOf) ?? []
   return (
     <Link to="/coverage" onClick={() => setPolicyId(policy.id)} className="mp-card mp-card--pad mp-card--link flex flex-col gap-4">
-      <div className="flex items-start justify-between gap-2">
+      <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="mp-h3">{policy.name}</p>
-          <p className="num mt-0.5 font-mono text-[12.5px] text-mute">{policy.policyNo}</p>
+          <p className="mp-eyebrow">{policy.company ?? 'Personal policy'}</p>
+          <p className="mp-h2 mt-1">{policy.name}</p>
+          <p className="mt-0.5 text-[13px] text-mute"><span className="num font-mono">{policy.policyNo}</span> · {policy.plan.name} · <CoverTypeNote policy={policy} /></p>
         </div>
         <Pill tone={policy.status === 'active' ? 'success' : 'mute'}>{policy.status === 'active' ? 'Active' : 'Expired'}</Pill>
       </div>
-      <div>
-        {usage && left !== null ? (
-          <>
-            <p className="text-[13.5px] text-mute">{head?.scope === 'person' ? 'Left across the family' : 'Left for the family'}</p>
-            <p className="mp-amount num mt-0.5 text-[24px]">{money(left)}</p>
-            <div className="mt-2"><Meter used={usage.used} limit={usage.limit} label={`${policy.name} used`} /></div>
-            <p className="num mt-1.5 text-[12.5px] text-mute">{money(usage.used)} used {t('of')} {money(usage.limit)}{head?.scope === 'person' ? ` (${money(head.byPerson[0]?.limit ?? 0)} each)` : ''}</p>
-          </>
-        ) : <Skeleton className="h-20" />}
-      </div>
+      {usage ? (
+        <ul className="m-0 grid gap-x-6 gap-y-4 p-0 sm:grid-cols-2">
+          {main.map((b) => {
+            const each = b.scope === 'person' && b.byPerson.length > 1
+            return (
+              <li key={b.benefitCode} className="list-none">
+                <div className="flex items-baseline justify-between gap-3">
+                  <span className="truncate text-[14px] font-medium text-ink">{b.name}</span>
+                  <span className="mp-amount num flex-none text-[15px]">{money(b.limit - b.used)}</span>
+                </div>
+                <div className="mt-1.5"><Meter used={b.used} limit={b.limit} label={`${b.name}: ${money(b.used)} used of ${money(b.limit)}`} /></div>
+                <p className="num mt-1 text-[12px] text-mute">{t('left')} {t('of')} {money(b.limit)}{each ? ` (${money(b.byPerson[0]!.limit)} each)` : ''}</p>
+              </li>
+            )
+          })}
+        </ul>
+      ) : <Skeleton className="h-24" />}
       <p className="mt-auto flex items-center justify-between text-[13px] text-mute">
         <span>{t('validUntil')} {date(policy.endDate)}</span>
-        <ChevronRight className="size-4 rtl:rotate-180" />
+        <span className="flex items-center gap-1 font-medium text-link">All benefits<ChevronRight className="size-4 rtl:rotate-180" /></span>
       </p>
     </Link>
   )

@@ -1,9 +1,10 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { CreditCard } from 'lucide-react'
-import type { Person } from '@/api/types'
-import { useFamily, usePolicies, useUsage } from '@/api/queries'
+import type { Person, Policy } from '@/api/types'
+import { useFamily, usePolicies } from '@/api/queries'
 import { QueryError } from '@/components/domain'
 import { Avatar, Banner, Card, LoadingCards, PageHeader, Pill } from '@/components/ui'
+import { appliesToPerson } from '@/lib/cover'
 import { ageLabel, money } from '@/lib/format'
 import { useT } from '@/lib/i18n'
 import { useSession } from '@/store/session'
@@ -15,7 +16,7 @@ function Family() {
   const family = useFamily()
   return (
     <>
-      <PageHeader eyebrow={t('navFamily')} title="Your family" sub="Everyone covered through you, each listed once with the policies that cover them." />
+      <PageHeader eyebrow={t('navFamily')} title="Your family" sub="Everyone covered through you, each listed once with the policies and benefits that cover them." />
       {family.isError ? <QueryError error={family.error} onRetry={() => family.refetch()} /> : family.isPending ? <LoadingCards /> : (
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{family.data.map((p, i) => <PersonCard key={p.id} person={p} tone={i} />)}</div>
       )}
@@ -43,27 +44,29 @@ function PersonCard({ person, tone }: { person: Person; tone: number }) {
       <ul className="mt-4 grid gap-2 p-0">
         {person.cover.map((c) => {
           const policy = policies.find((p) => p.id === c.policyId)
-          return policy ? <CoverLine key={c.policyId} personId={person.id} policyId={policy.id} name={policy.name} cardNo={c.cardNo} /> : null
+          return policy ? <CoverLine key={c.policyId} person={person} policy={policy} cardNo={c.cardNo} /> : null
         })}
       </ul>
     </Card>
   )
 }
 
-function CoverLine({ personId, policyId, name, cardNo }: { personId: string; policyId: string; name: string; cardNo: string }) {
-  const usage = useUsage(policyId).data
+/** One policy covering this person: its card, and the main benefits that apply to them. */
+function CoverLine({ person, policy, cardNo }: { person: Person; policy: Policy; cardNo: string }) {
   const setPolicyId = useSession((s) => s.setPolicyId)
-  const head = usage?.benefits[0]
-  const mine = head?.scope === 'person' ? head.byPerson.find((p) => p.personId === personId) : null
+  const benefits = policy.plan.benefits.filter((b) => b.covered && !b.sublimitOf && appliesToPerson(b, person.relation))
   return (
-    <li className="mp-tile flex list-none items-center gap-3 !py-2.5">
-      <div className="min-w-0 flex-1">
-        <p className="text-[14px] font-semibold text-ink">{name}</p>
-        <p className="num font-mono text-[12.5px] text-mute">{cardNo}</p>
+    <li className="mp-tile list-none !py-3">
+      <div className="flex items-center gap-3">
+        <div className="min-w-0 flex-1">
+          <p className="text-[14px] font-semibold text-ink">{policy.name}</p>
+          <p className="text-[12.5px] text-mute">{policy.company ?? 'Personal'} · <span className="num font-mono">{cardNo}</span></p>
+        </div>
+        <Link to="/card" onClick={() => setPolicyId(policy.id)} className="mp-btn mp-btn--ghost mp-btn--sm" aria-label={`Show ${person.name}'s ${policy.name} card`}><CreditCard /></Link>
       </div>
-      {mine ? <Pill tone="mute" plain>{money(mine.used)} used</Pill> : head ? <Pill tone="mute" plain>Shared limit</Pill> : null}
-      <Link to="/card" onClick={() => setPolicyId(policyId)} className="mp-btn mp-btn--ghost mp-btn--sm" aria-label={`Show ${name} card`}><CreditCard /></Link>
+      <div className="mt-2 flex flex-wrap gap-1.5">
+        {benefits.map((b) => <Pill key={b.code} tone="info" plain>{b.name}{b.limit ? ` · ${money(b.limit)}` : ''}</Pill>)}
+      </div>
     </li>
   )
 }
-

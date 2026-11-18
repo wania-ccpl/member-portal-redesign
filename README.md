@@ -54,7 +54,17 @@ src/
 Sign in `/login` · Activation `/activate` · Forgot password `/forgot-password` · Home `/` · Coverage `/coverage` ·
 Health card `/card` · Claims `/claims` · New claim `/claims/new` · Claim detail `/claims/:id` · Usage `/usage` ·
 My family `/family` · Hospitals `/hospitals` · Doctor online `/doctor` · Help `/help` · Profile `/profile` ·
-Notifications `/notifications`. The policy switcher shows on Coverage, Health card, Claims and Usage.
+Notifications `/notifications`.
+
+## How cover is modelled
+
+One CNIC can be on several policies (for example an employer's group policy and one bought personally).
+Each policy covers either only the member (`coverType: 'self'`) or the member and their family
+(`'family'`). OPD, hospitalisation, maternity and the rest are **benefits inside a policy**, grouped by
+category; each benefit can apply to some relations only (parents' hospitalisation) and can be a
+sub-limit of a main benefit (dental within OPD). A member only ever sees their own plan. Coverage, Health
+card, Claims and Usage show one policy at a time; the policy picker appears only when a member has more
+than one. See `src/lib/cover.ts`.
 
 ## Not done yet
 

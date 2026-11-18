@@ -13,7 +13,7 @@ import {
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { api } from '@/api'
-import { useCurrentPolicy, useMe, useNotifications } from '@/api/queries'
+import { useMe, useNotifications } from '@/api/queries'
 import { Avatar, Sheet } from '@/components/ui'
 import { firstName } from '@/lib/format'
 import { useDocumentLanguage, useT, type StringKey } from '@/lib/i18n'
@@ -46,16 +46,11 @@ const BOTTOM: NavItem[] = [
   { to: '/hospitals', key: 'navHospitals', icon: <Hospital /> },
 ]
 
-/** Screens that show one policy at a time get the switcher. */
-const PER_POLICY = ['/coverage', '/card', '/claims', '/usage']
-
 export function AppShell({ children }: { children: ReactNode }) {
   useDocumentLanguage()
   useIdleSignOut()
   const { t } = useT()
-  const pathname = useRouterState({ select: (s) => s.location.pathname })
   const [moreOpen, setMoreOpen] = useState(false)
-  const showSwitcher = PER_POLICY.some((p) => pathname === p || (pathname.startsWith(`${p}/`) && !pathname.startsWith('/claims/')))
 
   return (
     <div className="min-h-dvh pb-[calc(var(--bottom-nav-h)+env(safe-area-inset-bottom)+16px)] lg:pb-10">
@@ -85,7 +80,6 @@ export function AppShell({ children }: { children: ReactNode }) {
             <AccountMenu />
           </div>
         </div>
-        {showSwitcher ? <PolicySwitcher /> : null}
       </header>
 
       <main id="main" className="mp-shell pt-5 sm:pt-8">{children}</main>
@@ -138,27 +132,6 @@ function MoreMenu() {
           ))}
         </div>
       ) : null}
-    </div>
-  )
-}
-
-function PolicySwitcher() {
-  const { t } = useT()
-  const { policy, policies } = useCurrentPolicy()
-  const setPolicyId = useSession((s) => s.setPolicyId)
-  if (!policies.length) return null
-  return (
-    <div className="border-t border-hair bg-surface-2/60">
-      <div className="mp-shell flex items-center gap-3 py-2">
-        <span className="mp-eyebrow hidden sm:inline">{t('policy')}</span>
-        <div className="mp-seg" role="tablist" aria-label="Choose a policy">
-          {policies.map((p) => (
-            <button key={p.id} type="button" role="tab" aria-selected={p.id === policy?.id} onClick={() => setPolicyId(p.id)}>
-              {p.name}
-            </button>
-          ))}
-        </div>
-      </div>
     </div>
   )
 }

@@ -23,6 +23,7 @@ export interface MemberApi {
   // --- member
   me(): Promise<Member>
   family(): Promise<Person[]>
+  /** every policy this CNIC is on (one CNIC can hold several), each with only the member's own plan */
   policies(): Promise<Policy[]>
   usage(policyId: ID): Promise<PolicyUsage>
   devices(): Promise<Device[]>

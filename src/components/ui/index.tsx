@@ -65,7 +65,7 @@ export function PageHeader({ title, sub, eyebrow, action }: { title: ReactNode; 
         <h1 className="mp-h1">{title}</h1>
         {sub ? <p className="mp-sub mt-1.5 max-w-2xl">{sub}</p> : null}
       </div>
-      {action ? <div className="flex flex-wrap gap-2">{action}</div> : null}
+      {action ? <div className="flex w-full flex-wrap gap-2 sm:w-auto">{action}</div> : null}
     </header>
   )
 }

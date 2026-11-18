@@ -35,16 +35,23 @@ export interface Person {
   relation: Relation
   gender: Gender
   dob: ISODate
-  /** the policies covering this person, with their own card number on each. verifyToken is an opaque,
-   *  signed token for the card's QR code: a hospital scans it to check the card; it carries no CNIC or card number. */
+  /** the policies covering this person, each with their own card. verifyToken is an opaque, signed token
+   *  for the card's QR code: a hospital scans it to check the card; it carries no CNIC or card number. */
   cover: { policyId: ID; cardNo: string; verifyToken: string }[]
 }
 
-export type PolicyLine = 'opd' | 'family_hospitalisation' | 'parents_hospitalisation'
+/** How a policy's benefits are grouped for members. OPD, hospitalisation (IPD) and maternity are benefits
+ *  inside a policy, not separate policies; which ones a policy has, and their limits, differ per policy. */
+export type BenefitCategory = 'opd' | 'ipd' | 'maternity' | 'other'
 
 export interface Benefit {
   code: string
   name: string
+  category: BenefitCategory
+  /** a limit inside a bigger benefit (devser sub-limit), e.g. dental within OPD: the code of that benefit */
+  sublimitOf: string | null
+  /** who the benefit covers; null = everyone on the policy (e.g. parents' hospitalisation: father, mother) */
+  appliesTo: Relation[] | null
   /** headline limit in PKR; null when the benefit is covered without its own limit (shares the plan limit) */
   limit: number | null
   covered: boolean
@@ -66,16 +73,17 @@ export interface Plan {
 export interface Policy {
   id: ID
   policyNo: string
-  line: PolicyLine
   name: string
+  /** the company that holds a group policy; null for a policy the member bought themselves */
+  company: string | null
+  /** 'self': only the member; 'family': the member and the dependents listed on the policy */
+  coverType: 'self' | 'family'
   insurer: string
   startDate: ISODate
   endDate: ISODate
   status: 'active' | 'expired' | 'suspended'
   /** the member's own card number on this policy */
   cardNo: string
-  /** overall limit of the member's plan, for the Home tile */
-  sumInsured: number
   /** the member's own plan only. Other employees' plans on the same group policy are never sent. */
   plan: Plan
   hasSchedulePdf: boolean
@@ -84,17 +92,17 @@ export interface Policy {
 export interface BenefitUsage {
   benefitCode: string
   name: string
+  category: BenefitCategory
+  sublimitOf: string | null
   limit: number
   used: number
   scope: 'person' | 'family'
-  /** for person-scoped benefits: what each person has used */
+  /** for person-scoped benefits: what each person it applies to has used */
   byPerson: { personId: ID; used: number; limit: number }[]
 }
 
 export interface PolicyUsage {
-  policyId: ID
-  limit: number
-  used: number
+  /** one entry per benefit with a limit; a claim under a sub-limit also counts against its main benefit */
   benefits: BenefitUsage[]
 }
 

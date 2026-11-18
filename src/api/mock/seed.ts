@@ -8,7 +8,7 @@
     OTP       123456   (asked on a new device and during activation)
     Activation link: /activate?token=demo
 */
-import type { AppNotification, Claim, Device, Hospital, Member, Person, Policy, Ticket } from '../types'
+import type { AppNotification, Claim, Device, Hospital, Member, Person, Policy, Relation, Ticket } from '../types'
 
 export const DEMO = {
   cnic: '3520212345671',
@@ -32,59 +32,49 @@ export const member: Member = {
 }
 
 export const family: Person[] = [
-  { id: 'p-self', name: 'Ahmed Raza', relation: 'self', gender: 'M', dob: '1994-08-12', cover: [
-    { policyId: 'pol-opd', cardNo: 'CC26-NWT-0100-0418', verifyToken: 'v1.4212fc8979679245cb6a8367' },
-    { policyId: 'pol-fh', cardNo: 'CC26-NWT-0300-0418', verifyToken: 'v1.a9abe91b21249ecaa5dc803e' },
-  ] },
-  { id: 'p-spouse', name: 'Ayesha Ahmed', relation: 'spouse', gender: 'F', dob: '1996-02-03', cover: [
-    { policyId: 'pol-opd', cardNo: 'CC26-NWT-0100-0418-01', verifyToken: 'v1.85a1c3aa7e61c654728c53b6' },
-    { policyId: 'pol-fh', cardNo: 'CC26-NWT-0300-0418-01', verifyToken: 'v1.11dc4abcd0e07fb79de932a4' },
-  ] },
-  { id: 'p-son', name: 'Hamza Ahmed', relation: 'son', gender: 'M', dob: '2025-06-21', cover: [
-    { policyId: 'pol-opd', cardNo: 'CC26-NWT-0100-0418-02', verifyToken: 'v1.86256c21228a8b11b2f367ce' },
-    { policyId: 'pol-fh', cardNo: 'CC26-NWT-0300-0418-02', verifyToken: 'v1.b03adef1a4c8c75907841011' },
-  ] },
-  { id: 'p-father', name: 'Raza Hussain', relation: 'father', gender: 'M', dob: '1960-01-15', cover: [
-    { policyId: 'pol-ph', cardNo: 'CC26-NWT-0400-0418-03', verifyToken: 'v1.332be8c849ec8f25c4cf5903' },
-  ] },
-  { id: 'p-mother', name: 'Nasreen Raza', relation: 'mother', gender: 'F', dob: '1969-11-30', cover: [
-    { policyId: 'pol-ph', cardNo: 'CC26-NWT-0400-0418-04', verifyToken: 'v1.9064107e8882bb7316ced6db' },
-  ] },
+  { id: 'p-self', name: 'Ahmed Raza', relation: 'self', gender: 'M', dob: '1994-08-12', cover: [{ policyId: 'pol-grp', cardNo: 'CC26-NWT-0418', verifyToken: 'v1.255036abadd34c3675e464b4' }, { policyId: 'pol-ind', cardNo: 'CC26-IND-02231', verifyToken: 'v1.9a148927825ef3fd74984ec4' }] },
+  { id: 'p-spouse', name: 'Ayesha Ahmed', relation: 'spouse', gender: 'F', dob: '1996-02-03', cover: [{ policyId: 'pol-grp', cardNo: 'CC26-NWT-0418-01', verifyToken: 'v1.79aba7963edd33bee0a97d2d' }] },
+  { id: 'p-son', name: 'Hamza Ahmed', relation: 'son', gender: 'M', dob: '2025-06-21', cover: [{ policyId: 'pol-grp', cardNo: 'CC26-NWT-0418-02', verifyToken: 'v1.84c7f22523e40b7224b719ab' }] },
+  { id: 'p-father', name: 'Raza Hussain', relation: 'father', gender: 'M', dob: '1960-01-15', cover: [{ policyId: 'pol-grp', cardNo: 'CC26-NWT-0418-03', verifyToken: 'v1.ec56ae3fbbf094ae1e5a519f' }] },
+  { id: 'p-mother', name: 'Nasreen Raza', relation: 'mother', gender: 'F', dob: '1969-11-30', cover: [{ policyId: 'pol-grp', cardNo: 'CC26-NWT-0418-04', verifyToken: 'v1.7d5d6dfcfa6b3864f820b607' }] },
 ]
 
-const PERIOD = { startDate: '2026-04-01', endDate: '2027-03-31' }
+const KIDS_AND_COUPLE: Relation[] = ['self', 'spouse', 'son', 'daughter']
+const PARENTS: Relation[] = ['father', 'mother']
 
+/*
+  One CNIC can be on several policies. Here: the employer's group policy, which covers the member and
+  their family, and a personal policy the member bought, which covers only them. OPD, hospitalisation and
+  maternity are benefits inside a policy, and each policy has its own set and limits.
+*/
 export const policies: Policy[] = [
   {
-    id: 'pol-opd', policyNo: 'CC-OPD-00412/26', line: 'opd', name: 'Outpatient (OPD)', insurer: 'Crescent Takaful',
-    ...PERIOD, status: 'active', cardNo: 'CC26-NWT-0100-0418', sumInsured: 15000, hasSchedulePdf: true,
-    plan: { code: 'A', name: 'Plan A', roomEntitlement: null, benefits: [
-      { code: 'OPD', name: 'Doctor visits and medicines', limit: 15000, covered: true, scope: 'person', needsPreAuth: false, panelOnly: false },
-      { code: 'DIAG', name: 'Lab tests and scans', limit: null, covered: true, note: 'Within the OPD limit', scope: 'person', needsPreAuth: false, panelOnly: false },
-      { code: 'DENT', name: 'Dental treatment', limit: 5000, covered: true, scope: 'person', needsPreAuth: false, panelOnly: true },
-      { code: 'OPTI', name: 'Glasses and eye tests', limit: null, covered: false, note: 'Not covered', scope: 'person', needsPreAuth: false, panelOnly: false },
-    ] },
-  },
-  {
-    id: 'pol-fh', policyNo: 'CC-GHI-00413/26', line: 'family_hospitalisation', name: 'Family hospitalisation', insurer: 'Crescent Takaful',
-    ...PERIOD, status: 'active', cardNo: 'CC26-NWT-0300-0418', sumInsured: 300000, hasSchedulePdf: true,
+    id: 'pol-grp', policyNo: 'CC-GHI-00413/26', name: 'Group Health Takaful', company: 'Northwind Textiles (Pvt) Ltd', coverType: 'family',
+    insurer: 'Crescent Takaful', startDate: '2026-04-01', endDate: '2027-03-31', status: 'active', cardNo: 'CC26-NWT-0418', hasSchedulePdf: true,
     plan: { code: 'A', name: 'Plan A', roomEntitlement: 'Private room', benefits: [
-      { code: 'HOSP', name: 'Hospital stay and surgery', limit: 300000, covered: true, scope: 'family', needsPreAuth: true, panelOnly: false },
-      { code: 'MAT-N', name: 'Normal delivery', limit: 60000, covered: true, scope: 'family', needsPreAuth: true, panelOnly: false },
-      { code: 'MAT-C', name: 'Caesarean delivery', limit: 90000, covered: true, scope: 'family', needsPreAuth: true, panelOnly: false },
-      { code: 'DAYC', name: 'Day-care procedures', limit: null, covered: true, note: 'Within the hospital limit', scope: 'family', needsPreAuth: true, panelOnly: true },
-      { code: 'PREPOST', name: 'Before and after hospital stay (30 days)', limit: 20000, covered: true, scope: 'family', needsPreAuth: false, panelOnly: false },
-      { code: 'AMB', name: 'Ambulance', limit: 5000, covered: true, scope: 'family', needsPreAuth: false, panelOnly: false },
+      { code: 'OPD', name: 'Doctor visits and medicines', category: 'opd', sublimitOf: null, appliesTo: KIDS_AND_COUPLE, limit: 15000, covered: true, scope: 'person', needsPreAuth: false, panelOnly: false },
+      { code: 'DIAG', name: 'Lab tests and scans', category: 'opd', sublimitOf: 'OPD', appliesTo: KIDS_AND_COUPLE, limit: null, covered: true, note: 'Within the OPD limit', scope: 'person', needsPreAuth: false, panelOnly: false },
+      { code: 'DENT', name: 'Dental treatment', category: 'opd', sublimitOf: 'OPD', appliesTo: KIDS_AND_COUPLE, limit: 5000, covered: true, scope: 'person', needsPreAuth: false, panelOnly: true },
+      { code: 'OPTI', name: 'Glasses and eye tests', category: 'opd', sublimitOf: null, appliesTo: null, limit: null, covered: false, note: 'Not covered', scope: 'person', needsPreAuth: false, panelOnly: false },
+      { code: 'HOSP', name: 'Hospital stay and surgery', category: 'ipd', sublimitOf: null, appliesTo: KIDS_AND_COUPLE, limit: 300000, covered: true, scope: 'family', needsPreAuth: true, panelOnly: false },
+      { code: 'HOSP-P', name: 'Parents’ hospital stay and surgery', category: 'ipd', sublimitOf: null, appliesTo: PARENTS, limit: 250000, covered: true, scope: 'family', needsPreAuth: true, panelOnly: false },
+      { code: 'DAYC', name: 'Day-care procedures', category: 'ipd', sublimitOf: 'HOSP', appliesTo: null, limit: null, covered: true, note: 'Within the hospital limit', scope: 'family', needsPreAuth: true, panelOnly: true },
+      { code: 'PREPOST', name: 'Before and after a hospital stay (30 days)', category: 'ipd', sublimitOf: 'HOSP', appliesTo: KIDS_AND_COUPLE, limit: 20000, covered: true, scope: 'family', needsPreAuth: false, panelOnly: false },
+      { code: 'MAT', name: 'Maternity', category: 'maternity', sublimitOf: null, appliesTo: ['self', 'spouse'], limit: 90000, covered: true, scope: 'family', needsPreAuth: true, panelOnly: false },
+      { code: 'MAT-N', name: 'Normal delivery', category: 'maternity', sublimitOf: 'MAT', appliesTo: ['self', 'spouse'], limit: 60000, covered: true, scope: 'family', needsPreAuth: true, panelOnly: false },
+      { code: 'MAT-C', name: 'Caesarean delivery', category: 'maternity', sublimitOf: 'MAT', appliesTo: ['self', 'spouse'], limit: 90000, covered: true, scope: 'family', needsPreAuth: true, panelOnly: false },
+      { code: 'AMB', name: 'Ambulance', category: 'other', sublimitOf: null, appliesTo: null, limit: 5000, covered: true, scope: 'family', needsPreAuth: false, panelOnly: false },
     ] },
   },
   {
-    id: 'pol-ph', policyNo: 'CC-GHI-00414/26', line: 'parents_hospitalisation', name: 'Parents hospitalisation', insurer: 'Crescent Takaful',
-    ...PERIOD, status: 'active', cardNo: 'CC26-NWT-0400-0418', sumInsured: 250000, hasSchedulePdf: true,
-    plan: { code: 'A', name: 'Plan A', roomEntitlement: 'Semi-private room', benefits: [
-      { code: 'HOSP', name: 'Hospital stay and surgery', limit: 250000, covered: true, scope: 'family', needsPreAuth: true, panelOnly: false },
-      { code: 'DAYC', name: 'Day-care procedures', limit: null, covered: true, note: 'Within the hospital limit', scope: 'family', needsPreAuth: true, panelOnly: true },
-      { code: 'AMB', name: 'Ambulance', limit: 5000, covered: true, scope: 'family', needsPreAuth: false, panelOnly: false },
-      { code: 'MAT-N', name: 'Maternity', limit: null, covered: false, note: 'Not covered', scope: 'family', needsPreAuth: false, panelOnly: false },
+    id: 'pol-ind', policyNo: 'CC-IHP-02231/26', name: 'Personal Health Plan', company: null, coverType: 'self',
+    insurer: 'Crescent Takaful', startDate: '2026-07-01', endDate: '2027-06-30', status: 'active', cardNo: 'CC26-IND-02231', hasSchedulePdf: true,
+    plan: { code: 'SILVER', name: 'Silver', roomEntitlement: 'Semi-private room', benefits: [
+      { code: 'HOSP', name: 'Hospital stay and surgery', category: 'ipd', sublimitOf: null, appliesTo: null, limit: 500000, covered: true, scope: 'person', needsPreAuth: true, panelOnly: false },
+      { code: 'DAYC', name: 'Day-care procedures', category: 'ipd', sublimitOf: 'HOSP', appliesTo: null, limit: null, covered: true, note: 'Within the hospital limit', scope: 'person', needsPreAuth: true, panelOnly: false },
+      { code: 'CRIT', name: 'Critical illness lump sum', category: 'other', sublimitOf: null, appliesTo: null, limit: 1000000, covered: true, scope: 'person', needsPreAuth: false, panelOnly: false },
+      { code: 'AMB', name: 'Ambulance', category: 'other', sublimitOf: null, appliesTo: null, limit: 10000, covered: true, scope: 'person', needsPreAuth: false, panelOnly: false },
+      { code: 'OPD', name: 'Doctor visits and medicines', category: 'opd', sublimitOf: null, appliesTo: null, limit: null, covered: false, note: 'Not covered', scope: 'person', needsPreAuth: false, panelOnly: false },
     ] },
   },
 ]
@@ -93,7 +83,7 @@ const doc = (id: string, name: string, tag: Claim['documents'][number]['tag'], a
 
 export const claims: Claim[] = [
   {
-    id: 'c-1', claimNo: 'CC-CLM-26-10482', policyId: 'pol-opd', kind: 'reimbursement', patientId: 'p-spouse', claimType: 'OPD', benefitCode: 'OPD',
+    id: 'c-1', claimNo: 'CC-CLM-26-10482', policyId: 'pol-grp', kind: 'reimbursement', patientId: 'p-spouse', claimType: 'OPD', benefitCode: 'OPD',
     hospital: 'Gulberg Family Clinic', panel: false, treatmentFrom: '2026-11-04', treatmentTo: '2026-11-04', submittedAt: '2026-11-06T09:12:00',
     status: 'action_needed', claimed: 4200, approved: null, paid: null, deductions: [], rejectionReason: null,
     missingDocuments: ['Doctor’s prescription for the medicines on the pharmacy bill', 'Pharmacy bill showing the pharmacy’s name and date'],
@@ -106,7 +96,7 @@ export const claims: Claim[] = [
     payment: null, letterNo: null,
   },
   {
-    id: 'c-2', claimNo: 'CC-CLM-26-10311', policyId: 'pol-opd', kind: 'reimbursement', patientId: 'p-self', claimType: 'OPD', benefitCode: 'OPD',
+    id: 'c-2', claimNo: 'CC-CLM-26-10311', policyId: 'pol-grp', kind: 'reimbursement', patientId: 'p-self', claimType: 'OPD', benefitCode: 'OPD',
     hospital: 'Shifa Diagnostics, Johar Town', panel: true, treatmentFrom: '2026-10-21', treatmentTo: '2026-10-21', submittedAt: '2026-10-22T18:30:00',
     status: 'under_review', claimed: 3150, approved: null, paid: null, deductions: [], rejectionReason: null, missingDocuments: [],
     documents: [doc('d-2', 'lab-bill.jpg', 'invoice', '2026-10-22T18:30:00', 880), doc('d-3', 'lab-report.pdf', 'lab_report', '2026-10-22T18:30:00')],
@@ -114,7 +104,7 @@ export const claims: Claim[] = [
     payment: null, letterNo: null,
   },
   {
-    id: 'c-3', claimNo: 'CC-CLM-26-09870', policyId: 'pol-opd', kind: 'reimbursement', patientId: 'p-self', claimType: 'OPD', benefitCode: 'OPD',
+    id: 'c-3', claimNo: 'CC-CLM-26-09870', policyId: 'pol-grp', kind: 'reimbursement', patientId: 'p-self', claimType: 'OPD', benefitCode: 'OPD',
     hospital: 'City Medical Centre', panel: false, treatmentFrom: '2026-09-14', treatmentTo: '2026-09-14', submittedAt: '2026-09-15T08:00:00',
     status: 'paid', claimed: 5740, approved: 5240, paid: 5240, deductions: [{ reason: 'Multivitamins are not covered under OPD', amount: 500 }],
     rejectionReason: null, missingDocuments: [],
@@ -126,7 +116,7 @@ export const claims: Claim[] = [
     payment: { date: '2026-09-29', reference: 'IBFT-88213904' }, letterNo: null,
   },
   {
-    id: 'c-4', claimNo: 'CC-CLM-26-09102', policyId: 'pol-opd', kind: 'reimbursement', patientId: 'p-spouse', claimType: 'OPD', benefitCode: 'OPTI',
+    id: 'c-4', claimNo: 'CC-CLM-26-09102', policyId: 'pol-grp', kind: 'reimbursement', patientId: 'p-spouse', claimType: 'OPD', benefitCode: 'OPTI',
     hospital: 'Vision Opticals', panel: false, treatmentFrom: '2026-08-02', treatmentTo: '2026-08-02', submittedAt: '2026-08-03T13:45:00',
     status: 'rejected', claimed: 9800, approved: 0, paid: null, deductions: [],
     rejectionReason: 'Glasses and eye tests are not covered by your OPD plan (Plan A). See "Glasses and eye tests" under Coverage.',
@@ -135,7 +125,7 @@ export const claims: Claim[] = [
     payment: null, letterNo: null,
   },
   {
-    id: 'c-5', claimNo: 'CC-CLM-26-08455', policyId: 'pol-opd', kind: 'reimbursement', patientId: 'p-son', claimType: 'OPD', benefitCode: 'OPD',
+    id: 'c-5', claimNo: 'CC-CLM-26-08455', policyId: 'pol-grp', kind: 'reimbursement', patientId: 'p-son', claimType: 'OPD', benefitCode: 'OPD',
     hospital: 'Children’s Care Clinic', panel: true, treatmentFrom: '2026-07-10', treatmentTo: '2026-07-10', submittedAt: '2026-07-11T10:30:00',
     status: 'paid', claimed: 3479, approved: 2912, paid: 2912, deductions: [{ reason: 'Consultation fee above the panel rate', amount: 567 }],
     rejectionReason: null, missingDocuments: [], documents: [doc('d-7', 'invoice.pdf', 'invoice', '2026-07-11T10:30:00')],
@@ -146,7 +136,7 @@ export const claims: Claim[] = [
     payment: { date: '2026-07-22', reference: 'IBFT-80455120' }, letterNo: null,
   },
   {
-    id: 'c-6', claimNo: 'CC-PA-26-01277', policyId: 'pol-fh', kind: 'preauth', patientId: 'p-spouse', claimType: 'Maternity', benefitCode: 'MAT-C',
+    id: 'c-6', claimNo: 'CC-PA-26-01277', policyId: 'pol-grp', kind: 'preauth', patientId: 'p-spouse', claimType: 'Maternity', benefitCode: 'MAT-C',
     hospital: 'Lakeview General Hospital', panel: true, treatmentFrom: '2025-06-20', treatmentTo: '2025-06-23', submittedAt: '2025-06-18T09:00:00',
     status: 'paid', claimed: 245790, approved: 90000, paid: 90000,
     deductions: [{ reason: 'Above the caesarean delivery limit (Rs 90,000)', amount: 155790 }],
@@ -160,7 +150,7 @@ export const claims: Claim[] = [
     payment: { date: '2025-07-10', reference: 'HOSP-SETTLE-2207' }, letterNo: 'AL-26-01277',
   },
   {
-    id: 'c-7', claimNo: 'CC-PA-26-03390', policyId: 'pol-ph', kind: 'preauth', patientId: 'p-father', claimType: 'Hospitalisation', benefitCode: 'HOSP',
+    id: 'c-7', claimNo: 'CC-PA-26-03390', policyId: 'pol-grp', kind: 'preauth', patientId: 'p-father', claimType: 'Hospitalisation', benefitCode: 'HOSP-P',
     hospital: 'Lakeview General Hospital', panel: true, treatmentFrom: '2026-11-20', treatmentTo: '2026-11-22', submittedAt: '2026-11-15T10:00:00',
     status: 'approved', claimed: 145000, approved: 145000, paid: null, deductions: [], rejectionReason: null, missingDocuments: [],
     documents: [doc('d-10', 'admission-advice.pdf', 'medical_report', '2026-11-15T10:00:00')],
@@ -192,7 +182,7 @@ export const notifications: AppNotification[] = [
   { id: 'n-2', kind: 'claim', title: 'Hospital stay approved for Raza Hussain', body: 'Lakeview General Hospital can admit him on 20 Nov. The approval letter is ready.', at: '2026-11-16T12:20:00', read: false, link: '/claims/c-7' },
   { id: 'n-3', kind: 'claim', title: 'Claim under review', body: 'We have started checking claim CC-CLM-26-10311.', at: '2026-10-24T10:02:00', read: true, link: '/claims/c-2' },
   { id: 'n-4', kind: 'payment', title: 'Rs 5,240 paid to your account', body: 'Claim CC-CLM-26-09870 was paid to your Meezan Bank account ending 4821.', at: '2026-09-29T12:00:00', read: true, link: '/claims/c-3' },
-  { id: 'n-5', kind: 'card', title: 'Your 2026–27 health cards are ready', body: 'Cards for all three policies are in the app.', at: '2026-04-01T09:00:00', read: true, link: '/card' },
+  { id: 'n-5', kind: 'card', title: 'Your 2026–27 health cards are ready', body: 'Cards for both of your policies are in the app.', at: '2026-04-01T09:00:00', read: true, link: '/card' },
 ]
 
 export const tickets: Ticket[] = [

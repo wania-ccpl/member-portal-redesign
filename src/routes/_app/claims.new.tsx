@@ -14,6 +14,8 @@ import { api, messageOf, type Benefit, type Person, type Policy } from '@/api'
 import { useFamily, useHospitals, useMe, usePolicies, useSubmitClaim } from '@/api/queries'
 import { DocumentPicker, type PickedDoc } from '@/components/document-picker'
 import { Avatar, Banner, Button, Card, DetailRow, LoadingCards, Pill, TextField } from '@/components/ui'
+import { appliesToPerson, CATEGORY_LABEL, CLAIM_TYPE, groupBenefits } from '@/lib/cover'
+import { policyLabel } from '@/components/domain'
 import { ageLabel, date, money } from '@/lib/format'
 import { useT } from '@/lib/i18n'
 
@@ -92,7 +94,7 @@ function NewClaim() {
     if (!policy || !benefit) return
     try {
       const claim = await submit.mutateAsync({
-        policyId: policy.id, patientId: d.patientId, claimType: policy.line === 'opd' ? 'OPD' : 'Hospitalisation', benefitCode: benefit.code,
+        policyId: policy.id, patientId: d.patientId, claimType: CLAIM_TYPE[benefit.category], benefitCode: benefit.code,
         hospital: d.hospital.trim(), hospitalId: d.hospitalId, treatmentFrom: d.from, treatmentTo: d.to || d.from, amount,
         documents: docs.map(({ name, tag, sizeKb }) => ({ name, tag, sizeKb })),
       })
@@ -197,28 +199,33 @@ function StepPatient({ family, value, onPick, error }: { family: Person[]; value
   )
 }
 
+/** Benefits this person can claim under, by policy (one CNIC can have several) and then by category. */
 function StepBenefit({ person, policies, policyId, benefitCode, onPick, error }: { person: Person; policies: Policy[]; policyId: string; benefitCode: string; onPick: (policyId: string, code: string) => void; error?: string }) {
   const { t } = useT()
   const theirs = policies.filter((p) => p.status === 'active' && person.cover.some((c) => c.policyId === p.id))
   return (
-    <div className="grid gap-5">
+    <div className="grid gap-6">
       {theirs.map((pol) => {
-        const plan = pol.plan
-        const options = plan.benefits.filter((b) => b.covered)
+        const groups = groupBenefits(pol.plan.benefits.filter((b) => b.covered && appliesToPerson(b, person.relation)))
         return (
-          <fieldset key={pol.id} className="m-0 grid gap-2 border-0 p-0">
-            <legend className="mp-eyebrow mb-2">{pol.name}</legend>
-            {options.map((b) => (
-              <button key={b.code} type="button" role="radio" aria-checked={policyId === pol.id && benefitCode === b.code} className="mp-choice" onClick={() => onPick(pol.id, b.code)}>
-                <span className="min-w-0 flex-1">
-                  <span className="block font-semibold">{b.name}</span>
-                  <span className="mt-1 flex flex-wrap gap-1.5">
-                    {b.limit !== null ? <span className="num text-[13px] text-mute">Limit {money(b.limit)}</span> : null}
-                    {b.needsPreAuth ? <Pill tone="warn">{t('needsPreAuth')}</Pill> : null}
-                    {b.panelOnly ? <Pill tone="teal">{t('panelOnly')}</Pill> : null}
-                  </span>
-                </span>
-              </button>
+          <fieldset key={pol.id} className="m-0 grid gap-3 border-0 p-0">
+            {theirs.length > 1 ? <legend className="mp-h3 mb-1">{policyLabel(pol)}</legend> : null}
+            {groups.map((g) => (
+              <div key={g.category} className="grid gap-2">
+                <p className="mp-eyebrow m-0">{CATEGORY_LABEL[g.category]}</p>
+                {g.benefits.map((b) => (
+                  <button key={b.code} type="button" role="radio" aria-checked={policyId === pol.id && benefitCode === b.code} className="mp-choice" onClick={() => onPick(pol.id, b.code)}>
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-semibold">{b.name}</span>
+                      <span className="mt-1 flex flex-wrap gap-1.5">
+                        {b.limit !== null ? <span className="num text-[13px] text-mute">Limit {money(b.limit)}</span> : b.note ? <span className="text-[13px] text-mute">{b.note}</span> : null}
+                        {b.needsPreAuth ? <Pill tone="warn">{t('needsPreAuth')}</Pill> : null}
+                        {b.panelOnly ? <Pill tone="teal">{t('panelOnly')}</Pill> : null}
+                      </span>
+                    </span>
+                  </button>
+                ))}
+              </div>
             ))}
           </fieldset>
         )

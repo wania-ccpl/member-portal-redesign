@@ -3,8 +3,8 @@ import { Download, Info, Share2 } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import type { Person, Policy } from '@/api/types'
-import { useFamily, useMe } from '@/api/queries'
-import { WithPolicy } from '@/components/domain'
+import { useFamily } from '@/api/queries'
+import { PolicyPicker, WithPolicy } from '@/components/domain'
 import { Logo } from '@/components/layout/brand'
 import { QrCode } from '@/components/qr-code'
 import { Avatar, Banner, Button, Card, LoadingCards, PageHeader } from '@/components/ui'
@@ -19,7 +19,6 @@ const VERIFY_BASE = 'https://members.crescentcare.co/verify/'
 function HealthCard({ policy }: { policy: Policy }) {
   const { t } = useT()
   const family = useFamily()
-  const me = useMe().data
   const covered = (family.data ?? []).filter((p) => p.cover.some((c) => c.policyId === policy.id))
   const [personId, setPersonId] = useState<string | null>(null)
   const person = covered.find((p) => p.id === personId) ?? covered[0]
@@ -43,7 +42,7 @@ function HealthCard({ policy }: { policy: Policy }) {
 
   return (
     <>
-      <PageHeader eyebrow={t('navCard')} title="Health card" sub="Show this at the hospital's front desk. Each person on the policy has their own card." />
+      <PageHeader eyebrow={t('navCard')} title="Health card" sub="Show this at the hospital's front desk. Each person on the policy has their own card." action={<PolicyPicker />} />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,460px)_1fr]">
         <div className="grid content-start gap-4">
           <div className="mp-healthcard print-card p-5 sm:p-6">
@@ -64,7 +63,7 @@ function HealthCard({ policy }: { policy: Policy }) {
                   <p className="num mt-0.5 font-mono text-[14px] tracking-wider text-white/90">{cover.cardNo}</p>
                   <div className="mt-2.5 flex gap-5 text-[11.5px] text-white/80">
                     <div><p className="uppercase tracking-wider">Valid until</p><p className="num text-[13px] font-semibold text-white">{date(policy.endDate)}</p></div>
-                    <div className="min-w-0"><p className="uppercase tracking-wider">Company</p><p className="truncate text-[13px] font-semibold text-white">{me?.company ?? ''}</p></div>
+                    <div className="min-w-0"><p className="uppercase tracking-wider">{policy.company ? 'Company' : 'Cover'}</p><p className="truncate text-[13px] font-semibold text-white">{policy.company ?? 'Personal'}</p></div>
                   </div>
                 </div>
                 <QrCode value={`${VERIFY_BASE}${cover.verifyToken}`} size={88} label={`QR code to check ${person.name}'s card`} />
