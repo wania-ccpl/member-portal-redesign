@@ -1,0 +1,997 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Member Portal · Crescent Care (prototype)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<!--
+  Crescent Care Member Portal: clickable HTML prototype for sign-off of the screens and flows before the
+  React build. Demo data only. Look copied from the devser Provider Portal (CCPL ERP design system).
+  Decisions shown here: member side only; username = CNIC + password; one plan per member (their own);
+  policies separate with a switcher; NO balances or "remaining" amounts anywhere and no Usage page;
+  the policy schedule is shown in the portal.
+-->
+<style>
+:root{
+  --brand-red:#e8402f;--brand-green:#2aa14a;--brand-blue:#2d3e9c;
+  --bg:#f3f6fb;--hero:#e7eff9;--hero-dots:rgba(45,111,200,.11);--surface:#fff;--surface-2:#f5f8fc;--line:#dde6f2;--hair:#edf2f8;
+  --field:#fff;--field-line:#8a9bb0;--scrim:rgba(18,26,38,.35);
+  --ink:#121a26;--body:#434c58;--mute:#5b6573;--grey:#a0a5ab;
+  --accent:#2d6fc8;--link:#2d6fc8;--soft:#cfe4fb;--soft-hover:#b9d7f8;--soft-line:#93b4dc;--on-soft:#121a26;--selected:#cfe4fb;--track:#eaf1f9;
+  --teal:#0e6e7a;--teal-soft:#e3f3f5;--teal-ink:#0a5560;
+  --success:#1e7b52;--success-soft:#e6f3ec;--success-ink:#15603f;--warn:#b45f1a;--warn-soft:#fdf1e4;--warn-ink:#8a4a12;
+  --danger:#b0322b;--danger-soft:#f9e8e7;--danger-ink:#8a2620;--badge:#b0322b;
+  --font-ui:"Instrument Sans",system-ui,sans-serif;--font-mono:"IBM Plex Mono",ui-monospace,monospace;
+  --r-card:18px;--r-tile:14px;--r-ctl:10px;
+  --shadow-card:0 1px 2px rgba(18,26,38,.04),0 12px 32px -18px rgba(18,26,38,.18);--shadow-menu:0 12px 30px rgba(18,26,38,.16);
+  --gutter:28px;color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --bg:#0d141f;--hero:#070c14;--hero-dots:rgba(255,255,255,.05);--surface:#121a26;--surface-2:#172131;--line:#222e40;--hair:#1b2635;
+  --field:#0f1621;--field-line:rgba(255,255,255,.22);--scrim:rgba(3,6,10,.6);
+  --ink:#f2f6fb;--body:#c2cad5;--mute:#95a1b2;--grey:#5f6b7d;
+  --accent:#5b9cf0;--link:#8ab9f5;--selected:#24364f;--track:#1c2838;
+  --teal:#3fb3bf;--teal-soft:rgba(63,179,191,.14);--teal-ink:#86d6de;
+  --success:#3fbf83;--success-soft:rgba(63,191,131,.14);--success-ink:#86dfb2;--warn:#e8944f;--warn-soft:rgba(232,148,79,.14);--warn-ink:#f4b47f;
+  --danger:#ef6a5f;--danger-soft:rgba(239,106,95,.14);--danger-ink:#f7a39a;
+  --shadow-card:inset 0 1px 0 rgba(255,255,255,.03),0 16px 40px -24px rgba(0,0,0,.7);--shadow-menu:0 12px 30px rgba(0,0,0,.55);color-scheme:dark;
+}
+@media (max-width:640px){:root{--gutter:16px}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--font-ui);-webkit-font-smoothing:antialiased}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+button{font:inherit}
+h1,h2,h3,p{margin:0}
+ul{margin:0;padding:0;list-style:none}
+:where(a,button,input,select,textarea,[tabindex]):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mono{font-family:var(--font-mono)}.num{font-variant-numeric:tabular-nums}
+.eyebrow{font-family:var(--font-mono);font-size:11px;line-height:14px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.h1{font-size:clamp(24px,2.4vw,32px);line-height:1.2;font-weight:600;letter-spacing:-.03em}
+.h2{font-size:18px;line-height:1.25;font-weight:600}
+.h3{font-size:15px;line-height:22px;font-weight:600}
+.sub{font-size:13px;color:var(--mute)}
+.lede{font-size:15px;line-height:1.6;color:var(--body);max-width:44em}
+.muted{color:var(--mute)}.small{font-size:12.5px}
+.amount{font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+
+/* buttons, fields */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:38px;padding:0 15px;border:1px solid transparent;border-radius:var(--r-ctl);font-size:13.5px;font-weight:600;white-space:nowrap;cursor:pointer;text-decoration:none!important;color:var(--ink);background:none}
+.btn svg{width:16px;height:16px;flex:none}
+.btn-primary{background:var(--soft);border-color:var(--soft-line);color:var(--on-soft)}.btn-primary:hover{background:var(--soft-hover)}
+.btn-secondary{background:var(--surface);border-color:var(--line);font-weight:500}.btn-secondary:hover{border-color:var(--accent)}
+.btn-ghost{color:var(--link);padding:0 8px}.btn-ghost:hover{background:var(--track)}
+.btn-icon{width:40px;padding:0;background:var(--surface);border-color:var(--line);position:relative}
+.btn-block{width:100%}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.field{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500;color:var(--body)}
+.input{height:40px;width:100%;padding:0 12px;background:var(--field);border:1px solid var(--field-line);border-radius:var(--r-ctl);font:inherit;font-size:14px;color:var(--ink)}
+textarea.input{height:auto;padding:10px 12px;resize:vertical}
+.input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+.help{font-size:12.5px;font-weight:400;color:var(--mute)}
+.seg{display:inline-flex;gap:2px;padding:3px;background:var(--field);border:1px solid var(--line);border-radius:999px;flex-wrap:wrap}
+.seg button{height:30px;padding:0 13px;border:0;border-radius:999px;background:none;color:var(--mute);font-size:13px;font-weight:500;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--soft);color:var(--on-soft);font-weight:600}
+
+/* surfaces */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--shadow-card);padding:22px;min-width:0}
+.card.flush{padding:0;overflow:hidden}
+.tile{background:var(--surface-2);border:1px solid var(--hair);border-radius:var(--r-tile);padding:14px 16px}
+.divide>*+*{border-top:1px solid var(--hair)}
+.row{display:flex;align-items:center;gap:12px}.wrap{flex-wrap:wrap}.between{justify-content:space-between}.grow{flex:1;min-width:0}
+.grid{display:grid;gap:16px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.side{grid-template-columns:minmax(0,1fr) 320px;align-items:start}
+@media (max-width:1000px){.side,.g3{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:700px){.g2{grid-template-columns:minmax(0,1fr)}}
+.stack>*+*{margin-top:16px}
+.pill{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;background:var(--track);color:var(--link)}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.pill.plain::before{display:none}
+.t-success{background:var(--success-soft);color:var(--success-ink)}.t-warn{background:var(--warn-soft);color:var(--warn-ink)}
+.t-danger{background:var(--danger-soft);color:var(--danger-ink)}.t-teal{background:var(--teal-soft);color:var(--teal-ink)}.t-mute{background:var(--surface-2);color:var(--mute)}
+.dl>div{display:flex;justify-content:space-between;gap:16px;padding:10px 0;font-size:13.5px}
+.dl dt{color:var(--mute)}.dl dd{margin:0;text-align:right;font-weight:500}
+.dl{margin:0}
+.ico{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:999px;background:var(--track);color:var(--link)}
+.ico svg{width:18px;height:18px}
+.ico.ok{background:var(--success-soft);color:var(--success-ink)}.ico.no{background:var(--surface-2);color:var(--grey)}.ico.warn{background:var(--warn-soft);color:var(--warn-ink)}
+.av{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:999px;background:var(--soft);color:var(--on-soft);font:600 12px var(--font-mono)}
+.empty{text-align:center;padding:40px 24px;color:var(--mute)}
+.banner{display:flex;gap:10px;padding:12px 14px;border-radius:var(--r-tile);background:var(--track);color:var(--body);font-size:13.5px}
+.banner.warn{background:var(--warn-soft);color:var(--warn-ink)}
+
+/* frame (Provider Portal) */
+.brandbar{height:3px;background:linear-gradient(90deg,var(--brand-red) 0 33.33%,var(--brand-green) 33.33% 66.66%,var(--brand-blue) 66.66%)}
+.chrome{position:sticky;top:0;z-index:40}
+.header{display:flex;align-items:center;gap:16px;height:62px;padding:0 24px;background:var(--surface);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px;color:var(--ink);text-decoration:none!important}
+.brand img{height:34px}
+.brand b{font-size:15px;font-weight:600;letter-spacing:-.01em;display:block;line-height:1.2}
+.brand span{font-size:12px;color:var(--mute)}
+.tools{margin-left:auto;display:flex;align-items:center;gap:8px}
+.user{display:flex;align-items:center;gap:10px;height:40px;padding:4px 12px 4px 4px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);cursor:pointer}
+.user b{font-size:13px;display:block;line-height:1.2;text-align:left}.user small{font-size:11.5px;color:var(--mute);display:block;text-align:left}
+.badge{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:var(--badge);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center}
+.nav{display:flex;gap:22px;height:44px;padding:0 24px;overflow-x:auto;scrollbar-width:none;background:var(--surface);border-bottom:1px solid var(--line)}
+.nav a{display:flex;align-items:center;border-bottom:2px solid transparent;color:var(--mute);font-size:13.5px;white-space:nowrap;text-decoration:none}
+.nav a:hover{color:var(--ink)}.nav a.on{border-bottom-color:var(--accent);color:var(--ink);font-weight:600}
+@media (max-width:640px){.brand .txt,.user .txt,.lang{display:none}.header,.nav{padding:0 16px}.user{padding:4px}}
+main{padding:0 var(--gutter) 64px}
+.hero{position:relative;overflow:hidden;margin:0 calc(-1*var(--gutter));padding:22px var(--gutter) 104px;background-color:var(--hero);background-image:radial-gradient(var(--hero-dots) 1px,transparent 1px);background-size:22px 22px}
+.hero::after{content:"";position:absolute;inset:auto 0 0;height:70%;background:linear-gradient(to bottom,transparent,var(--bg));pointer-events:none}
+.hero>*{position:relative;z-index:1}
+.hero .wm{position:absolute;z-index:0;width:620px;top:16px;right:-110px;opacity:.08;transform:rotate(-8deg);pointer-events:none}
+.hero-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
+.hero-title{display:flex;flex-direction:column;gap:8px;flex:1 1 360px;min-width:0}
+.hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.hero+*{position:relative;z-index:1;margin-top:-64px}
+.back{display:inline-flex;align-items:center;gap:6px;margin:24px 0 12px;font-weight:500}
+.back svg{width:16px;height:16px}
+
+/* workflow strip (ERP dashboard) */
+.flow{display:flex;overflow-x:auto;margin-top:14px}
+.flow>li{flex:1 1 0;min-width:112px;position:relative;display:flex}
+.flow>li+li::before{content:"";position:absolute;top:25px;left:-7px;width:14px;height:1px;background:var(--grey)}
+.stage{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 8px 8px;border:0;border-radius:var(--r-tile);background:none;color:inherit;text-align:center;cursor:pointer}
+.stage:hover{background:var(--surface-2)}.stage.on{background:var(--selected)}
+.stage .box{display:grid;place-items:center;width:38px;height:38px;margin-bottom:6px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);color:var(--body)}
+.stage .box svg{width:18px;height:18px}
+.stage.warn .box{background:var(--warn-soft);border-color:var(--warn);color:var(--warn-ink)}
+.stage b{font-size:13px;font-weight:500}.stage small{font-size:11.5px;color:var(--mute)}
+.stage strong{margin-top:4px;font-size:20px;font-weight:600}.stage em{font:normal 11px var(--font-mono);color:var(--mute)}
+.flow-note{margin-top:12px;padding-top:12px;border-top:1px solid var(--hair);font-size:12.5px;color:var(--mute)}
+
+/* benefit list */
+.bcols{columns:2 420px;column-gap:16px}.bcols>section{break-inside:avoid;margin-bottom:16px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin:0;border-top:1px solid var(--line);background:var(--surface-2)}
+.facts>div{padding:14px 22px;border-right:1px solid var(--hair);border-bottom:1px solid var(--hair)}
+.facts dt{font-size:12px;color:var(--mute)}.facts dd{margin:2px 0 0;font-weight:600;font-size:14px}
+.blist{width:100%;border-collapse:collapse;font-size:14px}
+.blist th{padding:12px 20px;text-align:left;font:600 11px var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);border-bottom:1px solid var(--line)}
+.blist td{padding:12px 20px;border-top:1px solid var(--hair);vertical-align:baseline}
+.blist .r{text-align:right;white-space:nowrap}
+.blist tr.cat td{padding:10px 20px;background:var(--surface-2);font:600 11px var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.blist tr.subrow td{font-size:13px;color:var(--body);padding-top:9px;padding-bottom:9px}
+.blist tr.subrow td:first-child{padding-left:44px}
+.blist tr.subrow td:first-child::before{content:"↳ ";color:var(--grey)}
+.blist tr.off td:first-child{color:var(--mute)}
+@media (max-width:560px){.blist td,.blist th{padding-left:14px;padding-right:14px}.blist .r{white-space:normal}.blist tr.subrow td:first-child{padding-left:30px}}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+
+/* claim form (as the devser intimation form) */
+.fsec .fbody{display:flex;flex-direction:column;gap:14px;margin-top:14px;padding-top:14px;border-top:1px solid var(--hair)}
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.fgrid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.input.ro{background:var(--surface-2);border-color:var(--line);color:var(--body)}
+@media (max-width:560px){.fgrid{grid-template-columns:minmax(0,1fr)}}
+
+.fhead{display:flex;align-items:center;gap:8px;margin:0;font-size:14.5px;font-weight:600}.fhead svg{color:var(--link)}
+.fsec .fbody{display:flex;flex-direction:column;gap:14px}
+.fsec .fhead+.fbody{margin-top:14px;padding-top:14px;border-top:1px solid var(--hair)}
+.fsec .field{font-size:12.5px}
+.fgrid-narrow{max-width:600px}
+.radio{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;color:var(--ink);font-weight:400;cursor:pointer}
+.drop.drop-row{flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;text-align:left;border-color:var(--accent);border-width:1.5px;padding:18px 20px}
+.docgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:14px}
+.docitem{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--surface-2)}
+.docname{display:block;font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.fcols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch}
+.fcol{display:flex;flex-direction:column;gap:16px;min-width:0}
+.fcol>.fsec:last-child{flex:1;display:flex;flex-direction:column}.fcol>.fsec:last-child .fbody{flex:1}.fcol>.fsec:last-child textarea{flex:1;min-height:120px}
+@media (max-width:900px){.fcols{display:flex;flex-direction:column}.fcol{display:contents}}
+
+.typecard{flex-direction:column;align-items:stretch;gap:12px;padding:20px;text-align:left}
+.typecard>*{width:100%;text-align:left}
+.typesteps{margin:0;padding-left:20px;display:grid;gap:4px;font-size:13.5px;color:var(--body);list-style:decimal}
+.radio-dot{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid var(--field-line)}
+.typecard[aria-pressed="true"] .radio-dot{border:5px solid var(--accent)}
+
+.flow .stage.static{cursor:default}.flow .stage.static:hover{background:none}
+.wflow .stage.done .box{background:var(--soft);border-color:var(--soft-line);color:var(--on-soft)}
+.wflow .stage.cur .box{background:var(--accent);border-color:var(--accent);color:#fff}
+.wflow .stage.cur.warn .box{background:var(--warn);border-color:var(--warn);color:#fff}
+.wflow .stage.cur.bad .box{background:var(--danger);border-color:var(--danger);color:#fff}
+.wflow .stage.cur b{font-weight:700}.wflow .stage.skip{opacity:.4}.wflow .stage.todo b{color:var(--mute)}
+
+/* home */
+.home{display:grid;gap:16px;align-items:start;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 340px;grid-template-areas:"card prof side"}
+@media (max-width:1280px){.home{grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"card side" "prof side"}}
+@media (max-width:820px){.home{grid-template-columns:minmax(0,1fr);grid-template-areas:"side" "card" "prof"}}
+.side-attn{position:sticky;top:120px}.attn-item{display:flex;gap:10px;padding:14px 0;border-top:1px solid var(--hair)}.attn-item:first-child{border-top:0}
+.ftable{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}.ftable th{text-align:left;font-size:12px;font-weight:600;color:var(--mute);padding:6px 4px;border-bottom:1.5px solid var(--danger)}.ftable td{padding:7px 4px;border-bottom:1px solid var(--hair)}.ftable .r{text-align:right}
+/* profile */
+.dep summary{display:flex;justify-content:space-between;align-items:center;cursor:pointer;list-style:none}.dep summary::-webkit-details-marker{display:none}
+.dep-chev{transform:rotate(-90deg);color:var(--link);transition:transform .15s}.dep[open] .dep-chev{transform:rotate(90deg)}
+.pf-cover{height:120px;border:1px solid var(--line);border-radius:var(--r-tile);background:var(--hero);position:relative;margin-bottom:44px}
+.pf-av{position:absolute;right:24px;bottom:-40px;width:84px;height:84px;font-size:24px;border:4px solid var(--surface)}
+.pf-list{margin:0;display:grid;gap:12px}.pf-list dt{font-size:12px;color:var(--mute)}.pf-list dd{margin:2px 0 0;font-weight:600;font-size:15px;color:var(--ink);overflow-wrap:anywhere}
+@media (max-width:1000px){#profile-grid{grid-template-columns:minmax(0,1fr)!important}}
+
+.dots{display:flex;justify-content:center;gap:6px;margin-top:10px}.dots button{width:8px;height:8px;padding:0;border:0;border-radius:50%;background:var(--line);cursor:pointer}.dots button[aria-pressed="true"]{width:22px;border-radius:999px;background:var(--accent)}
+.slider{overflow:hidden;border-radius:10px;touch-action:pan-y;cursor:grab;outline-offset:4px}.slider:active{cursor:grabbing}
+.ctrack{display:flex;transition:transform .45s cubic-bezier(.2,.7,.2,1);user-select:none}
+.slide-item{flex:0 0 100%;min-width:0;padding:2px;transition:opacity .45s}.slide-item:not(.on){opacity:.35}
+.fade{animation:cc-fade .35s ease}@keyframes cc-fade{from{opacity:.3}}
+@media (prefers-reduced-motion:reduce){.ctrack,.slide-item{transition:none}.fade{animation:none}}
+.prof2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px}@media (max-width:560px){.prof2{grid-template-columns:1fr}}
+.prof2 .dl>div{padding:5px 0}
+#prof-panel{align-self:stretch;display:flex;flex-direction:column}.home>.cardwrap{align-self:stretch;display:flex;flex-direction:column}.home>.cardwrap .slider{flex:none}.home>.cardwrap>.row:last-child{margin-top:auto!important;padding-top:12px}#prof-panel .prof2{flex:1}
+.prof-foot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}.prof-foot .tile{padding:10px 12px}.prof-foot b{display:block;font-size:13px;margin-top:2px;overflow-wrap:anywhere}
+@media (max-width:560px){.prof-foot{grid-template-columns:1fr}}
+.pd-list{display:grid;grid-template-columns:220px 1fr;gap:0}.pd-list>div{display:contents}.pd-list dt,.pd-list dd{padding:6px 0;text-align:left}
+.offscreen{position:absolute;left:-10000px;top:0;width:600px}
+
+.kvgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0}.kvgrid.kv3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.kv{background:var(--surface-2);border:1px solid var(--hair);border-radius:12px;padding:10px 14px;min-width:0}.kv dt{font-size:12px;color:var(--mute)}.kv dd{margin:2px 0 0;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+@media (max-width:700px){.kvgrid,.kvgrid.kv3{grid-template-columns:minmax(0,1fr)}}
+.deplist{margin-top:12px}.deprow{border-top:1px solid var(--hair)}.deprow:first-child{border-top:0}
+.deprow summary{display:flex;align-items:center;gap:12px;padding:12px 0;cursor:pointer;list-style:none}.deprow summary::-webkit-details-marker{display:none}
+.deprow .dep-chev{transform:rotate(-90deg);color:var(--mute);transition:transform .15s}.deprow[open] .dep-chev{transform:rotate(90deg);color:var(--link)}
+
+/* document viewer */
+.docopen{cursor:pointer;transition:border-color .15s}.docopen:hover{border-color:var(--accent)}
+.dd-scrim{position:fixed;inset:0;z-index:200;background:var(--scrim);display:flex;align-items:center;justify-content:center;padding:24px;animation:cc-fade .2s}
+.dd-panel{width:min(860px,100%);max-height:100%;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--shadow-menu);overflow:hidden}
+.dd-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}.dd-bar .small{display:block}
+.dd-body{overflow:auto;padding:20px;background:var(--surface-2)}
+.demodoc{background:#fff;color:#1d2430;max-width:720px;margin:0 auto;padding:36px 40px;border:1px solid #e1e5ea;box-shadow:0 2px 10px rgba(0,0,0,.06);font:13px/1.55 Arial,Helvetica,sans-serif}
+.dd-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding-bottom:12px;border-bottom:2px solid #1d2430}
+.dd-org{font-size:17px;font-weight:700}.dd-sub{font-size:12px;color:#5b6573}.dd-title{font-size:15px;font-weight:700;letter-spacing:.06em}
+.dd-meta{width:100%;margin:12px 0 18px;border-collapse:collapse}.dd-meta td{padding:3px 0}.dd-meta b{display:inline-block;min-width:80px;color:#5b6573;font-weight:600}
+.dd-table{width:100%;border-collapse:collapse}.dd-table th{text-align:left;background:#eef1f5;padding:7px 8px}.dd-table td{padding:7px 8px;border-bottom:1px solid #e9ecf0}.dd-table .r{text-align:right}
+.dd-total td{font-weight:700;border-top:2px solid #1d2430}
+.dd-dl{display:grid;grid-template-columns:180px 1fr;gap:8px 16px;margin:0}.dd-dl dt{font-weight:600;color:#5b6573}.dd-dl dd{margin:0}
+.dd-rx{font-size:28px;font-weight:700;margin:0 0 6px}.dd-list{margin:0;padding-left:20px}.dd-list li{margin:6px 0;list-style:decimal}
+.dd-note{margin-top:16px;color:#5b6573;font-size:12px}
+.dd-sign{display:flex;justify-content:flex-end;margin-top:40px}.dd-sign span{min-width:180px;border-top:1px solid #1d2430;padding-top:4px;text-align:center;font-size:12px}
+@media (max-width:640px){.demodoc{padding:20px 16px}.dd-dl{grid-template-columns:1fr}.dd-scrim{padding:8px}}
+@media print{body.printing .demodoc.printme{width:186mm;border:0;box-shadow:none;padding:0}body.printing .dd-scrim{background:none}}
+
+/* claims */
+.claim{display:flex;align-items:center;gap:14px;padding:14px 20px;color:inherit;text-decoration:none!important}
+.claim:hover{background:var(--surface-2)}
+.track{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:20px}
+.track span{display:block;height:6px;border-radius:999px;background:var(--track)}
+.track .done span{background:var(--accent)}.track .warn span{background:var(--warn)}.track .bad span{background:var(--danger)}
+.track p{margin-top:6px;font-size:12.5px;color:var(--grey)}.track .done p,.track .warn p,.track .bad p{color:var(--ink);font-weight:600}
+.timeline{position:relative;padding-left:28px}
+.timeline::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.timeline li{position:relative;padding:0 0 16px}
+.timeline li::before{content:"";position:absolute;left:-26px;top:4px;width:14px;height:14px;border-radius:50%;border:2px solid var(--accent);background:var(--soft)}
+.steps{display:flex;gap:6px;margin:14px 0 20px}.steps span{flex:1;height:5px;border-radius:999px;background:var(--track)}.steps span.on{background:var(--accent)}
+.choice{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;text-align:left;background:var(--surface);border:1.5px solid var(--line);border-radius:var(--r-tile);color:var(--ink);cursor:pointer}
+.choice:hover{border-color:var(--soft-line)}.choice[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 7%,var(--surface))}
+.drop{display:flex;flex-direction:column;align-items:center;gap:6px;padding:22px;border:1.5px dashed var(--field-line);border-radius:var(--r-tile);text-align:center;color:var(--mute);cursor:pointer}
+
+/* health card */
+.hcard{position:relative;overflow:hidden;aspect-ratio:1.586;border-radius:22px;color:#fff;padding:22px;display:flex;flex-direction:column;justify-content:space-between;
+  background:linear-gradient(135deg,#2d3e9c 0%,#2d6fc8 62%,#0f8d99 100%);box-shadow:0 24px 48px -24px rgba(45,62,156,.55)}
+.hcard::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 1px 1px,rgba(255,255,255,.12) 1px,transparent 0) 0 0/18px 18px}
+.hcard>*{position:relative}.hcard .lbl{font:600 10px var(--font-mono);letter-spacing:.1em;text-transform:uppercase;opacity:.75}
+.qr{background:#fff;border-radius:10px;padding:8px;width:104px;height:104px}
+
+/* printed health card */
+.ccard{display:grid;grid-template-columns:16px 1fr;background:#fff;color:#111;border:1px solid #d9dde3;border-radius:10px;overflow:hidden;box-shadow:var(--shadow-card);font:12px/1.45 Arial,Helvetica,sans-serif}
+.ccard-edge{background:linear-gradient(to bottom,#e8402f 0 33.33%,#2aa14a 33.33% 66.66%,#2d3e9c 66.66%)}
+.ccard-body{padding:14px 18px 16px}
+.ccard-top{display:flex;justify-content:space-between}.ccard-logo{display:flex;flex-direction:column;align-items:center;font-size:10px}.ccard-logo img{width:46px}
+.ccard-mid{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;margin-top:4px}
+.ccard-kv{border-collapse:collapse}.ccard-kv td{padding:0 6px 0 0;vertical-align:top;white-space:nowrap}.ccard-kv td:first-child{font-weight:600}
+.ccard-dates{display:flex;justify-content:space-between;text-align:left}
+.ccard-fam{width:100%;border-collapse:collapse;margin-top:10px}.ccard-fam th{text-align:left;font-weight:600;border-bottom:1px solid #999;padding:2px 0}.ccard-fam td{padding:2px 0}
+.ccard-none{margin-top:10px;color:#666;font-style:italic}
+.ccard-bc{margin-top:10px;font-weight:700;font-style:italic;font-size:13px}
+.ccard-ben{display:grid;grid-template-columns:1fr 1fr;gap:2px 18px}
+@media (max-width:640px){.ccard-mid{grid-template-columns:1fr}}
+@media print{body.printing *{visibility:hidden}body.printing .printme,body.printing .printme *{visibility:visible}body.printing .printme{position:fixed;top:12mm;left:12mm;width:150mm;box-shadow:none}}
+
+/* schedule document */
+.doc{background:#fff;color:#1d2430;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow-card);padding:48px clamp(20px,5vw,64px);max-width:900px;margin:0 auto}
+.doc h1{font-size:24px;font-weight:700;letter-spacing:-.01em;margin-bottom:22px}
+.doc .kv{display:grid;grid-template-columns:220px 1fr;gap:10px 24px;font-size:14px}
+.doc .kv dt{font-weight:600}.doc .kv dd{margin:0}
+.doc table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}
+.doc th{background:#e9ecf0;text-align:left;padding:8px 10px;font-weight:600}.doc td{padding:8px 10px;border-bottom:1px solid #eceff3}
+.doc td.r,.doc th.r{text-align:right}
+.doc h2{font-size:15px;font-weight:700;margin:28px 0 8px;text-transform:uppercase;letter-spacing:.02em}
+.doc li{margin:4px 0 4px 18px;list-style:disc;font-size:13.5px}
+.doc .foot{margin-top:40px;padding-top:14px;border-top:1px solid #e3e6ea;text-align:center;font-size:12px;color:#5b6573}
+@media (max-width:640px){.doc .kv{grid-template-columns:1fr}}
+
+/* approval letter (as the PDF) */
+.lt{background:#fff;color:#111;max-width:860px;margin:0 auto;padding:40px 44px;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow-card);font:12.5px/1.45 Arial,Helvetica,sans-serif;overflow-x:auto}
+.lt p{margin:0}.lt table{width:100%;border-collapse:collapse}
+.lt .head{display:flex;justify-content:space-between;gap:16px}.lt .head table{width:auto}
+.lt .kv td{padding:1px 10px 1px 0}
+.lt .bx{margin-top:12px}.lt .bx td,.lt .bx th{border:1px solid #333;padding:5px 8px;text-align:left}
+.lt .kvt th{width:38%;font-weight:700}.lt .c{text-align:center!important}.lt .grey{background:#e6e6e6}
+@media (max-width:640px){.lt{padding:20px 16px;font-size:11.5px}.lt .head{flex-direction:column-reverse}}
+@media print{.lt{border:0;box-shadow:none;padding:0;max-width:none}}
+
+/* sign in */
+.login{min-height:100vh;background:var(--bg)}
+@media (min-width:1024px){.login{display:grid;grid-template-columns:1fr minmax(480px,44%)}}
+.login-brand{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:32px;background-color:var(--hero);background-image:radial-gradient(var(--hero-dots) 1px,transparent 1px);background-size:22px 22px}
+@media (min-width:1024px){.login-brand{min-height:100vh;padding:56px 64px}}
+.login-brand .wm{position:absolute;width:400px;top:120px;left:50%;margin-left:-200px;opacity:.16;pointer-events:none}
+.login-brand>*{position:relative}
+.login-panel{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:64px 24px}
+.login-card{width:100%;max-width:440px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--success);margin-right:6px}
+
+/* overlays */
+.menu{position:absolute;right:0;top:48px;z-index:50;width:250px;padding:6px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-tile);box-shadow:var(--shadow-menu)}
+.menu a,.menu button{display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;border:0;border-radius:10px;background:none;color:var(--ink);font-size:13.5px;text-decoration:none;cursor:pointer;text-align:left}
+.menu a:hover,.menu button:hover{background:var(--surface-2)}
+.menu svg{width:16px;height:16px;color:var(--mute)}
+.toast{position:fixed;bottom:24px;right:24px;z-index:100;max-width:420px;padding:12px 16px;border-radius:var(--r-ctl);background:#121a26;color:#fff;font-size:13.5px;box-shadow:var(--shadow-menu)}
+.proto{position:fixed;bottom:12px;left:12px;z-index:90;padding:6px 10px;border-radius:999px;background:var(--warn-soft);color:var(--warn-ink);font-size:11.5px;font-weight:600;border:1px solid var(--warn)}
+details.faq{padding:14px 0}details.faq summary{cursor:pointer;font-weight:600}details.faq p{margin-top:8px;color:var(--body)}
+@media print{.chrome,.no-print,.proto,.hero{display:none!important}main{padding:0}body{background:#fff}.doc{box-shadow:none;border:0;padding:0}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="proto no-print">Prototype · demo data</div>
+<script>
+/* ------------------------------------------------------------------ icons (Lucide outlines) */
+const P = {
+  home:'<path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
+  file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  card:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',
+  hosp:'<path d="M12 6v4M10 8h4"/><path d="M4 21V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v16"/><path d="M2 21h20M9 21v-4h6v4"/>',
+  steth:'<path d="M5 3v6a5 5 0 0 0 10 0V3"/><path d="M10 14v2a5 5 0 0 0 10 0v-3"/><circle cx="20" cy="11" r="2"/>',
+  bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',
+  moon:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9"/>', sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  check:'<circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/>', x:'<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/>',
+  alert:'<circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/>', inbox:'<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1"/>',
+  shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/>', badge:'<path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76"/><path d="m9 12 2 2 4-4"/>',
+  wallet:'<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
+  back:'<path d="m15 18-6-6 6-6"/>', chev:'<path d="m9 18 6-6-6-6"/>', down:'<path d="M12 15V3M7 10l5 5 5-5M5 21h14"/>', upload:'<path d="M12 3v12M7 8l5-5 5 5M5 21h14"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', users:'<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 3.1a4 4 0 0 1 0 7.8M22 21a7 7 0 0 0-5-6.7"/>',
+  help:'<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>', out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+  phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2"/>',
+  pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>', search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  scale:'<path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1ZM2 16l3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1ZM7 21h10M12 3v18M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/>',
+  bed:'<path d="M2 4v16M2 8h18a2 2 0 0 1 2 2v10M2 17h20M6 8v9"/>', scroll:'<path d="M8 21h12a2 2 0 0 0 2-2v-2H10v2a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v3h4"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/>',
+  list:'<path d="m3 17 2 2 4-4M3 7l2 2 4-4M13 6h8M13 12h8M13 18h8"/>', ban:'<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>',
+  video:'<path d="m16 13 5.2 3.5a.5.5 0 0 0 .8-.4V7.9a.5.5 0 0 0-.8-.4L16 11"/><rect x="2" y="6" width="14" height="12" rx="2"/>', print:'<path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>',
+  building:'<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/>',
+  eye:'<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12"/><circle cx="12" cy="12" r="3"/>', lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+}
+const ic = (n, s = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${s}>${P[n] || ''}</svg>`
+
+/* ------------------------------------------------------------------ demo data (made up) */
+const LOGO = 'data:image/png;base64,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'
+const member = { name: 'Ahmed Raza', cnic: '35202-•••••••-1', email: 'ahmed.raza@example.com', phone: '0300 •••• 567', dob: '1994-08-12', company: 'Northwind Textiles (Pvt) Ltd', employeeNo: 'NWT-0418', iban: 'PK•• •••• •••• •••• 4821', bank: 'Meezan Bank' }
+const REL = { self: 'You', spouse: 'Spouse', son: 'Son', daughter: 'Daughter', father: 'Father', mother: 'Mother' }
+const family = [
+  { id: 'p-self', name: 'Ahmed Raza', rel: 'self', dob: '1994-08-12', cover: { 'pol-grp': 'CC26-NWT-0418', 'pol-ind': 'CC26-IND-02231' } },
+  { id: 'p-spouse', name: 'Ayesha Ahmed', rel: 'spouse', dob: '1996-02-03', cover: { 'pol-grp': 'CC26-NWT-0418-01' } },
+  { id: 'p-son', name: 'Hamza Ahmed', rel: 'son', dob: '2025-06-21', cover: { 'pol-grp': 'CC26-NWT-0418-02' } },
+  { id: 'p-father', name: 'Raza Hussain', rel: 'father', dob: '1960-01-15', cover: { 'pol-grp': 'CC26-NWT-0418-03' } },
+  { id: 'p-mother', name: 'Nasreen Raza', rel: 'mother', dob: '1969-11-30', cover: { 'pol-grp': 'CC26-NWT-0418-04' } },
+]
+const KC = 'You, your spouse and children', PA = 'Your parents', CPL = 'You and your spouse'
+/* b(code, name, cat, of, limit, opts): limit = the cover amount the schedule sets (not a balance) */
+const b = (code, name, cat, of, limit, o = {}) => ({ code, name, cat, of, limit, covered: true, ...o })
+const policies = [
+  {
+    id: 'pol-grp', no: 'CC-GHI-00413/26', name: 'Group Health Takaful', company: 'Northwind Textiles (Pvt) Ltd', type: 'Group Health Insurance Policy', covers: 'You and 4 family members',
+    insurer: 'Crescent Takaful', start: '2026-04-01', end: '2027-03-31', issued: '2026-03-28', status: 'active', plan: 'Plan A', room: 'Private room',
+    benefits: [
+      b('OPD', 'Doctor visits and medicines', 'opd', null, 15000, { who: KC, per: 'per person, per year' }),
+      b('DIAG', 'Lab tests and scans', 'opd', 'OPD', null, { note: 'Within the OPD limit' }),
+      b('DENT', 'Dental treatment', 'opd', 'OPD', 5000, { per: 'per person, per year', panel: true }),
+      b('OPTI', 'Glasses and eye tests', 'opd', null, null, { covered: false }),
+      b('HOSP', 'Hospital stay and surgery', 'ipd', null, 300000, { who: KC, per: 'per year, shared', pre: true }),
+      b('DAYC', 'Day-care procedures', 'ipd', 'HOSP', null, { note: 'Within the hospital limit', pre: true, panel: true }),
+      b('PREPOST', 'Before and after a hospital stay', 'ipd', 'HOSP', 20000, { per: 'per year', cond: ['Tests, consultations, physiotherapy and medicines up to 30 days before and 30 days after the stay'] }),
+      b('ROOM', 'Room and board', 'ipd', 'HOSP', null, { note: 'Rs 18,500 a day', cond: ['A more expensive room is not paid for: you pay the difference'] }),
+      b('LENS', 'Cataract lens', 'ipd', 'HOSP', 25000, { per: 'per lens', pre: true, cond: ['Standard foldable lens only'] }),
+      b('EDENT', 'Emergency dental after an accident', 'ipd', 'HOSP', null, { note: 'Within the hospital limit', cond: ['Pain relief within 48 hours of the accident'] }),
+      b('HOSP-P', 'Parents’ hospital stay and surgery', 'ipd', null, 250000, { who: PA, per: 'per year, shared', pre: true }),
+      b('MAT', 'Maternity', 'mat', null, 90000, { who: CPL, per: 'per year', pre: true, cond: ['Mothers up to 45 years of age'] }),
+      b('MAT-N', 'Normal delivery', 'mat', 'MAT', 60000, { per: 'per delivery' }),
+      b('MAT-C', 'Caesarean delivery', 'mat', 'MAT', 90000, { per: 'per delivery' }),
+      b('PRENAT', 'Check-ups before and after birth', 'mat', 'MAT', 5000, { cond: ['10% of the normal delivery limit or Rs 5,000, whichever is less'] }),
+      b('CIRC', 'Circumcision for a baby boy', 'mat', 'MAT', 5000, { cond: ['10% of the normal delivery limit or Rs 5,000, whichever is less'] }),
+      b('AMB', 'Ambulance', 'other', null, 5000, { per: 'per year', cond: ['Local road ambulance, in an emergency only'] }),
+      b('MMC', 'Corporate major medical pool', 'other', null, null, { note: 'Rs 750,000 company pool', pre: true, cond: ['One pool for the whole company, for major illness after your hospital limit'] }),
+    ],
+    terms: [
+      'Pre-existing conditions are covered under the maternity benefit.',
+      'Pre-existing conditions are covered up to 100% of your hospital care limit.',
+      'Birth defects present from birth are covered up to 100% of your hospital care limit.',
+      'Medicines, consultations and tests for Hepatitis B and C are covered up to 100% of your hospital care limit.',
+      'Check-ups before and after birth are paid from the maternity limit.',
+      'Knee implants are not covered.',
+      'Routine medical tests are not covered.',
+    ],
+    included: [
+      ['Hospital care', ['Tests, consultations, physiotherapy and medicines up to 30 days before and after a hospital stay', 'Day-care surgery and procedures such as endoscopy, angiography and dialysis', 'Specialised tests: MRI, CT, PET and bone scans, echocardiography, mammography, biopsies', 'Treatment of fractures and wounds', 'Local road ambulance in an emergency', 'Emergency dental treatment after an accident (within 48 hours)']],
+      ['Maternity', ['Hospital charges, room, labour room or operation theatre, gynaecologist and anaesthetist fees', 'Medicines and tests during the hospital stay', 'Baby care while the mother is in hospital', 'Check-ups before and after birth, and circumcision for a baby boy']],
+    ],
+    excluded: [
+      'Treatment at a spa, sanatorium, nursing home or long-term care facility that is not a hospital', 'Routine check-ups, eye or ear tests, vaccinations, medical certificates, spectacles, contact lenses and hearing aids',
+      'Correction of eyesight (laser and similar procedures)', 'Cosmetic or plastic surgery, unless needed after an injury', 'Fertility, infertility, contraception or sterilisation',
+      'Prostheses and medical appliances not needed for surgery', 'Mental or nervous disorders', 'Self-inflicted injury, attempted suicide, alcohol or drug abuse',
+      'Dangerous sports, racing, and flying other than as a paying airline passenger', 'Treatment outside Pakistan, except an emergency', 'War, riots, terrorism, illegal acts and nuclear contamination',
+      'A more expensive room than your room and board limit allows', 'Non-medical items such as phone, television or a family member’s stay', 'Weight-loss treatment',
+      'Natural disasters and epidemics', 'HIV, AIDS and other sexually transmitted diseases', 'Air ambulance, evacuation and repatriation',
+    ],
+  },
+  {
+    id: 'pol-ind', no: 'CC-IHP-02231/26', name: 'Personal Health Plan', company: null, type: 'Individual Health Insurance Policy', covers: 'Only you',
+    insurer: 'Crescent Takaful', start: '2026-07-01', end: '2027-06-30', issued: '2026-06-24', status: 'active', plan: 'Silver', room: 'Semi-private room',
+    benefits: [
+      b('HOSP', 'Hospital stay and surgery', 'ipd', null, 500000, { per: 'per year', pre: true }),
+      b('DAYC', 'Day-care procedures', 'ipd', 'HOSP', null, { note: 'Within the hospital limit', pre: true }),
+      b('CRIT', 'Critical illness lump sum', 'other', null, 1000000, { per: 'once', cond: ['Paid once, on first diagnosis of a listed illness'] }),
+      b('AMB', 'Ambulance', 'other', null, 10000, { per: 'per year' }),
+      b('OPD', 'Doctor visits and medicines', 'opd', null, null, { covered: false }),
+    ],
+    terms: ['Conditions you had before the policy started are covered after 12 months of cover.', 'The critical illness lump sum is paid once, on first diagnosis of a listed illness.'],
+    included: [['Hospital care', ['Room, nursing, surgery, doctors’ fees, medicines and tests during a hospital stay', 'Day-care surgery and procedures', 'Local road ambulance in an emergency']]],
+    excluded: ['Doctor visits and medicines without a hospital stay (OPD)', 'Maternity and childbirth', 'Cosmetic or plastic surgery, unless needed after an injury', 'Treatment outside Pakistan, except an emergency'],
+  },
+]
+const CAT = { opd: 'Outpatient (OPD)', ipd: 'Hospitalisation', mat: 'Maternity', other: 'Other benefits' }
+const ST = { submitted: ['Intimated', 'info', 'inbox', 'claim received'], action_needed: ['Documents pending', 'warn', 'file', 'documents needed'], under_review: ['Pending claim verification', 'teal', 'shield', 'being verified'], decision: ['Decision pending', 'teal', 'scale', 'with our doctor'], approved: ['Approved', 'success', 'check', 'approved'], rejected: ['Rejected', 'danger', 'x', 'with the reason'], paid: ['Paid', 'success', 'card', 'money sent'] }
+const claims = [
+  { id: 'c-1', no: 'CC-CLM-26-10482', pol: 'pol-grp', kind: 'Reimbursement', who: 'p-spouse', type: 'OPD', place: 'Gulberg Family Clinic', from: '2026-11-04', sent: '2026-11-06', status: 'action_needed', claimed: 4200,
+    missing: ['Doctor’s prescription for the medicines on the pharmacy bill', 'Pharmacy bill showing the pharmacy’s name and date'], docs: ['clinic-invoice.pdf · Invoice'],
+    tl: [['submitted', '6 Nov 2026'], ['under_review', '7 Nov 2026'], ['action_needed', '10 Nov 2026', 'Two documents are needed before we can finish checking this claim.']] },
+  { id: 'c-7', no: 'CC-PA-26-03390', pol: 'pol-grp', kind: 'Hospital pre-approval', who: 'p-father', type: 'Hospitalisation', place: 'Lakeview General Hospital', city: 'Lahore', panel: true, from: '2026-11-20', sent: '2026-11-15', status: 'approved', claimed: 145000, approved: 145000,
+    letter: { no: 'PIHGCI00034/26', issued: '2026-11-16', valid: '2026-12-16', admit: '2026-11-20', stay: 2, diag: 'Cataract surgery (phaco emulsification) with foldable lens, left eye', by: 'Dr Rukhsaar' },
+    docs: ['admission-advice.pdf · Medical report'], tl: [['submitted', '15 Nov 2026', 'Pre-approval asked for a planned cataract surgery'], ['approved', '16 Nov 2026', 'Approval letter issued. Show it at the admission desk.']] },
+  { id: 'c-8', no: 'CC-PA-26-03122', pol: 'pol-grp', kind: 'Hospital pre-approval', who: 'p-mother', type: 'Hospitalisation', place: 'Al-Noor Eye Clinic', city: 'Lahore', panel: false, from: '2026-11-05', sent: '2026-10-30', status: 'approved', claimed: 60000, approved: 60000,
+    letter: { no: 'PIHGCI00029/26', issued: '2026-10-31', valid: '2026-11-30', admit: '2026-11-05', stay: 1, diag: 'Day-care cataract surgery, right eye', by: 'Dr Rukhsaar' },
+    docs: ['doctor-advice.pdf · Medical report'], tl: [['submitted', '30 Oct 2026', 'Pre-approval asked for a day-care cataract surgery'], ['approved', '31 Oct 2026', 'Approval letter issued. Al-Noor Eye Clinic is not on the panel: pay the clinic, then send the final bill here.']] },
+  { id: 'c-2', no: 'CC-CLM-26-10311', pol: 'pol-grp', kind: 'Reimbursement', who: 'p-self', type: 'OPD', place: 'Shifa Diagnostics, Johar Town', from: '2026-10-21', sent: '2026-10-22', status: 'under_review', claimed: 3150,
+    docs: ['lab-bill.jpg · Invoice', 'lab-report.pdf · Lab report'], tl: [['submitted', '22 Oct 2026'], ['under_review', '24 Oct 2026']] },
+  { id: 'c-3', no: 'CC-CLM-26-09870', pol: 'pol-grp', kind: 'Reimbursement', who: 'p-self', type: 'OPD', place: 'City Medical Centre', from: '2026-09-14', sent: '2026-09-15', status: 'paid', claimed: 5740, approved: 5240, paid: 5240,
+    deductions: [['Multivitamins are not covered under OPD', 500]], pay: 'Paid on 29 Sep 2026 to Meezan Bank ••4821 · ref IBFT-88213904',
+    docs: ['invoice.pdf · Invoice', 'prescription.jpg · Prescription'], tl: [['submitted', '15 Sep 2026'], ['under_review', '16 Sep 2026'], ['approved', '22 Sep 2026'], ['paid', '29 Sep 2026']] },
+  { id: 'c-4', no: 'CC-CLM-26-09102', pol: 'pol-grp', kind: 'Reimbursement', who: 'p-spouse', type: 'OPD', place: 'Vision Opticals', from: '2026-08-02', sent: '2026-08-03', status: 'rejected', claimed: 9800,
+    reason: 'Glasses and eye tests are not covered by your plan (Plan A). See “Glasses and eye tests” under Coverage.', docs: ['optician-bill.jpg · Invoice'], tl: [['submitted', '3 Aug 2026'], ['under_review', '4 Aug 2026'], ['rejected', '6 Aug 2026']] },
+  { id: 'c-5', no: 'CC-CLM-26-08455', pol: 'pol-grp', kind: 'Reimbursement', who: 'p-son', type: 'OPD', place: 'Children’s Care Clinic', from: '2026-07-10', sent: '2026-07-11', status: 'paid', claimed: 3479, approved: 2912, paid: 2912,
+    deductions: [['Consultation fee above the panel rate', 567]], pay: 'Paid on 22 Jul 2026 to Meezan Bank ••4821 · ref IBFT-80455120',
+    docs: ['invoice.pdf · Invoice'], tl: [['submitted', '11 Jul 2026'], ['under_review', '12 Jul 2026'], ['approved', '16 Jul 2026'], ['paid', '22 Jul 2026']] },
+]
+const hospitals = [
+  ['Lakeview General Hospital', 'Lahore', 'Gulberg III', 'A', 'Surgery · Maternity · Cardiology · Eye', '042-35710000', true],
+  ['Shifa Diagnostics', 'Lahore', 'Johar Town', 'B', 'Lab tests · Radiology', '042-35290011', true],
+  ['Children’s Care Clinic', 'Lahore', 'DHA Phase 5', 'B', 'Paediatrics', '042-37180022', false],
+  ['Ravi Medical Complex', 'Lahore', 'Shadman', 'A', 'Surgery · Orthopaedics · Neurology', '042-37560033', true],
+  ['Seaside Hospital', 'Karachi', 'Clifton', 'A', 'Surgery · Maternity · Cardiology · Oncology', '021-35870044', true],
+  ['Gulshan Health Centre', 'Karachi', 'Gulshan-e-Iqbal', 'B', 'General medicine · Maternity', '021-34980055', true],
+  ['Harbour Dental Studio', 'Karachi', 'DHA Phase 6', 'C', 'Dental', '021-35340066', false],
+  ['Indus Bone & Joint', 'Karachi', 'PECHS', 'A', 'Orthopaedics · Physiotherapy', '021-34550111', true],
+  ['Margalla Hospital', 'Islamabad', 'F-8', 'A', 'Surgery · Cardiology · Maternity · Eye', '051-2850077', true],
+  ['Capital Eye & ENT', 'Islamabad', 'Blue Area', 'B', 'Eye · ENT', '051-2270088', true],
+  ['Pindi Family Hospital', 'Rawalpindi', 'Saddar', 'B', 'General medicine · Maternity · Paediatrics', '051-5560099', true],
+  ['Canal View Medical', 'Faisalabad', 'Canal Road', 'B', 'Surgery · Orthopaedics', '041-8710100', true],
+]
+const notes = [
+  { t: 'Documents needed for Ayesha’s claim', b: 'Claim CC-CLM-26-10482 needs 2 more documents before we can finish checking it.', at: '10 Nov', unread: true, go: '#/claims/c-1' },
+  { t: 'Hospital stay approved for Raza Hussain', b: 'Lakeview General Hospital can admit him on 20 Nov. The approval letter is ready.', at: '16 Nov', unread: true, go: '#/claims/c-7' },
+  { t: 'Claim under review', b: 'We have started checking claim CC-CLM-26-10311.', at: '24 Oct', go: '#/claims/c-2' },
+  { t: 'Rs 5,240 paid to your account', b: 'Claim CC-CLM-26-09870 was paid to your Meezan Bank account ending 4821.', at: '29 Sep', go: '#/claims/c-3' },
+  { t: 'Your 2026–27 health cards are ready', b: 'Cards for both of your policies are in the portal.', at: '1 Apr', go: '#/' },
+]
+
+/* ------------------------------------------------------------------ state + helpers */
+const S = { added: {}, signedIn: false, pol: 'pol-grp', menu: false, claimTab: 'open', claimStatus: '', cardPerson: 'p-self', city: '', q: '', exAll: false,
+  nc: {} }
+const $ = (s) => document.querySelector(s)
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
+const money = (n) => 'Rs ' + Number(n).toLocaleString('en-PK')
+const M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+const date = (d) => { const [y, m, dd] = d.split('-'); return `${+dd} ${M[+m - 1]} ${y}` }
+const age = (d) => Math.floor((new Date('2026-11-23') - new Date(d)) / 31557600000)
+const initials = (n) => n.split(' ').map((x) => x[0]).slice(0, 2).join('')
+const person = (id) => family.find((p) => p.id === id)
+const pol = () => policies.find((p) => p.id === S.pol)
+const isOpen = (s) => ['submitted', 'action_needed', 'under_review', 'decision', 'approved'].includes(s)
+const pill = (s) => `<span class="pill t-${ST[s][1] === 'info' ? '' : ST[s][1]}">${ST[s][0]}</span>`
+function toast(msg) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.append(t); setTimeout(() => t.remove(), 2800) }
+function go(h) { location.hash = h }
+function setTheme() { const r = document.documentElement; r.dataset.theme = r.dataset.theme === 'dark' ? 'light' : 'dark'; render() }
+
+/* ------------------------------------------------------------------ shared pieces */
+const TABS = [['#/', 'Home'], ['#/coverage', 'Coverage'], ['#/claims', 'Claims'], ['#/hospitals', 'Hospitals'], ['#/doctor', 'Doctor online'], ['#/help', 'Help']]
+function frame(route, body) {
+  const unread = notes.filter((n) => n.unread).length
+  const on = (h) => (h === '#/' ? route === '' : route.startsWith(h.slice(2))) ? 'on' : ''
+  return `<header class="chrome no-print"><div class="brandbar"></div>
+  <div class="header">
+    <a class="brand" href="#/"><img src="${LOGO}" alt=""><span class="txt"><b>Member Portal</b><span>${member.company}</span></span></a>
+    <div class="tools">
+      <div class="seg lang" role="radiogroup" aria-label="Language"><button aria-pressed="true">EN</button><button onclick="toast('Urdu: every screen is translated in the build.')">اردو</button></div>
+      <button class="btn btn-icon" aria-label="Theme" onclick="setTheme()">${ic(document.documentElement.dataset.theme === 'dark' ? 'sun' : 'moon')}</button>
+      <a class="btn btn-icon" href="#/notifications" aria-label="Notifications">${ic('bell')}${unread ? `<span class="badge">${unread}</span>` : ''}</a>
+      <div style="position:relative"><button class="user" onclick="S.menu=!S.menu;render()" aria-expanded="${S.menu}"><span class="av" style="width:30px;height:30px;font-size:11px">${initials(member.name)}</span><span class="txt"><b>${member.name}</b><small>Member</small></span></button>
+      ${S.menu ? `<div class="menu"><div style="padding:8px 12px 10px;border-bottom:1px solid var(--hair);margin-bottom:4px"><b style="font-size:13px">${member.name}</b><div class="small muted">${member.company}</div></div>
+        <a href="#/profile" onclick="S.menu=false">${ic('user')}Profile and settings</a><a href="#/help" onclick="S.menu=false">${ic('help')}Help</a>
+        <button onclick="S.signedIn=false;S.menu=false;go('#/login')" style="color:var(--danger-ink)">${ic('out')}Sign out</button></div>` : ''}</div>
+    </div>
+  </div>
+  <nav class="nav" aria-label="Main">${TABS.map(([h, l]) => `<a class="${on(h)}" href="${h}">${l}</a>`).join('')}</nav></header>
+  <main id="main">${body}</main>`
+}
+function hero(eyebrow, title, sub, actions = '') {
+  return `<header class="hero"><img class="wm" src="${LOGO}" alt=""><div class="hero-row"><div class="hero-title">${eyebrow ? `<p class="eyebrow">${eyebrow}</p>` : ''}<h1 class="h1">${title}</h1>${sub ? `<p class="lede">${sub}</p>` : ''}</div>${actions ? `<div class="hero-actions">${actions}</div>` : ''}</div></header>`
+}
+function picker() {
+  return `<label class="row small muted" style="gap:8px">Policy <select class="input" style="width:auto;min-width:260px" onchange="S.pol=this.value;render()">${policies.map((p) => `<option value="${p.id}" ${p.id === S.pol ? 'selected' : ''}>${p.name} · ${p.company ?? 'Personal'}</option>`).join('')}</select></label>`
+}
+function claimRow(c, showPol) {
+  const p = person(c.who), po = policies.find((x) => x.id === c.pol)
+  return `<a class="claim" href="#/claims/${c.id}"><span class="ico">${ic(c.kind === 'Reimbursement' ? 'file' : 'steth')}</span>
+  <span class="grow"><b>${p.name}</b> <span class="muted small">· ${REL[p.rel]}</span><br><span class="small muted">${c.kind === 'Reimbursement' ? c.type : 'Hospital pre-approval'} · ${esc(c.place)} · ${date(c.from)}${showPol ? ' · ' + po.name : ''}</span></span>
+  <span style="text-align:right"><b class="amount">${money(c.claimed)}</b><br>${pill(c.status)}</span><span class="muted">${ic('chev', 'width="16" height="16"')}</span></a>`
+}
+
+/* ------------------------------------------------------------------ sign in */
+function authPage(title, sub, form) {
+  return `<div class="login"><section class="login-brand"><img class="wm" src="${LOGO}" alt=""><img src="${LOGO}" alt="Crescent Care" style="width:68px;height:68px;object-fit:contain">
+  <div style="display:flex;flex-direction:column;gap:14px;max-width:520px;padding:40px 0"><h1 class="h1">Member Portal</h1><p class="lede">See what you and your family are covered for, show your health card, read your policy schedule, and claim back what you paid, then follow it to payment.</p></div>
+  <p class="small muted"><span class="dot"></span>Powered by Crescent Care Pvt. Ltd.</p></section>
+  <main class="login-panel" style="padding:64px 24px"><button class="btn btn-icon" style="position:absolute;top:24px;right:24px" onclick="setTheme()" aria-label="Theme">${ic(document.documentElement.dataset.theme === 'dark' ? 'sun' : 'moon')}</button>
+  <div class="card login-card"><h2 class="h2">${title}</h2><p class="sub" style="margin-top:4px">${sub}</p><div style="margin-top:18px">${form}</div></div>
+  <p class="small muted">Helpline 0800-00000 (9am–6pm, Mon–Sat)</p>
+  <p class="small muted" style="max-width:440px;border:1px dashed var(--line);border-radius:var(--r-tile);padding:10px 12px">Prototype: any CNIC and password sign you in.</p></main></div>`
+}
+const V = {}
+V.login = () => authPage('Sign in', 'Use your CNIC and the password you set.', `<form class="stack" onsubmit="event.preventDefault();S.signedIn=true;go('#/')">
+  <label class="field">Username (CNIC)<input class="input mono" placeholder="12345-1234567-1" value="35202-1234567-1"></label>
+  <label class="field">Password<input class="input" type="password" value="Member@123"></label>
+  <div class="row between"><a href="#/activate" class="small">First time? Set up your account</a><a href="#/forgot" class="small">Forgot password?</a></div>
+  <button class="btn btn-primary btn-block" type="submit">Sign in</button>
+  <p class="help">5 wrong tries lock the account for 15 minutes. You are signed out after 15 minutes with no activity.</p></form>`)
+V.activate = () => authPage('Set up your account', 'Your policy is active. We sent a temporary password to 0300 •••• 567 when your policy was approved.', `<form class="stack" onsubmit="event.preventDefault();toast('Password set. Welcome!');S.signedIn=true;go('#/')">
+  <label class="field">Username (CNIC)<input class="input mono" value="35202-1234567-1"></label>
+  <label class="field">Temporary password<input class="input" type="password" value="Temp-4821"></label>
+  <label class="field">New password<input class="input" type="password" value="Member@123"><span class="help">At least 8 characters, with a letter and a number.</span></label>
+  <label class="field">Confirm new password<input class="input" type="password" value="Member@123"></label>
+  <button class="btn btn-primary btn-block">Set password and sign in</button><a href="#/login" class="small" style="display:block;text-align:center">Back to sign in</a></form>`)
+V.forgot = () => authPage('Forgot password', 'Enter your CNIC. We send a reset link to the phone and email on your policy record.', `<form class="stack" onsubmit="event.preventDefault();toast('Reset link sent to 0300 •••• 567 and a•••@example.com');go('#/login')">
+  <label class="field">Username (CNIC)<input class="input mono" placeholder="12345-1234567-1"></label>
+  <button class="btn btn-primary btn-block">Send reset link</button><a href="#/login" class="small" style="display:block;text-align:center">Back to sign in</a></form>`)
+
+/* ------------------------------------------------------------------ home (no balances) */
+/* Home, as app.crescentcare.co: the health cards in a sliding carousel (swipe, arrows, dots, auto-advance that
+   pauses on hover), a Profile panel that follows the card on screen, the things needing attention in a side
+   card, and recent claims. No balances anywhere. */
+const GENDER = { self: 'Male', spouse: 'Female', son: 'Male', daughter: 'Female', father: 'Male', mother: 'Female' }
+function profPanel(p) {
+  const deps = family.filter((x) => x.id !== 'p-self' && x.cover[p.id])
+  return `<h2 class="h3">Profile</h2>
+    <div class="prof2"><div><p class="small muted" style="margin-top:10px">CNIC</p><p class="mono" style="font-size:18px;font-weight:600;color:var(--link)">35202-1234567-1</p>
+      <dl class="dl" style="margin-top:4px"><div><dt>Name</dt><dd>${member.name}</dd></div><div><dt>Plan</dt><dd>${p.plan}</dd></div><div><dt>Age</dt><dd>${age(member.dob)}</dd></div><div><dt>Relation</dt><dd>SELF</dd></div><div><dt>Gender</dt><dd>M</dd></div>
+      <div><dt>Effective date</dt><dd>${p.start}</dd></div><div><dt>Expiry date</dt><dd>${p.end}</dd></div></dl></div>
+    <div><h3 class="h3" style="margin-top:10px">Family members</h3>
+      ${deps.length ? `<table class="ftable"><thead><tr><th>S.No</th><th>Name</th><th class="r">Age</th></tr></thead><tbody>${deps.map((x, n) => `<tr><td>${n + 1}</td><td>${x.name}</td><td class="r">${age(x.dob)}</td></tr>`).join('')}</tbody></table>` : '<p class="small muted" style="margin-top:8px">No family members on this policy.</p>'}
+</div></div>
+    <div class="prof-foot"><div class="tile"><p class="small muted">Policy number</p><b class="mono">${p.no}</b></div><div class="tile"><p class="small muted">Your card number</p><b class="mono">${family[0].cover[p.id]}</b></div><div class="tile"><p class="small muted">Covers</p><b>${p.covers}</b></div></div>
+    <div class="row" style="justify-content:flex-end;margin-top:14px"><a class="btn btn-primary" href="#/profile">More details</a></div>`
+}
+/* move the carousel to card i without re-rendering the page, so the slide animates */
+function goSlide(i) {
+  const n = policies.length; i = (i + n) % n
+  const p = policies[i]; S.pol = p.id
+  const track = document.querySelector('.ctrack'); if (!track) return
+  track.style.transform = `translateX(-${i * 100}%)`
+  document.querySelectorAll('.slide-item').forEach((el, k) => { el.classList.toggle('on', k === i); el.setAttribute('aria-hidden', k !== i) })
+  document.querySelectorAll('.dots button').forEach((b, k) => b.setAttribute('aria-pressed', k === i))
+  document.getElementById('card-label').textContent = `${p.name} · ${i + 1} of ${n}`
+  const prof = document.getElementById('prof-panel'); prof.innerHTML = profPanel(p); prof.classList.remove('fade'); void prof.offsetWidth; prof.classList.add('fade')
+}
+const slideIndex = () => policies.findIndex((x) => x.id === S.pol)
+function slideCard(step) { goSlide(slideIndex() + step); startAuto() }
+function startAuto() {
+  clearInterval(S.auto)
+  S.auto = setInterval(() => { const sl = document.querySelector('.slider'); if (!sl) return clearInterval(S.auto); if (!sl.matches(':hover') && !document.hidden) goSlide(slideIndex() + 1) }, 6000)
+}
+function bindSlider() {
+  const sl = document.querySelector('.slider'); if (!sl || sl.dataset.bound) return
+  sl.dataset.bound = '1'
+  let x0 = null
+  sl.addEventListener('pointerdown', (e) => { x0 = e.clientX })
+  sl.addEventListener('pointerup', (e) => { if (x0 === null) return; const dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 40) slideCard(dx < 0 ? 1 : -1) })
+  sl.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') slideCard(1); if (e.key === 'ArrowLeft') slideCard(-1) })
+  startAuto()
+}
+V[''] = () => {
+  const i = Math.max(0, slideIndex()), p = policies[i]
+  const attention = claims.filter((c) => c.status === 'action_needed')
+  const item = (icon, tone, title, text, btn) => `<li class="attn-item"><span class="ico ${tone}" style="width:34px;height:34px">${ic(icon, 'width="16" height="16"')}</span><div class="grow"><b style="font-size:13.5px">${title}</b><p class="small muted" style="margin-top:2px">${text}</p><div style="margin-top:8px">${btn}</div></div></li>`
+  setTimeout(bindSlider)
+  return hero(member.company, 'Good afternoon, Ahmed', 'Here’s your cover at a glance.',
+    `<a class="btn btn-primary" href="#/claims/new">${ic('plus')}New claim</a><a class="btn btn-secondary" href="#/hospitals">${ic('hosp')}Find a hospital</a><a class="btn btn-secondary" href="#/doctor">${ic('steth')}See a doctor</a>`) +
+  `<div class="home">
+  <section class="card cardwrap" style="grid-area:card"><div class="row between"><div><h2 class="h3">Health card</h2><p class="small muted" id="card-label">${p.name} · ${i + 1} of ${policies.length}</p></div>
+      <div class="row" style="gap:6px"><button class="btn btn-icon" aria-label="Previous card" onclick="slideCard(-1)">${ic('back')}</button><button class="btn btn-icon" aria-label="Next card" onclick="slideCard(1)">${ic('chev')}</button></div></div>
+    <div class="slider" tabindex="0" aria-roledescription="carousel" aria-label="Health cards" style="margin-top:14px"><div class="ctrack" style="transform:translateX(-${i * 100}%)">
+      ${policies.map((x, k) => `<div class="slide-item ${k === i ? 'on' : ''}" aria-hidden="${k !== i}" aria-label="${x.name}">${healthCard(x)}</div>`).join('')}</div></div>
+    <div class="dots">${policies.map((x, k) => `<button aria-label="${x.name}" aria-pressed="${k === i}" onclick="goSlide(${k});startAuto()"></button>`).join('')}</div>
+    <div class="row wrap" style="gap:8px;margin-top:12px"><button class="btn btn-primary" onclick="printCard(this)">${ic('down')}Download card</button><a class="btn btn-secondary" href="#/coverage">${ic('shield')}What’s covered</a><a class="btn btn-secondary" href="#/schedule">${ic('scroll')}Policy schedule</a></div></section>
+  <section class="card" id="prof-panel" style="grid-area:prof">${profPanel(p)}</section>
+  <aside class="card side-attn" style="grid-area:side"><h2 class="h3 row" style="gap:8px">${ic('bell', 'width="17" height="17" style="color:var(--link)"')}Needs your attention</h2>
+    ${attention.length ? `<ul style="margin-top:8px">${attention.map((c) => item('alert', 'warn', `${person(c.who).name}’s claim needs ${c.missing.length} documents`, `${c.type} at ${c.place}, ${money(c.claimed)}`, `<a class="btn btn-primary" style="height:32px" href="#/claims/${c.id}">Send documents</a>`)).join('')}</ul>`
+      : '<p class="small muted" style="margin-top:10px">Nothing needs your attention.</p>'}</aside>
+  </div>`
+}
+
+/* ------------------------------------------------------------------ coverage: plan → benefits → sub-limits */
+V.coverage = () => {
+  // Only what the plan covers: a benefit the plan does not have is not listed (and an empty group disappears).
+  const p = pol(), mains = p.benefits.filter((x) => !x.of && x.covered)
+  const lim = (x) => !x.covered ? '<span class="muted">Not covered</span>' : x.limit != null ? `<b class="amount">${money(x.limit)}</b><span class="small muted"> ${x.per ?? ''}</span>` : `<span>${x.note ?? 'Covered'}</span>`
+  const CI = { opd: 'steth', ipd: 'hosp', mat: 'users', other: 'shield' }
+  const facts = [['Policy number', `<span class="mono">${p.no}</span>`], ['Your plan', p.plan], ['Policyholder', p.company ?? member.name], ['Covers', p.covers], ['Your card number', `<span class="mono">${family[0].cover[p.id]}</span>`], ['Valid', `${date(p.start)} – ${date(p.end)}`]]
+  return hero(`What’s covered · ${p.company ?? 'Personal policy'}`, p.name, `Your plan is ${p.plan}. These are the benefits of your plan and the most each one pays.`, picker()) +
+  `<div class="stack">
+  <section class="card flush"><div class="row wrap between" style="padding:20px 22px"><div class="row"><span class="ico">${ic('shield')}</span><div><p class="eyebrow">${p.type}</p><h2 class="h2" style="margin-top:2px">${p.name}</h2></div></div>
+    <div class="row" style="gap:8px"><span class="pill t-success">Active</span><a class="btn btn-secondary" href="#/schedule">${ic('scroll')}Policy schedule</a><a class="btn btn-ghost" href="#/">${ic('card')}Health card</a></div></div>
+    <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></section>
+  <div class="bcols">${Object.keys(CAT).map((cat) => {
+    const ms = mains.filter((m) => m.cat === cat); if (!ms.length) return ''
+    return `<section class="card flush"><div class="row" style="padding:16px 20px;border-bottom:1px solid var(--line)"><span class="ico" style="width:32px;height:32px">${ic(CI[cat], 'width="16" height="16"')}</span><h3 class="h3">${CAT[cat]}</h3></div>
+      <table class="blist"><tbody>${ms.map((m) => `<tr class="${m.covered ? '' : 'off'}"><td>${m.name}</td><td class="r">${lim(m)}</td></tr>` +
+        p.benefits.filter((s) => s.of === m.code && s.covered).map((s) => `<tr class="subrow"><td>${s.name}</td><td class="r">${lim(s)}</td></tr>`).join('')).join('')}</tbody></table></section>`
+  }).join('')}</div>
+  <p class="small muted">Indented rows are sub-limits: they are paid from the benefit above them. Conditions, terms and what is not covered are in your <a href="#/schedule">policy schedule</a>.</p></div>`
+}
+
+/* ------------------------------------------------------------------ policy schedule (document view) */
+V.schedule = () => {
+  const p = pol(), main = p.benefits.filter((x) => !x.of && x.covered)
+  const rows = (list) => list.map((x) => `<tr><td>${x.of ? '&nbsp;&nbsp;&nbsp;↳ ' : ''}${x.name}${x.cond ? `<div style="font-size:12px;color:#5b6573">${x.cond.join('; ')}</div>` : ''}</td><td class="r">${x.limit != null ? x.limit.toLocaleString('en-PK') : (x.note ?? 'Covered')}</td></tr>`).join('')
+  return hero(`Policy schedule · ${p.no}`, p.name, 'Your policy schedule as issued. Download it or print it any time.', `${picker()}<button class="btn btn-secondary" onclick="window.print()">${ic('print')}Print</button><button class="btn btn-primary" onclick="toast('Downloads the signed PDF from devser in the build.')">${ic('down')}Download PDF</button>`) +
+  `<article class="doc"><h1>POLICY SCHEDULE</h1>
+  <dl class="kv"><dt>Policy Number:</dt><dd>${p.no}</dd><dt>Policyholder:</dt><dd>${p.company ?? member.name}</dd><dt>Policy Type:</dt><dd>${p.type}</dd>
+  <dt>Policy Effective Date:</dt><dd>${date(p.issued)}</dd><dt>Period of Insurance:</dt><dd>${date(p.start)} to ${date(p.end)} (both days inclusive)</dd>
+  <dt>Insured member:</dt><dd>${member.name} · card ${family[0].cover[p.id]}</dd><dt>Plan:</dt><dd>${p.plan} · ${p.room}</dd><dt>Covers:</dt><dd>${p.covers}</dd></dl>
+  ${main.map((m) => `<h2>${m.name}</h2><table><thead><tr><th>Benefit</th><th class="r">${p.plan} (PKR)</th></tr></thead><tbody>${rows([m, ...p.benefits.filter((s) => s.of === m.code)])}</tbody></table>`).join('')}
+  <h2>Underwriting terms</h2><ul>${p.terms.map((t) => `<li>${t}</li>`).join('')}</ul>
+  <h2>Inclusions</h2>${p.included.map(([t, items]) => `<p style="font-weight:600;margin-top:10px">${t}</p><ul>${items.map((i) => `<li>${i}</li>`).join('')}</ul>`).join('')}
+  <h2>Exclusions</h2><ul>${p.excluded.map((t) => `<li>${t}</li>`).join('')}</ul>
+  <p style="margin-top:36px;font-size:13px"><b>Authorized Signatory</b><br>Crescent Care (Pvt.) Ltd.<br>Dated: ${date(p.issued)}</p>
+  <div class="foot"><b>Crescent Care (Pvt.) Ltd.</b><br>Head Office: Office No 108, 1st Floor, Sidco Avenue Centre, Din Muhammad Wafai Road, Karachi, 71200</div></article>
+  <p class="small muted" style="text-align:center;margin-top:14px">Members see their own plan. The employer’s premium page is not part of the member’s schedule.</p>`
+}
+
+/* ------------------------------------------------------------------ claims */
+V.claims = () => {
+  const p = pol(), mine = claims.filter((c) => c.pol === p.id)
+  const list = mine.filter((c) => (S.claimTab === 'open' ? isOpen(c.status) : !isOpen(c.status)) && (!S.claimStatus || c.status === S.claimStatus))
+  return hero(`Claims · ${p.name}`, 'Claims', 'Claims you sent us and hospital pre-approvals, from submission to payment.', `${picker()}<a class="btn btn-primary" href="#/claims/new">${ic('plus')}New claim</a>`) +
+  `<div class="stack"><section class="card"><p class="eyebrow">Claims workflow · ${p.no}</p><ul class="flow">${Object.keys(ST).map((s) => {
+    const n = mine.filter((c) => c.status === s).length
+    return `<li><button class="stage ${S.claimStatus === s ? 'on' : ''} ${s === 'action_needed' && n ? 'warn' : ''}" onclick="S.claimTab=${isOpen(s) ? "'open'" : "'done'"};S.claimStatus=S.claimStatus==='${s}'?'':'${s}';render()"><span class="box">${ic(ST[s][2])}</span><b>${ST[s][0]}</b><small>${ST[s][3]}</small><strong>${n}</strong><em>${mine.length ? ((n / mine.length) * 100).toFixed(1) : 0}%</em></button></li>` }).join('')}</ul>
+    <p class="flow-note">Your claims on this policy by where they are now. Tap a step to list its claims.</p></section>
+  <div class="row between wrap"><div class="seg"><button aria-pressed="${S.claimTab === 'open'}" onclick="S.claimTab='open';S.claimStatus='';render()">In progress</button><button aria-pressed="${S.claimTab === 'done'}" onclick="S.claimTab='done';S.claimStatus='';render()">Completed</button></div>${S.claimStatus ? `<button class="btn btn-ghost" onclick="S.claimStatus='';render()">Showing: ${ST[S.claimStatus][0]} · clear</button>` : ''}</div>
+  <div class="card flush divide">${list.length ? list.map((c) => claimRow(c)).join('') : `<div class="empty">${S.claimTab === 'open' ? 'Nothing in progress. Paid a bill yourself? Claim it back in a few minutes.' : 'No completed claims yet.'}</div>`}</div></div>`
+}
+V.claim = (id) => {
+  const c = claims.find((x) => x.id === id); if (!c) return '<div class="empty">Claim not found.</div>'
+  const p = person(c.who), po = policies.find((x) => x.id === c.pol), pre = !!c.letter
+  // the devser claim workflow: every stage shown; done, current, still to come, or not needed for this claim
+  const order = Object.keys(ST), cur = order.indexOf(c.status), seen = new Set(c.tl.map((t) => t[0]))
+  const state = (s, i) => {
+    if (s === c.status) return 'cur'
+    if (s === 'rejected' && c.status !== 'rejected') return 'skip'
+    if ((s === 'approved' || s === 'paid') && c.status === 'rejected') return 'skip'
+    if (i > cur) return 'todo'
+    return seen.has(s) ? 'done' : 'skip'
+  }
+  const when = (s) => c.tl.find((t) => t[0] === s)?.[1]
+  const flow = `<ul class="flow wflow">${order.map((s, i) => { const st = state(s, i)
+    return `<li><div class="stage static ${st} ${s === 'action_needed' && st === 'cur' ? 'warn' : ''} ${s === 'rejected' && st === 'cur' ? 'bad' : ''}"><span class="box">${ic(ST[s][2])}</span><b>${ST[s][0]}</b><small>${st === 'skip' ? 'not needed' : st === 'todo' ? 'next' : when(s) ?? ''}</small></div></li>` }).join('')}</ul>`
+  const docs = c.docs.concat(S.added[c.id] ?? [])
+  const upload = (title, text, extra = '') => `<section class="card" style="border-color:color-mix(in srgb,var(--warn) 45%,var(--line))"><span class="pill t-warn">Action needed</span><h2 class="h2" style="margin-top:10px">${title}</h2><p class="sub" style="margin-top:6px">${text}</p>${extra}
+    <label class="drop drop-row" style="margin-top:14px">${ic('upload', 'width="22" height="22" style="color:var(--link);flex:none"')}<span><b style="color:var(--ink)">Upload documents</b><br><span class="small">PDF, PNG or JPG, 20 MB each.</span></span><input type="file" multiple hidden onchange="(S.added['${c.id}']??=[]).push(...[...this.files].map(f=>f.name+' · New'));render()"></label>
+    <div class="row" style="margin-top:14px;gap:8px"><button class="btn btn-primary" onclick="toast('Sent. The claim goes back for verification.')">${ic('upload')}Send documents</button></div></section>`
+  return `<a class="back" href="#/claims">${ic('back')}All claims</a><div class="stack">
+  <section class="card"><div class="row between wrap" style="align-items:flex-start"><div><p class="eyebrow">${pre ? 'Pre-authorisation' : 'Reimbursement'} · ${c.no}</p><h1 class="h2" style="margin-top:6px;font-size:22px">${c.type} for ${p.name}</h1>
+    <p class="sub">${REL[p.rel] === 'You' ? 'You' : REL[p.rel]} · ${po.name} · ${c.place} · ${date(c.from)} · ${pre ? 'estimated' : 'claimed'} ${money(c.claimed)}</p></div>${pill(c.status)}</div>
+    <p class="eyebrow" style="margin-top:20px">Claim workflow</p>${flow}</section>
+  ${c.status === 'action_needed' ? upload(`We need ${c.missing.length} more documents`, 'Upload these so we can finish verifying the claim:', `<ul class="stack" style="margin-top:12px">${c.missing.map((m) => `<li class="tile row">${ic('file', 'width="16" height="16" style="color:var(--warn-ink);flex:none"')}<span class="grow">${m}</span></li>`).join('')}</ul>`) : ''}
+  ${pre && c.status === 'approved' ? upload('Upload the bills and the approval letter',
+    `After the treatment, upload the hospital’s final bill, the discharge summary and the signed approval letter on this claim. ${c.panel ? `${c.place} is on the panel, so we settle the bill with the hospital.` : `${c.place} is not on the panel: we pay you back up to ${money(c.approved)}.`}`,
+    `<a class="btn btn-secondary" style="margin-top:12px" href="#/letter/${c.id}">${ic('file')}View approval letter</a>`) : ''}
+  ${c.status === 'rejected' ? `<div class="banner" style="background:var(--danger-soft);color:var(--danger-ink)">${ic('alert', 'width="18" height="18" style="flex:none"')}<span><b>Why it was rejected.</b> ${c.reason}</span></div>` : ''}
+  <section class="card"><div class="row between"><h2 class="h3">Documents</h2><span class="small muted mono">${docs.length + (pre ? 1 : 0)} on file</span></div>
+    <div class="docgrid">${docs.map((d, k) => { const [name, tag] = d.split(' · '); return `<div class="docitem docopen" role="button" tabindex="0" onclick="openDoc('${c.id}', ${k})" onkeydown="if(event.key==='Enter')openDoc('${c.id}', ${k})">${ic('file', 'width="18" height="18" style="color:var(--link);flex:none"')}<span class="grow" style="min-width:0"><span class="docname">${esc(name)}</span><span class="small muted">${esc(tag ?? '')}</span></span><button class="btn btn-ghost" style="padding:0 6px" aria-label="View ${esc(name)}">${ic('eye', 'width="16" height="16"')}</button></div>` }).join('')}
+    ${pre ? `<a class="docitem" href="#/letter/${c.id}" style="text-decoration:none;color:inherit">${ic('badge', 'width="18" height="18" style="color:var(--success);flex:none"')}<span class="grow"><span class="docname">Approval letter ${c.letter.no}</span><span class="small muted">Valid until ${date(c.letter.valid)}</span></span>${ic('eye', 'width="16" height="16" style="color:var(--link)"')}</a>` : ''}</div></section>
+  </div>`
+}
+
+/* Demo documents: each claim document opens as a readable page (invoice, prescription, lab report, medical report,
+   discharge summary) built from the claim, with Download (save as PDF) and Close. Made-up content. */
+const DOCTOR = 'Dr. Sana Malik'
+function demoDoc(c, name, tag) {
+  const p = person(c.who), h = hospitals.find((x) => c.place.startsWith(x[0]))
+  const addr = h ? `${h[2]}, ${h[1]} · ${h[5]}` : 'Lahore'
+  const head = (title) => `<div class="dd-head"><div><div class="dd-org">${esc(c.place)}</div><div class="dd-sub">${addr}</div></div><div class="dd-title">${title}</div></div>
+    <table class="dd-meta"><tbody><tr><td><b>Patient</b> ${p.name}</td><td><b>Age / Sex</b> ${age(p.dob)} / ${GENDER[p.rel] === 'Male' ? 'M' : 'F'}</td></tr>
+    <tr><td><b>Date</b> ${date(c.from)}</td><td><b>Ref.</b> ${c.no.slice(-5)}-${name.length}${tag.length}</td></tr></tbody></table>`
+  const sign = (who) => `<div class="dd-sign"><span>${who}</span></div>`
+  const t = c.claimed
+  if (tag === 'Invoice') {
+    const lines = c.type === 'OPD' ? [['Consultation fee', Math.round(t * 0.3)], ['Medicines', Math.round(t * 0.5)]] : [['Room charges', Math.round(t * 0.25)], ['Operation theatre and surgeon', Math.round(t * 0.45)], ['Medicines and consumables', Math.round(t * 0.15)]]
+    lines.push([c.type === 'OPD' ? 'Laboratory tests' : 'Investigations', t - lines.reduce((s, l) => s + l[1], 0)])
+    return head('INVOICE') + `<table class="dd-table"><thead><tr><th>#</th><th>Description</th><th class="r">Amount (Rs)</th></tr></thead><tbody>${lines.map(([d, a], i) => `<tr><td>${i + 1}</td><td>${d}</td><td class="r">${a.toLocaleString('en-PK')}</td></tr>`).join('')}
+      <tr class="dd-total"><td></td><td>Total paid</td><td class="r">${t.toLocaleString('en-PK')}</td></tr></tbody></table><p class="dd-note">Paid in cash. Thank you.</p>` + sign('Cashier')
+  }
+  if (tag === 'Prescription') return head('PRESCRIPTION') + `<p class="dd-rx">℞</p><ol class="dd-list"><li>Tab. Paracetamol 500 mg — 1 tablet three times a day, 5 days</li><li>Cap. Amoxicillin 500 mg — 1 capsule twice a day, 7 days</li><li>Syp. Cough suppressant — 10 ml at night, 5 days</li></ol><p class="dd-note">Review after one week, or earlier if the fever continues.</p>` + sign(DOCTOR)
+  if (tag === 'Lab report') return head('LABORATORY REPORT') + `<table class="dd-table"><thead><tr><th>Test</th><th>Result</th><th>Unit</th><th>Normal range</th></tr></thead><tbody>
+    <tr><td>Haemoglobin</td><td>13.4</td><td>g/dL</td><td>13.0 – 17.0</td></tr><tr><td>White cell count</td><td>11.8 <b>H</b></td><td>×10⁹/L</td><td>4.0 – 11.0</td></tr><tr><td>Platelets</td><td>245</td><td>×10⁹/L</td><td>150 – 400</td></tr>
+    <tr><td>Blood sugar (random)</td><td>112</td><td>mg/dL</td><td>70 – 140</td></tr><tr><td>CRP</td><td>18 <b>H</b></td><td>mg/L</td><td>&lt; 5</td></tr></tbody></table><p class="dd-note">H = above the normal range. Electronically verified.</p>` + sign('Pathologist')
+  if (tag === 'Discharge summary') return head('DISCHARGE SUMMARY') + `<dl class="dd-dl"><dt>Admitted</dt><dd>${date(c.from)}</dd><dt>Discharged</dt><dd>${date(c.from)}</dd><dt>Diagnosis</dt><dd>${c.type === 'Maternity' ? 'Term pregnancy, delivered by caesarean section' : 'Cataract, left eye'}</dd>
+    <dt>Procedure</dt><dd>${c.type === 'Maternity' ? 'Lower segment caesarean section' : 'Phaco emulsification with foldable lens'}</dd><dt>Condition at discharge</dt><dd>Stable</dd><dt>Advice</dt><dd>Medicines as prescribed. Follow-up in the clinic after 7 days.</dd></dl>` + sign(DOCTOR)
+  if (tag === 'Medical report' || tag === 'Doctor’s advice') return head(tag === 'Medical report' ? 'MEDICAL REPORT' : 'DOCTOR’S ADVICE') + `<dl class="dd-dl"><dt>Presenting complaint</dt><dd>${c.type === 'OPD' ? 'Fever and cough for 3 days' : 'Gradual blurring of vision, left eye'}</dd><dt>Examination</dt><dd>${c.type === 'OPD' ? 'Temperature 38.4 °C, throat congested' : 'Mature cataract, left eye'}</dd>
+    <dt>Diagnosis</dt><dd>${c.type === 'OPD' ? 'Upper respiratory tract infection' : 'Cataract, left eye'}</dd><dt>Advice</dt><dd>${c.type === 'OPD' ? 'Medicines, rest and fluids' : 'Admission for cataract surgery with foldable lens; estimated cost ' + money(c.claimed)}</dd></dl>` + sign(DOCTOR)
+  return head('DOCUMENT') + `<p class="dd-note">${esc(name)} was uploaded by you on this claim. The original file opens here in the build.</p>`
+}
+function openDoc(cid, i) {
+  const c = claims.find((x) => x.id === cid), docs = c.docs.concat(S.added[cid] ?? [])
+  const [name, tag] = docs[i].split(' · ')
+  closeDoc()
+  const m = document.createElement('div'); m.className = 'dd-scrim no-print-scrim'; m.id = 'doc-modal'
+  m.innerHTML = `<div class="dd-panel" role="dialog" aria-modal="true" aria-label="${esc(name)}"><div class="dd-bar"><div class="row" style="gap:10px;min-width:0">${ic('file', 'width="18" height="18" style="color:var(--link);flex:none"')}<div style="min-width:0"><b class="docname">${esc(name)}</b><span class="small muted">${esc(tag)} · ${c.no}</span></div></div>
+    <div class="row" style="gap:8px"><button class="btn btn-primary" onclick="printDoc()">${ic('down')}Download</button><button class="btn btn-icon" aria-label="Close" onclick="closeDoc()">${ic('x')}</button></div></div>
+    <div class="dd-body"><article class="demodoc">${demoDoc(c, name, tag === 'New' ? '' : tag)}</article></div></div>`
+  m.addEventListener('click', (e) => { if (e.target === m) closeDoc() })
+  document.body.append(m); m.querySelector('.btn-icon').focus()
+}
+function closeDoc() { document.getElementById('doc-modal')?.remove() }
+function printDoc() {
+  const d = document.querySelector('#doc-modal .demodoc'); if (!d) return
+  document.querySelectorAll('.printme').forEach((x) => x.classList.remove('printme'))
+  d.classList.add('printme'); document.body.classList.add('printing'); window.print(); document.body.classList.remove('printing'); d.classList.remove('printme')
+}
+addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDoc() })
+
+/* approval letter: same layout as the Crescent Care pre-authorisation letter PDF */
+V.letter = (id) => {
+  const c = claims.find((x) => x.id === id); if (!c || !c.letter) return '<div class="empty">Letter not found.</div>'
+  const L = c.letter, p = person(c.who), po = policies.find((x) => x.id === c.pol)
+  const long = (d) => { const x = new Date(d + 'T00:00:00'); return x.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) + ' ' + x.toLocaleDateString('en-US', { weekday: 'long' }).toUpperCase() }
+  const dmy = (d) => d.split('-').reverse().join('/')
+  const room = po.benefits.find((x) => x.code === 'ROOM')?.note?.replace('Rs ', '').replace(' a day', ' per day') ?? po.room
+  const up = (s) => s.toUpperCase()
+  const row = (k, v) => `<tr><th>${k}</th><td>${v}</td></tr>`
+  return `<div class="row wrap between no-print" style="margin:24px 0 14px"><a class="back" style="margin:0" href="#/claims/${c.id}">${ic('back')}Back to claim</a>
+    <div class="row" style="gap:8px"><button class="btn btn-secondary" onclick="window.print()">${ic('print')}Print</button><button class="btn btn-primary" onclick="window.print()">${ic('down')}Download PDF</button></div></div>
+  <article class="lt">
+    <div class="head"><table class="kv"><tbody><tr><td colspan="2"><b>${long(L.issued)}</b></td></tr><tr><td><b>Letter No.</b></td><td>: ${L.no}</td></tr><tr><td><b>Letter Issued On</b></td><td>: ${long(L.issued)}</td></tr>
+      <tr><td><b>Valid Upto</b></td><td>: ${dmy(L.valid)}</td></tr><tr><td><b>MR / Case No. / Ref. No.</b></td><td>: ${c.no}</td></tr><tr><td><b>Date of Admission</b></td><td>: ${dmy(L.admit)}</td></tr></tbody></table>
+      <div style="text-align:center"><img src="${LOGO}" alt="" style="width:80px"><div style="font-weight:700;font-size:11px">Crescent Care Pvt. Ltd.</div></div></div>
+    <table class="bx" style="margin-top:22px"><tbody><tr><td class="c"><b>${up(c.place)}</b></td></tr><tr><td class="c"><b>${up(c.city)}</b></td></tr></tbody></table>
+    <p style="margin-top:12px">Assalam-o-Alaikum</p>
+    <p style="margin-top:6px;font-size:14px"><b>RE : Approval Letter of ${up(p.name)} ( ${po.company ?? 'Personal policy'} )</b></p>
+    <p style="margin-top:6px">The following Person is covered under Crescent Care Pvt. Ltd. Health Policy. You are kindly requested to please extend the best possible services/treatment and bill to us for reimbursement as per agreement. Details of Covered Members are as follows:-</p>
+    <table class="bx kvt"><tbody>${row('Patient Name', up(p.name))}${row('Relationship with Employee', up(p.rel === 'self' ? 'Self' : REL[p.rel]))}${row('Employee Name', up(member.name))}${row('Date of Birth / Age', `${dmy(p.dob)} / ${age(p.dob)}`)}${row('Card No', p.cover[c.pol])}${row('Plan', po.plan)}${row('Participant Name', po.company ?? member.name)}${row('Designation', '')}${row('Employee ID', member.employeeNo)}</tbody></table>
+    <table class="bx"><tbody><tr><td class="c"><b>APPROVED LIMIT FOR HOSPITALIZATION BENEFIT (PKR)</b></td></tr>
+      <tr><td class="c"><b style="font-size:14px">${Number(c.approved).toLocaleString('en-PK', { minimumFractionDigits: 2 })}</b><br><b>Maximum Room and Board Entitlement : ${room}</b><br>Length of stay : ${L.stay.toFixed(2)} Days</td></tr>
+      <tr><td class="c grey"><b>This includes previous limit of 0.00/-</b></td></tr><tr><td class="c">Diagnosis: ${up(L.diag)}<br>Treatment:</td></tr></tbody></table>
+    <table class="bx"><tbody><tr><td style="width:62%;vertical-align:top"><b><u>NOTES FOR THE PREFERRED PROVIDER HOSPITAL:</u></b><br>
+      1) Out-patient treatment, through this letter is not allowed except In-patient treatment and Daycare Procedures.<br>
+      2) The preferred provider (Hospital) may entertain the fax copy of this letter duly attested by the employer, however, the hospital have the right to call for the original in case of any doubt. Hospital should obtain a Crescent Care Identification Card/Photo/National Card Identification of the patient.<br>
+      3) The preferred provider hospital is requested to forward their bills with all supporting documents including copy of CNIC, Crescent Care Identification Card and copy of this credit letter, to us directly for payment.<br>
+      4) Preferred provider (Hospital) is requested to inform Crescent Care Pvt. Ltd. at phone 0800-00000 within 24 hours of treatment of any of the above named Member.<br>
+      5) Prior Approval should be taken before 24 hours of admission for elective procedures/treatment from Crescent Care Pvt. Ltd.<br>
+      6) Difference of charges between Panel and Visiting Doctor to be paid by the Card holder/members.</td>
+      <td style="vertical-align:top"><b><u>BENEFIT NOT COVERED:</u></b><br>- Out Patient Treatment.<br>- Charges for meals, phones, laundry and similar services.<br>- Mental Illness due to any cause/drug addiction.<br>- Eye glasses, contact lenses, hearing aids &amp; Dentures.<br>- Dental Examination, extraction and fillings.<br>- Radial keratomy &amp; Eximer laser procedures.<br>- Cosmetic Surgery, General checkups &amp; rest cures.<br>- Congenital defects &amp; Deformities.<br>- Any Pre/Post Treatment Expense.<br>- Admission for workup &amp; Investigation / diagnostics.<br>- Tests and Treatments related to infertility &amp; its complication.</td></tr></tbody></table>
+    <p style="margin-top:12px"><b>Crescent Care Pvt. Ltd. guarantees the payment to the hospitals on its panel for providing the benefit covered to any of the above mentioned persons, during the validity of this letter (see Valid Upto above).</b></p>
+    <table class="bx"><tbody><tr><td style="width:50%;height:84px;vertical-align:top"><b>Approved By : ${up(L.by)}</b><br><br><br>Approval Department</td><td style="vertical-align:top"><b>Employee's Name: ${up(member.name)}</b><br>CNIC No.: ${member.cnic}<br><br><span style="display:block;border-top:1px solid #333;padding-top:3px">Employee's Signature &amp; Seal</span></td></tr></tbody></table>
+    <table class="bx"><tbody><tr><td class="c"><b>Patient/Employee is requested to inform Crescent Care for cancellation of letter if treatment is postponed.</b></td></tr></tbody></table>
+  </article>`
+}
+
+/* New claim: the devser Claim Intimation Form layout, member side (no medium, no AI reader, no card check).
+   Order as on devser: header, intimation type, upload documents, 1–6 in two columns, documents on file, buttons. */
+const NC0 = () => ({ started: false, kind: 'reimb', pol: '', who: '', idate: '2026-11-23', amount: '', panelH: '', nonPanel: '', phys: '', physPhone: '', physAddr: '', before: '', admit: '', discharge: '', ckind: '', emerg: '', cd: '', cm: '', cy: '', remarks: '', hospPhone: '', patPhone: '', symptoms: '', diag: '', treat: '', stay: '', docs: [], err: '' })
+const sec = (n, icon, title, body) => `<section class="card fsec" style="order:${n}"><h2 class="fhead">${ic(icon, 'width="16" height="16"')}${n ? n + '. ' : ''}${title}</h2><div class="fbody">${body}</div></section>`
+const fld = (label, input) => `<label class="field">${label}${input}</label>`
+const bind = (k) => `value="${esc(S.nc[k])}" oninput="S.nc.${k}=this.value"`
+/* Sections 1–6 of the intimation form. Reimbursement and pre-authorisation follow their devser forms; the member
+   side leaves out the medium, the health card check, the AI reader and the ICD-10 / CPT code search. */
+function formCols(n, pre, po, f, people, radio, ro) {
+  const patient = sec(3, 'user', 'Patient Identification', `<div class="fgrid">
+    ${fld('Policy *', `<select class="input" onchange="S.nc.pol=this.value;S.nc.who='';render()"><option value="">Select policy…</option>${policies.map((p) => `<option value="${p.id}" ${n.pol === p.id ? 'selected' : ''}>${p.name} · ${p.no}</option>`).join('')}</select>`)}
+    ${fld('Patient *', `<select class="input" ${po ? '' : 'disabled'} onchange="S.nc.who=this.value;render()"><option value="">${po ? 'Select patient…' : 'Select the policy first'}</option>${people.map((x) => `<option value="${x.id}" ${n.who === x.id ? 'selected' : ''}>${x.name} (${x.rel === 'self' ? 'Self' : REL[x.rel]})</option>`).join('')}</select>`)}</div>
+    ${f ? `<div class="fgrid">${ro('Patient Name', f.name)}${ro('Date of Birth', f.dob)}${ro('Relationship with Employee', f.rel === 'self' ? 'Self' : REL[f.rel])}${ro('Employee Name', member.name)}${ro('Health Card No.', f.cover[po.id])}${ro('CNIC #', f.rel === 'self' ? member.cnic : '•••••-•••••••-•')}</div>` : ''}
+    ${pre ? `<div class="fgrid">${fld('Patient Contact Number', `<input class="input" placeholder="e.g. 0300-1234567" ${bind('patPhone')}>`)}</div>` : ''}`)
+  const hospSelect = fld('Panel Hospital', `<select class="input" onchange="S.nc.panelH=this.value"><option value="">Select panel hospital…</option>${hospitals.map((h) => `<option ${n.panelH === h[0] + ' — ' + h[1] ? 'selected' : ''}>${h[0]} — ${h[1]}</option>`).join('')}</select>`)
+  const nonPanel = fld('Non-panel Hospital', `<input class="input" placeholder="Hospital name, if not on the panel" ${bind('nonPanel')}>`)
+  const remarks = sec(6, 'help', 'Remarks &amp; Notes', `<textarea class="input" rows="5" placeholder="Add any notes or the doctor’s remarks…" oninput="S.nc.remarks=this.value">${esc(n.remarks)}</textarea>`)
+  const claimNo = fld('Claim No.', '<input class="input ro mono" readonly value="Assigned on save">')
+  const idate = fld('Intimation Date *', `<input class="input" type="date" ${bind('idate')}>`)
+
+  if (pre) {
+    const left = sec(1, 'file', 'Claim Details', `<div class="fgrid">${claimNo}${idate}</div>`) + patient +
+      sec(5, 'bed', 'Admission Information', `<div class="fgrid">
+        ${fld('Treating Physician', `<input class="input" placeholder="Dr. full name" ${bind('phys')}>`)}
+        ${fld('Admission Date', `<input class="input" type="date" ${bind('admit')}>`)}
+        ${fld('Expected Cost (PKR) *', `<input class="input" inputmode="numeric" placeholder="e.g. 85000" ${bind('amount')}>`)}
+        ${fld('Expected Length of Stay (days) *', `<input class="input" inputmode="numeric" placeholder="e.g. 3" ${bind('stay')}>`)}</div>`)
+    const right = sec(2, 'building', 'Hospital Details', `<div class="fgrid">${hospSelect}${nonPanel}
+        ${fld('Hospital Contact Number', `<input class="input" placeholder="e.g. 021-111222333" ${bind('hospPhone')}>`)}</div>`) +
+      sec(4, 'bed', 'Illness Details', `
+        ${fld('Presenting Complaints / Symptoms', `<input class="input" placeholder="Symptoms reported by the patient…" ${bind('symptoms')}>`)}
+        ${fld('Initial Diagnosis', `<input class="input" placeholder="As written by the doctor" ${bind('diag')}>`)}
+        ${fld('Treatment', `<input class="input" placeholder="Planned procedure or treatment" ${bind('treat')}>`)}`) + remarks
+    return `<div class="fcols"><div class="fcol">${left}</div><div class="fcol">${right}</div></div>`
+  }
+
+  const left = sec(1, 'file', 'Claim Details', `<div class="fgrid">${claimNo}${idate}
+      ${fld('Claimed Amount (PKR) *', `<input class="input" inputmode="numeric" placeholder="e.g. 85000" ${bind('amount')}>`)}</div>`) + patient +
+    sec(5, 'bed', 'Admission Information', `<div class="fgrid">
+      ${fld('Date of Admission', `<input class="input" type="date" ${bind('admit')}>`)}
+      ${fld('Date of Discharge', `<input class="input" type="date" ${bind('discharge')}>`)}</div>
+      <div class="field">Claim Kind<div class="row wrap" style="gap:18px">${radio('ckind', 'hosp', 'Hospitalization Claim')}${radio('ckind', 'prepost', 'Pre &amp; Post Hospitalization Claim')}${radio('ckind', 'opd', 'OPD (no admission)')}</div>
+        <span class="help">Pre &amp; Post: only the expenses before admission and after discharge are claimed, not the stay itself. OPD: treatment with no hospital admission.</span></div>
+      <div class="field">Emergency Treatment or Elective<div class="row wrap" style="gap:18px">${radio('emerg', 'emergency', 'Emergency')}${radio('emerg', 'elective', 'Elective')}</div></div>
+      <div class="field">When did the patient first consult for this complaint?<div class="fgrid3"><input class="input" placeholder="Day (DD)" inputmode="numeric" ${bind('cd')}><input class="input" placeholder="Month (MM)" inputmode="numeric" ${bind('cm')}><input class="input" placeholder="Year (YYYY)" inputmode="numeric" ${bind('cy')}></div></div>`)
+  const right = sec(2, 'building', 'Hospital Details', `<div class="fgrid">${hospSelect}${nonPanel}
+      ${fld('Treating Physician Name', `<input class="input" placeholder="Dr. full name" ${bind('phys')}>`)}
+      ${fld('Physician Contact No', `<input class="input" placeholder="Phone / mobile" ${bind('physPhone')}>`)}</div>
+      ${fld('Physician Address', `<input class="input" placeholder="Clinic / hospital address" ${bind('physAddr')}>`)}`) +
+    sec(4, 'bed', 'Illness Details', fld('Has the claimant suffered from this illness before?', `<select class="input" onchange="S.nc.before=this.value"><option value="">Select</option>${['Yes', 'No'].map((o) => `<option ${n.before === o ? 'selected' : ''}>${o}</option>`).join('')}</select>`)) + remarks
+  return `<div class="fcols"><div class="fcol">${left}</div><div class="fcol">${right}</div></div>`
+}
+V.newclaim = () => {
+  if (!S.nc.idate) S.nc = NC0()
+  const n = S.nc, pre = n.kind === 'preauth', po = policies.find((x) => x.id === n.pol), f = n.who ? person(n.who) : null
+  const people = po ? family.filter((x) => x.cover[po.id]) : []
+  const radio = (k, v, l) => `<label class="radio"><input type="radio" name="${k}" ${n[k] === v ? 'checked' : ''} onchange="S.nc.${k}='${v}'">${l}</label>`
+  const ro = (label, v) => fld(label, `<input class="input ro mono" readonly value="${esc(v)}">`)
+  if (!n.started) {
+    // Screen 1: the form type, as two full-width choices (same values as devser's "Select Form Type")
+    const opt = (k, title, when, steps, need, icon) => `<button class="choice typecard" aria-pressed="${n.kind === k}" onclick="S.nc.kind='${k}';render()">
+      <span class="row" style="align-items:flex-start"><span class="ico">${ic(icon)}</span><span class="grow"><b style="font-size:16px">${title}</b><br><span class="small muted">${when}</span></span><span class="radio-dot" aria-hidden="true"></span></span>
+      <ol class="typesteps">${steps.map((x) => `<li>${x}</li>`).join('')}</ol>
+      <span class="small muted"><b style="color:var(--ink)">You’ll need:</b> ${need}</span></button>`
+    return hero('', 'New claim', 'Choose how you are claiming. Then fill in the intimation form.', `<a class="btn btn-secondary" href="#/claims">← Return to Claims</a>`) +
+      `<div class="stack">${sec(0, 'list', 'Choose Intimation Type', `<div class="grid g2">
+        ${opt('reimb', 'Reimbursement', 'For treatment you have already paid for.', ['Fill in the intimation form and upload the bills', 'We check the claim against your policy', 'The approved amount is paid into your bank account'], 'bills (invoices), prescriptions, reports, discharge summary', 'wallet')}
+        ${opt('preauth', 'Pre-authorisation', 'Before a planned hospital stay or surgery.', ['Fill in the intimation form with the doctor’s advice', 'You get an approval letter with the approved amount', 'Panel hospital bills us directly; non-panel: send the final bill later'], 'doctor’s admission advice, hospital cost estimate', 'badge')}</div>
+        <div class="row between wrap"><span class="small muted">Selected: <b style="color:var(--ink)">${pre ? 'Pre-authorisation' : 'Reimbursement'}</b></span><button class="btn btn-primary" onclick="S.nc.started=true;render();scrollTo(0,0)">Continue ${ic('chev')}</button></div>`)}</div>`
+  }
+  return hero('', 'Create Claim Intimation Form', 'Fill in the hospital and treatment details, pick the patient, and upload the claim’s documents.', `<a class="btn btn-primary" href="#/claims" onclick="S.nc=NC0()">← Return to Claims</a>`) +
+  `<div class="stack">
+  <section class="card row between wrap" style="padding:18px 22px"><div class="row"><span class="ico" style="border-radius:10px">${ic('file')}</span><div><b>Intimation Details &amp; Hospital Admission Form</b><p class="small muted">${pre ? 'Pre-authorisation' : 'Reimbursement'} · <a href="javascript:void 0" onclick="S.nc.started=false;render()">change type</a></p></div></div><span class="pill plain t-mute mono">Ref: Assigned on save</span></section>
+  ${sec(0, 'upload', 'Upload Documents', `<label class="drop drop-row">${ic('upload', 'width="22" height="22" style="color:var(--link);flex:none"')}<span><b style="color:var(--ink)">Upload all the claim’s documents</b><br><span class="small">${pre ? 'Doctor’s admission advice, cost estimate, reports…' : 'Intimation form, discharge summary, bills, prescriptions, reports…'} (PDF, PNG, JPG or Word, 20 MB each, up to 20 files).</span></span><input type="file" multiple hidden onchange="S.nc.docs.push(...[...this.files].map(f=>f.name));render()"></label>`)}
+  ${formCols(n, pre, po, f, people, radio, ro)}
+  ${n.docs.length ? `<section class="card fsec"><div class="row between"><h2 class="fhead" style="margin:0">${ic('file', 'width="16" height="16"')}Documents on file</h2><span class="small muted mono">${n.docs.length} on file</span></div>
+    <div class="docgrid">${n.docs.map((d, i) => `<div class="docitem">${ic('file', 'width="18" height="18" style="color:var(--link);flex:none"')}<span class="grow" style="min-width:0"><span class="docname">${esc(d)}</span><span class="small muted mono">${n.idate}</span></span><button class="btn btn-ghost" style="padding:0 6px" aria-label="Remove ${esc(d)}" onclick="S.nc.docs.splice(${i},1);render()">${ic('x', 'width="16" height="16"')}</button></div>`).join('')}</div></section>` : ''}
+  <div class="row" style="justify-content:flex-end;gap:10px">${n.err ? `<span class="small" style="color:var(--danger-ink)">${n.err}</span>` : ''}<a class="btn btn-secondary" href="#/claims" onclick="S.nc=NC0()">Cancel</a><button class="btn btn-primary" onclick="submitClaim()">${ic('file')}Save Intimation</button></div>
+  </div>`
+}
+function submitClaim() {
+  const n = S.nc
+  n.err = !n.amount ? (n.kind === 'preauth' ? 'Enter the expected cost.' : 'Enter the claimed amount.') : n.kind === 'preauth' && !n.stay ? 'Enter the expected length of stay.' : !n.pol ? 'Select the policy.' : !n.who ? 'Select the patient.' : !n.docs.length ? 'Upload the claim’s documents.' : ''
+  if (n.err) return render()
+  go('#/claims/sent')
+}
+V.sent = () => { const pre = S.nc.kind === 'preauth'; S.nc = NC0()
+  return `<div class="card" style="max-width:560px;margin:48px auto;text-align:center"><span class="ico ok" style="width:56px;height:56px;margin:0 auto">${ic('check', 'width="28" height="28"')}</span><h1 class="h2" style="margin-top:14px">${pre ? 'Pre-authorisation requested' : 'Claim intimated'}</h1><p class="sub" style="margin-top:6px">${pre ? 'Reference <b class="mono">CC-PA-26-03411</b>. We’ll text you when the approval letter is ready.' : 'Claim number <b class="mono">CC-CLM-26-10551</b>. We’ll text you when it moves to the next step.'}</p><div class="row" style="justify-content:center;margin-top:18px"><a class="btn btn-primary" href="#/claims">See my claims</a><a class="btn btn-secondary" href="#/">Home</a></div></div>` }
+
+/* ------------------------------------------------------------------ health card */
+/* Health card: the member's own card, one per policy, in the printed Crescent Care card design (tricolour edge,
+   member details left, dates and family right, benefits covered at the foot). */
+function printCard(btn) {
+  const wrap = btn.closest('.cardwrap'), card = wrap.querySelector('.slide-item.on .ccard') || wrap.querySelector('.ccard')
+  document.querySelectorAll('.ccard').forEach((x) => x.classList.remove('printme'))
+  card.classList.add('printme'); document.body.classList.add('printing')
+  window.print()
+  document.body.classList.remove('printing')
+}
+function healthCard(p) {
+  const me = family[0]
+  const dmy = (d) => d.split('-').reverse().join('/')
+  const fam = family.filter((x) => x.id !== me.id && x.cover[p.id])
+  const lim = (code) => p.benefits.find((x) => x.code === code && x.covered)
+  const room = lim('ROOM')?.note?.replace(' a day', '') ?? p.room
+  const ben = [['Hospital Limit', lim('HOSP') && money(lim('HOSP').limit)], ['Normal Delivery', lim('MAT-N') && money(lim('MAT-N').limit)],
+    ['Room Entitlement', room], ['Cesarean Section', lim('MAT-C') && money(lim('MAT-C').limit)]].filter(([, v]) => v)
+  const kv = [['Employee Name', member.name], ['Card No', me.cover[p.id]], ['CNIC #', '35202-1234567-1'], ['Policy No.', p.no], ['Gender/Age', `Male / ${age(member.dob)}`],
+    ['Member ID', me.cover[p.id].split('-').pop()], ['Plan', p.plan], ['Employee No', p.company ? member.employeeNo : ''], ['Subsidiary', 'N/A']]
+  return `<div class="ccard"><div class="ccard-edge"></div><div class="ccard-body">
+    <div class="ccard-top"><div></div><div class="ccard-logo"><img src="${LOGO}" alt=""><span>Crescent Care (Pvt) Ltd</span></div></div>
+    <div class="ccard-mid"><table class="ccard-kv"><tbody>${kv.map(([k, v]) => `<tr><td>${k}</td><td>: ${esc(v)}</td></tr>`).join('')}</tbody></table>
+      <div><div class="ccard-dates"><div><b>Effective Date</b><br>${dmy(p.start)}</div><div style="text-align:right"><b>Expiry Date</b><br>${dmy(p.end)}</div></div>
+        ${fam.length ? `<table class="ccard-fam"><thead><tr><th>Family Member</th><th>Relation</th><th style="text-align:right">Age</th></tr></thead><tbody>${fam.map((x) => `<tr><td>${x.name}</td><td>${REL[x.rel]}</td><td style="text-align:right">${age(x.dob)}</td></tr>`).join('')}</tbody></table>` : '<p class="ccard-none">No family members on this policy</p>'}</div></div>
+    <p class="ccard-bc">BENEFITS COVERED</p>
+    <div class="ccard-ben">${ben.map(([k, v]) => `<div><b>${k}:</b> ${v}</div>`).join('')}</div></div></div>`
+}
+V.card = () => V['']()
+
+/* ------------------------------------------------------------------ hospitals, family, doctor */
+V.hospitals = () => {
+  const q = S.q.toLowerCase(), list = hospitals.filter((h) => (!S.city || h[1] === S.city) && (!q || (h[0] + h[2] + h[4]).toLowerCase().includes(q)))
+  return hero('Hospitals', 'Panel hospitals', 'Show your health card at these hospitals. Cashless ones bill Crescent Care directly for covered care.') +
+  `<div class="stack"><div class="card row wrap" style="padding:14px 18px"><label class="field grow">Search<input class="input" placeholder="Hospital, area or speciality" value="${esc(S.q)}" onchange="S.q=this.value;render()"></label>
+    <label class="field">City<select class="input" style="min-width:180px" onchange="S.city=this.value;render()"><option value="">All cities</option>${[...new Set(hospitals.map((h) => h[1]))].map((c) => `<option ${S.city === c ? 'selected' : ''}>${c}</option>`).join('')}</select></label></div>
+  <p class="small muted">${list.length} hospitals</p>
+  <div class="grid g2">${list.map((h) => `<div class="card"><div class="row between" style="align-items:flex-start"><div><b style="font-size:15px">${h[0]}</b><p class="small muted">${h[2]}, ${h[1]}</p></div><span class="pill plain t-mute">Tier ${h[3]}</span></div>
+    <p class="small" style="margin-top:8px;color:var(--body)">${h[4]}</p><div class="tags">${h[6] ? '<span class="pill t-success">Cashless</span>' : '<span class="pill t-mute">Pay and claim back</span>'}<span class="pill t-teal">Panel</span></div>
+    <div class="row" style="margin-top:12px;gap:8px"><a class="btn btn-secondary" href="tel:${h[5]}">${ic('phone')}${h[5]}</a><button class="btn btn-ghost" onclick="toast('Opens directions in Google Maps in the build.')">${ic('pin')}Directions</button></div></div>`).join('')}</div></div>`
+}
+V.family = () => V.profile()
+V.doctor = () => hero('Doctor online', 'Talk to a doctor online', 'A video call with a Crescent Care GP for you or anyone on your policy. Prescriptions are sent to you after the call.') +
+  `<div class="grid side"><div class="card"><h2 class="h2">Who is the call for?</h2><div class="grid g2" style="gap:10px;margin-top:12px">${family.map((f, i) => `<button class="choice" aria-pressed="${i === 0}"><span class="av">${initials(f.name)}</span><span><b>${f.name}</b><br><span class="small muted">${REL[f.rel]}</span></span></button>`).join('')}</div>
+  <button class="btn btn-primary" style="margin-top:16px" onclick="toast('Opens the Crescent Care consult app, already signed in.')">${ic('video')}Start a video call</button><p class="help" style="margin-top:8px">Doctors available 9am–11pm, every day. Usually connected within 5 minutes.</p></div>
+  <div class="card"><h2 class="h3">How it works</h2><ol class="stack small" style="margin-top:10px;padding-left:18px;color:var(--body)"><li>Pick who the call is for and start the call.</li><li>A GP sees you on video and writes a prescription if needed.</li><li>The prescription is sent to you by SMS and appears in the consult app.</li></ol></div></div>`
+
+/* ------------------------------------------------------------------ help, profile, notifications */
+V.help = () => hero('Help', 'Help and support', 'Answers to common questions, or ask us about a claim or your cover.', `<a class="btn btn-primary" href="tel:080000000">${ic('phone')}0800-00000</a>`) +
+  `<div class="grid side"><div class="stack"><div class="card"><h2 class="h3">Common questions</h2><div class="divide">${[
+    ['How do I claim back a bill I paid?', 'Go to Claims, choose New claim, pick who was treated, add the bills and send. Most claims are checked within 7 working days.'],
+    ['What does “Needs pre-approval” mean?', 'For planned hospital stays the hospital asks us first. At a cashless panel hospital, show your health card and the hospital does this for you.'],
+    ['Why was less paid than I claimed?', 'Open the claim: it lists each deduction and why, for example a fee above the panel rate.'],
+    ['Where can I see the full terms of my policy?', 'Coverage shows your plan, benefits and sub-limits; the policy schedule has every term and exclusion and can be downloaded.'],
+    ['How do I add a newborn to my policy?', 'Tell your HR team. Once Crescent Care adds the baby, they appear in My family with their own card.'],
+  ].map(([q, a]) => `<details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join('')}</div></div>
+  <div class="card"><h2 class="h3">Ask a question</h2><form class="stack" style="margin-top:12px" onsubmit="event.preventDefault();toast('Sent. Reference HLP-20502. We reply within one working day.')">
+    <label class="field">Topic<select class="input"><option>A claim</option><option>My health card</option><option>What’s covered</option><option>My account</option><option>Something else</option></select></label>
+    <label class="field">Your question<textarea class="input" rows="4" placeholder="Tell us what you need"></textarea></label><button class="btn btn-primary">Send</button></form></div></div>
+  <aside class="card"><h2 class="h3">Your questions</h2><div class="tile" style="margin-top:12px"><div class="row between"><b class="small">Why was the consultation fee reduced?</b><span class="pill t-success">Answered</span></div><p class="small muted" style="margin-top:6px">HLP-20431 · 23 Jul 2026</p>
+  <p class="small" style="margin-top:8px;color:var(--body)">The clinic’s fee was Rs 567 above the agreed panel rate, so that part was not covered.</p></div></aside></div>`
+/* Profile: the member's own details on top, then per policy (tabs) the policy details and the dependents on it.
+   Same content as app.crescentcare.co/profile, laid out simply. */
+V.profile = () => {
+  const p = pol(), me = family[0], deps = family.filter((x) => x.id !== me.id && x.cover[p.id])
+  const code = (card) => card.split('-').slice(2).join('-')
+  const kv = (k, v, mono) => `<div class="kv"><dt>${k}</dt><dd class="${mono ? 'mono' : ''}">${v}</dd></div>`
+  return hero('Profile', 'Profile', 'Your details, and the family members covered with you.') +
+  `<div class="stack">
+  <section class="card cardwrap pf-head"><div class="row wrap between" style="gap:16px"><div class="row" style="gap:16px"><span class="av" style="width:64px;height:64px;font-size:20px">${initials(member.name)}</span>
+      <div><h2 class="h2" style="font-size:22px">${member.name}</h2><p class="sub">Member · ${member.company}</p></div></div>
+    <button class="btn btn-primary" onclick="printCard(this)">${ic('down')}Download card</button></div>
+    <dl class="kvgrid kv3" style="margin-top:18px">${kv('CNIC', '35202-1234567-1', true)}${kv('Email', member.email)}${kv('Contact', member.phone)}${kv('Date of birth', date(member.dob))}${kv('Gender', 'Male')}${kv('Age', age(member.dob))}</dl>
+    <div class="offscreen">${healthCard(p)}</div></section>
+  <div class="row wrap between"><h2 class="h2">Your policies</h2><div class="seg">${policies.map((x) => `<button aria-pressed="${x.id === p.id}" onclick="S.pol='${x.id}';render()">${x.name}</button>`).join('')}</div></div>
+  <div class="grid g2" style="align-items:start">
+    <section class="card"><div class="row"><span class="ico">${ic('shield')}</span><div><h3 class="h3">Policy details</h3><p class="small muted">${p.name} · ${p.company ?? 'Personal policy'}</p></div></div>
+      <dl class="kvgrid" style="margin-top:16px">${kv('Policy number', p.no, true)}${kv('Plan', p.plan)}${kv('Member code', code(me.cover[p.id]), true)}${kv('Dependents', deps.length)}${kv('Effective date', date(p.start))}${kv('Expiry date', date(p.end))}</dl></section>
+    <section class="card"><div class="row"><span class="ico">${ic('users')}</span><div><h3 class="h3">Dependents</h3><p class="small muted">${deps.length ? `${deps.length} covered with you on this policy` : 'Covered with you on this policy'}</p></div></div>
+      ${deps.length ? `<div class="deplist">${deps.map((x) => `<details class="deprow"><summary><span class="av" style="width:36px;height:36px">${initials(x.name)}</span><span class="grow"><b>${x.name}</b><br><span class="small muted">${REL[x.rel]} · ${age(x.dob)} years</span></span>${ic('back', 'width="16" height="16" class="dep-chev"')}</summary>
+        <dl class="kvgrid" style="margin:4px 0 12px 48px">${kv('Date of birth', date(x.dob))}${kv('Gender', GENDER[x.rel])}${kv('Member code', code(x.cover[p.id]), true)}${kv('Plan', p.plan)}</dl></details>`).join('')}</div>`
+        : `<div class="empty" style="padding:28px 12px"><span class="ico" style="margin:0 auto 8px">${ic('users')}</span>No dependents on this policy.</div>`}</section>
+  </div></div>`
+}
+V.notifications = () => hero('Notifications', 'Notifications', 'Updates on your claims, cards and policies. We also send these by SMS.', `<button class="btn btn-secondary" onclick="notes.forEach(n=>n.unread=false);render()">Mark all as read</button>`) +
+  `<div class="card flush divide">${notes.map((n, i) => `<a class="claim" href="${n.go}" onclick="notes[${i}].unread=false" style="${n.unread ? 'background:var(--track)' : ''}"><span class="ico">${ic('bell')}</span><span class="grow"><b>${n.t}</b><br><span class="small" style="color:var(--body)">${n.b}</span></span><span class="small muted">${n.at}</span></a>`).join('')}</div>`
+
+/* ------------------------------------------------------------------ router */
+function render() {
+  clearInterval(S.auto)
+  const route = location.hash.replace(/^#\/?/, '')
+  const open = ['login', 'activate', 'forgot']
+  if (!S.signedIn && !open.includes(route)) { if (location.hash !== '#/login') return go('#/login') }
+  if (S.signedIn && open.includes(route)) return go('#/')
+  let html
+  if (open.includes(route)) html = V[route]()
+  else {
+    const [a, b2] = route.split('/')
+    const view = a === 'letter' ? V.letter(b2) : a === 'claims' && b2 === 'new' ? V.newclaim() : a === 'claims' && b2 === 'sent' ? V.sent() : a === 'claims' && b2 ? V.claim(b2) : (V[a] ?? (() => '<div class="empty">Not found.</div>'))()
+    html = frame(route, view)
+  }
+  $('#app').innerHTML = html
+  const extra = { letter: 'Approval letter', schedule: 'Policy schedule', profile: 'Profile', notifications: 'Notifications', activate: 'Set up your account', forgot: 'Forgot password', login: 'Sign in' }
+  document.title = (extra[route.split('/')[0]] ?? TABS.find(([h]) => h.slice(2) === route.split('/')[0])?.[1] ?? 'Home') + ' · Member Portal'
+}
+addEventListener('hashchange', () => { closeDoc(); S.menu = false; if (location.hash === '#/claims/new') S.nc = NC0(); if (!location.hash.startsWith('#/coverage') && !location.hash.startsWith('#/hospitals')) S.q = ''; render(); scrollTo(0, 0) })
+addEventListener('click', (e) => { if (S.menu && !e.target.closest('.user,.menu')) { S.menu = false; render() } })
+render()
+</script>
+</body>
+</html>
