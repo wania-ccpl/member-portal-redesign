@@ -1,10 +1,10 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
-import { FilePlus2, FileText, SlidersHorizontal } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { AlertCircle, BadgeCheck, FilePlus2, FileText, Inbox, ShieldCheck, SlidersHorizontal, Wallet, XCircle } from 'lucide-react'
+import { useMemo, useState, type ReactNode } from 'react'
 import type { MemberClaimStatus, Policy } from '@/api/types'
 import { useClaims, useFamily } from '@/api/queries'
 import { ClaimRow, PolicyPicker, QueryError, WithPolicy, policyLabel } from '@/components/domain'
-import { Card, EmptyState, LoadingCards, PageHeader, Segmented, SelectField, TextField } from '@/components/ui'
+import { Card, EmptyState, LoadingCards, PageHeader, Segmented, SelectField, TextField, WorkflowStrip } from '@/components/ui'
 import { isOpen } from '@/lib/claim-status'
 import { money } from '@/lib/format'
 import { useT } from '@/lib/i18n'
@@ -12,6 +12,16 @@ import { useT } from '@/lib/i18n'
 export const Route = createFileRoute('/_app/claims/')({ component: () => <WithPolicy>{(p) => <Claims key={p.id} policy={p} />}</WithPolicy> })
 
 const STATUSES: MemberClaimStatus[] = ['submitted', 'under_review', 'action_needed', 'approved', 'rejected', 'paid']
+
+/** The claims workflow stages, as on the devser ERP dashboard, in the member's words. */
+const STAGE: Record<MemberClaimStatus, { icon: ReactNode; sub: string }> = {
+  submitted: { icon: <Inbox />, sub: 'with Crescent Care' },
+  under_review: { icon: <ShieldCheck />, sub: 'being checked' },
+  action_needed: { icon: <AlertCircle />, sub: 'documents needed' },
+  approved: { icon: <BadgeCheck />, sub: 'awaiting payment' },
+  rejected: { icon: <XCircle />, sub: 'with the reason' },
+  paid: { icon: <Wallet />, sub: 'money sent' },
+}
 
 function Claims({ policy }: { policy: Policy }) {
   const { t } = useT()
@@ -44,9 +54,22 @@ function Claims({ policy }: { policy: Policy }) {
         action={<><PolicyPicker /><Link to="/claims/new" className="mp-btn mp-btn--solid"><FilePlus2 />{t('newClaim')}</Link></>}
       />
 
-      <div className="mb-4 grid grid-cols-2 gap-3 sm:max-w-md">
-        <div className="mp-tile"><p className="text-[13px] text-mute">In progress</p><p className="mp-amount num text-[22px]">{openCount}</p></div>
-        <div className="mp-tile"><p className="text-[13px] text-mute">Paid this policy</p><p className="mp-amount num text-[22px]">{money(paidTotal)}</p></div>
+      <div className="mb-4">
+        <WorkflowStrip
+          title={`Claims workflow · ${policy.policyNo}`}
+          stages={STATUSES.map((s) => {
+            const n = (claims.data ?? []).filter((c) => c.status === s).length
+            const total = claims.data?.length ?? 0
+            return {
+              key: s, icon: STAGE[s].icon, label: t(`st_${s}`), sub: STAGE[s].sub, value: n,
+              foot: total ? `${((n / total) * 100).toFixed(1)}%` : '0%',
+              tone: s === 'action_needed' && n ? 'warn' as const : undefined,
+              active: status === s,
+              onClick: () => { setTab(isOpen(s) ? 'open' : 'done'); setStatus(status === s ? '' : s) },
+            }
+          })}
+          foot={<>Your claims on this policy by where they are now; each percentage is a share of all {claims.data?.length ?? 0} claims. {openCount} in progress, {money(paidTotal)} paid so far. Tap a step to list its claims.</>}
+        />
       </div>
 
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">

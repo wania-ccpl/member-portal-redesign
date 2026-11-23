@@ -59,13 +59,18 @@ export function Card({ className, pad = true, children, as: Tag = 'section' }: {
 
 export function PageHeader({ title, sub, eyebrow, action }: { title: ReactNode; sub?: ReactNode; eyebrow?: ReactNode; action?: ReactNode }) {
   return (
-    <header className="mb-5 flex flex-wrap items-end justify-between gap-3 sm:mb-6">
-      <div className="min-w-0">
-        {eyebrow ? <p className="mp-eyebrow mb-1.5">{eyebrow}</p> : null}
-        <h1 className="mp-h1">{title}</h1>
-        {sub ? <p className="mp-sub mt-1.5 max-w-2xl">{sub}</p> : null}
+    // The Provider Portal's page hero: a dotted band across the window with the logo as a faint watermark;
+    // the content after it rides up over its faded foot (.mp-hero-band in styles/frame.css).
+    <header className="cc-hero mp-hero-band">
+      <img className="cc-hero__wm" src={`${import.meta.env.BASE_URL}assets/images/ccpl-mark.png`} alt="" aria-hidden />
+      <div className="cc-hero__row">
+        <div className="cc-hero__title">
+          {eyebrow ? <p className="cc-eyebrow m-0">{eyebrow}</p> : null}
+          <h1 className="cc-h1">{title}</h1>
+          {sub ? <p className="cc-lede">{sub}</p> : null}
+        </div>
+        {action ? <div className="cc-hero__actions">{action}</div> : null}
       </div>
-      {action ? <div className="flex w-full flex-wrap gap-2 sm:w-auto">{action}</div> : null}
     </header>
   )
 }
@@ -263,5 +268,54 @@ export function DetailRow({ label, children }: { label: ReactNode; children: Rea
       <dt className="text-mute">{label}</dt>
       <dd className="m-0 text-end font-medium text-ink">{children}</dd>
     </div>
+  )
+}
+
+/* ------------------------------------------------------------------ workflow strip */
+export interface FlowStage {
+  key: string
+  icon: ReactNode
+  label: ReactNode
+  sub?: ReactNode
+  value: ReactNode
+  foot?: ReactNode
+  /** an in-page anchor (#benefits) or nothing; onClick wins when both are given */
+  href?: string
+  onClick?: () => void
+  active?: boolean
+  tone?: 'warn' | 'danger' | 'success'
+}
+
+/**
+ * A row of stages joined by dashes, as on the devser ERP dashboard's "Claims workflow": an icon tile, the
+ * stage name and a short line, its figure and a small foot. Scrolls sideways on a phone.
+ */
+export function WorkflowStrip({ title, stages, foot }: { title: ReactNode; stages: FlowStage[]; foot?: ReactNode }) {
+  return (
+    <section className="cc-card mp-flow">
+      <p className="cc-eyebrow m-0">{title}</p>
+      <ol className="mp-flow__row">
+        {stages.map((s) => {
+          const body = (
+            <>
+              <span className="mp-flow__icon" aria-hidden>{s.icon}</span>
+              <span className="mp-flow__label">{s.label}</span>
+              {s.sub ? <span className="mp-flow__sub">{s.sub}</span> : null}
+              <span className="mp-flow__value num">{s.value}</span>
+              {s.foot ? <span className="mp-flow__foot">{s.foot}</span> : null}
+            </>
+          )
+          const cls = clsx('mp-flow__stage', s.tone && `is-${s.tone}`, s.active && 'is-active')
+          return (
+            <li key={s.key}>
+              {s.onClick ? <button type="button" className={cls} aria-pressed={s.active} onClick={s.onClick}>{body}</button>
+                : s.href ? <a className={cls} href={s.href}>{body}</a>
+                  : <div className={cls}>{body}</div>}
+            </li>
+          )
+        })}
+      </ol>
+      {foot ? <p className="mp-flow__note">{foot}</p> : null}
+    </section>
   )
 }

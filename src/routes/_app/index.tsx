@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 import { useAllClaims, useMe, usePolicies, useUsage } from '@/api/queries'
 import type { Claim, Policy } from '@/api/types'
 import { ClaimRow, CoverTypeNote, QueryError, usePeople } from '@/components/domain'
-import { Card, EmptyState, Meter, Pill, SectionTitle, Skeleton } from '@/components/ui'
+import { Card, EmptyState, Meter, PageHeader, Pill, SectionTitle, Skeleton } from '@/components/ui'
 import { date, daysUntil, firstName, greeting, money } from '@/lib/format'
 import { useT } from '@/lib/i18n'
 import { useSession } from '@/store/session'
@@ -22,19 +22,20 @@ function Home() {
   const expiring = (policies.data ?? []).filter((p) => p.status === 'active' && daysUntil(p.endDate) <= 30)
 
   return (
-    <div className="grid gap-6 sm:gap-8">
+    <>
       {/* Greeting + the four things members come for */}
-      <section className="mp-hero p-5 sm:p-8">
-        <p className="mp-eyebrow">{me.data?.company ?? ' '}</p>
-        <h1 className="mp-h1 mt-1.5">{me.data ? `${greeting()}, ${firstName(me.data.name)}` : <Skeleton className="h-8 w-64" />}</h1>
-        <p className="mp-sub mt-1.5">Here&rsquo;s your cover at a glance.</p>
-        <div className="mt-5 grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap">
-          <Link to="/claims/new" className="mp-btn mp-btn--solid col-span-2 sm:col-span-1"><FilePlus2 />{t('newClaim')}</Link>
+      <PageHeader
+        eyebrow={me.data?.company ?? ''}
+        title={me.data ? `${greeting()}, ${firstName(me.data.name)}` : <Skeleton className="h-8 w-64" />}
+        sub="Here’s your cover at a glance."
+        action={<>
+          <Link to="/claims/new" className="mp-btn mp-btn--primary"><FilePlus2 />{t('newClaim')}</Link>
           <Link to="/card" className="mp-btn mp-btn--secondary"><CreditCard />{t('showCard')}</Link>
           <Link to="/hospitals" className="mp-btn mp-btn--secondary"><Hospital />{t('findHospital')}</Link>
-          <Link to="/doctor" className="mp-btn mp-btn--secondary col-span-2 sm:col-span-1"><Stethoscope />{t('seeDoctor')}</Link>
-        </div>
-      </section>
+          <Link to="/doctor" className="mp-btn mp-btn--secondary"><Stethoscope />{t('seeDoctor')}</Link>
+        </>}
+      />
+    <div className="grid gap-6 sm:gap-8">
 
       {attention.length || upcoming.length || expiring.length ? (
         <section aria-labelledby="attention">
@@ -71,6 +72,7 @@ function Home() {
         </Card>
       </section>
     </div>
+    </>
   )
 }
 

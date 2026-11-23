@@ -8,7 +8,7 @@ export const router = createRouter({
   basepath: import.meta.env.BASE_URL,
   context: { queryClient },
   // Screens load as separate chunks: show placeholders instead of a blank page while one downloads.
-  defaultPendingComponent: () => <div className="mp-shell pt-8"><LoadingCards /></div>,
+  defaultPendingComponent: () => <div className="mp-main pt-8"><LoadingCards /></div>,
   defaultPendingMs: 200,
   defaultPreload: 'intent',
   scrollRestoration: true,

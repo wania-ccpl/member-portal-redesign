@@ -61,6 +61,8 @@ export interface Benefit {
   scope: 'person' | 'family'
   needsPreAuth: boolean
   panelOnly: boolean
+  /** the policy schedule's conditions on this benefit, in plain words (age cap, "within 48 hours", "whichever is less") */
+  conditions?: string[]
 }
 
 export interface Plan {
@@ -87,6 +89,21 @@ export interface Policy {
   /** the member's own plan only. Other employees' plans on the same group policy are never sent. */
   plan: Plan
   hasSchedulePdf: boolean
+  /** the member-facing parts of the policy schedule (devser Header + Description + PolicyProvision); the
+   *  premium calculation is the policyholder's and is never sent */
+  schedule: PolicySchedule | null
+}
+
+export interface PolicySchedule {
+  /** e.g. "Group Health Insurance Policy" */
+  policyType: string
+  /** the day the schedule was issued; the cover period is startDate to endDate */
+  effectiveDate: ISODate
+  /** "Terms & Conditions" under Underwriting Terms */
+  terms: string[]
+  /** what each benefit pays for, e.g. Hospital care: pre- and post-hospitalisation, day-care surgery … */
+  inclusions: { title: string; items: string[] }[]
+  exclusions: string[]
 }
 
 export interface BenefitUsage {

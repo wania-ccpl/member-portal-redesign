@@ -27,8 +27,9 @@
 }
 .mp-btn:active:not(:disabled) { transform: translateY(1px); }
 .mp-btn svg { width: 18px; height: 18px; flex: none; }
-.mp-btn--solid { background: var(--accent); color: var(--on-accent); }
-.mp-btn--solid:hover { filter: brightness(.95); }
+/* The main action uses the soft blue, as every primary button on the Provider Portal does. */
+.mp-btn--solid { background: var(--soft); border-color: var(--soft-line); color: var(--on-soft); }
+.mp-btn--solid:hover { background: var(--soft-hover); }
 .mp-btn--primary { background: var(--soft); border-color: var(--soft-line); color: var(--on-soft); }
 .mp-btn--primary:hover { background: var(--soft-hover); }
 .mp-btn--secondary { background: var(--surface); border-color: var(--line); color: var(--ink); font-weight: 500; }

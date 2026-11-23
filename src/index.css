@@ -2,22 +2,25 @@
 /* The CCPL ERP tokens, copied verbatim from CCPL-ERP-Frontend/src/styles/tokens.css: the same colours,
    radii, shadows and light/dark palettes, so the member portal reads as part of the CCPL family. */
 @import "./styles/tokens.css";
+/* The ERP design system (cc-*, copied from CCPL-ERP-Frontend/src/styles/ds.css) and the Provider Portal's
+   page frame on top of it, so this portal looks like the devser hospital portal. */
+@import "./styles/ds.css" layer(components);
+@import "./styles/frame.css" layer(components);
 /* The member-facing component layer (mp-*), rendered by src/components/ui. */
 @import "./styles/components.css" layer(components);
+
+/* The content after a page's hero band rides up over it (Provider Portal pp-page[data-overlap]). Unlayered so
+   it wins over a screen's own margin utilities. */
+.mp-hero-band + * { position: relative; z-index: 1; margin-top: -64px; }
 
 :root {
   --font-instrument-sans: "Instrument Sans Variable";
   --font-ibm-plex-mono: "IBM Plex Mono";
   --font-urdu: "Noto Sans Arabic Variable";
 
-  /* Member-portal sizes. Same palette as the ERP, but roomier: bigger type,
-     44px touch targets and rounder cards, because members are not daily operators. */
-  --radius-card: 20px;
-  --radius-control: 12px;
-  --control-h: 44px;
-  /* Wide enough to use a desktop screen; the side padding grows with the window (see .mp-shell). */
-  --shell-max: 1920px;
-  --bottom-nav-h: 64px;
+  /* Same radii and type as the Provider Portal; controls stay a little taller (40px, the ERP's are 36px)
+     because members tap them on phones. */
+  --control-h: 40px;
 }
 
 /* Tailwind utilities that read the tokens: text-ink, bg-surface, border-line … */
@@ -59,7 +62,7 @@ body {
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-ui);
-  font-size: 15px;
+  font-size: 14px;
   line-height: 1.5;
   -webkit-tap-highlight-color: transparent;
 }

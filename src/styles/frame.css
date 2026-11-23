@@ -1,0 +1,77 @@
+/*
+  The page frame, copied from the devser Provider Portal (devser.crescentcare.co/provider-portal) so the
+  member portal and the hospital portal look like one product: brand stripe + header + tab row on top,
+  a dotted hero band per page with the first card overlapping it, and the split sign-in page.
+  The cc-* pieces come from ds.css; these are the frame rules the Provider Portal adds on top.
+*/
+
+/* ---------------------------------------------------------------- chrome */
+.mp-frame { display: flex; flex-direction: column; min-height: 100dvh; }
+.mp-chrome { position: sticky; top: 0; z-index: 40; }
+.mp-brand__text { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+.mp-brand__text > span { max-width: 260px; color: var(--mute); font-size: 12px; }
+.cc-user__name { max-width: 160px; }
+@media (max-width: 640px) {
+  .mp-brand__text { display: none; }
+  .cc-header, .cc-nav { padding-inline: 16px; }
+}
+@media (max-width: 1180px) {
+  .cc-user { padding: 4px; }
+  .cc-user__text { display: none; }
+}
+
+/* ---------------------------------------------------------------- page */
+.mp-main { flex: 1; min-width: 0; padding: 0 var(--space-gutter) 56px; }
+/* A screen without a hero band (claim detail, new claim) starts below the tab row. */
+.mp-main > :first-child:not(.mp-hero-band) { margin-top: 24px; }
+
+/* The hero band bleeds to the window edges; the content after it rides up over its faded foot. */
+.mp-hero-band { margin-inline: calc(-1 * var(--space-gutter)); padding-bottom: 104px; }
+.mp-hero-band:last-child { padding-bottom: 28px; }
+.mp-hero-band .cc-hero__wm { width: 620px; height: 620px; }
+.mp-hero-band + * { animation: cc-rise .5s cubic-bezier(.2, .7, .2, 1) both; }
+
+/* ---------------------------------------------------------------- sign-in */
+.mp-login { min-height: 100dvh; background: var(--bg); }
+@media (min-width: 1024px) { .mp-login { display: grid; grid-template-columns: 1fr minmax(480px, 44%); } }
+.mp-login__brand { justify-content: space-between; padding: 32px; }
+@media (min-width: 1024px) { .mp-login__brand { min-height: 100dvh; padding: 56px 64px; } }
+@media (max-width: 1023px) { .mp-login__brand .cc-hero__wm, .mp-login__pitch .cc-lede { display: none; } .mp-login__pitch { padding: 16px 0 0; } }
+.mp-login__logo { align-self: flex-start; width: 68px; height: 68px; object-fit: contain; }
+.mp-login__pitch { display: flex; flex-direction: column; gap: 14px; max-width: 520px; padding: 40px 0; }
+.mp-login__panel { position: relative; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 16px; padding: 64px 24px; }
+.mp-login__theme { position: absolute; top: 24px; right: 24px; }
+.mp-login__card { width: 100%; max-width: 440px; }
+
+/* ---------------------------------------------------------------- workflow strip (ERP dashboard "Claims workflow") */
+.mp-flow { display: flex; flex-direction: column; gap: 14px; }
+.mp-flow__row { display: flex; margin: 0; padding: 0; list-style: none; overflow-x: auto; scrollbar-width: thin; }
+.mp-flow__row > li { flex: 1 1 0; min-width: 118px; display: flex; position: relative; }
+/* the dash between two stages, level with the icon tiles */
+.mp-flow__row > li + li::before { content: ""; position: absolute; top: 25px; left: -7px; width: 14px; height: 1px; background: var(--grey); }
+.mp-flow__stage {
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 8px 8px;
+  border: 0; border-radius: var(--radius-tile); background: none; font: inherit; color: inherit; text-align: center;
+  text-decoration: none !important;
+}
+a.mp-flow__stage, button.mp-flow__stage { cursor: pointer; transition: background-color var(--dur-fast); }
+a.mp-flow__stage:hover, button.mp-flow__stage:hover { background: var(--surface-2); }
+.mp-flow__stage.is-active { background: var(--selected); }
+.mp-flow__icon { display: grid; place-items: center; width: 38px; height: 38px; margin-bottom: 6px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); color: var(--body); }
+.mp-flow__icon svg { width: 18px; height: 18px; }
+.is-warn .mp-flow__icon { background: var(--warn-soft); border-color: var(--warn); color: var(--warn-ink); }
+.is-danger .mp-flow__icon { background: var(--danger-soft); color: var(--danger-ink); }
+.is-success .mp-flow__icon { background: var(--success-soft); color: var(--success-ink); }
+.mp-flow__label { font-size: 13px; font-weight: 500; color: var(--ink); line-height: 18px; }
+.mp-flow__sub { font-size: 11.5px; color: var(--mute); line-height: 15px; }
+.mp-flow__value { margin-top: 4px; font-size: 20px; font-weight: 600; letter-spacing: -.02em; color: var(--ink); line-height: 1.2; overflow-wrap: anywhere; }
+.mp-flow__foot { font-family: var(--font-mono); font-size: 11px; color: var(--mute); line-height: 15px; }
+.mp-flow__note { margin: 0; padding-top: 12px; border-top: 1px solid var(--hair); font-size: 12.5px; color: var(--mute); }
+
+/* ---------------------------------------------------------------- benefit flow (plan → benefit → sub-limits) */
+.mp-btree { list-style: none; margin: 0; padding: 0 0 4px 34px; position: relative; }
+.mp-btree::before { content: ""; position: absolute; left: 34px; top: 0; bottom: 22px; width: 1.5px; background: var(--line); }
+.mp-btree > li { position: relative; padding-left: 22px; }
+.mp-btree > li::before { content: ""; position: absolute; left: 0; top: 24px; width: 16px; height: 1.5px; background: var(--line); }
+
+@media (prefers-reduced-motion: reduce) { .mp-hero-band + * { animation: none; } }

@@ -140,7 +140,7 @@ function NewClaim() {
         {step === 4 && person && policy && benefit ? <StepReview d={d} amount={amount} person={person} policy={policy} benefit={benefit} docs={docs} ibanMasked={me?.ibanMasked ?? null} bankName={me?.bankName ?? null} /> : null}
       </Card>
 
-      <div className="sticky bottom-[calc(var(--bottom-nav-h)+env(safe-area-inset-bottom))] z-10 -mx-4 mt-5 flex gap-3 bg-[var(--bg)]/95 px-4 py-3 backdrop-blur lg:static lg:mx-0 lg:bg-transparent lg:p-0">
+      <div className="sticky bottom-0 z-10 -mx-4 mt-5 flex gap-3 bg-[var(--bg)]/95 px-4 py-3 backdrop-blur lg:static lg:mx-0 lg:bg-transparent lg:p-0">
         {step > 0 ? <Button variant="secondary" icon={<ArrowLeft className="rtl:rotate-180" />} onClick={back}>Back</Button> : null}
         {step < STEPS.length - 1 ? (
           <Button variant="solid" className="ms-auto" onClick={next}>Continue<ArrowRight className="rtl:rotate-180" /></Button>
