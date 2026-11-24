@@ -200,7 +200,6 @@ main{padding:0 var(--gutter) 64px}
 .home{display:grid;gap:16px;align-items:start;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 340px;grid-template-areas:"card prof side"}
 @media (max-width:1280px){.home{grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"card side" "prof side"}}
 @media (max-width:820px){.home{grid-template-columns:minmax(0,1fr);grid-template-areas:"card" "side" "prof"}}
-.hosp-card{cursor:pointer;transition:border-color .15s,box-shadow .15s}.hosp-card:hover,.hosp-card:focus-visible{border-color:var(--link);outline:0}
 .visited{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));margin-top:14px}
 .visit-card{display:block;padding:14px 16px;border:1px solid var(--hair);border-radius:var(--r-tile);background:var(--surface-2);color:inherit;text-decoration:none}.visit-card:hover{border-color:var(--link)}
 .g4{grid-template-columns:repeat(4,minmax(0,1fr))}@media (max-width:900px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -1097,13 +1096,12 @@ function visitedPlaces() {
   return names.map((name) => ({ name, h: hospitals.find((x) => x[0] === name), visits: visitsAt(name) })).sort((a, b) => b.visits[0].from.localeCompare(a.visits[0].from))
 }
 const covered = (list) => list.reduce((n, c) => n + (c.status === 'rejected' ? 0 : c.paid ?? c.approved ?? 0), 0)
-const stop = 'event.stopPropagation()'
 function hospCard(h) {
   const n = visitsAt(h[0]).length
-  return `<div class="card hosp-card" role="link" tabindex="0" onclick="go('#/hospitals/${slug(h[0])}')" onkeydown="if(event.key==='Enter')go('#/hospitals/${slug(h[0])}')">
+  return `<div class="card">
     <div class="row between" style="align-items:flex-start"><div><b style="font-size:15px">${h[0]}</b><p class="small muted">${h[2]}, ${h[1]}</p></div><span class="pill plain t-mute">Tier ${h[3]}</span></div>
     <p class="small" style="margin-top:8px;color:var(--body)">${h[4]}</p><div class="tags">${h[6] ? '<span class="pill t-success">Cashless</span>' : '<span class="pill t-mute">Pay and claim back</span>'}<span class="pill t-teal">Panel</span>${n ? `<span class="pill t-teal">${ic('check', 'width="12" height="12"')}Visited ${n}×</span>` : ''}</div>
-    <div class="row" style="margin-top:12px;gap:8px"><a class="btn btn-secondary" href="tel:${h[5]}" onclick="${stop}">${ic('phone')}${h[5]}</a><button class="btn btn-ghost" onclick="${stop};toast('Opens directions in Google Maps in the build.')">${ic('pin')}Directions</button><span class="grow"></span><span class="small" style="color:var(--link);font-weight:500">Details ${ic('chev', 'width="14" height="14"')}</span></div></div>`
+    <div class="row" style="margin-top:12px;gap:8px"><a class="btn btn-secondary" href="tel:${h[5]}">${ic('phone')}${h[5]}</a><button class="btn btn-ghost" onclick="toast('Opens directions in Google Maps in the build.')">${ic('pin')}Directions</button></div></div>`
 }
 V.hospitals = () => {
   const q = S.q.toLowerCase(), list = hospitals.filter((h) => (!S.city || h[1] === S.city) && (!q || (h[0] + h[2] + h[4]).toLowerCase().includes(q)))
