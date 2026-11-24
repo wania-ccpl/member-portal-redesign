@@ -699,11 +699,8 @@ V.claims = () => {
   const p = pol(), mine = claims.filter((c) => c.pol === p.id)
   const list = mine.filter((c) => (S.claimTab === 'open' ? isOpen(c.status) : !isOpen(c.status)) && (!S.claimStatus || c.status === S.claimStatus))
   return hero(`Claims · ${p.name}`, 'Claims', 'Claims you sent us and hospital pre-approvals, from submission to payment.', `${picker()}<a class="btn btn-primary" href="#/claims/new">${ic('plus')}New claim</a>`) +
-  `<div class="stack"><section class="card"><p class="eyebrow">Claims workflow · ${p.no}</p><ul class="flow">${Object.keys(ST).map((s) => {
-    const n = mine.filter((c) => c.status === s).length
-    return `<li><button class="stage ${S.claimStatus === s ? 'on' : ''} ${s === 'action_needed' && n ? 'warn' : ''}" onclick="S.claimTab=${isOpen(s) ? "'open'" : "'done'"};S.claimStatus=S.claimStatus==='${s}'?'':'${s}';render()"><span class="box">${ic(ST[s][2])}</span><b>${ST[s][0]}</b><small>${ST[s][3]}</small><strong>${n}</strong><em>${mine.length ? ((n / mine.length) * 100).toFixed(1) : 0}%</em></button></li>` }).join('')}</ul>
-    <p class="flow-note">Your claims on this policy by where they are now. Tap a step to list its claims.</p></section>
-  <div class="row between wrap"><div class="seg"><button aria-pressed="${S.claimTab === 'open'}" onclick="S.claimTab='open';S.claimStatus='';render()">In progress</button><button aria-pressed="${S.claimTab === 'done'}" onclick="S.claimTab='done';S.claimStatus='';render()">Completed</button></div>${S.claimStatus ? `<button class="btn btn-ghost" onclick="S.claimStatus='';render()">Showing: ${ST[S.claimStatus][0]} · clear</button>` : ''}</div>
+  // The workflow graph is shown on a claim's own page (its status), not here across all claims.
+  `<div class="stack"><div class="row between wrap"><div class="seg"><button aria-pressed="${S.claimTab === 'open'}" onclick="S.claimTab='open';S.claimStatus='';render()">In progress</button><button aria-pressed="${S.claimTab === 'done'}" onclick="S.claimTab='done';S.claimStatus='';render()">Completed</button></div>${S.claimStatus ? `<button class="btn btn-ghost" onclick="S.claimStatus='';render()">Showing: ${ST[S.claimStatus][0]} · clear</button>` : ''}</div>
   <div class="card flush divide">${list.length ? list.map((c) => claimRow(c)).join('') : `<div class="empty">${S.claimTab === 'open' ? 'Nothing in progress. Paid a bill yourself? Claim it back in a few minutes.' : 'No completed claims yet.'}</div>`}</div></div>`
 }
 V.claim = (id) => {
