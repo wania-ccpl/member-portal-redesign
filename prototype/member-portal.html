@@ -1155,10 +1155,14 @@ V.hospital = (key) => {
       }).join('')}</ol></section></div>`
 }
 V.family = () => V.profile()
-V.doctor = () => hero('Doctor online', 'Talk to a doctor online', 'A video call with a Crescent Care GP for you or anyone on your policy. Prescriptions are sent to you after the call.') +
-  `<div class="grid side"><div class="card"><h2 class="h2">Who is the call for?</h2><div class="grid g2" style="gap:10px;margin-top:12px">${family.map((f, i) => `<button class="choice" aria-pressed="${i === 0}"><span class="av">${initials(f.name)}</span><span><b>${f.name}</b><br><span class="small muted">${REL[f.rel]}</span></span></button>`).join('')}</div>
-  <a class="btn btn-primary" style="margin-top:16px" href="${CONSULT_APP}" target="_blank" rel="noopener">${ic('video')}Start a video call</a><p class="help" style="margin-top:8px">Opens the Crescent Care consultation app in a new tab. Doctors take calls Mon–Fri, 9am–6pm.</p></div>
-  <div class="card"><h2 class="h3">How it works</h2><ol class="stack small" style="margin-top:10px;padding-left:18px;color:var(--body)"><li>Pick who the call is for and start the call.</li><li>A GP sees you on video and writes a prescription if needed.</li><li>The prescription is sent to you by SMS and appears in the consult app.</li></ol></div></div>`
+/* Doctor online: the call itself happens in the Crescent Care consultation app, so this page only explains that and
+   sends the member there. */
+V.doctor = () => hero('Doctor online', 'Talk to a doctor online', 'Video consultations with a Crescent Care GP happen in our consultation app.') +
+  `<div class="card" style="max-width:720px"><div class="row" style="gap:14px;align-items:flex-start"><span class="ico" style="width:44px;height:44px;flex:none">${ic('video', 'width="20" height="20"')}</span>
+    <div class="grow"><h2 class="h3">Consultations are in the Crescent Care consultation app</h2>
+    <p class="small" style="margin-top:6px;color:var(--body)">The button below opens it in a new tab. Sign in there with the same CNIC, choose who the call is for (you or anyone on your policy), and a GP sees you on video. If you need medicines, the prescription is sent to you by SMS after the call.</p>
+    <p class="small muted" style="margin-top:6px">Doctors take calls Monday to Friday, 9am to 6pm.</p>
+    <a class="btn btn-primary" style="margin-top:14px" href="${CONSULT_APP}" target="_blank" rel="noopener">${ic('video')}Open the consultation app</a></div></div></div>`
 
 /* ------------------------------------------------------------------ help, profile, notifications */
 V.help = () => hero('Help', 'Help and support', 'Answers to common questions, or ask us about a claim or your cover.', `<a class="btn btn-primary" href="tel:080000000">${ic('phone')}0800-00000</a>`) +
