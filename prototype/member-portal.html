@@ -199,7 +199,9 @@ main{padding:0 var(--gutter) 64px}
 .home{display:grid;gap:16px;align-items:start;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 340px;grid-template-areas:"card prof side"}
 @media (max-width:1280px){.home{grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"card side" "prof side"}}
 @media (max-width:820px){.home{grid-template-columns:minmax(0,1fr);grid-template-areas:"side" "card" "prof"}}
-.side-attn{position:sticky;top:120px}.attn-item{display:flex;gap:10px;padding:14px 0;border-top:1px solid var(--hair)}.attn-item:first-child{border-top:0}
+.side-col{position:sticky;top:120px;display:grid;gap:16px}
+.use-bar{height:8px;border-radius:999px;background:var(--hair);overflow:hidden;margin-top:6px}.use-bar>i{display:block;height:100%;border-radius:999px;background:var(--link)}
+.use-bar>i.hi{background:var(--warn-ink)}.cover-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.attn-item{display:flex;gap:10px;padding:14px 0;border-top:1px solid var(--hair)}.attn-item:first-child{border-top:0}
 .ftable{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}.ftable th{text-align:left;font-size:12px;font-weight:600;color:var(--mute);padding:6px 4px;border-bottom:1.5px solid var(--danger)}.ftable td{padding:7px 4px;border-bottom:1px solid var(--hair)}.ftable .r{text-align:right}
 /* profile */
 .dep summary{display:flex;justify-content:space-between;align-items:center;cursor:pointer;list-style:none}.dep summary::-webkit-details-marker{display:none}
@@ -589,6 +591,7 @@ function goSlide(i) {
   document.querySelectorAll('.slide-item').forEach((el, k) => { el.classList.toggle('on', k === i); el.setAttribute('aria-hidden', k !== i) })
   document.querySelectorAll('.dots button').forEach((b, k) => b.setAttribute('aria-pressed', k === i))
   document.getElementById('card-label').textContent = `${p.name} · ${i + 1} of ${n}`
+  const cover = document.getElementById('cover-panel'); if (cover) cover.innerHTML = coverPanel(p)
   const prof = document.getElementById('prof-panel'); prof.innerHTML = profPanel(p); prof.classList.remove('fade'); void prof.offsetWidth; prof.classList.add('fade')
 }
 const slideIndex = () => policies.findIndex((x) => x.id === S.pol)
@@ -606,6 +609,30 @@ function bindSlider() {
   sl.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') slideCard(1); if (e.key === 'ArrowLeft') slideCard(-1) })
   startAuto()
 }
+/* Home, right column: how much of this policy's main limits is used this year, and the claim totals. Used = approved
+   or paid claims on the policy (an approval holds the money even before the bills are paid). */
+const BENEFIT_OF_TYPE = { OPD: 'OPD', Hospitalisation: 'HOSP', Dental: 'DENT', Maternity: 'MAT' }
+function coverPanel(p) {
+  const mine = claims.filter((c) => c.pol === p.id)
+  const counted = mine.filter((c) => c.status === 'approved' || c.status === 'paid')
+  const used = (code) => counted.filter((c) => BENEFIT_OF_TYPE[c.type] === code).reduce((n, c) => n + (c.paid ?? c.approved ?? 0), 0)
+  // The three that matter most here: the most used first, then the biggest limits (the rest are under Coverage).
+  const mains = p.benefits.filter((x) => !x.of && x.covered && x.limit != null)
+    .sort((x, y) => used(y.code) / y.limit - used(x.code) / x.limit || y.limit - x.limit).slice(0, 3)
+  const open = mine.filter((c) => isOpen(c.status)).length
+  const back = mine.filter((c) => c.status === 'paid').reduce((n, c) => n + (c.paid ?? 0), 0)
+  return `<h2 class="h3 row" style="gap:8px">${ic('shield', 'width="17" height="17" style="color:var(--link)"')}Your cover this year</h2>
+    <p class="small muted" style="margin-top:2px">${p.name}</p>
+    <ul class="stack" style="margin-top:12px;gap:14px">${mains.map((x) => {
+      const u = Math.min(used(x.code), x.limit), pct = Math.round((u / x.limit) * 100)
+      return `<li><div class="row between small"><b style="font-size:13px">${x.name}</b><span class="muted">${pct}% used</span></div>
+        <div class="use-bar" role="img" aria-label="${pct}% of ${money(x.limit)} used"><i class="${pct >= 80 ? 'hi' : ''}" style="width:${Math.max(pct, u ? 2 : 0)}%"></i></div>
+        <p class="small muted" style="margin-top:4px"><b class="amount" style="color:var(--ink)">${money(x.limit - u)}</b> left of ${money(x.limit)}${x.per ? ` · ${x.per}` : ''}</p></li>`
+    }).join('')}</ul>
+    <div class="cover-stats"><div class="tile"><p class="small muted">Claims in progress</p><b style="font-size:18px">${open}</b></div>
+      <div class="tile"><p class="small muted">Paid back to you</p><b class="amount" style="font-size:15px">${money(back)}</b></div></div>
+    <a class="btn btn-secondary" style="margin-top:12px;width:100%;justify-content:center" href="#/coverage">${ic('shield')}See everything covered</a>`
+}
 V[''] = () => {
   const i = Math.max(0, slideIndex()), p = policies[i]
   const attention = claims.filter((c) => c.status === 'action_needed')
@@ -621,9 +648,10 @@ V[''] = () => {
     <div class="dots">${policies.map((x, k) => `<button aria-label="${x.name}" aria-pressed="${k === i}" onclick="goSlide(${k});startAuto()"></button>`).join('')}</div>
     <div class="row wrap" style="gap:8px;margin-top:12px"><button class="btn btn-primary" onclick="printCard(this)">${ic('down')}Download card</button><a class="btn btn-secondary" href="#/coverage">${ic('shield')}What’s covered</a><a class="btn btn-secondary" href="#/schedule">${ic('scroll')}Policy schedule</a></div></section>
   <section class="card" id="prof-panel" style="grid-area:prof">${profPanel(p)}</section>
-  <aside class="card side-attn" style="grid-area:side"><h2 class="h3 row" style="gap:8px">${ic('bell', 'width="17" height="17" style="color:var(--link)"')}Needs your attention</h2>
+  <div class="side-col" style="grid-area:side"><aside class="card"><h2 class="h3 row" style="gap:8px">${ic('bell', 'width="17" height="17" style="color:var(--link)"')}Needs your attention</h2>
     ${attention.length ? `<ul style="margin-top:8px">${attention.map((c) => item('alert', 'warn', `${person(c.who).name}’s claim needs ${c.missing.length} documents`, `${c.type} at ${c.place}, ${money(c.claimed)}`, `<a class="btn btn-primary" style="height:32px" href="#/claims/${c.id}">Send documents</a>`)).join('')}</ul>`
       : '<p class="small muted" style="margin-top:10px">Nothing needs your attention.</p>'}</aside>
+    <section class="card" id="cover-panel">${coverPanel(p)}</section></div>
   </div>`
 }
 
