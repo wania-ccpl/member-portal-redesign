@@ -200,11 +200,6 @@ main{padding:0 var(--gutter) 64px}
 .home{display:grid;gap:16px;align-items:start;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 340px;grid-template-areas:"card prof side"}
 @media (max-width:1280px){.home{grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"card side" "prof side"}}
 @media (max-width:820px){.home{grid-template-columns:minmax(0,1fr);grid-template-areas:"card" "side" "prof"}}
-.visited{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));margin-top:14px}
-.visit-card{display:block;padding:14px 16px;border:1px solid var(--hair);border-radius:var(--r-tile);background:var(--surface-2);color:inherit;text-decoration:none}.visit-card:hover{border-color:var(--link)}
-.g4{grid-template-columns:repeat(4,minmax(0,1fr))}@media (max-width:900px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.visits{list-style:none;margin:14px 0 0;padding:0}.visit{display:flex;gap:14px;padding:16px 0;border-top:1px solid var(--hair)}.visit:first-child{border-top:0;padding-top:4px}
-.vdot{flex:none;width:10px;height:10px;border-radius:999px;background:var(--link);margin-top:6px;box-shadow:0 0 0 4px color-mix(in srgb,var(--link) 18%,transparent)}
 .side-col{position:sticky;top:120px;display:grid;gap:16px}
 .attn-item{display:flex;gap:10px;padding:14px 0;border-top:1px solid var(--hair)}.attn-item:first-child{border-top:0}
 .ftable{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}.ftable th{text-align:left;font-size:12px;font-weight:600;color:var(--mute);padding:6px 4px;border-bottom:1.5px solid var(--danger)}.ftable td{padding:7px 4px;border-bottom:1px solid var(--hair)}.ftable .r{text-align:right}
@@ -387,8 +382,6 @@ details.faq{padding:14px 0}details.faq summary{cursor:pointer;font-weight:600}de
   .doc,.lt{overflow-x:auto}
   .tablewrap,.blist{overflow-x:auto}
   .dd-scrim{padding:0}.demodoc{border-radius:0;min-height:100%}
-  .g4{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .visited{grid-template-columns:minmax(0,1fr)}
   .toast{left:12px;right:12px;bottom:16px;transform:none;text-align:center}
 }
 /* the sidebar itself */
@@ -568,17 +561,6 @@ const claims = [
 claims.push({ id: 'c-9', no: 'CC-CLM-26-10120', pol: 'pol-ind', kind: 'Reimbursement', who: 'p-self', type: 'Hospitalisation', place: 'Lakeview General Hospital', city: 'Lahore', from: '2026-10-02', sent: '2026-10-03', status: 'paid', claimed: 38000, approved: 38000, paid: 38000,
   pay: 'Paid on 12 Oct 2026 to Meezan Bank ••4821 · ref IBFT-86120455', docs: ['discharge-summary.pdf · Medical report', 'final-bill.pdf · Invoice'],
   tl: [['submitted', '3 Oct 2026'], ['under_review', '4 Oct 2026'], ['approved', '8 Oct 2026'], ['paid', '12 Oct 2026']] })
-/* What was done at each visit (tests, treatment, medicines), shown on the hospital page. */
-const TREATED = {
-  'c-1': ['GP consultation', 'Medicines (pharmacy)'],
-  'c-2': ['Complete blood count (CBC)', 'Lipid profile', 'Ultrasound abdomen'],
-  'c-3': ['Consultation', 'Antibiotics', 'Multivitamins (not covered)'],
-  'c-4': ['Eye test', 'Glasses (not covered)'],
-  'c-5': ['Paediatric consultation', 'Fever medicine'],
-  'c-7': ['Cataract surgery, left eye', 'Foldable lens', '2-day stay'],
-  'c-8': ['Day-care cataract surgery, right eye'],
-  'c-9': ['Day-care endoscopy', 'Biopsy', 'Anaesthesia'],
-}
 const hospitals = [
   ['Lakeview General Hospital', 'Lahore', 'Gulberg III', 'A', 'Surgery · Maternity · Cardiology · Eye', '042-35710000', true],
   ['Shifa Diagnostics', 'Lahore', 'Johar Town', 'B', 'Lab tests · Radiology', '042-35290011', true],
@@ -1085,72 +1067,21 @@ function healthCard(p) {
 V.card = () => V['']()
 
 /* ------------------------------------------------------------------ hospitals, family, doctor */
-/* Hospitals: the panel list, the places the family was treated (from their claims), and a page per place. A claim's
-   place is matched to a panel hospital by name; a clinic that isn't on the panel still gets a page from its claims. */
-const slug = (n) => n.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
-const hospOf = (place) => hospitals.find((h) => place === h[0] || place.startsWith(h[0] + ','))
-const placeName = (c) => hospOf(c.place)?.[0] ?? c.place.split(',')[0]
-const visitsAt = (name) => claims.filter((c) => placeName(c) === name).sort((x, y) => y.from.localeCompare(x.from))
-function visitedPlaces() {
-  const names = [...new Set(claims.map(placeName))]
-  return names.map((name) => ({ name, h: hospitals.find((x) => x[0] === name), visits: visitsAt(name) })).sort((a, b) => b.visits[0].from.localeCompare(a.visits[0].from))
-}
-const covered = (list) => list.reduce((n, c) => n + (c.status === 'rejected' ? 0 : c.paid ?? c.approved ?? 0), 0)
+/* Hospitals: the panel list, with search and a city filter. */
 function hospCard(h) {
-  const n = visitsAt(h[0]).length
   return `<div class="card">
     <div class="row between" style="align-items:flex-start"><div><b style="font-size:15px">${h[0]}</b><p class="small muted">${h[2]}, ${h[1]}</p></div><span class="pill plain t-mute">Tier ${h[3]}</span></div>
-    <p class="small" style="margin-top:8px;color:var(--body)">${h[4]}</p><div class="tags">${h[6] ? '<span class="pill t-success">Cashless</span>' : '<span class="pill t-mute">Pay and claim back</span>'}<span class="pill t-teal">Panel</span>${n ? `<span class="pill t-teal">${ic('check', 'width="12" height="12"')}Visited ${n}×</span>` : ''}</div>
+    <p class="small" style="margin-top:8px;color:var(--body)">${h[4]}</p><div class="tags">${h[6] ? '<span class="pill t-success">Cashless</span>' : '<span class="pill t-mute">Pay and claim back</span>'}<span class="pill t-teal">Panel</span></div>
     <div class="row" style="margin-top:12px;gap:8px"><a class="btn btn-secondary" href="tel:${h[5]}">${ic('phone')}${h[5]}</a><button class="btn btn-ghost" onclick="toast('Opens directions in Google Maps in the build.')">${ic('pin')}Directions</button></div></div>`
 }
 V.hospitals = () => {
   const q = S.q.toLowerCase(), list = hospitals.filter((h) => (!S.city || h[1] === S.city) && (!q || (h[0] + h[2] + h[4]).toLowerCase().includes(q)))
-  const been = visitedPlaces()
   return hero('Hospitals', 'Panel hospitals', 'Show your health card at these hospitals. Cashless ones bill Crescent Care directly for covered care.') +
   `<div class="stack">
-  ${been.length ? `<section class="card"><div class="row between wrap"><div><h2 class="h3 row" style="gap:8px">${ic('hosp', 'width="17" height="17" style="color:var(--link)"')}Where your family was treated</h2>
-      <p class="small muted" style="margin-top:2px">From your claims and pre-approvals. Open one to see each visit, who was treated, under which policy and what was done.</p></div></div>
-    <div class="visited">${been.map((v) => {
-      const last = v.visits[0], who = [...new Set(v.visits.map((c) => person(c.who).name.split(' ')[0]))], pols = [...new Set(v.visits.map((c) => policies.find((x) => x.id === c.pol).name))]
-      return `<a class="visit-card" href="#/hospitals/${slug(v.name)}"><div class="row between" style="align-items:flex-start;gap:8px"><b>${v.name}</b>${v.h ? (v.h[6] ? '<span class="pill t-success">Cashless</span>' : '<span class="pill t-teal">Panel</span>') : '<span class="pill t-mute">Not on panel</span>'}</div>
-        <p class="small muted" style="margin-top:2px">${v.visits.length} ${v.visits.length === 1 ? 'visit' : 'visits'} · last ${date(last.from)}</p>
-        <p class="small" style="margin-top:8px;color:var(--body)">${who.join(', ')}</p><p class="small muted">${pols.join(' · ')}</p>
-        <p class="small" style="margin-top:8px">${covered(v.visits) ? `Covered <b class="amount">${money(covered(v.visits))}</b>` : pill(last.status)}</p></a>`
-    }).join('')}</div></section>` : ''}
   <div class="card row wrap" style="padding:14px 18px"><label class="field grow">Search<input class="input" placeholder="Hospital, area or speciality" value="${esc(S.q)}" onchange="S.q=this.value;render()"></label>
     <label class="field">City<select class="input" style="min-width:180px" onchange="S.city=this.value;render()"><option value="">All cities</option>${[...new Set(hospitals.map((h) => h[1]))].map((c) => `<option ${S.city === c ? 'selected' : ''}>${c}</option>`).join('')}</select></label></div>
   <p class="small muted">${list.length} hospitals</p>
   <div class="grid g2">${list.map(hospCard).join('')}</div></div>`
-}
-V.hospital = (key) => {
-  const name = hospitals.find((h) => slug(h[0]) === key)?.[0] ?? visitedPlaces().find((v) => slug(v.name) === key)?.name
-  if (!name) return '<div class="empty">Hospital not found.</div>'
-  const h = hospitals.find((x) => x[0] === name), visits = visitsAt(name)
-  const anyClaim = visits[0], city = h?.[1] ?? anyClaim?.city ?? (anyClaim?.place.split(', ')[1] ?? '')
-  const people = [...new Set(visits.map((c) => c.who))], pols = [...new Set(visits.map((c) => c.pol))]
-  const head = `<section class="card"><div class="row between wrap" style="align-items:flex-start"><div><p class="eyebrow">${h ? `Panel hospital · Tier ${h[3]}` : 'Not on the panel'}</p><h1 class="h2" style="margin-top:6px;font-size:22px">${name}</h1>
-      <p class="sub">${h ? `${h[2]}, ${h[1]}` : esc(anyClaim.place)}</p>${h ? `<p class="small" style="margin-top:6px;color:var(--body)">${h[4]}</p>` : ''}</div>
-      <div class="tags" style="margin-top:0">${h ? (h[6] ? '<span class="pill t-success">Cashless</span>' : '<span class="pill t-mute">Pay and claim back</span>') + '<span class="pill t-teal">Panel</span>' : '<span class="pill t-mute">Pay and claim back</span>'}</div></div>
-    <p class="small muted" style="margin-top:12px">${h ? (h[6] ? 'Show your health card at the desk: covered care is billed to Crescent Care, you pay only what isn’t covered.' : 'On the panel, but not cashless here: pay the hospital, then claim it back.') : 'Not on the panel: pay, then claim back. Panel rates apply, so part of a bill can be deducted.'}</p>
-    ${h ? `<div class="row" style="margin-top:14px;gap:8px"><a class="btn btn-secondary" href="tel:${h[5]}">${ic('phone')}${h[5]}</a><button class="btn btn-ghost" onclick="toast('Opens directions in Google Maps in the build.')">${ic('pin')}Directions</button></div>` : ''}</section>`
-  if (!visits.length) {
-    return `<a class="back" href="#/hospitals">${ic('back')}All hospitals</a><div class="stack">${head}
-      <div class="card empty">${ic('hosp', 'width="22" height="22" style="color:var(--link)"')}<p style="margin-top:8px"><b>No visits here yet</b></p><p class="small muted">When you or your family are treated here, each visit shows up on this page.</p></div></div>`
-  }
-  const stat = (label, value) => `<div class="tile"><p class="small muted">${label}</p><b style="font-size:17px">${value}</b></div>`
-  return `<a class="back" href="#/hospitals">${ic('back')}All hospitals</a><div class="stack">${head}
-    <div class="grid g4">${stat('Visits', visits.length)}${stat('People treated', people.length)}${stat('Policies used', pols.length)}${stat('Covered by Crescent Care', `<span class="amount">${money(covered(visits))}</span>`)}</div>
-    <section class="card"><h2 class="h3">Your visits here</h2><p class="small muted" style="margin-top:2px">Newest first. Open a visit to see its claim, documents and payment.</p>
-      <ol class="visits">${visits.map((c) => {
-        const p = person(c.who), po = policies.find((x) => x.id === c.pol), done = TREATED[c.id] ?? []
-        return `<li class="visit"><span class="vdot"></span><div class="grow">
-          <div class="row between wrap" style="gap:8px"><div><b>${date(c.from)}</b> <span class="muted small">· ${c.kind === 'Reimbursement' ? c.type : 'Hospital pre-approval'}</span></div>${pill(c.status)}</div>
-          <p class="small" style="margin-top:4px;color:var(--body)"><b>${p.name}</b> <span class="muted">(${REL[p.rel]})</span> · under <b>${po.name}</b> <span class="muted" style="font-family:var(--font-mono);font-size:12px">${po.no}</span></p>
-          ${c.letter ? `<p class="small" style="margin-top:6px"><span class="muted">Diagnosis:</span> ${esc(c.letter.diag)}</p>` : ''}
-          ${done.length ? `<div class="tags">${done.map((d) => `<span class="pill plain ${/not covered/.test(d) ? 't-danger' : 't-mute'}">${esc(d)}</span>`).join('')}</div>` : ''}
-          <div class="row wrap small" style="gap:16px;margin-top:8px"><span><span class="muted">${c.letter ? 'Estimated' : 'Claimed'}</span> <b class="amount">${money(c.claimed)}</b></span>${c.approved != null ? `<span><span class="muted">Approved</span> <b class="amount">${money(c.approved)}</b></span>` : ''}${c.paid != null ? `<span><span class="muted">Paid</span> <b class="amount">${money(c.paid)}</b></span>` : ''}</div>
-          <div class="row" style="gap:8px;margin-top:10px"><a class="btn btn-secondary" style="height:32px" href="#/claims/${c.id}">${ic('file')}Open claim</a>${c.letter ? `<a class="btn btn-ghost" style="height:32px" href="#/letter/${c.id}">Approval letter</a>` : ''}</div></div></li>`
-      }).join('')}</ol></section></div>`
 }
 V.family = () => V.profile()
 /* Doctor online: the call itself happens in the Crescent Care consultation app, so this page only explains that and
@@ -1213,7 +1144,7 @@ function render() {
   if (open.includes(route)) html = V[route]()
   else {
     const [a, b2] = route.split('/')
-    const view = a === 'letter' ? V.letter(b2) : a === 'claims' && b2 === 'new' ? V.newclaim() : a === 'claims' && b2 === 'sent' ? V.sent() : a === 'claims' && b2 ? V.claim(b2) : a === 'hospitals' && b2 ? V.hospital(b2) : (V[a] ?? (() => '<div class="empty">Not found.</div>'))()
+    const view = a === 'letter' ? V.letter(b2) : a === 'claims' && b2 === 'new' ? V.newclaim() : a === 'claims' && b2 === 'sent' ? V.sent() : a === 'claims' && b2 ? V.claim(b2) : (V[a] ?? (() => '<div class="empty">Not found.</div>'))()
     html = frame(route, view)
   }
   $('#app').innerHTML = html
