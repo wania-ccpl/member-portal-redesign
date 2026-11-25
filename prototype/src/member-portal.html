@@ -359,7 +359,6 @@ details.faq{padding:14px 0}details.faq summary{cursor:pointer;font-weight:600}de
   .stack,.grid{gap:12px}
   .back{margin:14px 0 8px}
   .card .row{flex-wrap:wrap}
-  .btn{min-height:42px}
   .row.wrap>.btn,.row>.btn-primary{flex:1 1 auto;justify-content:center}
   /* home */
   .home{gap:12px}.side-col{position:static}
@@ -541,6 +540,38 @@ select.input,textarea.input,input.input{font-size:16px}
 .hfilter>.field{flex:1 1 100%}.hfilter select{min-width:0!important}
 /* keep the prototype badge clear of the booking bar */
 body:has(.cta-bar) .proto{bottom:132px!important}
+
+/* ================= PHONE SIZING (Apple HIG: 44pt minimum tap area; Material: 48dp touch target, ~40dp visual button) =================
+   Buttons look 40px tall but every tap area reaches 44px; full-width main actions are 44px. Inputs 44px with 16px text
+   (anything smaller makes phones zoom in on focus). Body text 14.5px, page titles 23px, cards 16px padding. */
+:root{--gutter:16px;--r-card:18px;--r-tile:14px;--r-ctl:12px}
+body{font-size:14.5px}
+.h1{font-size:23px;line-height:1.2}.h2{font-size:19px}.h3{font-size:15.5px}
+.lede{font-size:13.5px}.small{font-size:12.5px}
+.card{padding:16px}
+.stack,.grid{gap:12px}
+.btn{height:40px;padding:0 14px;font-size:14px;gap:6px;border-radius:var(--r-ctl);position:relative}
+.btn::after{content:"";position:absolute;inset:-2px 0}
+.btn svg{width:16px;height:16px}
+.btn-block,.cta-bar .btn,.hero-actions .btn-primary:first-child:nth-last-child(3){height:44px;font-size:15px}
+.btn-icon{width:40px;height:40px;border-radius:12px}.btn-icon svg{width:19px;height:19px}
+.input{height:44px;padding:0 12px;border-radius:var(--r-ctl)}
+textarea.input{height:auto;padding:10px 12px}
+.pill{height:22px;padding:0 9px;font-size:11.5px;gap:5px}
+.header{height:54px;padding:0 10px}
+.hero{padding-top:14px;padding-bottom:14px}
+.hero-row{gap:10px}.hero-actions{gap:8px}
+.ico{width:34px;height:34px}
+.tile{padding:12px 14px}
+.chips{margin:0 -16px;padding:2px 16px 6px}.who{margin:0 -16px;padding:2px 16px 6px}
+.chip{min-width:54px;height:62px;border-radius:14px}.chip b{font-size:17px}.chip small{font-size:10.5px}
+.slot{height:40px;font-size:13.5px;border-radius:11px}
+.who button{height:40px;font-size:13px}.who button .av{width:28px;height:28px}
+.docopt{padding:10px 12px;border-radius:14px}.docopt .av{width:38px;height:38px}
+.s-nav a{padding:10px 12px;font-size:14px}.s-out{height:40px}
+.claim{padding:12px 14px}
+.done-ring{width:64px;height:64px}.done-ring svg{width:32px;height:32px}
+.btn,.input,.chip,.slot,.who button{box-sizing:border-box}
 </style>
 </head>
 <body>
