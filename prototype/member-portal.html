@@ -339,8 +339,8 @@ details.faq{padding:14px 0}details.faq summary{cursor:pointer;font-weight:600}de
 :root[data-theme="dark"]{--side-bg:linear-gradient(180deg,#1d1638 0%,#171230 100%);--side-ink:#efeaff;--side-mute:#a89fd0;--side-line:#2e2552;
   --side-hover:#2a2150;--side-on:#7b5fd6;--side-on-ink:#fff;--side-chip:#251d47}
 .menu-btn,.sidebar,.side-scrim{display:none}
-@media (max-width:768px){
-  :root{--gutter:14px}
+@media all{
+  :root{--gutter:16px}
   .menu-btn{display:inline-grid}
   .sidebar,.side-scrim{display:flex}
   .nav{display:none}
@@ -425,6 +425,122 @@ body.side-open .proto{display:none}
 :root[data-theme="dark"] .s-out{background:rgba(255,255,255,.04);border-color:rgba(239,106,95,.35);color:#f7a39a}
 .s-help{font-size:11.5px;color:var(--side-mute);padding:0 4px}
 @media (prefers-reduced-motion:reduce){.sidebar,.side-scrim{transition:none}}
+
+/* ================= MOBILE APP SHELL: one phone-width column at every screen size ================= */
+:root{--shell-w:min(100vw,440px);--shell-l:max(0px,calc((100vw - 440px)/2));--r-card:20px;--r-tile:16px;--r-ctl:14px}
+html{background:radial-gradient(1200px 700px at 50% -10%,#efe9fc 0%,#e6e0f6 45%,#ddd6f1 100%) fixed;min-height:100%}
+html[data-theme="dark"]{background:#07060e}
+body{max-width:440px;margin:0 auto;min-height:100vh;position:relative;background:var(--bg);overflow-x:hidden}
+@media (min-width:480px){body{box-shadow:0 0 0 1px rgba(60,40,140,.08),0 30px 80px -30px rgba(40,25,100,.45)}}
+/* every multi-column layout becomes one column */
+.side,.g2,.g3,#profile-grid,.prof2,.kvgrid,.kvgrid.kv3,.fgrid,.ccard-mid,.prof-foot{grid-template-columns:minmax(0,1fr)!important}
+.home{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"card" "side" "prof"!important}
+.fcols{display:flex;flex-direction:column}.fcol{display:contents}
+.login{display:block!important}.login-brand{min-height:0!important;padding:28px 22px 8px!important}
+.blist td,.blist th{padding-left:14px;padding-right:14px}.blist .r{white-space:normal}
+.doc .kv{grid-template-columns:1fr}.demodoc{padding:20px 16px}.dd-dl{grid-template-columns:1fr}
+/* fixed layers live inside the phone column */
+.sidebar{left:var(--shell-l);visibility:hidden;transition:transform .3s cubic-bezier(.2,.8,.2,1),visibility 0s .3s}
+body.side-open .sidebar{visibility:visible;transition:transform .3s cubic-bezier(.2,.8,.2,1),visibility 0s}
+.side-scrim{left:var(--shell-l);right:auto;width:var(--shell-w)}
+.toast{left:calc(var(--shell-l) + 14px);right:auto;width:calc(var(--shell-w) - 28px);max-width:none;bottom:18px;border-radius:14px;
+  animation:toast-in .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes toast-in{from{opacity:0;transform:translateY(12px)}}
+.dd-scrim{left:var(--shell-l)!important;right:auto!important;width:var(--shell-w)}
+.proto{left:calc(var(--shell-l) + 12px)!important}
+
+/* ================= LOOK AND FEEL ================= */
+.header{position:relative}
+.h1{font-size:26px;letter-spacing:-.02em}
+.eyebrow{font-size:10.5px}
+.card{border-radius:var(--r-card);padding:18px}
+.btn{height:46px;padding:0 18px;border-radius:var(--r-ctl);font-size:14.5px;gap:8px;
+  transition:transform .12s ease,background .15s,border-color .15s,box-shadow .15s}
+.btn:active{transform:scale(.97)}
+.btn svg{width:18px;height:18px}
+.btn-primary{background:linear-gradient(180deg,#3b7bd6,#2d6fc8);border-color:#2a66b9;color:#fff;box-shadow:0 8px 18px -10px rgba(45,111,200,.9)}
+.btn-primary:hover{background:linear-gradient(180deg,#3577d3,#2763b7)}
+.btn-primary:disabled,.btn-primary[aria-disabled="true"]{background:#c9d6e8;border-color:#c9d6e8;box-shadow:none;cursor:not-allowed;color:#fff}
+.btn-secondary{background:var(--surface);border-color:var(--line);color:var(--ink)}
+.btn-icon{width:42px;height:42px;border-radius:13px}
+.input{height:48px;border-radius:var(--r-ctl);font-size:16px;padding:0 14px;transition:border-color .15s,box-shadow .15s}
+.input:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 18%,transparent)}
+textarea.input{height:auto;padding:12px 14px}
+.pill{height:26px;font-size:12px}
+.tile{border-radius:var(--r-tile)}
+/* page and card entrances */
+/* only when a new screen opens, not on every re-render */
+#main.enter>*{animation:page-in .32s cubic-bezier(.2,.8,.2,1) both}
+#main.enter>*:nth-child(2){animation-delay:.04s}#main.enter>*:nth-child(3){animation-delay:.08s}
+@keyframes page-in{from{opacity:0;transform:translateY(10px)}}
+#main.enter .stack>.card,#main.enter .grid>.card{animation:page-in .36s cubic-bezier(.2,.8,.2,1) both}
+#main.enter .stack>.card:nth-child(2),#main.enter .grid>.card:nth-child(2){animation-delay:.05s}
+#main.enter .stack>.card:nth-child(3),#main.enter .grid>.card:nth-child(3){animation-delay:.1s}
+#main.enter .stack>.card:nth-child(n+4),#main.enter .grid>.card:nth-child(n+4){animation-delay:.14s}
+@media (prefers-reduced-motion:reduce){#main.enter>*,#main.enter .stack>.card,#main.enter .grid>.card,.toast{animation:none}}
+/* app header: a page title with a back arrow on inner pages */
+.app-title{flex:1;min-width:0;display:flex;align-items:center;gap:8px}
+.app-title b{font-size:16.5px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chrome{backdrop-filter:saturate(1.4) blur(10px);background:color-mix(in srgb,var(--surface) 88%,transparent)}
+.chrome .header{background:transparent}
+
+/* ================= APPOINTMENT BOOKING ================= */
+.bk-sec{display:grid;gap:10px}
+.bk-sec>h3{display:flex;align-items:center;gap:8px;font-size:14.5px;margin:0}
+.bk-sec>h3 .n{display:grid;place-items:center;width:22px;height:22px;border-radius:999px;background:var(--track);color:var(--link);font:700 11.5px var(--font-ui)}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -18px;padding:2px 18px 6px;scroll-snap-type:x mandatory}
+.chip{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:62px;height:70px;padding:0 10px;
+  border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;scroll-snap-align:start;
+  transition:transform .12s,background .15s,border-color .15s}
+.chip small{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}.chip b{font-size:19px}
+.chip:active{transform:scale(.96)}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}.chip[aria-pressed="true"] small{color:rgba(255,255,255,.85)}
+.chip:disabled{opacity:.4;cursor:not-allowed;background:var(--surface-2)}.chip:disabled b{text-decoration:line-through}
+.who{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -18px;padding:2px 18px 6px}
+.who button{flex:none;display:flex;align-items:center;gap:8px;height:44px;padding:0 14px 0 6px;border:1px solid var(--line);border-radius:999px;background:var(--surface);
+  font:500 13.5px var(--font-ui);color:var(--ink);cursor:pointer}
+.who button .av{width:32px;height:32px;font-size:10.5px}
+.who button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface));font-weight:600}
+.docs{display:grid;gap:8px}
+.docopt{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--surface);text-align:left;font:inherit;color:inherit;cursor:pointer;
+  transition:border-color .15s,background .15s,transform .12s}
+.docopt:active{transform:scale(.99)}
+.docopt .av{width:42px;height:42px;font-size:12px}
+.docopt[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--surface));box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 14%,transparent)}
+.docopt .tick{margin-left:auto;width:22px;height:22px;border-radius:999px;border:2px solid var(--line);display:grid;place-items:center;color:#fff}
+.docopt[aria-pressed="true"] .tick{background:var(--accent);border-color:var(--accent)}
+.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.slot{height:44px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font:600 14px var(--font-ui);color:var(--ink);cursor:pointer;transition:transform .12s,background .15s}
+.slot:active{transform:scale(.96)}
+.slot[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.slot:disabled{background:repeating-linear-gradient(135deg,var(--surface-2),var(--surface-2) 6px,var(--hair) 6px,var(--hair) 12px);color:var(--grey);
+  text-decoration:line-through;cursor:not-allowed;border-style:dashed}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--mute)}.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-2px;border:1px solid var(--line)}
+.legend .tk{background:repeating-linear-gradient(135deg,var(--surface-2),var(--surface-2) 3px,var(--hair) 3px,var(--hair) 6px);border-style:dashed}
+.legend .sel{background:var(--accent);border-color:var(--accent)}
+.cta-bar{position:sticky;bottom:0;z-index:30;margin:16px calc(-1*var(--gutter)) -40px;padding:12px var(--gutter) calc(14px + env(safe-area-inset-bottom));
+  background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:grid;gap:8px}
+.cta-bar .sum{font-size:12.5px;color:var(--mute);display:flex;justify-content:space-between;gap:8px}.cta-bar .sum b{color:var(--ink)}
+.btn-block{width:100%}
+.mailrow{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--body);min-width:0}.mailrow svg{width:15px;height:15px;flex:none;color:var(--mute)}
+.mailrow span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.done-hero{display:grid;justify-items:center;text-align:center;gap:8px;padding:10px 0 4px}
+.done-ring{width:76px;height:76px;border-radius:999px;display:grid;place-items:center;background:var(--success-soft);color:var(--success);animation:pop .5s cubic-bezier(.2,1.4,.4,1) both}
+.done-ring svg{width:38px;height:38px;stroke-dasharray:60;stroke-dashoffset:60;animation:draw .5s .25s ease forwards}
+@keyframes pop{from{transform:scale(.4);opacity:0}}@keyframes draw{to{stroke-dashoffset:0}}
+.email{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--surface)}
+.email .eh{padding:12px 14px;background:var(--surface-2);border-bottom:1px solid var(--line);display:grid;gap:3px;font-size:12.5px}
+.email .eh span{color:var(--mute)}.email .eb{padding:14px;font-size:13px;color:var(--body);white-space:pre-line;line-height:1.55}
+.appt{display:grid;grid-template-columns:58px 1fr;gap:12px;align-items:start}
+.appt .cal{display:grid;justify-items:center;padding:8px 0;border-radius:14px;background:color-mix(in srgb,var(--accent) 10%,var(--surface));color:var(--accent)}
+.appt .cal small{font:700 10.5px var(--font-ui);letter-spacing:.08em;text-transform:uppercase}.appt .cal b{font-size:22px;line-height:1.1}
+.appt.cancelled{opacity:.55}
+.mini-appt{display:flex;gap:12px;align-items:center;margin-top:10px;padding:12px;border-radius:14px;background:var(--surface-2);text-decoration:none!important;color:inherit}
+
+select.input,textarea.input,input.input{font-size:16px}
+.hfilter>.field{flex:1 1 100%}.hfilter select{min-width:0!important}
+/* keep the prototype badge clear of the booking bar */
+body:has(.cta-bar) .proto{bottom:132px!important}
 </style>
 </head>
 <body>
@@ -436,6 +552,9 @@ const P = {
   home:'<path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
   file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
+  mail:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>',
+  cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/>',
+  clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>', tick:'<path d="m5 12 5 5L20 7"/>',
   menu:'<path d="M4 6h16M4 12h16M4 18h16"/>', close:'<path d="M18 6 6 18M6 6l12 12"/>',
   card:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',
   hosp:'<path d="M12 6v4M10 8h4"/><path d="M4 21V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v16"/><path d="M2 21h20M9 21v-4h6v4"/>',
@@ -561,19 +680,20 @@ const claims = [
 claims.push({ id: 'c-9', no: 'CC-CLM-26-10120', pol: 'pol-ind', kind: 'Reimbursement', who: 'p-self', type: 'Hospitalisation', place: 'Lakeview General Hospital', city: 'Lahore', from: '2026-10-02', sent: '2026-10-03', status: 'paid', claimed: 38000, approved: 38000, paid: 38000,
   pay: 'Paid on 12 Oct 2026 to Meezan Bank ••4821 · ref IBFT-86120455', docs: ['discharge-summary.pdf · Medical report', 'final-bill.pdf · Invoice'],
   tl: [['submitted', '3 Oct 2026'], ['under_review', '4 Oct 2026'], ['approved', '8 Oct 2026'], ['paid', '12 Oct 2026']] })
+/* name, city, area, tier, specialities, phone, cashless, appointments email */
 const hospitals = [
-  ['Lakeview General Hospital', 'Lahore', 'Gulberg III', 'A', 'Surgery · Maternity · Cardiology · Eye', '042-35710000', true],
-  ['Shifa Diagnostics', 'Lahore', 'Johar Town', 'B', 'Lab tests · Radiology', '042-35290011', true],
-  ['Children’s Care Clinic', 'Lahore', 'DHA Phase 5', 'B', 'Paediatrics', '042-37180022', false],
-  ['Ravi Medical Complex', 'Lahore', 'Shadman', 'A', 'Surgery · Orthopaedics · Neurology', '042-37560033', true],
-  ['Seaside Hospital', 'Karachi', 'Clifton', 'A', 'Surgery · Maternity · Cardiology · Oncology', '021-35870044', true],
-  ['Gulshan Health Centre', 'Karachi', 'Gulshan-e-Iqbal', 'B', 'General medicine · Maternity', '021-34980055', true],
-  ['Harbour Dental Studio', 'Karachi', 'DHA Phase 6', 'C', 'Dental', '021-35340066', false],
-  ['Indus Bone & Joint', 'Karachi', 'PECHS', 'A', 'Orthopaedics · Physiotherapy', '021-34550111', true],
-  ['Margalla Hospital', 'Islamabad', 'F-8', 'A', 'Surgery · Cardiology · Maternity · Eye', '051-2850077', true],
-  ['Capital Eye & ENT', 'Islamabad', 'Blue Area', 'B', 'Eye · ENT', '051-2270088', true],
-  ['Pindi Family Hospital', 'Rawalpindi', 'Saddar', 'B', 'General medicine · Maternity · Paediatrics', '051-5560099', true],
-  ['Canal View Medical', 'Faisalabad', 'Canal Road', 'B', 'Surgery · Orthopaedics', '041-8710100', true],
+  ['Lakeview General Hospital', 'Lahore', 'Gulberg III', 'A', 'Surgery · Maternity · Cardiology · Eye', '042-35710000', true, 'appointments@lakeview.pk'],
+  ['Shifa Diagnostics', 'Lahore', 'Johar Town', 'B', 'Lab tests · Radiology', '042-35290011', true, 'appointments@shifadiagnostics.pk'],
+  ['Children’s Care Clinic', 'Lahore', 'DHA Phase 5', 'B', 'Paediatrics', '042-37180022', false, 'appointments@children.pk'],
+  ['Ravi Medical Complex', 'Lahore', 'Shadman', 'A', 'Surgery · Orthopaedics · Neurology', '042-37560033', true, 'appointments@ravi.pk'],
+  ['Seaside Hospital', 'Karachi', 'Clifton', 'A', 'Surgery · Maternity · Cardiology · Oncology', '021-35870044', true, 'appointments@seaside.pk'],
+  ['Gulshan Health Centre', 'Karachi', 'Gulshan-e-Iqbal', 'B', 'General medicine · Maternity', '021-34980055', true, 'appointments@gulshan.pk'],
+  ['Harbour Dental Studio', 'Karachi', 'DHA Phase 6', 'C', 'Dental', '021-35340066', false, 'appointments@harbourdental.pk'],
+  ['Indus Bone & Joint', 'Karachi', 'PECHS', 'A', 'Orthopaedics · Physiotherapy', '021-34550111', true, 'appointments@indusbonejoint.pk'],
+  ['Margalla Hospital', 'Islamabad', 'F-8', 'A', 'Surgery · Cardiology · Maternity · Eye', '051-2850077', true, 'appointments@margalla.pk'],
+  ['Capital Eye & ENT', 'Islamabad', 'Blue Area', 'B', 'Eye · ENT', '051-2270088', true, 'appointments@capitaleyeent.pk'],
+  ['Pindi Family Hospital', 'Rawalpindi', 'Saddar', 'B', 'General medicine · Maternity · Paediatrics', '051-5560099', true, 'appointments@pindi.pk'],
+  ['Canal View Medical', 'Faisalabad', 'Canal Road', 'B', 'Surgery · Orthopaedics', '041-8710100', true, 'appointments@canal.pk'],
 ]
 const notes = [
   { t: 'Documents needed for Ayesha’s claim', b: 'Claim CC-CLM-26-10482 needs 2 more documents before we can finish checking it.', at: '10 Nov', unread: true, go: '#/claims/c-1' },
@@ -610,8 +730,8 @@ function frame(route, body) {
   const on = (h) => (h === '#/' ? route === '' : route.startsWith(h.slice(2))) ? 'on' : ''
   return `<header class="chrome no-print"><div class="brandbar"></div>
   <div class="header">
-    <button class="btn btn-icon menu-btn" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false" onclick="sideOpen(true)">${ic('menu')}</button>
-    <a class="brand" href="#/"><img src="${LOGO}" alt=""><span class="txt"><b>Member Portal</b><span>${member.company}</span></span></a>
+    ${pageBack(route) ? `<button class="btn btn-icon" aria-label="Back" onclick="goBack('${pageBack(route)}')">${ic('back')}</button><span class="app-title"><b>${pageTitle(route)}</b></span>` : `<button class="btn btn-icon menu-btn" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false" onclick="sideOpen(true)">${ic('menu')}</button>
+    <a class="brand" href="#/"><img src="${LOGO}" alt=""><span class="txt"><b>Member Portal</b><span>${member.company}</span></span></a>`}
     <div class="tools">
       <div class="seg lang" role="radiogroup" aria-label="Language"><button aria-pressed="true">EN</button><button onclick="toast('Urdu: every screen is translated in the build.')">اردو</button></div>
       <button class="btn btn-icon theme-btn" aria-label="Theme" onclick="setTheme()">${ic(document.documentElement.dataset.theme === 'dark' ? 'sun' : 'moon')}</button>
@@ -627,6 +747,24 @@ function frame(route, body) {
   <main id="main">${body}</main>`
 }
 
+/* Inner pages show a back arrow and their title in the header; main pages show the menu button and the brand. */
+function pageBack(route) {
+  const [a, b] = route.split('/')
+  if (a === 'claims' && b) return '#/claims'
+  if (a === 'letter') return `#/claims/${b}`
+  if (a === 'book') return '#/hospitals'
+  if (a === 'booked') return '#/appointments'
+  if (a === 'schedule') return '#/coverage'
+  return ''
+}
+function pageTitle(route) {
+  const [a, b] = route.split('/')
+  if (a === 'claims') return b === 'new' ? 'New claim' : b === 'sent' ? 'Claim sent' : claims.find((c) => c.id === b)?.no ?? 'Claim'
+  return { letter: 'Approval letter', book: 'Book appointment', booked: 'Appointment requested', schedule: 'Policy schedule' }[a] ?? ''
+}
+const trail = []
+function goBack(fallback) { trail.pop(); const prev = trail.pop(); go(prev ?? fallback) }
+
 /* Phone navigation (≤768px): the top tabs move into a sidebar in Crescent purple. Opens from the menu button or a swipe
    in from the left edge; closes on the scrim, Esc, a swipe to the left, or choosing an item. */
 function sidebar(route, unread) {
@@ -640,7 +778,7 @@ function sidebar(route, unread) {
     <div class="s-me"><span class="av">${initials(member.name)}</span><span><b>${member.name}</b><small>Member · ${member.company}</small></span></div>
     <div class="s-pols" role="radiogroup" aria-label="Policy">${policies.map((p) => `<button aria-pressed="${p.id === S.pol}" onclick="S.pol='${p.id}';render();sideOpen(true,true)">${p.name}</button>`).join('')}</div>
     <p class="s-lab">Menu</p>
-    <nav class="s-nav">${item('#/', 'home', 'Home')}${item('#/coverage', 'shield', 'Coverage')}${item('#/claims', 'file', 'Claims', open ? `<span class="cnt">${open}</span>` : '')}${item('#/hospitals', 'hosp', 'Hospitals')}${item('#/doctor', 'video', 'Doctor online')}</nav>
+    <nav class="s-nav">${item('#/', 'home', 'Home')}${item('#/coverage', 'shield', 'Coverage')}${item('#/claims', 'file', 'Claims', open ? `<span class="cnt">${open}</span>` : '')}${item('#/hospitals', 'hosp', 'Hospitals')}${item('#/appointments', 'cal', 'Appointments', S.appts.filter((a) => a.status !== 'cancelled').length ? `<span class="cnt">${S.appts.filter((a) => a.status !== 'cancelled').length}</span>` : '')}${item('#/doctor', 'video', 'Doctor online')}</nav>
     <p class="s-lab">Quick actions</p>
     <nav class="s-nav">${item('#/claims/new', 'plus', 'New claim')}${item('#/schedule', 'scroll', 'Policy schedule')}</nav>
     <p class="s-lab">Account</p>
@@ -761,6 +899,13 @@ function bindSlider() {
   sl.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') slideCard(1); if (e.key === 'ArrowLeft') slideCard(-1) })
   startAuto()
 }
+function nextApptCard() {
+  const a = S.appts.filter((x) => x.status !== 'cancelled').sort((x, y) => (x.date + x.time).localeCompare(y.date + y.time))[0]
+  return `<section class="card"><div class="row between"><h2 class="h3 row" style="gap:8px">${ic('cal', 'width="17" height="17" style="color:var(--link)"')}Next appointment</h2><a class="small" href="#/appointments">All</a></div>
+    ${a ? `<a class="mini-appt" href="#/appointments">${calBlock(a)}<span style="min-width:0"><b>${fmtTime(a.time)} · ${a.doc}</b><br><span class="small muted">${a.hosp} · for ${person(a.who).name.split(' ')[0]}</span></span><span class="pill ${APPT_ST[a.status][1]}" style="margin-left:auto">${APPT_ST[a.status][0]}</span></a>`
+      : `<p class="small muted" style="margin-top:8px">No appointments booked.</p>`}
+    <a class="btn btn-secondary btn-block" style="margin-top:12px" href="#/hospitals">${ic('cal')}Book an appointment</a></section>`
+}
 V[''] = () => {
   const i = Math.max(0, slideIndex()), p = policies[i]
   const attention = claims.filter((c) => c.status === 'action_needed')
@@ -778,7 +923,8 @@ V[''] = () => {
   <section class="card" id="prof-panel" style="grid-area:prof">${profPanel(p)}</section>
   <div class="side-col" style="grid-area:side"><aside class="card"><h2 class="h3 row" style="gap:8px">${ic('bell', 'width="17" height="17" style="color:var(--link)"')}Needs your attention</h2>
     ${attention.length ? `<ul style="margin-top:8px">${attention.map((c) => item('alert', 'warn', `${person(c.who).name}’s claim needs ${c.missing.length} documents`, `${c.type} at ${c.place}, ${money(c.claimed)}`, `<a class="btn btn-primary" style="height:32px" href="#/claims/${c.id}">Send documents</a>`)).join('')}</ul>`
-      : '<p class="small muted" style="margin-top:10px">Nothing needs your attention.</p>'}</aside></div>
+      : '<p class="small muted" style="margin-top:10px">Nothing needs your attention.</p>'}</aside>
+    ${nextApptCard()}</div>
   </div>`
 }
 
@@ -1069,19 +1215,132 @@ V.card = () => V['']()
 /* ------------------------------------------------------------------ hospitals, family, doctor */
 /* Hospitals: the panel list, with search and a city filter. */
 function hospCard(h) {
-  return `<div class="card">
+  return `<div class="card hosp">
     <div class="row between" style="align-items:flex-start"><div><b style="font-size:15px">${h[0]}</b><p class="small muted">${h[2]}, ${h[1]}</p></div><span class="pill plain t-mute">Tier ${h[3]}</span></div>
     <p class="small" style="margin-top:8px;color:var(--body)">${h[4]}</p><div class="tags">${h[6] ? '<span class="pill t-success">Cashless</span>' : '<span class="pill t-mute">Pay and claim back</span>'}<span class="pill t-teal">Panel</span></div>
-    <div class="row" style="margin-top:12px;gap:8px"><a class="btn btn-secondary" href="tel:${h[5]}">${ic('phone')}${h[5]}</a><button class="btn btn-ghost" onclick="toast('Opens directions in Google Maps in the build.')">${ic('pin')}Directions</button></div></div>`
+    <p class="mailrow" style="margin-top:10px">${ic('mail')}<span>${h[7]}</span></p>
+    <a class="btn btn-primary btn-block" style="margin-top:12px" href="#/book/${slug(h[0])}">${ic('cal')}Book appointment</a>
+    <div class="row" style="margin-top:8px;gap:8px"><a class="btn btn-secondary grow" href="tel:${h[5]}">${ic('phone')}Call</a><button class="btn btn-secondary grow" onclick="toast('Opens directions in Google Maps in the build.')">${ic('pin')}Directions</button></div></div>`
 }
 V.hospitals = () => {
   const q = S.q.toLowerCase(), list = hospitals.filter((h) => (!S.city || h[1] === S.city) && (!q || (h[0] + h[2] + h[4]).toLowerCase().includes(q)))
   return hero('Hospitals', 'Panel hospitals', 'Show your health card at these hospitals. Cashless ones bill Crescent Care directly for covered care.') +
   `<div class="stack">
-  <div class="card row wrap" style="padding:14px 18px"><label class="field grow">Search<input class="input" placeholder="Hospital, area or speciality" value="${esc(S.q)}" onchange="S.q=this.value;render()"></label>
+  <div class="card row wrap hfilter" style="padding:14px 18px"><label class="field grow">Search<input class="input" placeholder="Hospital, area or speciality" value="${esc(S.q)}" onchange="S.q=this.value;render()"></label>
     <label class="field">City<select class="input" style="min-width:180px" onchange="S.city=this.value;render()"><option value="">All cities</option>${[...new Set(hospitals.map((h) => h[1]))].map((c) => `<option ${S.city === c ? 'selected' : ''}>${c}</option>`).join('')}</select></label></div>
   <p class="small muted">${list.length} hospitals</p>
   <div class="grid g2">${list.map(hospCard).join('')}</div></div>`
+}
+/* ------------------------------------------------------------------ appointments
+   A member books a visit at a hospital: who it's for, the doctor, the day and a free time. The request is emailed to
+   the hospital's appointments address (from our server in the build) and the hospital confirms. Doctors, their days
+   and which slots are taken are demo data, worked out from the hospital so they stay the same between visits. */
+const slug = (n) => n.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+const hosp = (key) => hospitals.find((h) => slug(h[0]) === key)
+const hashOf = (str) => [...str].reduce((n, ch) => (n * 31 + ch.charCodeAt(0)) >>> 0, 7)
+const DOC_NAMES = ['Dr Ayesha Siddiqui', 'Dr Bilal Ahmed', 'Dr Sana Malik', 'Dr Usman Tariq', 'Dr Hina Qureshi', 'Dr Faisal Iqbal', 'Dr Mariam Khan',
+  'Dr Omer Farooq', 'Dr Zainab Raza', 'Dr Imran Sheikh', 'Dr Fatima Noor', 'Dr Ali Haider']
+const WEEK = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+function doctorsAt(h) {
+  const base = hashOf(h[0])
+  return h[4].split(' · ').slice(0, 4).map((spec, k) => {
+    const name = DOC_NAMES[(base + k * 5) % DOC_NAMES.length]
+    const off = (base + k) % 6 + 1 // one weekday off (never Sunday, which is closed anyway)
+    return { id: slug(name), name, spec: spec === 'General medicine' ? 'General physician' : spec, off, days: [1, 2, 3, 4, 5, 6].filter((d) => d !== off) }
+  })
+}
+const SLOT_TIMES = ['09:00', '09:30', '10:00', '10:30', '11:00', '11:30', '12:00', '12:30', '14:00', '14:30', '15:00', '15:30', '16:00', '16:30']
+const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+function nextDays(n = 14) { const out = [], t = new Date(); t.setHours(0, 0, 0, 0); for (let k = 0; k < n; k++) { const d = new Date(t); d.setDate(t.getDate() + k); out.push(d) } return out }
+/** Taken: already booked by someone (demo), already passed today, or already requested by this member. */
+function slotTaken(h, doc, day, time) {
+  const at = new Date(`${day}T${time}:00`)
+  if (at <= new Date()) return true
+  if (S.appts.some((a) => a.hosp === h[0] && a.doc === doc && a.date === day && a.time === time && a.status !== 'cancelled')) return true
+  return hashOf(`${h[0]}|${doc}|${day}|${time}`) % 3 === 0
+}
+const fmtDay = (day) => { const d = new Date(`${day}T00:00:00`); return `${WEEK[d.getDay()]} ${d.getDate()} ${M[d.getMonth()]}` }
+const fmtTime = (t) => { const [hh, mm] = t.split(':').map(Number); return `${((hh + 11) % 12) + 1}:${String(mm).padStart(2, '0')} ${hh < 12 ? 'am' : 'pm'}` }
+const BK0 = () => ({ key: '', who: 'p-self', doc: '', date: '', time: '', reason: '', phone: '0300 1234567', tried: false })
+S.bk = BK0()
+S.appts = [{ id: 'ap-1', hosp: 'Margalla Hospital', email: hospitals.find((h) => h[0] === 'Margalla Hospital')[7], who: 'p-father', doc: 'Dr Sana Malik', spec: 'Cardiology',
+  date: ymd(nextDays(9)[8]), time: '11:00', reason: 'Follow-up after the angiography', status: 'confirmed', ref: 'AP-26-1180' }]
+
+V.book = (key) => {
+  const h = hosp(key); if (!h) return '<div class="empty">Hospital not found.</div>'
+  if (S.bk.key !== key) S.bk = { ...BK0(), key }
+  const b = S.bk, docs = doctorsAt(h), doc = docs.find((d) => d.id === b.doc)
+  const days = nextDays(14)
+  const set = (f, v) => `S.bk.${f}=${v};render()`
+  const ready = b.who && doc && b.date && b.time
+  const step = (n, title, body) => `<section class="bk-sec"><h3><span class="n">${n}</span>${title}</h3>${body}</section>`
+  return `<div class="stack" style="padding-top:14px">
+  <section class="card"><div class="row between" style="align-items:flex-start;gap:10px"><div style="min-width:0"><b style="font-size:16px">${h[0]}</b><p class="small muted">${h[2]}, ${h[1]}</p></div>${h[6] ? '<span class="pill t-success">Cashless</span>' : '<span class="pill t-mute">Pay and claim back</span>'}</div>
+    <p class="mailrow" style="margin-top:10px">${ic('mail')}<span>Your request is emailed to <b>${h[7]}</b></span></p></section>
+  <section class="card stack" style="gap:20px">
+  ${step(1, 'Who is the appointment for?', `<div class="who" role="radiogroup">${family.map((f) => `<button aria-pressed="${b.who === f.id}" onclick="${set('who', `'${f.id}'`)}"><span class="av">${initials(f.name)}</span>${f.name.split(' ')[0]} <span class="muted small">${REL[f.rel]}</span></button>`).join('')}</div>`)}
+  ${step(2, 'Choose a doctor', `<div class="docs" role="radiogroup">${docs.map((d) => `<button class="docopt" aria-pressed="${b.doc === d.id}" onclick="S.bk.doc='${d.id}';S.bk.time='';if(S.bk.date&&!${JSON.stringify(d.days)}.includes(new Date(S.bk.date+'T00:00:00').getDay()))S.bk.date='';render()"><span class="av">${initials(d.name.replace('Dr ', ''))}</span><span style="min-width:0"><b>${d.name}</b><br><span class="small muted">${d.spec} · ${d.days.map((x) => WEEK[x]).join(', ')}</span></span><span class="tick">${ic('tick', 'width="13" height="13" stroke-width="3"')}</span></button>`).join('')}</div>`)}
+  ${step(3, 'Pick a day', doc ? `<div class="chips">${days.map((d) => { const k = ymd(d), off = !doc.days.includes(d.getDay()); return `<button class="chip" ${off ? 'disabled title="The doctor is not in on this day"' : ''} aria-pressed="${b.date === k}" onclick="S.bk.date='${k}';S.bk.time='';render()"><small>${WEEK[d.getDay()]}</small><b>${d.getDate()}</b><small>${M[d.getMonth()]}</small></button>` }).join('')}</div><p class="small muted">Greyed-out days: ${doc.name.replace('Dr ', 'Dr ')} is not in, or the hospital is closed (Sundays).</p>` : '<p class="small muted">Choose a doctor first to see their days.</p>')}
+  ${step(4, 'Pick a time', doc && b.date ? `<div class="slots">${SLOT_TIMES.map((t) => { const taken = slotTaken(h, doc.name, b.date, t); return `<button class="slot" ${taken ? 'disabled aria-label="' + fmtTime(t) + ' taken"' : ''} aria-pressed="${b.time === t}" onclick="${set('time', `'${t}'`)}">${fmtTime(t).replace(' ', ' ')}</button>` }).join('')}</div>
+      <div class="legend"><span><i></i>Free</span><span><i class="tk"></i>Taken</span><span><i class="sel"></i>Your choice</span></div>` : '<p class="small muted">Pick a day to see the free times.</p>')}
+  ${step(5, 'A few details', `<label class="field">Reason for the visit <span class="muted" style="font-weight:400">(optional)</span><textarea class="input" rows="3" placeholder="e.g. fever for 3 days, follow-up, check-up" onchange="S.bk.reason=this.value">${esc(b.reason)}</textarea></label>
+      <label class="field">Contact number<input class="input" inputmode="tel" value="${esc(b.phone)}" onchange="S.bk.phone=this.value"></label>`)}
+  </section>
+  <div class="cta-bar"><div class="sum"><span>${ready ? `<b>${fmtDay(b.date)} · ${fmtTime(b.time)}</b> with ${doc.name}` : 'Choose a doctor, a day and a time'}</span>${ready ? `<span>${person(b.who).name.split(' ')[0]}</span>` : ''}</div>
+    <button class="btn btn-primary btn-block" ${ready ? '' : 'aria-disabled="true"'} onclick="bookAppt()">${ic('cal')}Book appointment</button></div></div>`
+}
+function bookAppt() {
+  const b = S.bk, h = hosp(b.key), doc = doctorsAt(h).find((d) => d.id === b.doc)
+  if (!(b.who && doc && b.date && b.time)) return toast('Choose a doctor, a day and a time first.')
+  if (slotTaken(h, doc.name, b.date, b.time)) { S.bk.time = ''; render(); return toast('That time was just taken. Pick another one.') }
+  const a = { id: `ap-${Date.now().toString(36)}`, hosp: h[0], email: h[7], who: b.who, doc: doc.name, spec: doc.spec, date: b.date, time: b.time,
+    reason: b.reason.trim(), phone: b.phone.trim(), status: 'requested', ref: `AP-26-${1200 + S.appts.length}` }
+  S.appts.unshift(a)
+  notes.unshift({ t: `Appointment requested at ${h[0]}`, b: `${fmtDay(a.date)}, ${fmtTime(a.time)} with ${a.doc}. The hospital will confirm.`, at: 'Now', unread: true, go: `#/booked/${a.id}` })
+  S.bk = BK0()
+  go(`#/booked/${a.id}`)
+}
+function apptEmail(a) {
+  const p = person(a.who)
+  return { to: a.email, subject: `Appointment request ${a.ref}: ${p.name}, ${fmtDay(a.date)} ${fmtTime(a.time)}`,
+    body: `Dear ${a.hosp} appointments team,\n\nPlease book the following appointment for a Crescent Care member.\n\nPatient: ${p.name} (${REL[p.rel] === 'You' ? 'member' : REL[p.rel].toLowerCase() + ' of ' + member.name})\nHealth card: ${p.cover['pol-grp'] ?? p.cover['pol-ind']}\nDoctor: ${a.doc}, ${a.spec}\nRequested: ${fmtDay(a.date)}, ${fmtTime(a.time)}${a.reason ? `\nReason: ${a.reason}` : ''}\nContact: ${a.phone || member.phone}\nReference: ${a.ref}\n\nPlease confirm or suggest another time by replying to this email.\n\nCrescent Care Member Portal` }
+}
+function icsFor(a) {
+  const st = a.date.replace(/-/g, '') + 'T' + a.time.replace(':', '') + '00', [hh, mm] = a.time.split(':').map(Number)
+  const en = a.date.replace(/-/g, '') + 'T' + String(hh + (mm === 30 ? 1 : 0)).padStart(2, '0') + (mm === 30 ? '00' : '30') + '00'
+  const txt = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Crescent Care//Member Portal//EN', 'BEGIN:VEVENT', `UID:${a.id}@crescentcare`, `DTSTART:${st}`, `DTEND:${en}`,
+    `SUMMARY:${a.doc} at ${a.hosp}`, `DESCRIPTION:Appointment for ${person(a.who).name} (${a.ref})`, `LOCATION:${a.hosp}`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n')
+  const url = URL.createObjectURL(new Blob([txt], { type: 'text/calendar' }))
+  const link = Object.assign(document.createElement('a'), { href: url, download: `appointment-${a.ref}.ics` })
+  document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000)
+}
+V.booked = (id) => {
+  const a = S.appts.find((x) => x.id === id); if (!a) return '<div class="empty">Appointment not found.</div>'
+  const e = apptEmail(a), p = person(a.who)
+  return `<div class="stack" style="padding-top:18px">
+  <section class="card"><div class="done-hero"><span class="done-ring">${ic('tick', 'stroke-width="3"')}</span><h1 class="h2" style="margin-top:6px">Appointment requested</h1>
+    <p class="small muted">We emailed your request to ${a.hosp}. They confirm by email or SMS, usually within a few hours.</p></div>
+    <div class="appt" style="margin-top:16px">${calBlock(a)}<div><b>${a.doc}</b><p class="small muted">${a.spec} · ${a.hosp}</p><p class="small" style="margin-top:4px">${fmtTime(a.time)} · for ${p.name} · ref ${a.ref}</p></div></div>
+    <div class="grid" style="gap:8px;margin-top:16px"><button class="btn btn-secondary btn-block" onclick="icsFor(S.appts.find((x)=>x.id==='${a.id}'))">${ic('cal')}Add to calendar</button><a class="btn btn-primary btn-block" href="#/appointments">See my appointments</a></div></section>
+  <section class="card"><h2 class="h3 row" style="gap:8px">${ic('mail', 'width="17" height="17" style="color:var(--link)"')}Email sent to the hospital</h2>
+    <div class="email" style="margin-top:12px"><div class="eh"><div><span>From</span> Crescent Care Member Portal &lt;appointments@crescentcare.co&gt;</div><div><span>To</span> ${e.to}</div><div><span>Subject</span> <b>${esc(e.subject)}</b></div></div><div class="eb">${esc(e.body)}</div></div>
+    <p class="small muted" style="margin-top:10px">In the build our server sends this email; a copy goes to you.</p></section></div>`
+}
+const calBlock = (a) => { const d = new Date(`${a.date}T00:00:00`); return `<span class="cal"><small>${M[d.getMonth()]}</small><b>${d.getDate()}</b><small>${WEEK[d.getDay()]}</small></span>` }
+const APPT_ST = { requested: ['Requested', 't-warn'], confirmed: ['Confirmed', 't-success'], cancelled: ['Cancelled', 't-mute'] }
+function cancelAppt(id) {
+  const a = S.appts.find((x) => x.id === id); if (!a || !confirm(`Cancel ${a.doc} on ${fmtDay(a.date)} at ${fmtTime(a.time)}? We will email ${a.hosp} to let them know.`)) return
+  a.status = 'cancelled'; render(); toast(`Cancelled. We emailed ${a.email}.`)
+}
+V.appointments = () => {
+  const up = S.appts.filter((a) => a.status !== 'cancelled'), gone = S.appts.filter((a) => a.status === 'cancelled')
+  const card = (a) => { const p = person(a.who); return `<div class="card appt ${a.status}">${calBlock(a)}<div style="min-width:0">
+      <div class="row between" style="gap:8px"><b>${fmtTime(a.time)}</b><span class="pill ${APPT_ST[a.status][1]}">${APPT_ST[a.status][0]}</span></div>
+      <p style="margin-top:2px"><b>${a.doc}</b> <span class="small muted">· ${a.spec}</span></p><p class="small muted">${a.hosp}</p><p class="small" style="margin-top:4px">For ${p.name} · ref ${a.ref}</p>
+      ${a.status !== 'cancelled' ? `<div class="row" style="gap:8px;margin-top:10px"><button class="btn btn-secondary grow" onclick="icsFor(S.appts.find((x)=>x.id==='${a.id}'))">${ic('cal')}Calendar</button><button class="btn btn-secondary grow" style="color:var(--danger-ink)" onclick="cancelAppt('${a.id}')">Cancel</button></div>` : ''}</div></div>` }
+  return hero('Appointments', 'My appointments', 'Visits you booked at panel hospitals. The hospital confirms each request.', `<a class="btn btn-primary" href="#/hospitals">${ic('cal')}Book an appointment</a>`) +
+  `<div class="stack">${up.length ? up.map(card).join('') : `<div class="card empty">${ic('cal', 'width="24" height="24" style="color:var(--link)"')}<p style="margin-top:8px"><b>No upcoming appointments</b></p><p class="small">Pick a hospital to book a visit.</p></div>`}
+  ${gone.length ? `<p class="eyebrow" style="margin-top:8px">Cancelled</p>${gone.map(card).join('')}` : ''}</div>`
 }
 V.family = () => V.profile()
 /* Doctor online: the call itself happens in the Crescent Care consultation app, so this page only explains that and
@@ -1144,14 +1403,17 @@ function render() {
   if (open.includes(route)) html = V[route]()
   else {
     const [a, b2] = route.split('/')
-    const view = a === 'letter' ? V.letter(b2) : a === 'claims' && b2 === 'new' ? V.newclaim() : a === 'claims' && b2 === 'sent' ? V.sent() : a === 'claims' && b2 ? V.claim(b2) : (V[a] ?? (() => '<div class="empty">Not found.</div>'))()
+    const view = a === 'letter' ? V.letter(b2) : a === 'claims' && b2 === 'new' ? V.newclaim() : a === 'claims' && b2 === 'sent' ? V.sent() : a === 'claims' && b2 ? V.claim(b2) : a === 'book' ? V.book(b2) : a === 'booked' ? V.booked(b2) : (V[a] ?? (() => '<div class="empty">Not found.</div>'))()
     html = frame(route, view)
   }
   $('#app').innerHTML = html
-  const extra = { letter: 'Approval letter', schedule: 'Policy schedule', profile: 'Profile', notifications: 'Notifications', activate: 'Set up your account', forgot: 'Forgot password', login: 'Sign in' }
+  // Animate a screen in only when it is opened, not when it re-renders after a tap.
+  if (route !== S.shown) $('#main')?.classList.add('enter')
+  S.shown = route
+  const extra = { book: 'Book appointment', booked: 'Appointment requested', appointments: 'My appointments', letter: 'Approval letter', schedule: 'Policy schedule', profile: 'Profile', notifications: 'Notifications', activate: 'Set up your account', forgot: 'Forgot password', login: 'Sign in' }
   document.title = (extra[route.split('/')[0]] ?? TABS.find(([h]) => h.slice(2) === route.split('/')[0])?.[1] ?? 'Home') + ' · Member Portal'
 }
-addEventListener('hashchange', () => { closeDoc(); S.menu = false; document.body.classList.remove('side-open'); if (location.hash === '#/claims/new') S.nc = NC0(); if (!location.hash.startsWith('#/coverage') && !location.hash.startsWith('#/hospitals')) S.q = ''; render(); scrollTo(0, 0) })
+addEventListener('hashchange', () => { closeDoc(); S.menu = false; document.body.classList.remove('side-open'); if (trail.at(-1) !== location.hash) trail.push(location.hash); if (trail.length > 30) trail.shift(); if (location.hash === '#/claims/new') S.nc = NC0(); if (location.hash.startsWith('#/book/')) S.bk = BK0(); if (!location.hash.startsWith('#/coverage') && !location.hash.startsWith('#/hospitals')) S.q = ''; render(); scrollTo(0, 0) })
 addEventListener('click', (e) => { if (S.menu && !e.target.closest('.user,.menu')) { S.menu = false; render() } })
 render()
 </script>
