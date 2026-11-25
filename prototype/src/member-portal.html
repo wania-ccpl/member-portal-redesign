@@ -634,6 +634,39 @@ main .row.between.wrap:has(>.seg){display:grid;grid-template-columns:minmax(0,1f
 .sh-empty{padding:18px;text-align:center;color:var(--mute);font-size:13.5px}
 body.sheet-on{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.sheet,.sheet-scrim{transition:none}}
+
+/* ================= HEALTH CARD: a real card shape (ISO bank card, 85.6 × 54 mm = 1.586 : 1) that flips over =================
+   The full printed card stays off screen for Download card. */
+.mcard{aspect-ratio:1.586/1;width:100%;max-width:380px;margin:0 auto;perspective:1100px;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}
+.mcard-in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .65s cubic-bezier(.3,.75,.25,1)}
+.mcard.flipped .mcard-in{transform:rotateY(180deg)}
+.hface{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:16px;overflow:hidden;
+  display:grid;grid-template-columns:9px minmax(0,1fr);color:#141a2a;
+  background:radial-gradient(120% 90% at 100% 0%,#f1ecff 0%,rgba(241,236,255,0) 55%),linear-gradient(160deg,#ffffff 0%,#f6f4fb 100%);
+  border:1px solid #e4def3;box-shadow:0 18px 34px -18px rgba(40,25,100,.55),0 2px 6px rgba(40,25,100,.06)}
+.hface.hrev{transform:rotateY(180deg)}
+.hedge{background:linear-gradient(to bottom,#e8402f 0 33.33%,#2aa14a 33.33% 66.66%,#2d3e9c 66.66%)}
+.hbody{position:relative;padding:12px 14px 11px;display:flex;flex-direction:column;justify-content:space-between;min-width:0}
+.hbody .wm{position:absolute;right:-26px;bottom:-30px;width:150px;opacity:.07;pointer-events:none}
+.htop{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.htop .lab{font:600 9px var(--font-mono);letter-spacing:.14em;text-transform:uppercase;color:#6b6191}
+.htop .pol{font-size:12px;font-weight:600;color:#2a2050;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.htop img{width:30px;height:30px;flex:none}
+.hname{font-size:17px;font-weight:700;letter-spacing:-.01em;line-height:1.15}
+.hno{font:600 14.5px var(--font-mono);letter-spacing:.08em;color:#2a2050;margin-top:3px}
+.hgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.hgrid small{display:block;font:600 8.5px var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:#7b7397}
+.hgrid b{display:block;font-size:11.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hback-h{font:600 9px var(--font-mono);letter-spacing:.14em;text-transform:uppercase;color:#6b6191}
+.hfam{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;margin-top:5px;font-size:11px}
+.hfam span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hfam em{font-style:normal;color:#7b7397}
+.hben{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;font-size:10.5px}
+.hben b{font-weight:600}
+.hfoot{display:flex;justify-content:space-between;font-size:9.5px;color:#7b7397;border-top:1px dashed #ddd6ef;padding-top:5px}
+.hcap{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:10px;font-size:12px;color:var(--mute)}
+.hcap svg{width:14px;height:14px}
+.slide-item{padding:4px 2px 2px}
+@media (prefers-reduced-motion:reduce){.mcard-in{transition:none}}
 </style>
 </head>
 <body>
@@ -644,7 +677,7 @@ body.sheet-on{overflow:hidden}
 const P = {
   home:'<path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
   file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',
-  plus:'<path d="M12 5v14M5 12h14"/>', chevd:'<path d="m6 9 6 6 6-6"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>', flip:'<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>', chevd:'<path d="m6 9 6 6 6-6"/>',
   mail:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>',
   cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/>',
   clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>', tick:'<path d="m5 12 5 5L20 7"/>',
@@ -988,7 +1021,7 @@ function bindSlider() {
   sl.dataset.bound = '1'
   let x0 = null
   sl.addEventListener('pointerdown', (e) => { x0 = e.clientX })
-  sl.addEventListener('pointerup', (e) => { if (x0 === null) return; const dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 40) slideCard(dx < 0 ? 1 : -1) })
+  sl.addEventListener('pointerup', (e) => { if (x0 === null) return; const dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 40) { S.lastSwipe = Date.now(); slideCard(dx < 0 ? 1 : -1) } })
   sl.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') slideCard(1); if (e.key === 'ArrowLeft') slideCard(-1) })
   startAuto()
 }
@@ -1010,7 +1043,8 @@ V[''] = () => {
   <section class="card cardwrap" style="grid-area:card"><div class="row between"><div><h2 class="h3">Health card</h2><p class="small muted" id="card-label">${p.name} · ${i + 1} of ${policies.length}</p></div>
       <div class="row" style="gap:6px"><button class="btn btn-icon" aria-label="Previous card" onclick="slideCard(-1)">${ic('back')}</button><button class="btn btn-icon" aria-label="Next card" onclick="slideCard(1)">${ic('chev')}</button></div></div>
     <div class="slider" tabindex="0" aria-roledescription="carousel" aria-label="Health cards" style="margin-top:14px"><div class="ctrack" style="transform:translateX(-${i * 100}%)">
-      ${policies.map((x, k) => `<div class="slide-item ${k === i ? 'on' : ''}" aria-hidden="${k !== i}" aria-label="${x.name}">${healthCard(x)}</div>`).join('')}</div></div>
+      ${policies.map((x, k) => `<div class="slide-item ${k === i ? 'on' : ''}" aria-hidden="${k !== i}" aria-label="${x.name}">${cardFace(x)}<div class="offscreen">${healthCard(x)}</div></div>`).join('')}</div></div>
+    <p class="hcap">${ic('flip')}Tap the card to see the back</p>
     <div class="dots">${policies.map((x, k) => `<button aria-label="${x.name}" aria-pressed="${k === i}" onclick="goSlide(${k});startAuto()"></button>`).join('')}</div>
     <div class="row wrap" style="gap:8px;margin-top:12px"><button class="btn btn-primary" onclick="printCard(this)">${ic('down')}Download card</button><a class="btn btn-secondary" href="#/coverage">${ic('shield')}What’s covered</a><a class="btn btn-secondary" href="#/schedule">${ic('scroll')}Policy schedule</a></div></section>
   <section class="card" id="prof-panel" style="grid-area:prof">${profPanel(p)}</section>
@@ -1284,6 +1318,35 @@ function printCard(btn) {
   card.classList.add('printme'); document.body.classList.add('printing')
   window.print()
   document.body.classList.remove('printing')
+}
+
+/* The card as it shows on screen: bank-card shaped, front = who and which card, back (tap to flip) = who else it covers
+   and the headline benefits. */
+function cardFace(p) {
+  const me = family[0], no = me.cover[p.id]
+  const dmy = (d) => d.split('-').reverse().join('/').slice(0, 5) + '/' + d.slice(2, 4)
+  const fam = family.filter((x) => x.id !== me.id && x.cover[p.id])
+  const lim = (code) => p.benefits.find((x) => x.code === code && x.covered)
+  const ben = [['Hospital', lim('HOSP') && money(lim('HOSP').limit)], ['Room', (lim('ROOM')?.note?.replace(' a day', '/day')) ?? p.room],
+    ['Delivery', lim('MAT-N') && money(lim('MAT-N').limit)], ['C-section', lim('MAT-C') && money(lim('MAT-C').limit)]].filter(([, v]) => v)
+  return `<div class="mcard" role="button" tabindex="0" aria-label="${p.name} health card. Tap to see the back." onclick="flipCard(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();flipCard(this)}">
+    <div class="mcard-in">
+      <div class="hface"><div class="hedge"></div><div class="hbody"><img class="wm" src="${LOGO}" alt="">
+        <div class="htop"><div style="min-width:0"><div class="lab">Health card</div><div class="pol">${p.name}</div></div><img src="${LOGO}" alt="Crescent Care"></div>
+        <div><div class="hname">${member.name}</div><div class="hno">${no}</div></div>
+        <div class="hgrid"><div><small>Member ID</small><b>${no.split('-').pop()}</b></div><div><small>Plan</small><b>${p.plan}</b></div><div><small>Valid till</small><b>${dmy(p.end)}</b></div></div>
+      </div></div>
+      <div class="hface hrev"><div class="hedge"></div><div class="hbody"><img class="wm" src="${LOGO}" alt="">
+        <div><div class="hback-h">Also covered on this card</div>
+          ${fam.length ? `<div class="hfam">${fam.slice(0, 4).map((x) => `<span>${x.name.split(' ')[0]} <em>${REL[x.rel]} · ${age(x.dob)}</em></span>`).join('')}</div>` : '<p style="font-size:11px;margin-top:5px;color:#7b7397">Only you</p>'}</div>
+        <div><div class="hback-h" style="margin-bottom:4px">Benefits</div><div class="hben">${ben.slice(0, 4).map(([k, v]) => `<span>${k}: <b>${v}</b></span>`).join('')}</div></div>
+        <div class="hfoot"><span>${p.no}</span><span>Helpline 0800-00000</span></div>
+      </div></div>
+    </div></div>`
+}
+function flipCard(el) {
+  if (Date.now() - (S.lastSwipe ?? 0) < 400) return // a swipe between cards is not a tap
+  el.classList.toggle('flipped')
 }
 function healthCard(p) {
   const me = family[0]
