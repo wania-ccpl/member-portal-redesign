@@ -572,6 +572,68 @@ textarea.input{height:auto;padding:10px 12px}
 .claim{padding:12px 14px}
 .done-ring{width:64px;height:64px}.done-ring svg{width:32px;height:32px}
 .btn,.input,.chip,.slot,.who button{box-sizing:border-box}
+
+/* ================= SYMMETRY ================= */
+/* page actions: a policy picker is a full-width field (label above), and the button after it is full width too */
+.hero-actions label.row{display:flex;flex-direction:column;align-items:stretch;gap:6px;width:100%;grid-column:1/-1}
+.hero-actions label.row select{min-width:0!important;width:100%!important;color:var(--ink)}
+.hero-actions label+.btn:last-child{grid-column:1/-1;height:44px;font-size:15px}
+/* two buttons after a picker share the row in equal halves */
+.hero-actions label~.btn{grid-column:auto;width:100%}
+.hero-actions label+.btn:last-child{grid-column:1/-1}
+/* the coverage policy card: status on its own line, then two equal buttons */
+.card .row:has(>.pill.t-success+.btn){display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.card .row:has(>.pill.t-success+.btn)>.pill{grid-column:1/-1;justify-self:start}
+.card .row:has(>.pill.t-success+.btn)>.btn{width:100%}
+.card .row:has(>.pill.t-success+.btn)>.btn-ghost{background:var(--surface);border-color:var(--line)}
+/* segmented tabs fill the width in equal halves */
+main .seg{display:flex;width:100%;flex-wrap:nowrap;box-sizing:border-box;padding:4px;border-radius:14px}
+main .seg button{flex:1 1 0;height:34px;border-radius:10px;font-size:13.5px}
+main .row.between.wrap:has(>.seg){display:grid;grid-template-columns:minmax(0,1fr);justify-content:stretch;gap:8px}
+/* claim rows: icon | text, and the amount + status line sits under the text, aligned to it */
+.claim{display:grid!important;grid-template-columns:34px minmax(0,1fr);column-gap:12px;row-gap:10px;align-items:start;padding:14px 16px!important}
+.claim>.ico{grid-column:1;grid-row:1;margin-top:2px}
+.claim>span.grow{grid-column:2;grid-row:1;line-height:1.45}
+.claim>span:nth-child(3){grid-column:2;grid-row:2;flex:none!important;padding-left:0!important;display:flex!important;align-items:center;justify-content:space-between;gap:8px}
+.claim>span:nth-child(3) b{font-size:15px}
+
+/* ================= DROPDOWNS: every <select class="input"> becomes a rounded field that opens a bottom sheet =================
+   The native select stays in the page (hidden) and keeps its onchange, so screens need no changes. */
+.sel-native{position:absolute!important;width:1px!important;height:1px!important;opacity:0;pointer-events:none;overflow:hidden}
+.sel-btn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;cursor:pointer;color:var(--ink);
+  background:var(--field);transition:border-color .15s,box-shadow .15s,transform .12s}
+.sel-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.sel-btn svg{width:18px;height:18px;flex:none;color:var(--mute);transition:transform .25s}
+.sel-btn[aria-expanded="true"]{border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 16%,transparent)}
+.sel-btn[aria-expanded="true"] svg{transform:rotate(180deg);color:var(--accent)}
+.sel-btn.placeholder span{color:var(--mute)}
+.sel-btn:disabled{cursor:not-allowed;background:var(--surface-2);color:var(--grey)}
+.sel-btn:active:not(:disabled){transform:scale(.99)}
+.sheet-scrim{position:fixed;top:0;bottom:0;left:var(--shell-l);width:var(--shell-w);z-index:90;background:rgba(24,16,52,.42);opacity:0;transition:opacity .25s ease}
+.sheet{position:fixed;bottom:0;left:var(--shell-l);width:var(--shell-w);z-index:91;max-height:min(78vh,620px);display:flex;flex-direction:column;
+  background:var(--surface);border-radius:24px 24px 0 0;box-shadow:0 -12px 40px rgba(24,16,52,.28);transform:translateY(102%);
+  transition:transform .34s cubic-bezier(.2,.85,.2,1)}
+.sheet.open{transform:none}.sheet-scrim.open{opacity:1}
+.sheet .grab{width:40px;height:5px;border-radius:9px;background:var(--line);margin:9px auto 2px;flex:none}
+.sheet .sh-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px 8px 20px;flex:none}
+.sheet .sh-head b{font-size:16px}
+.sheet .sh-x{width:36px;height:36px;border:0;border-radius:12px;background:var(--surface-2);color:var(--body);display:grid;place-items:center;cursor:pointer}
+.sheet .sh-x svg{width:17px;height:17px}
+.sheet .sh-search{padding:0 14px 8px;flex:none}
+.sheet .sh-search input{height:42px;border-radius:12px;background:var(--surface-2);border-color:transparent}
+.sheet .sopts{overflow-y:auto;overscroll-behavior:contain;padding:2px 10px calc(16px + env(safe-area-inset-bottom))}
+.sopt{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:10px 12px;border:0;border-radius:14px;background:none;
+  text-align:left;font:15px/1.35 var(--font-ui);color:var(--ink);cursor:pointer;transition:background .12s}
+.sopt:hover{background:var(--surface-2)}.sopt:active{background:var(--hair)}
+.sopt .tk{margin-left:auto;width:22px;height:22px;flex:none;border-radius:999px;display:grid;place-items:center;color:transparent}
+.sopt .tk svg{width:14px;height:14px}
+.sopt[aria-selected="true"]{background:color-mix(in srgb,var(--accent) 10%,var(--surface));color:var(--accent);font-weight:600}
+.sopt[aria-selected="true"] .tk{background:var(--accent);color:#fff}
+.sopt:disabled{color:var(--grey);cursor:default;background:none}
+.sopt+.sopt{margin-top:2px}
+.sh-empty{padding:18px;text-align:center;color:var(--mute);font-size:13.5px}
+body.sheet-on{overflow:hidden}
+@media (prefers-reduced-motion:reduce){.sheet,.sheet-scrim{transition:none}}
 </style>
 </head>
 <body>
@@ -582,7 +644,7 @@ textarea.input{height:auto;padding:10px 12px}
 const P = {
   home:'<path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
   file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',
-  plus:'<path d="M12 5v14M5 12h14"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>', chevd:'<path d="m6 9 6 6 6-6"/>',
   mail:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>',
   cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/>',
   clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>', tick:'<path d="m5 12 5 5L20 7"/>',
@@ -1424,6 +1486,86 @@ V.notifications = () => hero('Notifications', 'Notifications', 'Updates on your 
   `<div class="card flush divide">${notes.map((n, i) => `<a class="claim" href="${n.go}" onclick="notes[${i}].unread=false" style="${n.unread ? 'background:var(--track)' : ''}"><span class="ico">${ic('bell')}</span><span class="grow"><b>${n.t}</b><br><span class="small" style="color:var(--body)">${n.b}</span></span><span class="small muted">${n.at}</span></a>`).join('')}</div>`
 
 /* ------------------------------------------------------------------ router */
+
+/* ------------------------------------------------------------------ dropdowns as bottom sheets
+   Each <select class="input"> gets a rounded field next to it; tapping it opens a sheet of options (with search for
+   long lists). Picking one sets the hidden select and fires its change event, so every screen's onchange still runs. */
+function selLabel(sel) {
+  const lab = sel.closest('label')
+  const own = lab ? [...lab.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent.trim()).join(' ').trim() : ''
+  return sel.getAttribute('aria-label') || own || 'Choose'
+}
+function enhanceSelects(root = document) {
+  root.querySelectorAll('select.input:not([data-sheet])').forEach((sel) => {
+    sel.dataset.sheet = '1'
+    sel.classList.add('sel-native')
+    sel.tabIndex = -1
+    const btn = document.createElement('button')
+    btn.type = 'button'
+    btn.className = 'input sel-btn'
+    btn.setAttribute('aria-haspopup', 'listbox')
+    btn.setAttribute('aria-expanded', 'false')
+    const sync = () => {
+      const o = sel.selectedOptions[0]
+      btn.innerHTML = `<span>${esc(o ? o.text : '')}</span>${ic('chevd')}`
+      btn.classList.toggle('placeholder', !sel.value)
+      btn.disabled = sel.disabled
+      btn.setAttribute('aria-label', `${selLabel(sel)}: ${o ? o.text : ''}`)
+    }
+    sync()
+    sel.addEventListener('change', sync)
+    btn.addEventListener('click', () => openSheet(sel, btn))
+    sel.after(btn)
+  })
+}
+function openSheet(sel, btn) {
+  closeSheet(true)
+  const opts = [...sel.options]
+  const scrim = Object.assign(document.createElement('div'), { className: 'sheet-scrim' })
+  const sh = Object.assign(document.createElement('div'), { className: 'sheet' })
+  sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true'); sh.setAttribute('aria-label', selLabel(sel))
+  const searchable = opts.length > 7
+  sh.innerHTML = `<div class="grab"></div><div class="sh-head"><b>${esc(selLabel(sel))}</b><button class="sh-x" aria-label="Close">${ic('close')}</button></div>
+    ${searchable ? `<div class="sh-search"><input class="input" type="search" placeholder="Search" aria-label="Search"></div>` : ''}
+    <div class="sopts" role="listbox"></div>`
+  const list = sh.querySelector('.sopts')
+  const draw = (q = '') => {
+    const shown = opts.filter((o) => !q || o.text.toLowerCase().includes(q.toLowerCase()))
+    list.innerHTML = shown.length ? shown.map((o) => `<button class="sopt" role="option" data-v="${esc(o.value)}" aria-selected="${o.value === sel.value && !!o.value}" ${o.disabled ? 'disabled' : ''}>${esc(o.text)}<span class="tk">${ic('tick', 'stroke-width="3"')}</span></button>`).join('')
+      : '<p class="sh-empty">Nothing matches.</p>'
+  }
+  draw()
+  list.addEventListener('click', (e) => {
+    const b = e.target.closest('.sopt'); if (!b || b.disabled) return
+    const changed = sel.value !== b.dataset.v
+    sel.value = b.dataset.v
+    closeSheet()
+    if (changed) sel.dispatchEvent(new Event('change', { bubbles: true }))
+  })
+  sh.querySelector('.sh-x').onclick = () => closeSheet()
+  scrim.onclick = () => closeSheet()
+  sh.querySelector('.sh-search input')?.addEventListener('input', (e) => draw(e.target.value))
+  // swipe the sheet down to close it
+  let y0 = null
+  sh.addEventListener('touchstart', (e) => { if (!e.target.closest('.sopts') || list.scrollTop <= 0) y0 = e.touches[0].clientY }, { passive: true })
+  sh.addEventListener('touchend', (e) => { if (y0 !== null && e.changedTouches[0].clientY - y0 > 70) closeSheet(); y0 = null }, { passive: true })
+  document.body.append(scrim, sh)
+  document.body.classList.add('sheet-on')
+  btn?.setAttribute('aria-expanded', 'true')
+  S.sheetBtn = btn
+  requestAnimationFrame(() => { scrim.classList.add('open'); sh.classList.add('open'); (sh.querySelector('[aria-selected="true"]') ?? sh.querySelector('.sopt'))?.scrollIntoView({ block: 'nearest' }) })
+}
+function closeSheet(instant) {
+  const sh = document.querySelector('.sheet'), scrim = document.querySelector('.sheet-scrim')
+  if (!sh) return
+  S.sheetBtn?.setAttribute('aria-expanded', 'false')
+  document.body.classList.remove('sheet-on')
+  if (instant) { sh.remove(); scrim?.remove(); return }
+  sh.classList.remove('open'); scrim?.classList.remove('open')
+  setTimeout(() => { sh.remove(); scrim?.remove() }, 320)
+}
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.querySelector('.sheet')) closeSheet() })
+
 function render() {
   clearInterval(S.auto)
   const route = location.hash.replace(/^#\/?/, '')
@@ -1437,7 +1579,9 @@ function render() {
     const view = a === 'letter' ? V.letter(b2) : a === 'claims' && b2 === 'new' ? V.newclaim() : a === 'claims' && b2 === 'sent' ? V.sent() : a === 'claims' && b2 ? V.claim(b2) : a === 'book' ? V.book(b2) : a === 'booked' ? V.booked(b2) : (V[a] ?? (() => '<div class="empty">Not found.</div>'))()
     html = frame(route, view)
   }
+  closeSheet(true)
   $('#app').innerHTML = html
+  enhanceSelects()
   // Animate a screen in only when it is opened, not when it re-renders after a tap.
   if (route !== S.shown) $('#main')?.classList.add('enter')
   S.shown = route
