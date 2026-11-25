@@ -642,6 +642,19 @@ body.sheet-on{overflow:hidden}
 .ccard-fit .ccard table{font-size:12px!important}
 .ccard-fit .ccard-mid{grid-template-columns:1.1fr 1fr!important}
 body.printing .printme{zoom:1!important}
+
+/* booking: check-up types, doctor sitting times, and the tile for a request still waiting on the hospital */
+.specs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.spec{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:64px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--surface);
+  text-align:left;font:inherit;color:inherit;cursor:pointer;box-sizing:border-box;transition:transform .12s,background .15s,border-color .15s}
+.spec b{font-size:13.5px;line-height:1.25}.spec span{font-size:11.5px;line-height:1.3;color:var(--mute)}
+.spec:active{transform:scale(.98)}
+.spec[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--surface));box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 14%,transparent)}
+.spec[aria-pressed="true"] b{color:var(--accent)}
+.dtimes{display:block;margin-top:5px;font-size:12px;line-height:1.6;color:var(--body)}
+.dtimes svg{vertical-align:-2px;margin-right:5px;color:var(--link)}
+.cal.wait{display:grid;justify-items:center;align-content:center;gap:4px;min-height:64px;min-width:58px;border-radius:14px;background:color-mix(in srgb,var(--warn,#b7791f) 12%,var(--surface));color:var(--warn-ink,#8a5a00)}.cal.wait small{font-size:9px;letter-spacing:.06em}
+.mini-appt .cal.wait{min-height:0}
 </style>
 </head>
 <body>
@@ -1001,9 +1014,9 @@ function bindSlider() {
   startAuto()
 }
 function nextApptCard() {
-  const a = S.appts.filter((x) => x.status !== 'cancelled').sort((x, y) => (x.date + x.time).localeCompare(y.date + y.time))[0]
+  const a = S.appts.filter((x) => x.status !== 'cancelled').sort((x, y) => (x.date ? x.date + x.time : '~').localeCompare(y.date ? y.date + y.time : '~'))[0]
   return `<section class="card"><div class="row between"><h2 class="h3 row" style="gap:8px">${ic('cal', 'width="17" height="17" style="color:var(--link)"')}Next appointment</h2><a class="small" href="#/appointments">All</a></div>
-    ${a ? `<a class="mini-appt" href="#/appointments">${calBlock(a)}<span style="min-width:0"><b>${fmtTime(a.time)} · ${a.doc}</b><br><span class="small muted">${a.hosp} · for ${person(a.who).name.split(' ')[0]}</span></span><span class="pill ${APPT_ST[a.status][1]}" style="margin-left:auto">${APPT_ST[a.status][0]}</span></a>`
+    ${a ? `<a class="mini-appt" href="#/appointments">${calBlock(a)}<span style="min-width:0"><b>${a.date ? fmtTime(a.time) + ' · ' : ''}${a.doc}</b><br><span class="small muted">${a.hosp} · for ${person(a.who).name.split(' ')[0]}</span></span><span class="pill ${APPT_ST[a.status][1]}" style="margin-left:auto">${APPT_ST[a.status][0]}</span></a>`
       : `<p class="small muted" style="margin-top:8px">No appointments booked.</p>`}
     <a class="btn btn-secondary btn-block" style="margin-top:12px" href="#/hospitals">${ic('cal')}Book an appointment</a></section>`
 }
@@ -1342,80 +1355,90 @@ V.hospitals = () => {
   <div class="grid g2">${list.map(hospCard).join('')}</div></div>`
 }
 /* ------------------------------------------------------------------ appointments
-   A member books a visit at a hospital: who it's for, the doctor, the day and a free time. The request is emailed to
-   the hospital's appointments address (from our server in the build) and the hospital confirms. Doctors, their days
-   and which slots are taken are demo data, worked out from the hospital so they stay the same between visits. */
+   A member asks a hospital for a visit: who it's for, what kind of check-up, and which of that department's doctors.
+   There is no day or time to pick: the request is emailed to the hospital's appointments address (from our server in
+   the build) and the hospital emails back with the time. Doctors and their sitting days/hours are demo data, worked out
+   from the hospital so they stay the same between visits. */
 const slug = (n) => n.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 const hosp = (key) => hospitals.find((h) => slug(h[0]) === key)
 const hashOf = (str) => [...str].reduce((n, ch) => (n * 31 + ch.charCodeAt(0)) >>> 0, 7)
 const DOC_NAMES = ['Dr Ayesha Siddiqui', 'Dr Bilal Ahmed', 'Dr Sana Malik', 'Dr Usman Tariq', 'Dr Hina Qureshi', 'Dr Faisal Iqbal', 'Dr Mariam Khan',
-  'Dr Omer Farooq', 'Dr Zainab Raza', 'Dr Imran Sheikh', 'Dr Fatima Noor', 'Dr Ali Haider']
+  'Dr Omer Farooq', 'Dr Zainab Raza', 'Dr Imran Sheikh', 'Dr Fatima Noor', 'Dr Ali Haider', 'Dr Saad Javed', 'Dr Nadia Aslam', 'Dr Kamran Yousaf', 'Dr Rabia Anwar']
 const WEEK = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
-function doctorsAt(h) {
-  const base = hashOf(h[0])
-  return h[4].split(' · ').slice(0, 4).map((spec, k) => {
-    const name = DOC_NAMES[(base + k * 5) % DOC_NAMES.length]
-    const off = (base + k) % 6 + 1 // one weekday off (never Sunday, which is closed anyway)
-    return { id: slug(name), name, spec: spec === 'General medicine' ? 'General physician' : spec, off, days: [1, 2, 3, 4, 5, 6].filter((d) => d !== off) }
+/** The usual check-ups a member books: [department, what the doctor is called, what it is for]. */
+const SPECS = [
+  ['General physician', 'General physician', 'Fever, flu, general check-up'],
+  ['Cardiology', 'Cardiologist', 'Heart, blood pressure, chest pain'],
+  ['Orthopaedics', 'Orthopaedic surgeon', 'Bones, joints, back pain'],
+  ['Gynaecology', 'Gynaecologist', 'Women’s health, pregnancy'],
+  ['Paediatrics', 'Paediatrician', 'Children'],
+  ['ENT', 'ENT specialist', 'Ear, nose, throat'],
+  ['Eye', 'Eye specialist', 'Eyesight, eye problems'],
+  ['Skin', 'Dermatologist', 'Skin, hair, allergies'],
+  ['Dental', 'Dentist', 'Teeth and gums'],
+  ['Stomach', 'Gastroenterologist', 'Stomach, liver, digestion'],
+  ['Neurology', 'Neurologist', 'Headaches, nerves, fits'],
+  ['Urology', 'Urologist', 'Kidneys, bladder'],
+]
+const HOURS = ['9:00 am – 1:00 pm', '10:00 am – 2:00 pm', '2:00 pm – 5:00 pm', '5:00 pm – 9:00 pm', '6:00 pm – 10:00 pm']
+const DAYSETS = [[1, 3, 5], [2, 4, 6], [1, 2, 3, 4], [3, 4, 5, 6], [1, 2, 3, 4, 5, 6]]
+const dayList = (ds) => ds.length === 6 ? 'Mon – Sat' : ds.map((x) => WEEK[x]).join(', ')
+/** The doctors of one department at a hospital, each with the days and hours they see patients. */
+function doctorsFor(h, spec) {
+  const base = hashOf(h[0] + spec)
+  return [0, 1, 2].slice(0, 2 + (base % 2)).map((k) => {
+    const name = DOC_NAMES[(base + k * 7) % DOC_NAMES.length]
+    return { id: slug(name), name, days: DAYSETS[(base + k) % DAYSETS.length], hours: HOURS[(base + k * 3) % HOURS.length] }
   })
 }
-const SLOT_TIMES = ['09:00', '09:30', '10:00', '10:30', '11:00', '11:30', '12:00', '12:30', '14:00', '14:30', '15:00', '15:30', '16:00', '16:30']
-const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-function nextDays(n = 14) { const out = [], t = new Date(); t.setHours(0, 0, 0, 0); for (let k = 0; k < n; k++) { const d = new Date(t); d.setDate(t.getDate() + k); out.push(d) } return out }
-/** Taken: already booked by someone (demo), already passed today, or already requested by this member. */
-function slotTaken(h, doc, day, time) {
-  const at = new Date(`${day}T${time}:00`)
-  if (at <= new Date()) return true
-  if (S.appts.some((a) => a.hosp === h[0] && a.doc === doc && a.date === day && a.time === time && a.status !== 'cancelled')) return true
-  return hashOf(`${h[0]}|${doc}|${day}|${time}`) % 3 === 0
-}
+const specTitle = (spec) => SPECS.find((x) => x[0] === spec)?.[1] ?? spec
 const fmtDay = (day) => { const d = new Date(`${day}T00:00:00`); return `${WEEK[d.getDay()]} ${d.getDate()} ${M[d.getMonth()]}` }
 const fmtTime = (t) => { const [hh, mm] = t.split(':').map(Number); return `${((hh + 11) % 12) + 1}:${String(mm).padStart(2, '0')} ${hh < 12 ? 'am' : 'pm'}` }
-const BK0 = () => ({ key: '', who: 'p-self', doc: '', date: '', time: '', reason: '', phone: '0300 1234567', tried: false })
+/** When the visit is: the time the hospital gave, or that the member is waiting for it. */
+const apptWhen = (a) => a.date ? `${fmtDay(a.date)} · ${fmtTime(a.time)}` : 'Time to be confirmed by the hospital'
+const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+const BK0 = () => ({ key: '', who: 'p-self', spec: '', doc: '', reason: '', phone: '0300 1234567' })
 S.bk = BK0()
+// ap-1: a request the hospital has already answered, so it has a date and time
 S.appts = [{ id: 'ap-1', hosp: 'Margalla Hospital', email: hospitals.find((h) => h[0] === 'Margalla Hospital')[7], who: 'p-father', doc: 'Dr Sana Malik', spec: 'Cardiology',
-  date: ymd(nextDays(9)[8]), time: '11:00', reason: 'Follow-up after the angiography', status: 'confirmed', ref: 'AP-26-1180' }]
+  docTimes: 'Mon, Wed, Fri · 5:00 pm – 9:00 pm', date: ymd(new Date(Date.now() + 8 * 864e5)), time: '18:00', reason: 'Follow-up after the angiography', status: 'confirmed', ref: 'AP-26-1180' }]
 
 V.book = (key) => {
   const h = hosp(key); if (!h) return '<div class="empty">Hospital not found.</div>'
   if (S.bk.key !== key) S.bk = { ...BK0(), key }
-  const b = S.bk, docs = doctorsAt(h), doc = docs.find((d) => d.id === b.doc)
-  const days = nextDays(14)
-  const set = (f, v) => `S.bk.${f}=${v};render()`
-  const ready = b.who && doc && b.date && b.time
+  const b = S.bk, docs = b.spec ? doctorsFor(h, b.spec) : [], doc = docs.find((d) => d.id === b.doc)
+  const ready = b.who && b.spec && doc
   const step = (n, title, body) => `<section class="bk-sec"><h3><span class="n">${n}</span>${title}</h3>${body}</section>`
   return `<div class="stack" style="padding-top:14px">
   <section class="card"><div class="row between" style="align-items:flex-start;gap:10px"><div style="min-width:0"><b style="font-size:16px">${h[0]}</b><p class="small muted">${h[2]}, ${h[1]}</p></div>${h[6] ? '<span class="pill t-success">Cashless</span>' : '<span class="pill t-mute">Pay and claim back</span>'}</div>
-    <p class="mailrow" style="margin-top:10px">${ic('mail')}<span>Your request is emailed to <b>${h[7]}</b></span></p></section>
+    <p class="mailrow" style="margin-top:10px">${ic('mail')}<span>Your request is emailed to <b>${h[7]}</b>. They email back with your time.</span></p></section>
   <section class="card stack" style="gap:20px">
-  ${step(1, 'Who is the appointment for?', `<div class="who" role="radiogroup">${family.map((f) => `<button aria-pressed="${b.who === f.id}" onclick="${set('who', `'${f.id}'`)}"><span class="av">${initials(f.name)}</span>${f.name.split(' ')[0]} <span class="muted small">${REL[f.rel]}</span></button>`).join('')}</div>`)}
-  ${step(2, 'Choose a doctor', `<div class="docs" role="radiogroup">${docs.map((d) => `<button class="docopt" aria-pressed="${b.doc === d.id}" onclick="S.bk.doc='${d.id}';S.bk.time='';if(S.bk.date&&!${JSON.stringify(d.days)}.includes(new Date(S.bk.date+'T00:00:00').getDay()))S.bk.date='';render()"><span class="av">${initials(d.name.replace('Dr ', ''))}</span><span style="min-width:0"><b>${d.name}</b><br><span class="small muted">${d.spec} · ${d.days.map((x) => WEEK[x]).join(', ')}</span></span><span class="tick">${ic('tick', 'width="13" height="13" stroke-width="3"')}</span></button>`).join('')}</div>`)}
-  ${step(3, 'Pick a day', doc ? `<div class="chips">${days.map((d) => { const k = ymd(d), off = !doc.days.includes(d.getDay()); return `<button class="chip" ${off ? 'disabled title="The doctor is not in on this day"' : ''} aria-pressed="${b.date === k}" onclick="S.bk.date='${k}';S.bk.time='';render()"><small>${WEEK[d.getDay()]}</small><b>${d.getDate()}</b><small>${M[d.getMonth()]}</small></button>` }).join('')}</div><p class="small muted">Greyed-out days: ${doc.name.replace('Dr ', 'Dr ')} is not in, or the hospital is closed (Sundays).</p>` : '<p class="small muted">Choose a doctor first to see their days.</p>')}
-  ${step(4, 'Pick a time', doc && b.date ? `<div class="slots">${SLOT_TIMES.map((t) => { const taken = slotTaken(h, doc.name, b.date, t); return `<button class="slot" ${taken ? 'disabled aria-label="' + fmtTime(t) + ' taken"' : ''} aria-pressed="${b.time === t}" onclick="${set('time', `'${t}'`)}">${fmtTime(t).replace(' ', ' ')}</button>` }).join('')}</div>
-      <div class="legend"><span><i></i>Free</span><span><i class="tk"></i>Taken</span><span><i class="sel"></i>Your choice</span></div>` : '<p class="small muted">Pick a day to see the free times.</p>')}
-  ${step(5, 'A few details', `<label class="field">Reason for the visit <span class="muted" style="font-weight:400">(optional)</span><textarea class="input" rows="3" placeholder="e.g. fever for 3 days, follow-up, check-up" onchange="S.bk.reason=this.value">${esc(b.reason)}</textarea></label>
+  ${step(1, 'Who is the appointment for?', `<div class="who" role="radiogroup">${family.map((f) => `<button aria-pressed="${b.who === f.id}" onclick="S.bk.who='${f.id}';render()"><span class="av">${initials(f.name)}</span>${f.name.split(' ')[0]} <span class="muted small">${REL[f.rel]}</span></button>`).join('')}</div>`)}
+  ${step(2, 'What do you need a check-up for?', `<div class="specs" role="radiogroup">${SPECS.map(([k, t, d]) => `<button class="spec" aria-pressed="${b.spec === k}" onclick="S.bk.spec='${k}';S.bk.doc='';render()"><b>${t}</b><span>${d}</span></button>`).join('')}</div>`)}
+  ${step(3, 'Choose a doctor', b.spec ? `<div class="docs" role="radiogroup">${docs.map((d) => `<button class="docopt" aria-pressed="${b.doc === d.id}" onclick="S.bk.doc='${d.id}';render()"><span class="av">${initials(d.name.replace('Dr ', ''))}</span><span style="min-width:0"><b>${d.name}</b><br><span class="small muted">${specTitle(b.spec)}</span><span class="dtimes">${ic('cal', 'width="13" height="13"')}${dayList(d.days)}<br>${ic('clock', 'width="13" height="13"')}${d.hours}</span></span><span class="tick">${ic('tick', 'width="13" height="13" stroke-width="3"')}</span></button>`).join('')}</div>` : '<p class="small muted">Pick a check-up first to see its doctors and when they sit.</p>')}
+  ${step(4, 'A few details', `<label class="field">Reason for the visit <span class="muted" style="font-weight:400">(optional)</span><textarea class="input" rows="3" placeholder="e.g. knee pain for 2 weeks, follow-up" onchange="S.bk.reason=this.value">${esc(b.reason)}</textarea></label>
       <label class="field">Contact number<input class="input" inputmode="tel" value="${esc(b.phone)}" onchange="S.bk.phone=this.value"></label>`)}
   </section>
-  <div class="cta-bar"><div class="sum"><span>${ready ? `<b>${fmtDay(b.date)} · ${fmtTime(b.time)}</b> with ${doc.name}` : 'Choose a doctor, a day and a time'}</span>${ready ? `<span>${person(b.who).name.split(' ')[0]}</span>` : ''}</div>
-    <button class="btn btn-primary btn-block" ${ready ? '' : 'aria-disabled="true"'} onclick="bookAppt()">${ic('cal')}Book appointment</button></div></div>`
+  <div class="cta-bar"><div class="sum"><span>${ready ? `<b>${doc.name}</b> · ${specTitle(b.spec)}` : 'Choose a check-up and a doctor'}</span>${ready ? `<span>${person(b.who).name.split(' ')[0]}</span>` : ''}</div>
+    <button class="btn btn-primary btn-block" ${ready ? '' : 'aria-disabled="true"'} onclick="bookAppt()">${ic('mail')}Send request to hospital</button></div></div>`
 }
 function bookAppt() {
-  const b = S.bk, h = hosp(b.key), doc = doctorsAt(h).find((d) => d.id === b.doc)
-  if (!(b.who && doc && b.date && b.time)) return toast('Choose a doctor, a day and a time first.')
-  if (slotTaken(h, doc.name, b.date, b.time)) { S.bk.time = ''; render(); return toast('That time was just taken. Pick another one.') }
-  const a = { id: `ap-${Date.now().toString(36)}`, hosp: h[0], email: h[7], who: b.who, doc: doc.name, spec: doc.spec, date: b.date, time: b.time,
-    reason: b.reason.trim(), phone: b.phone.trim(), status: 'requested', ref: `AP-26-${1200 + S.appts.length}` }
+  const b = S.bk, h = hosp(b.key), doc = b.spec && doctorsFor(h, b.spec).find((d) => d.id === b.doc)
+  if (!(b.who && doc)) return toast('Choose a check-up and a doctor first.')
+  const a = { id: `ap-${Date.now().toString(36)}`, hosp: h[0], email: h[7], who: b.who, doc: doc.name, spec: b.spec, docTimes: `${dayList(doc.days)} · ${doc.hours}`,
+    date: '', time: '', reason: b.reason.trim(), phone: b.phone.trim(), status: 'requested', ref: `AP-26-${1200 + S.appts.length}` }
   S.appts.unshift(a)
-  notes.unshift({ t: `Appointment requested at ${h[0]}`, b: `${fmtDay(a.date)}, ${fmtTime(a.time)} with ${a.doc}. The hospital will confirm.`, at: 'Now', unread: true, go: `#/booked/${a.id}` })
+  notes.unshift({ t: `Appointment requested at ${h[0]}`, b: `${a.doc} (${specTitle(a.spec)}). The hospital will email you the time.`, at: 'Now', unread: true, go: `#/booked/${a.id}` })
   S.bk = BK0()
   go(`#/booked/${a.id}`)
 }
 function apptEmail(a) {
   const p = person(a.who)
-  return { to: a.email, subject: `Appointment request ${a.ref}: ${p.name}, ${fmtDay(a.date)} ${fmtTime(a.time)}`,
-    body: `Dear ${a.hosp} appointments team,\n\nPlease book the following appointment for a Crescent Care member.\n\nPatient: ${p.name} (${REL[p.rel] === 'You' ? 'member' : REL[p.rel].toLowerCase() + ' of ' + member.name})\nHealth card: ${p.cover['pol-grp'] ?? p.cover['pol-ind']}\nDoctor: ${a.doc}, ${a.spec}\nRequested: ${fmtDay(a.date)}, ${fmtTime(a.time)}${a.reason ? `\nReason: ${a.reason}` : ''}\nContact: ${a.phone || member.phone}\nReference: ${a.ref}\n\nPlease confirm or suggest another time by replying to this email.\n\nCrescent Care Member Portal` }
+  return { to: a.email, subject: `Appointment request ${a.ref}: ${p.name}, ${a.doc} (${specTitle(a.spec)})`,
+    body: `Dear ${a.hosp} appointments team,\n\nPlease book an appointment for a Crescent Care member.\n\nPatient: ${p.name} (${REL[p.rel] === 'You' ? 'member' : REL[p.rel].toLowerCase() + ' of ' + member.name})\nHealth card: ${p.cover['pol-grp'] ?? p.cover['pol-ind']}\nCheck-up: ${specTitle(a.spec)}\nDoctor: ${a.doc} (sits ${a.docTimes})${a.reason ? `\nReason: ${a.reason}` : ''}\nContact: ${a.phone || member.phone}\nReference: ${a.ref}\n\nPlease reply to this email with the date and time of the appointment.\n\nCrescent Care Member Portal` }
 }
 function icsFor(a) {
+  if (!a.date) return toast('You can add it to your calendar once the hospital sends the time.')
   const st = a.date.replace(/-/g, '') + 'T' + a.time.replace(':', '') + '00', [hh, mm] = a.time.split(':').map(Number)
   const en = a.date.replace(/-/g, '') + 'T' + String(hh + (mm === 30 ? 1 : 0)).padStart(2, '0') + (mm === 30 ? '00' : '30') + '00'
   const txt = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Crescent Care//Member Portal//EN', 'BEGIN:VEVENT', `UID:${a.id}@crescentcare`, `DTSTART:${st}`, `DTEND:${en}`,
@@ -1428,27 +1451,30 @@ V.booked = (id) => {
   const a = S.appts.find((x) => x.id === id); if (!a) return '<div class="empty">Appointment not found.</div>'
   const e = apptEmail(a), p = person(a.who)
   return `<div class="stack" style="padding-top:18px">
-  <section class="card"><div class="done-hero"><span class="done-ring">${ic('tick', 'stroke-width="3"')}</span><h1 class="h2" style="margin-top:6px">Appointment requested</h1>
-    <p class="small muted">We emailed your request to ${a.hosp}. They confirm by email or SMS, usually within a few hours.</p></div>
-    <div class="appt" style="margin-top:16px">${calBlock(a)}<div><b>${a.doc}</b><p class="small muted">${a.spec} · ${a.hosp}</p><p class="small" style="margin-top:4px">${fmtTime(a.time)} · for ${p.name} · ref ${a.ref}</p></div></div>
-    <div class="grid" style="gap:8px;margin-top:16px"><button class="btn btn-secondary btn-block" onclick="icsFor(S.appts.find((x)=>x.id==='${a.id}'))">${ic('cal')}Add to calendar</button><a class="btn btn-primary btn-block" href="#/appointments">See my appointments</a></div></section>
+  <section class="card"><div class="done-hero"><span class="done-ring">${ic('tick', 'stroke-width="3"')}</span><h1 class="h2" style="margin-top:6px">Request sent</h1>
+    <p class="small muted">We emailed your request to ${a.hosp}. They will email you back with the date and time, usually within a few hours.</p></div>
+    <div class="appt" style="margin-top:16px">${calBlock(a)}<div><b>${a.doc}</b><p class="small muted">${specTitle(a.spec)} · ${a.hosp}</p><p class="small muted">Sits ${a.docTimes}</p><p class="small" style="margin-top:4px">For ${p.name} · ref ${a.ref}</p></div></div>
+    <a class="btn btn-primary btn-block" style="margin-top:16px" href="#/appointments">See my appointments</a></section>
   <section class="card"><h2 class="h3 row" style="gap:8px">${ic('mail', 'width="17" height="17" style="color:var(--link)"')}Email sent to the hospital</h2>
     <div class="email" style="margin-top:12px"><div class="eh"><div><span>From</span> Crescent Care Member Portal &lt;appointments@crescentcare.co&gt;</div><div><span>To</span> ${e.to}</div><div><span>Subject</span> <b>${esc(e.subject)}</b></div></div><div class="eb">${esc(e.body)}</div></div>
     <p class="small muted" style="margin-top:10px">In the build our server sends this email; a copy goes to you.</p></section></div>`
 }
-const calBlock = (a) => { const d = new Date(`${a.date}T00:00:00`); return `<span class="cal"><small>${M[d.getMonth()]}</small><b>${d.getDate()}</b><small>${WEEK[d.getDay()]}</small></span>` }
-const APPT_ST = { requested: ['Requested', 't-warn'], confirmed: ['Confirmed', 't-success'], cancelled: ['Cancelled', 't-mute'] }
+/** Date tile for a visit with a time; an hourglass tile while the hospital hasn't replied. */
+const calBlock = (a) => { if (!a.date) return `<span class="cal wait">${ic('clock', 'width="20" height="20"')}<small>Awaiting</small></span>`
+  const d = new Date(`${a.date}T00:00:00`); return `<span class="cal"><small>${M[d.getMonth()]}</small><b>${d.getDate()}</b><small>${WEEK[d.getDay()]}</small></span>` }
+const APPT_ST = { requested: ['Awaiting hospital', 't-warn'], confirmed: ['Confirmed', 't-success'], cancelled: ['Cancelled', 't-mute'] }
 function cancelAppt(id) {
-  const a = S.appts.find((x) => x.id === id); if (!a || !confirm(`Cancel ${a.doc} on ${fmtDay(a.date)} at ${fmtTime(a.time)}? We will email ${a.hosp} to let them know.`)) return
+  const a = S.appts.find((x) => x.id === id); if (!a || !confirm(`Cancel your appointment with ${a.doc}${a.date ? ` on ${fmtDay(a.date)} at ${fmtTime(a.time)}` : ''}? We will email ${a.hosp} to let them know.`)) return
   a.status = 'cancelled'; render(); toast(`Cancelled. We emailed ${a.email}.`)
 }
 V.appointments = () => {
   const up = S.appts.filter((a) => a.status !== 'cancelled'), gone = S.appts.filter((a) => a.status === 'cancelled')
   const card = (a) => { const p = person(a.who); return `<div class="card appt ${a.status}">${calBlock(a)}<div style="min-width:0">
-      <div class="row between" style="gap:8px"><b>${fmtTime(a.time)}</b><span class="pill ${APPT_ST[a.status][1]}">${APPT_ST[a.status][0]}</span></div>
-      <p style="margin-top:2px"><b>${a.doc}</b> <span class="small muted">· ${a.spec}</span></p><p class="small muted">${a.hosp}</p><p class="small" style="margin-top:4px">For ${p.name} · ref ${a.ref}</p>
-      ${a.status !== 'cancelled' ? `<div class="row" style="gap:8px;margin-top:10px"><button class="btn btn-secondary grow" onclick="icsFor(S.appts.find((x)=>x.id==='${a.id}'))">${ic('cal')}Calendar</button><button class="btn btn-secondary grow" style="color:var(--danger-ink)" onclick="cancelAppt('${a.id}')">Cancel</button></div>` : ''}</div></div>` }
-  return hero('Appointments', 'My appointments', 'Visits you booked at panel hospitals. The hospital confirms each request.', `<a class="btn btn-primary" href="#/hospitals">${ic('cal')}Book an appointment</a>`) +
+      <div class="row between" style="gap:8px;align-items:flex-start"><b>${a.date ? fmtTime(a.time) : 'Time not set yet'}</b><span class="pill ${APPT_ST[a.status][1]}">${APPT_ST[a.status][0]}</span></div>
+      <p style="margin-top:2px"><b>${a.doc}</b> <span class="small muted">· ${specTitle(a.spec)}</span></p><p class="small muted">${a.hosp}</p><p class="small" style="margin-top:4px">For ${p.name} · ref ${a.ref}</p>
+      ${a.status === 'requested' ? '<p class="small muted" style="margin-top:4px">The hospital will email you the date and time.</p>' : ''}
+      ${a.status !== 'cancelled' ? `<div class="row" style="gap:8px;margin-top:10px">${a.date ? `<button class="btn btn-secondary grow" onclick="icsFor(S.appts.find((x)=>x.id==='${a.id}'))">${ic('cal')}Calendar</button>` : ''}<button class="btn btn-secondary grow" style="color:var(--danger-ink)" onclick="cancelAppt('${a.id}')">Cancel</button></div>` : ''}</div></div>` }
+  return hero('Appointments', 'My appointments', 'Visits you asked panel hospitals for. Each hospital emails you the time.', `<a class="btn btn-primary" href="#/hospitals">${ic('cal')}Book an appointment</a>`) +
   `<div class="stack">${up.length ? up.map(card).join('') : `<div class="card empty">${ic('cal', 'width="24" height="24" style="color:var(--link)"')}<p style="margin-top:8px"><b>No upcoming appointments</b></p><p class="small">Pick a hospital to book a visit.</p></div>`}
   ${gone.length ? `<p class="eyebrow" style="margin-top:8px">Cancelled</p>${gone.map(card).join('')}` : ''}</div>`
 }
