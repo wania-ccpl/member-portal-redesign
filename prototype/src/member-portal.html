@@ -614,7 +614,6 @@ body.printing .printme{zoom:1!important}
 body:has(.tabbar) main{padding-bottom:104px}
 body:has(.tabbar) .proto{bottom:86px!important}
 @media (prefers-reduced-motion:reduce){.tabbar .ti{transition:none}}
-.nextstep{margin-top:14px}
 </style>
 </head>
 <body>
@@ -1045,15 +1044,6 @@ V.claim = (id) => {
   const when = (s) => c.tl.find((t) => t[0] === s)?.[1]
   const flow = `<ul class="flow wflow">${order.map((s, i) => { const st = state(s, i)
     return `<li><div class="stage static ${st} ${s === 'action_needed' && st === 'cur' ? 'warn' : ''} ${s === 'rejected' && st === 'cur' ? 'bad' : ''}"><span class="box">${ic(ST[s][2])}</span><b>${ST[s][0]}</b><small>${st === 'skip' ? 'not needed' : st === 'todo' ? 'next' : when(s) ?? ''}</small></div></li>` }).join('')}</ul>`
-  const NEXT = {
-    submitted: 'We have your claim and will start checking it. You don’t need to do anything.',
-    action_needed: 'We need more documents from you. Upload them below.',
-    under_review: 'We are checking the claim against your policy. You don’t need to do anything.',
-    decision: 'Our doctor is reviewing the claim. You don’t need to do anything.',
-    approved: pre ? 'Approved. Show the approval letter at admission. After the treatment, upload the final bill here.' : 'Approved. The money will be sent to your bank account.',
-    rejected: 'Not approved. The reason is below.',
-    paid: c.pay ?? 'Paid.',
-  }
   const docs = c.docs.concat(S.added[c.id] ?? [])
   const upload = (title, text, extra = '') => `<section class="card" style="border-color:color-mix(in srgb,var(--warn) 45%,var(--line))"><span class="pill t-warn">Action needed</span><h2 class="h2" style="margin-top:10px">${title}</h2><p class="sub" style="margin-top:6px">${text}</p>${extra}
     <label class="drop drop-row" style="margin-top:14px">${ic('upload', 'width="22" height="22" style="color:var(--link);flex:none"')}<span><b style="color:var(--ink)">Upload documents</b><br><span class="small">PDF, PNG or JPG, 20 MB each.</span></span><input type="file" multiple class="sr-only" onchange="(S.added['${c.id}']??=[]).push(...[...this.files].map(f=>f.name+' · New'));render()"></label>
@@ -1061,7 +1051,6 @@ V.claim = (id) => {
   return `<div class="stack" style="padding-top:14px">
   <section class="card"><div class="row between wrap" style="align-items:flex-start"><div><p class="eyebrow">${pre ? 'Pre-authorisation' : 'Reimbursement'} · ${c.no}</p><h1 class="h2" style="margin-top:6px;font-size:22px">${c.type} for ${p.name}</h1>
     <p class="sub">${REL[p.rel] === 'You' ? 'You' : REL[p.rel]} · ${po.name} · ${c.place} · ${date(c.from)} · ${pre ? 'estimated' : 'claimed'} ${money(c.claimed)}</p></div>${pill(c.status)}</div>
-    <div class="banner nextstep">${ic('help', 'width="18" height="18" style="flex:none"')}<span><b>What happens now:</b> ${NEXT[c.status]}</span></div>
     <p class="eyebrow" style="margin-top:20px">Progress</p>${flow}</section>
   ${c.status === 'action_needed' ? upload(`We need ${c.missing.length} more documents`, 'Upload these so we can finish verifying the claim:', `<ul class="stack" style="margin-top:12px">${c.missing.map((m) => `<li class="tile row">${ic('file', 'width="16" height="16" style="color:var(--warn-ink);flex:none"')}<span class="grow">${m}</span></li>`).join('')}</ul>`) : ''}
   ${pre && c.status === 'approved' ? upload('Upload the bills and the approval letter',
