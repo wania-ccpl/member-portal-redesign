@@ -602,11 +602,11 @@ body.printing .printme{zoom:1!important}
 .dtimes{display:block;margin-top:5px;font-size:12px;line-height:1.6;color:var(--body)}
 .dtimes svg{vertical-align:-2px;margin-right:5px;color:var(--link)}
 
-/* ================= MAIN TAB BAR: the four places members go most, always in view (plus Menu for the rest) ================= */
+/* ================= MAIN TAB BAR: the four places members go most, always in view (the menu button top-left has the rest) ================= */
 .sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .drop:focus-within{outline:2px solid var(--focus);outline-offset:2px}
 #main h1[tabindex="-1"]:focus{outline:none}
-.tabbar{position:fixed;bottom:0;left:var(--shell-l);width:var(--shell-w);z-index:60;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;
+.tabbar{position:fixed;bottom:0;left:var(--shell-l);width:var(--shell-w);z-index:60;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;
   padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line)}
 .tabbar a,.tabbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;padding:0;border:0;border-radius:var(--r-ctl);
   background:none;color:var(--mute);font:500 12px/1.2 var(--font-ui);text-decoration:none!important;cursor:pointer}
@@ -622,7 +622,6 @@ body:has(.tabbar) .proto{bottom:86px!important}
 </head>
 <body>
 <div id="app"></div>
-<div class="proto no-print">Prototype · demo data</div>
 <script>
 /* ------------------------------------------------------------------ icons (Lucide outlines) */
 const P = {
@@ -807,7 +806,7 @@ function frame(route, body) {
   const on = (h) => (h === '#/' ? route === '' : route.startsWith(h.slice(2))) ? 'on' : ''
   return `<header class="chrome no-print"><div class="brandbar"></div>
   <div class="header">
-    ${pageBack(route) ? `<button class="btn btn-icon" aria-label="Back" onclick="goBack('${pageBack(route)}')">${ic('back')}</button><span class="app-title"><b>${pageTitle(route)}</b></span>` : `<a class="brand" href="#/"><img src="${LOGO}" alt=""><span class="txt"><b>Member Portal</b><span>${member.company}</span></span></a>`}
+    ${pageBack(route) ? `<button class="btn btn-icon" aria-label="Back" onclick="goBack('${pageBack(route)}')">${ic('back')}</button><span class="app-title"><b>${pageTitle(route)}</b></span>` : `<button class="btn btn-icon menu-btn" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false" onclick="sideOpen(true)">${ic('menu')}</button><a class="brand" href="#/"><img src="${LOGO}" alt=""><span class="txt"><b>Member Portal</b><span>${member.company}</span></span></a>`}
     <div class="tools">
       <div class="seg lang" role="radiogroup" aria-label="Language"><button aria-pressed="true">EN</button><button onclick="toast('Urdu: every screen is translated in the build.')">اردو</button></div>
       <button class="btn btn-icon theme-btn" aria-label="Theme" onclick="setTheme()">${ic(document.documentElement.dataset.theme === 'dark' ? 'sun' : 'moon')}</button>
@@ -824,12 +823,11 @@ function frame(route, body) {
   ${pageBack(route) ? '' : tabbar(route)}`
 }
 /* The main tab bar: Home, Claims, Hospitals and Coverage are one tap away on every main page, labelled with words as
-   well as icons; Menu opens the drawer with everything else. */
+   well as icons; the menu button top-left opens the drawer with everything else. */
 function tabbar(route) {
   const is = (h) => h === '#/' ? route === '' || route === 'card' : route === h.slice(2) || route.startsWith(h.slice(2) + '/')
   const tab = (h, icon, label) => `<a href="${h}" ${is(h) ? 'aria-current="page"' : ''}><span class="ti">${ic(icon)}</span>${label}</a>`
-  return `<nav class="tabbar no-print" aria-label="Main">${tab('#/', 'home', 'Home')}${tab('#/claims', 'file', 'Claims')}${tab('#/hospitals', 'hosp', 'Hospitals')}${tab('#/coverage', 'shield', 'Coverage')}
-    <button type="button" aria-controls="sidebar" aria-expanded="false" onclick="sideOpen(true)"><span class="ti">${ic('menu')}</span>Menu</button></nav>`
+  return `<nav class="tabbar no-print" aria-label="Main">${tab('#/', 'home', 'Home')}${tab('#/claims', 'file', 'Claims')}${tab('#/hospitals', 'hosp', 'Hospitals')}${tab('#/coverage', 'shield', 'Coverage')}</nav>`
 }
 
 /* Inner pages show a back arrow and their title in the header; main pages show the menu button and the brand. */
@@ -851,7 +849,7 @@ function pageTitle(route) {
 const trail = []
 function goBack(fallback) { if (location.hash.startsWith('#/booked')) return go(fallback); trail.pop(); const prev = trail.pop(); go(prev ?? fallback) }
 
-/* The menu drawer: everything not in the tab bar. Opens from Menu in the tab bar or a swipe
+/* The menu drawer: everything not in the tab bar. Opens from the menu button top-left or a swipe
    in from the left edge; closes on the scrim, Esc, a swipe to the left, or choosing an item. */
 function sidebar(route, unread) {
   const open = claims.filter((c) => c.pol === S.pol && isOpen(c.status)).length
