@@ -531,10 +531,6 @@ textarea.input{height:auto;padding:12px 14px}
 .email .eh{padding:12px 14px;background:var(--surface-2);border-bottom:1px solid var(--line);display:grid;gap:3px;font-size:12.5px}
 .email .eh span{color:var(--mute)}.email .eb{padding:14px;font-size:13px;color:var(--body);white-space:pre-line;line-height:1.55}
 .appt{display:grid;grid-template-columns:58px 1fr;gap:12px;align-items:start}
-.appt .cal{display:grid;justify-items:center;padding:8px 0;border-radius:14px;background:color-mix(in srgb,var(--accent) 10%,var(--surface));color:var(--accent)}
-.appt .cal small{font:700 10.5px var(--font-ui);letter-spacing:.08em;text-transform:uppercase}.appt .cal b{font-size:22px;line-height:1.1}
-.appt.cancelled{opacity:.55}
-.mini-appt{display:flex;gap:12px;align-items:center;margin-top:10px;padding:12px;border-radius:14px;background:var(--surface-2);text-decoration:none!important;color:inherit}
 
 select.input,textarea.input,input.input{font-size:16px}
 .hfilter>.field{flex:1 1 100%}.hfilter select{min-width:0!important}
@@ -653,8 +649,6 @@ body.printing .printme{zoom:1!important}
 .spec[aria-pressed="true"] b{color:var(--accent)}
 .dtimes{display:block;margin-top:5px;font-size:12px;line-height:1.6;color:var(--body)}
 .dtimes svg{vertical-align:-2px;margin-right:5px;color:var(--link)}
-.cal.wait{display:grid;justify-items:center;align-content:center;gap:4px;min-height:64px;min-width:58px;border-radius:14px;background:color-mix(in srgb,var(--warn,#b7791f) 12%,var(--surface));color:var(--warn-ink,#8a5a00)}.cal.wait small{font-size:9px;letter-spacing:.06em}
-.mini-appt .cal.wait{min-height:0}
 </style>
 </head>
 <body>
@@ -874,7 +868,7 @@ function pageBack(route) {
 function pageTitle(route) {
   const [a, b] = route.split('/')
   if (a === 'claims') return b === 'new' ? 'New claim' : b === 'sent' ? 'Claim sent' : claims.find((c) => c.id === b)?.no ?? 'Claim'
-  return { letter: 'Approval letter', book: 'Book appointment', booked: 'Appointment requested', schedule: 'Policy schedule' }[a] ?? ''
+  return { letter: 'Approval letter', book: 'Book appointment', booked: 'Request sent', schedule: 'Policy schedule' }[a] ?? ''
 }
 const trail = []
 function goBack(fallback) { trail.pop(); const prev = trail.pop(); go(prev ?? fallback) }
@@ -892,7 +886,7 @@ function sidebar(route, unread) {
     <div class="s-me"><span class="av">${initials(member.name)}</span><span><b>${member.name}</b><small>Member · ${member.company}</small></span></div>
     <div class="s-pols" role="radiogroup" aria-label="Policy">${policies.map((p) => `<button aria-pressed="${p.id === S.pol}" onclick="S.pol='${p.id}';render();sideOpen(true,true)">${p.name}</button>`).join('')}</div>
     <p class="s-lab">Menu</p>
-    <nav class="s-nav">${item('#/', 'home', 'Home')}${item('#/coverage', 'shield', 'Coverage')}${item('#/claims', 'file', 'Claims', open ? `<span class="cnt">${open}</span>` : '')}${item('#/hospitals', 'hosp', 'Hospitals')}${item('#/appointments', 'cal', 'Appointments', S.appts.filter((a) => a.status !== 'cancelled').length ? `<span class="cnt">${S.appts.filter((a) => a.status !== 'cancelled').length}</span>` : '')}${item('#/doctor', 'video', 'Doctor online')}</nav>
+    <nav class="s-nav">${item('#/', 'home', 'Home')}${item('#/coverage', 'shield', 'Coverage')}${item('#/claims', 'file', 'Claims', open ? `<span class="cnt">${open}</span>` : '')}${item('#/hospitals', 'hosp', 'Hospitals')}${item('#/appointments', 'cal', 'Appointments')}${item('#/doctor', 'video', 'Doctor online')}</nav>
     <p class="s-lab">Quick actions</p>
     <nav class="s-nav">${item('#/claims/new', 'plus', 'New claim')}${item('#/schedule', 'scroll', 'Policy schedule')}</nav>
     <p class="s-lab">Account</p>
@@ -1013,13 +1007,6 @@ function bindSlider() {
   sl.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') slideCard(1); if (e.key === 'ArrowLeft') slideCard(-1) })
   startAuto()
 }
-function nextApptCard() {
-  const a = S.appts.filter((x) => x.status !== 'cancelled').sort((x, y) => (x.date ? x.date + x.time : '~').localeCompare(y.date ? y.date + y.time : '~'))[0]
-  return `<section class="card"><div class="row between"><h2 class="h3 row" style="gap:8px">${ic('cal', 'width="17" height="17" style="color:var(--link)"')}Next appointment</h2><a class="small" href="#/appointments">All</a></div>
-    ${a ? `<a class="mini-appt" href="#/appointments">${calBlock(a)}<span style="min-width:0"><b>${a.date ? fmtTime(a.time) + ' · ' : ''}${a.doc}</b><br><span class="small muted">${a.hosp} · for ${person(a.who).name.split(' ')[0]}</span></span><span class="pill ${APPT_ST[a.status][1]}" style="margin-left:auto">${APPT_ST[a.status][0]}</span></a>`
-      : `<p class="small muted" style="margin-top:8px">No appointments booked.</p>`}
-    <a class="btn btn-secondary btn-block" style="margin-top:12px" href="#/hospitals">${ic('cal')}Book an appointment</a></section>`
-}
 V[''] = () => {
   const i = Math.max(0, slideIndex()), p = policies[i]
   const attention = claims.filter((c) => c.status === 'action_needed')
@@ -1037,8 +1024,7 @@ V[''] = () => {
   <section class="card" id="prof-panel" style="grid-area:prof">${profPanel(p)}</section>
   <div class="side-col" style="grid-area:side"><aside class="card"><h2 class="h3 row" style="gap:8px">${ic('bell', 'width="17" height="17" style="color:var(--link)"')}Needs your attention</h2>
     ${attention.length ? `<ul style="margin-top:8px">${attention.map((c) => item('alert', 'warn', `${person(c.who).name}’s claim needs ${c.missing.length} documents`, `${c.type} at ${c.place}, ${money(c.claimed)}`, `<a class="btn btn-primary" style="height:32px" href="#/claims/${c.id}">Send documents</a>`)).join('')}</ul>`
-      : '<p class="small muted" style="margin-top:10px">Nothing needs your attention.</p>'}</aside>
-    ${nextApptCard()}</div>
+      : '<p class="small muted" style="margin-top:10px">Nothing needs your attention.</p>'}</aside></div>
   </div>`
 }
 
@@ -1392,16 +1378,11 @@ function doctorsFor(h, spec) {
   })
 }
 const specTitle = (spec) => SPECS.find((x) => x[0] === spec)?.[1] ?? spec
-const fmtDay = (day) => { const d = new Date(`${day}T00:00:00`); return `${WEEK[d.getDay()]} ${d.getDate()} ${M[d.getMonth()]}` }
-const fmtTime = (t) => { const [hh, mm] = t.split(':').map(Number); return `${((hh + 11) % 12) + 1}:${String(mm).padStart(2, '0')} ${hh < 12 ? 'am' : 'pm'}` }
-/** When the visit is: the time the hospital gave, or that the member is waiting for it. */
-const apptWhen = (a) => a.date ? `${fmtDay(a.date)} · ${fmtTime(a.time)}` : 'Time to be confirmed by the hospital'
-const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 const BK0 = () => ({ key: '', who: 'p-self', spec: '', doc: '', reason: '', phone: '0300 1234567' })
 S.bk = BK0()
-// ap-1: a request the hospital has already answered, so it has a date and time
+// ap-1: a request sent earlier
 S.appts = [{ id: 'ap-1', hosp: 'Margalla Hospital', email: hospitals.find((h) => h[0] === 'Margalla Hospital')[7], who: 'p-father', doc: 'Dr Sana Malik', spec: 'Cardiology',
-  docTimes: 'Mon, Wed, Fri · 5:00 pm – 9:00 pm', date: ymd(new Date(Date.now() + 8 * 864e5)), time: '18:00', reason: 'Follow-up after the angiography', status: 'confirmed', ref: 'AP-26-1180' }]
+  docTimes: 'Mon, Wed, Fri · 5:00 pm – 9:00 pm', reason: 'Follow-up after the angiography', phone: '0300 1234567', sent: '22 Nov 2026', ref: 'AP-26-1180' }]
 
 V.book = (key) => {
   const h = hosp(key); if (!h) return '<div class="empty">Hospital not found.</div>'
@@ -1411,7 +1392,7 @@ V.book = (key) => {
   const step = (n, title, body) => `<section class="bk-sec"><h3><span class="n">${n}</span>${title}</h3>${body}</section>`
   return `<div class="stack" style="padding-top:14px">
   <section class="card"><div class="row between" style="align-items:flex-start;gap:10px"><div style="min-width:0"><b style="font-size:16px">${h[0]}</b><p class="small muted">${h[2]}, ${h[1]}</p></div>${h[6] ? '<span class="pill t-success">Cashless</span>' : '<span class="pill t-mute">Pay and claim back</span>'}</div>
-    <p class="mailrow" style="margin-top:10px">${ic('mail')}<span>Your request is emailed to <b>${h[7]}</b>. They email back with your time.</span></p></section>
+    <p class="mailrow" style="margin-top:10px">${ic('mail')}<span>Your request is emailed to <b>${h[7]}</b>. The hospital contacts you to confirm the time.</span></p></section>
   <section class="card stack" style="gap:20px">
   ${step(1, 'Who is the appointment for?', `<div class="who" role="radiogroup">${family.map((f) => `<button aria-pressed="${b.who === f.id}" onclick="S.bk.who='${f.id}';render()"><span class="av">${initials(f.name)}</span>${f.name.split(' ')[0]} <span class="muted small">${REL[f.rel]}</span></button>`).join('')}</div>`)}
   ${step(2, 'What do you need a check-up for?', `<div class="specs" role="radiogroup">${SPECS.map(([k, t, d]) => `<button class="spec" aria-pressed="${b.spec === k}" onclick="S.bk.spec='${k}';S.bk.doc='';render()"><b>${t}</b><span>${d}</span></button>`).join('')}</div>`)}
@@ -1426,57 +1407,36 @@ function bookAppt() {
   const b = S.bk, h = hosp(b.key), doc = b.spec && doctorsFor(h, b.spec).find((d) => d.id === b.doc)
   if (!(b.who && doc)) return toast('Choose a check-up and a doctor first.')
   const a = { id: `ap-${Date.now().toString(36)}`, hosp: h[0], email: h[7], who: b.who, doc: doc.name, spec: b.spec, docTimes: `${dayList(doc.days)} · ${doc.hours}`,
-    date: '', time: '', reason: b.reason.trim(), phone: b.phone.trim(), status: 'requested', ref: `AP-26-${1200 + S.appts.length}` }
+    reason: b.reason.trim(), phone: b.phone.trim(), sent: 'Today', ref: `AP-26-${1200 + S.appts.length}` }
   S.appts.unshift(a)
-  notes.unshift({ t: `Appointment requested at ${h[0]}`, b: `${a.doc} (${specTitle(a.spec)}). The hospital will email you the time.`, at: 'Now', unread: true, go: `#/booked/${a.id}` })
+  notes.unshift({ t: `Appointment requested at ${h[0]}`, b: `${a.doc} (${specTitle(a.spec)}). The hospital will contact you to confirm the time.`, at: 'Now', unread: true, go: `#/booked/${a.id}` })
   S.bk = BK0()
   go(`#/booked/${a.id}`)
 }
 function apptEmail(a) {
   const p = person(a.who)
   return { to: a.email, subject: `Appointment request ${a.ref}: ${p.name}, ${a.doc} (${specTitle(a.spec)})`,
-    body: `Dear ${a.hosp} appointments team,\n\nPlease book an appointment for a Crescent Care member.\n\nPatient: ${p.name} (${REL[p.rel] === 'You' ? 'member' : REL[p.rel].toLowerCase() + ' of ' + member.name})\nHealth card: ${p.cover['pol-grp'] ?? p.cover['pol-ind']}\nCheck-up: ${specTitle(a.spec)}\nDoctor: ${a.doc} (sits ${a.docTimes})${a.reason ? `\nReason: ${a.reason}` : ''}\nContact: ${a.phone || member.phone}\nReference: ${a.ref}\n\nPlease reply to this email with the date and time of the appointment.\n\nCrescent Care Member Portal` }
-}
-function icsFor(a) {
-  if (!a.date) return toast('You can add it to your calendar once the hospital sends the time.')
-  const st = a.date.replace(/-/g, '') + 'T' + a.time.replace(':', '') + '00', [hh, mm] = a.time.split(':').map(Number)
-  const en = a.date.replace(/-/g, '') + 'T' + String(hh + (mm === 30 ? 1 : 0)).padStart(2, '0') + (mm === 30 ? '00' : '30') + '00'
-  const txt = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Crescent Care//Member Portal//EN', 'BEGIN:VEVENT', `UID:${a.id}@crescentcare`, `DTSTART:${st}`, `DTEND:${en}`,
-    `SUMMARY:${a.doc} at ${a.hosp}`, `DESCRIPTION:Appointment for ${person(a.who).name} (${a.ref})`, `LOCATION:${a.hosp}`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n')
-  const url = URL.createObjectURL(new Blob([txt], { type: 'text/calendar' }))
-  const link = Object.assign(document.createElement('a'), { href: url, download: `appointment-${a.ref}.ics` })
-  document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000)
+    body: `Dear ${a.hosp} appointments team,\n\nPlease book an appointment for a Crescent Care member.\n\nPatient: ${p.name} (${REL[p.rel] === 'You' ? 'member' : REL[p.rel].toLowerCase() + ' of ' + member.name})\nHealth card: ${p.cover['pol-grp'] ?? p.cover['pol-ind']}\nCheck-up: ${specTitle(a.spec)}\nDoctor: ${a.doc} (sits ${a.docTimes})${a.reason ? `\nReason: ${a.reason}` : ''}\nContact: ${a.phone || member.phone}\nReference: ${a.ref}\n\nPlease contact the member directly to confirm the date and time. Replies to this email go to the member.\n\nCrescent Care Member Portal` }
 }
 V.booked = (id) => {
   const a = S.appts.find((x) => x.id === id); if (!a) return '<div class="empty">Appointment not found.</div>'
   const e = apptEmail(a), p = person(a.who)
   return `<div class="stack" style="padding-top:18px">
   <section class="card"><div class="done-hero"><span class="done-ring">${ic('tick', 'stroke-width="3"')}</span><h1 class="h2" style="margin-top:6px">Request sent</h1>
-    <p class="small muted">We emailed your request to ${a.hosp}. They will email you back with the date and time, usually within a few hours.</p></div>
-    <div class="appt" style="margin-top:16px">${calBlock(a)}<div><b>${a.doc}</b><p class="small muted">${specTitle(a.spec)} · ${a.hosp}</p><p class="small muted">Sits ${a.docTimes}</p><p class="small" style="margin-top:4px">For ${p.name} · ref ${a.ref}</p></div></div>
+    <p class="small muted">We emailed your request to ${a.hosp}. The hospital will contact you directly to confirm the date and time.</p></div>
+    <div class="appt" style="margin-top:16px">${apptTile}<div><b>${a.doc}</b><p class="small muted">${specTitle(a.spec)} · ${a.hosp}</p><p class="small muted">Sits ${a.docTimes}</p><p class="small" style="margin-top:4px">For ${p.name} · ref ${a.ref}</p></div></div>
     <a class="btn btn-primary btn-block" style="margin-top:16px" href="#/appointments">See my appointments</a></section>
   <section class="card"><h2 class="h3 row" style="gap:8px">${ic('mail', 'width="17" height="17" style="color:var(--link)"')}Email sent to the hospital</h2>
-    <div class="email" style="margin-top:12px"><div class="eh"><div><span>From</span> Crescent Care Member Portal &lt;appointments@crescentcare.co&gt;</div><div><span>To</span> ${e.to}</div><div><span>Subject</span> <b>${esc(e.subject)}</b></div></div><div class="eb">${esc(e.body)}</div></div>
+    <div class="email" style="margin-top:12px"><div class="eh"><div><span>From</span> Crescent Care Member Portal &lt;appointments@crescentcare.co&gt;</div><div><span>To</span> ${e.to}</div><div><span>Reply-To</span> ${member.email}</div><div><span>Subject</span> <b>${esc(e.subject)}</b></div></div><div class="eb">${esc(e.body)}</div></div>
     <p class="small muted" style="margin-top:10px">In the build our server sends this email; a copy goes to you.</p></section></div>`
 }
-/** Date tile for a visit with a time; an hourglass tile while the hospital hasn't replied. */
-const calBlock = (a) => { if (!a.date) return `<span class="cal wait">${ic('clock', 'width="20" height="20"')}<small>Awaiting</small></span>`
-  const d = new Date(`${a.date}T00:00:00`); return `<span class="cal"><small>${M[d.getMonth()]}</small><b>${d.getDate()}</b><small>${WEEK[d.getDay()]}</small></span>` }
-const APPT_ST = { requested: ['Awaiting hospital', 't-warn'], confirmed: ['Confirmed', 't-success'], cancelled: ['Cancelled', 't-mute'] }
-function cancelAppt(id) {
-  const a = S.appts.find((x) => x.id === id); if (!a || !confirm(`Cancel your appointment with ${a.doc}${a.date ? ` on ${fmtDay(a.date)} at ${fmtTime(a.time)}` : ''}? We will email ${a.hosp} to let them know.`)) return
-  a.status = 'cancelled'; render(); toast(`Cancelled. We emailed ${a.email}.`)
-}
+const apptTile = `<span class="ico" style="width:44px;height:44px">${ic('mail', 'width="20" height="20"')}</span>`
 V.appointments = () => {
-  const up = S.appts.filter((a) => a.status !== 'cancelled'), gone = S.appts.filter((a) => a.status === 'cancelled')
-  const card = (a) => { const p = person(a.who); return `<div class="card appt ${a.status}">${calBlock(a)}<div style="min-width:0">
-      <div class="row between" style="gap:8px;align-items:flex-start"><b>${a.date ? fmtTime(a.time) : 'Time not set yet'}</b><span class="pill ${APPT_ST[a.status][1]}">${APPT_ST[a.status][0]}</span></div>
-      <p style="margin-top:2px"><b>${a.doc}</b> <span class="small muted">· ${specTitle(a.spec)}</span></p><p class="small muted">${a.hosp}</p><p class="small" style="margin-top:4px">For ${p.name} · ref ${a.ref}</p>
-      ${a.status === 'requested' ? '<p class="small muted" style="margin-top:4px">The hospital will email you the date and time.</p>' : ''}
-      ${a.status !== 'cancelled' ? `<div class="row" style="gap:8px;margin-top:10px">${a.date ? `<button class="btn btn-secondary grow" onclick="icsFor(S.appts.find((x)=>x.id==='${a.id}'))">${ic('cal')}Calendar</button>` : ''}<button class="btn btn-secondary grow" style="color:var(--danger-ink)" onclick="cancelAppt('${a.id}')">Cancel</button></div>` : ''}</div></div>` }
-  return hero('Appointments', 'My appointments', 'Visits you asked panel hospitals for. Each hospital emails you the time.', `<a class="btn btn-primary" href="#/hospitals">${ic('cal')}Book an appointment</a>`) +
-  `<div class="stack">${up.length ? up.map(card).join('') : `<div class="card empty">${ic('cal', 'width="24" height="24" style="color:var(--link)"')}<p style="margin-top:8px"><b>No upcoming appointments</b></p><p class="small">Pick a hospital to book a visit.</p></div>`}
-  ${gone.length ? `<p class="eyebrow" style="margin-top:8px">Cancelled</p>${gone.map(card).join('')}` : ''}</div>`
+  const card = (a) => { const p = person(a.who); return `<div class="card appt">${apptTile}<div style="min-width:0">
+      <p><b>${a.doc}</b> <span class="small muted">· ${specTitle(a.spec)}</span></p><p class="small muted">${a.hosp}</p>
+      <p class="small" style="margin-top:4px">For ${p.name} · ref ${a.ref}</p><p class="small muted" style="margin-top:2px">Sent ${a.sent} to ${a.email}</p></div></div>` }
+  return hero('Appointments', 'Appointment requests', 'Requests we emailed to panel hospitals for you. Each hospital contacts you directly to confirm the time.', `<a class="btn btn-primary" href="#/hospitals">${ic('cal')}Book an appointment</a>`) +
+  `<div class="stack">${S.appts.length ? S.appts.map(card).join('') : `<div class="card empty">${ic('cal', 'width="24" height="24" style="color:var(--link)"')}<p style="margin-top:8px"><b>No requests yet</b></p><p class="small">Pick a hospital to request a visit.</p></div>`}</div>`
 }
 V.family = () => V.profile()
 /* Doctor online: the call itself happens in the Crescent Care consultation app, so this page only explains that and
@@ -1629,7 +1589,7 @@ function render() {
   // Animate a screen in only when it is opened, not when it re-renders after a tap.
   if (route !== S.shown) $('#main')?.classList.add('enter')
   S.shown = route
-  const extra = { book: 'Book appointment', booked: 'Appointment requested', appointments: 'My appointments', letter: 'Approval letter', schedule: 'Policy schedule', profile: 'Profile', notifications: 'Notifications', activate: 'Set up your account', forgot: 'Forgot password', login: 'Sign in' }
+  const extra = { book: 'Book appointment', booked: 'Request sent', appointments: 'Appointment requests', letter: 'Approval letter', schedule: 'Policy schedule', profile: 'Profile', notifications: 'Notifications', activate: 'Set up your account', forgot: 'Forgot password', login: 'Sign in' }
   document.title = (extra[route.split('/')[0]] ?? TABS.find(([h]) => h.slice(2) === route.split('/')[0])?.[1] ?? 'Home') + ' · Member Portal'
 }
 addEventListener('hashchange', () => { closeDoc(); S.menu = false; document.body.classList.remove('side-open'); if (trail.at(-1) !== location.hash) trail.push(location.hash); if (trail.length > 30) trail.shift(); if (location.hash === '#/claims/new') S.nc = NC0(); if (location.hash.startsWith('#/book/')) S.bk = BK0(); if (!location.hash.startsWith('#/coverage') && !location.hash.startsWith('#/hospitals')) S.q = ''; render(); scrollTo(0, 0) })
