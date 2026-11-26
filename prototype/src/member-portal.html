@@ -2,7 +2,7 @@
 <html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
-<meta name="theme-color" content="#5c3eaa">
+<meta name="theme-color" content="#e7eff9">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Member Portal · Crescent Care (prototype)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,7 +18,7 @@
 :root{
   --brand-red:#e8402f;--brand-green:#2aa14a;--brand-blue:#2d3e9c;
   --bg:#f3f6fb;--hero:#e7eff9;--hero-dots:rgba(45,111,200,.11);--surface:#fff;--surface-2:#f5f8fc;--line:#dde6f2;--hair:#edf2f8;
-  --field:#fff;--field-line:#8a9bb0;--scrim:rgba(18,26,38,.35);
+  --field:rgba(255,255,255,.9);--field-line:#8a9bb0;--scrim:rgba(18,26,38,.35);--focus:#2d6fc8;--on-accent:#fff;--tip:#121a26;
   --ink:#121a26;--body:#434c58;--mute:#5b6573;--grey:#a0a5ab;
   --accent:#2d6fc8;--link:#2d6fc8;--soft:#cfe4fb;--soft-hover:#b9d7f8;--soft-line:#93b4dc;--on-soft:#121a26;--selected:#cfe4fb;--track:#eaf1f9;
   --teal:#0e6e7a;--teal-soft:#e3f3f5;--teal-ink:#0a5560;
@@ -31,7 +31,7 @@
 }
 :root[data-theme="dark"]{
   --bg:#0d141f;--hero:#070c14;--hero-dots:rgba(255,255,255,.05);--surface:#121a26;--surface-2:#172131;--line:#222e40;--hair:#1b2635;
-  --field:#0f1621;--field-line:rgba(255,255,255,.22);--scrim:rgba(3,6,10,.6);
+  --field:rgba(255,255,255,.05);--field-line:rgba(255,255,255,.22);--scrim:rgba(3,6,10,.6);--focus:#8ab9f5;--on-accent:#08111d;--tip:#03060a;
   --ink:#f2f6fb;--body:#c2cad5;--mute:#95a1b2;--grey:#5f6b7d;
   --accent:#5b9cf0;--link:#8ab9f5;--selected:#24364f;--track:#1c2838;
   --teal:#3fb3bf;--teal-soft:rgba(63,179,191,.14);--teal-ink:#86d6de;
@@ -46,7 +46,7 @@ a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
 button{font:inherit}
 h1,h2,h3,p{margin:0}
 ul{margin:0;padding:0;list-style:none}
-:where(a,button,input,select,textarea,[tabindex]):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+:where(a,button,input,select,textarea,[tabindex]):focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .mono{font-family:var(--font-mono)}.num{font-variant-numeric:tabular-nums}
 .eyebrow{font-family:var(--font-mono);font-size:11px;line-height:14px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
 .h1{font-size:clamp(24px,2.4vw,32px);line-height:1.2;font-weight:600;letter-spacing:-.03em}
@@ -69,7 +69,7 @@ ul{margin:0;padding:0;list-style:none}
 .field{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500;color:var(--body)}
 .input{height:40px;width:100%;padding:0 12px;background:var(--field);border:1px solid var(--field-line);border-radius:var(--r-ctl);font:inherit;font-size:14px;color:var(--ink)}
 textarea.input{height:auto;padding:10px 12px;resize:vertical}
-.input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+.input:focus{border-color:var(--accent)}
 .help{font-size:12.5px;font-weight:400;color:var(--mute)}
 .seg{display:inline-flex;gap:2px;padding:3px;background:var(--field);border:1px solid var(--line);border-radius:999px;flex-wrap:wrap}
 .seg button{height:30px;padding:0 13px;border:0;border-radius:999px;background:none;color:var(--mute);font-size:13px;font-weight:500;cursor:pointer}
@@ -86,7 +86,7 @@ textarea.input{height:auto;padding:10px 12px;resize:vertical}
 @media (max-width:1000px){.side,.g3{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:700px){.g2{grid-template-columns:minmax(0,1fr)}}
 .stack>*+*{margin-top:16px}
-.pill{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;background:var(--track);color:var(--link)}
+.pill{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;background:var(--soft);color:var(--on-soft)}
 .pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
 .pill.plain::before{display:none}
 .t-success{background:var(--success-soft);color:var(--success-ink)}.t-warn{background:var(--warn-soft);color:var(--warn-ink)}
@@ -99,7 +99,7 @@ textarea.input{height:auto;padding:10px 12px;resize:vertical}
 .ico.ok{background:var(--success-soft);color:var(--success-ink)}.ico.no{background:var(--surface-2);color:var(--grey)}.ico.warn{background:var(--warn-soft);color:var(--warn-ink)}
 .av{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:999px;background:var(--soft);color:var(--on-soft);font:600 12px var(--font-mono)}
 .empty{text-align:center;padding:40px 24px;color:var(--mute)}
-.banner{display:flex;gap:10px;padding:12px 14px;border-radius:var(--r-tile);background:var(--track);color:var(--body);font-size:13.5px}
+.banner{display:flex;gap:10px;padding:12px 14px;border-radius:12px;background:var(--soft);color:var(--on-soft);font-size:13.5px}
 .banner.warn{background:var(--warn-soft);color:var(--warn-ink)}
 
 /* frame (Provider Portal) */
@@ -112,7 +112,7 @@ textarea.input{height:auto;padding:10px 12px;resize:vertical}
 .brand span{font-size:12px;color:var(--mute)}
 .tools{margin-left:auto;display:flex;align-items:center;gap:8px}
 .user{display:flex;align-items:center;gap:10px;height:40px;padding:4px 12px 4px 4px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);cursor:pointer}
-.user b{font-size:13px;display:block;line-height:1.2;text-align:left}.user small{font-size:11.5px;color:var(--mute);display:block;text-align:left}
+.user b{font-size:13px;display:block;line-height:1.2;text-align:left}.user small{font-size:12px;color:var(--mute);display:block;text-align:left}
 .badge{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:var(--badge);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center}
 .nav{display:flex;gap:22px;height:44px;padding:0 24px;overflow-x:auto;scrollbar-width:none;background:var(--surface);border-bottom:1px solid var(--line)}
 .nav a{display:flex;align-items:center;border-bottom:2px solid transparent;color:var(--mute);font-size:13.5px;white-space:nowrap;text-decoration:none}
@@ -139,7 +139,7 @@ main{padding:0 var(--gutter) 64px}
 .stage .box{display:grid;place-items:center;width:38px;height:38px;margin-bottom:6px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);color:var(--body)}
 .stage .box svg{width:18px;height:18px}
 .stage.warn .box{background:var(--warn-soft);border-color:var(--warn);color:var(--warn-ink)}
-.stage b{font-size:13px;font-weight:500}.stage small{font-size:11.5px;color:var(--mute)}
+.stage b{font-size:13px;font-weight:500}.stage small{font-size:12px;color:var(--mute)}
 .stage strong{margin-top:4px;font-size:20px;font-weight:600}.stage em{font:normal 11px var(--font-mono);color:var(--mute)}
 .flow-note{margin-top:12px;padding-top:12px;border-top:1px solid var(--hair);font-size:12.5px;color:var(--mute)}
 
@@ -191,9 +191,9 @@ main{padding:0 var(--gutter) 64px}
 
 .flow .stage.static{cursor:default}.flow .stage.static:hover{background:none}
 .wflow .stage.done .box{background:var(--soft);border-color:var(--soft-line);color:var(--on-soft)}
-.wflow .stage.cur .box{background:var(--accent);border-color:var(--accent);color:#fff}
-.wflow .stage.cur.warn .box{background:var(--warn);border-color:var(--warn);color:#fff}
-.wflow .stage.cur.bad .box{background:var(--danger);border-color:var(--danger);color:#fff}
+.wflow .stage.cur .box{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.wflow .stage.cur.warn .box{background:var(--warn);border-color:var(--warn);color:var(--on-accent)}
+.wflow .stage.cur.bad .box{background:var(--danger);border-color:var(--danger);color:var(--on-accent)}
 .wflow .stage.cur b{font-weight:700}.wflow .stage.skip{opacity:.4}.wflow .stage.todo b{color:var(--mute)}
 
 /* home */
@@ -202,9 +202,7 @@ main{padding:0 var(--gutter) 64px}
 @media (max-width:820px){.home{grid-template-columns:minmax(0,1fr);grid-template-areas:"card" "side" "prof"}}
 .side-col{position:sticky;top:120px;display:grid;gap:16px}
 .attn-item{display:flex;gap:10px;padding:14px 0;border-top:1px solid var(--hair)}.attn-item:first-child{border-top:0}
-.ftable{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}.ftable th{text-align:left;font-size:12px;font-weight:600;color:var(--mute);padding:6px 4px;border-bottom:1.5px solid var(--danger)}.ftable td{padding:7px 4px;border-bottom:1px solid var(--hair)}.ftable .r{text-align:right}
 /* profile */
-.dep summary{display:flex;justify-content:space-between;align-items:center;cursor:pointer;list-style:none}.dep summary::-webkit-details-marker{display:none}
 .dep-chev{transform:rotate(-90deg);color:var(--link);transition:transform .15s}.dep[open] .dep-chev{transform:rotate(90deg)}
 .pf-cover{height:120px;border:1px solid var(--line);border-radius:var(--r-tile);background:var(--hero);position:relative;margin-bottom:44px}
 .pf-av{position:absolute;right:24px;bottom:-40px;width:84px;height:84px;font-size:24px;border:4px solid var(--surface)}
@@ -217,12 +215,8 @@ main{padding:0 var(--gutter) 64px}
 .slide-item{flex:0 0 100%;min-width:0;padding:2px;transition:opacity .45s}.slide-item:not(.on){opacity:.35}
 .fade{animation:cc-fade .35s ease}@keyframes cc-fade{from{opacity:.3}}
 @media (prefers-reduced-motion:reduce){.ctrack,.slide-item{transition:none}.fade{animation:none}}
-.prof2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px}@media (max-width:560px){.prof2{grid-template-columns:1fr}}
-.prof2 .dl>div{padding:5px 0}
-#prof-panel{align-self:stretch;display:flex;flex-direction:column}.home>.cardwrap{align-self:stretch;display:flex;flex-direction:column}.home>.cardwrap .slider{flex:none}.home>.cardwrap>.row:last-child{margin-top:auto!important;padding-top:12px}#prof-panel .prof2{flex:1}
-.prof-foot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}.prof-foot .tile{padding:10px 12px}.prof-foot b{display:block;font-size:13px;margin-top:2px;overflow-wrap:anywhere}
-@media (max-width:560px){.prof-foot{grid-template-columns:1fr}}
-.pd-list{display:grid;grid-template-columns:220px 1fr;gap:0}.pd-list>div{display:contents}.pd-list dt,.pd-list dd{padding:6px 0;text-align:left}
+.home>.cardwrap{align-self:stretch;display:flex;flex-direction:column}.home>.cardwrap .slider{flex:none}.home>.cardwrap>.row:last-child{margin-top:auto!important;padding-top:12px}
+.prof-link{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none!important}.prof-link:hover{border-color:var(--accent)}
 .offscreen{position:absolute;left:-10000px;top:0;width:600px}
 
 .kvgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0}.kvgrid.kv3{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -254,25 +248,9 @@ main{padding:0 var(--gutter) 64px}
 /* claims */
 .claim{display:flex;align-items:center;gap:14px;padding:14px 20px;color:inherit;text-decoration:none!important}
 .claim:hover{background:var(--surface-2)}
-.track{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:20px}
-.track span{display:block;height:6px;border-radius:999px;background:var(--track)}
-.track .done span{background:var(--accent)}.track .warn span{background:var(--warn)}.track .bad span{background:var(--danger)}
-.track p{margin-top:6px;font-size:12.5px;color:var(--grey)}.track .done p,.track .warn p,.track .bad p{color:var(--ink);font-weight:600}
-.timeline{position:relative;padding-left:28px}
-.timeline::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:var(--line)}
-.timeline li{position:relative;padding:0 0 16px}
-.timeline li::before{content:"";position:absolute;left:-26px;top:4px;width:14px;height:14px;border-radius:50%;border:2px solid var(--accent);background:var(--soft)}
-.steps{display:flex;gap:6px;margin:14px 0 20px}.steps span{flex:1;height:5px;border-radius:999px;background:var(--track)}.steps span.on{background:var(--accent)}
 .choice{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;text-align:left;background:var(--surface);border:1.5px solid var(--line);border-radius:var(--r-tile);color:var(--ink);cursor:pointer}
-.choice:hover{border-color:var(--soft-line)}.choice[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 7%,var(--surface))}
+.choice:hover{border-color:var(--soft-line)}.choice[aria-pressed="true"]{border-color:var(--accent);background:var(--surface-2)}
 .drop{display:flex;flex-direction:column;align-items:center;gap:6px;padding:22px;border:1.5px dashed var(--field-line);border-radius:var(--r-tile);text-align:center;color:var(--mute);cursor:pointer}
-
-/* health card */
-.hcard{position:relative;overflow:hidden;aspect-ratio:1.586;border-radius:22px;color:#fff;padding:22px;display:flex;flex-direction:column;justify-content:space-between;
-  background:linear-gradient(135deg,#2d3e9c 0%,#2d6fc8 62%,#0f8d99 100%);box-shadow:0 24px 48px -24px rgba(45,62,156,.55)}
-.hcard::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 1px 1px,rgba(255,255,255,.12) 1px,transparent 0) 0 0/18px 18px}
-.hcard>*{position:relative}.hcard .lbl{font:600 10px var(--font-mono);letter-spacing:.1em;text-transform:uppercase;opacity:.75}
-.qr{background:#fff;border-radius:10px;padding:8px;width:104px;height:104px}
 
 /* printed health card */
 .ccard{display:grid;grid-template-columns:16px 1fr;background:#fff;color:#111;border:1px solid #d9dde3;border-radius:10px;overflow:hidden;box-shadow:var(--shadow-card);font:12px/1.45 Arial,Helvetica,sans-serif}
@@ -328,16 +306,14 @@ main{padding:0 var(--gutter) 64px}
 .menu a,.menu button{display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;border:0;border-radius:10px;background:none;color:var(--ink);font-size:13.5px;text-decoration:none;cursor:pointer;text-align:left}
 .menu a:hover,.menu button:hover{background:var(--surface-2)}
 .menu svg{width:16px;height:16px;color:var(--mute)}
-.toast{position:fixed;bottom:24px;right:24px;z-index:100;max-width:420px;padding:12px 16px;border-radius:var(--r-ctl);background:#121a26;color:#fff;font-size:13.5px;box-shadow:var(--shadow-menu)}
-.proto{position:fixed;bottom:12px;left:12px;z-index:90;padding:6px 10px;border-radius:999px;background:var(--warn-soft);color:var(--warn-ink);font-size:11.5px;font-weight:600;border:1px solid var(--warn)}
+.toast{position:fixed;bottom:24px;right:24px;z-index:100;max-width:420px;padding:12px 16px;border-radius:var(--r-ctl);background:var(--tip);color:#fff;font-size:13.5px;box-shadow:var(--shadow-menu)}
+.proto{position:fixed;bottom:12px;left:12px;z-index:90;padding:6px 10px;border-radius:999px;background:var(--warn-soft);color:var(--warn-ink);font-size:12px;font-weight:600;border:1px solid var(--warn)}
 details.faq{padding:14px 0}details.faq summary{cursor:pointer;font-weight:600}details.faq p{margin-top:8px;color:var(--body)}
 @media print{.chrome,.no-print,.proto,.hero{display:none!important}main{padding:0}body{background:#fff}.doc{box-shadow:none;border:0;padding:0}}
 
-/* ================= PHONE (≤768px): the top tabs become a sidebar in Crescent purple ================= */
-:root{--side-bg:linear-gradient(180deg,#f7f3ff 0%,#efe8fc 55%,#e8dffa 100%);--side-ink:#271d55;--side-mute:#6b6191;--side-line:#ddd2f5;
-  --side-hover:#e6dcfa;--side-on:#5c3eaa;--side-on-ink:#fff;--side-chip:#fff;--side-badge:#e8402f}
-:root[data-theme="dark"]{--side-bg:linear-gradient(180deg,#1d1638 0%,#171230 100%);--side-ink:#efeaff;--side-mute:#a89fd0;--side-line:#2e2552;
-  --side-hover:#2a2150;--side-on:#7b5fd6;--side-on-ink:#fff;--side-chip:#251d47}
+/* ================= PHONE: the menu drawer, on the design system's surfaces ================= */
+:root{--side-bg:var(--surface);--side-ink:var(--ink);--side-mute:var(--mute);--side-line:var(--line);
+  --side-hover:var(--surface-2);--side-on:var(--soft);--side-on-ink:var(--on-soft);--side-chip:var(--surface-2);--side-badge:var(--badge)}
 .menu-btn,.sidebar,.side-scrim{display:none}
 @media all{
   :root{--gutter:16px}
@@ -384,10 +360,10 @@ details.faq{padding:14px 0}details.faq summary{cursor:pointer;font-weight:600}de
   .toast{left:12px;right:12px;bottom:16px;transform:none;text-align:center}
 }
 /* the sidebar itself */
-.side-scrim{position:fixed;inset:0;z-index:70;background:rgba(32,20,70,.38);opacity:0;pointer-events:none;transition:opacity .25s ease;backdrop-filter:blur(1.5px)}
+.side-scrim{position:fixed;inset:0;z-index:70;background:var(--scrim);opacity:0;pointer-events:none;transition:opacity .25s ease;backdrop-filter:blur(1.5px)}
 .sidebar{position:fixed;top:0;bottom:0;left:0;z-index:71;width:min(86vw,330px);flex-direction:column;background:var(--side-bg);color:var(--side-ink);
-  transform:translateX(-104%);transition:transform .3s cubic-bezier(.2,.8,.2,1);box-shadow:8px 0 40px rgba(40,25,90,.25);overflow-y:auto;overscroll-behavior:contain;
-  border-radius:0 22px 22px 0}
+  transform:translateX(-104%);transition:transform .3s cubic-bezier(.2,.8,.2,1);box-shadow:8px 0 40px rgba(18,26,38,.18);overflow-y:auto;overscroll-behavior:contain;
+  border-radius:0 var(--r-card) var(--r-card) 0}
 body.side-open .sidebar{transform:none}body.side-open .side-scrim{opacity:1;pointer-events:auto}
 body.side-open{overflow:hidden}
 .sidebar>*{flex-shrink:0}
@@ -396,43 +372,41 @@ body.side-open .proto{display:none}
 .sidebar .s-head img{width:34px;height:34px}.sidebar .s-head b{font-size:15.5px;flex:1}
 .sidebar .s-x{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:var(--side-ink);background:transparent;border:0}
 .sidebar .s-x:active{background:var(--side-hover)}
-.s-me{margin:4px 14px 6px;padding:12px;border-radius:16px;background:var(--side-chip);display:flex;gap:12px;align-items:center;box-shadow:0 6px 18px -12px rgba(60,30,140,.5)}
-.s-me .av{background:var(--side-on);color:#fff;width:42px;height:42px;font-size:13px}
+.s-me{margin:4px 14px 6px;padding:12px;border-radius:16px;background:var(--side-chip);display:flex;gap:12px;align-items:center;border:1px solid var(--hair)}
+.s-me .av{background:var(--soft);color:var(--on-soft);width:42px;height:42px;font-size:13px}
 .s-me b{display:block;font-size:14px}.s-me small{color:var(--side-mute);font-size:12px}
 .s-pols{display:flex;gap:6px;padding:8px 14px 4px;overflow-x:auto;scrollbar-width:none}
 .s-pols button{flex:none;border:1px solid var(--side-line);background:var(--side-chip);color:var(--side-ink);border-radius:999px;padding:6px 12px;font:500 12px var(--font-ui)}
 .s-pols button[aria-pressed="true"]{background:var(--side-on);border-color:var(--side-on);color:var(--side-on-ink)}
-.s-lab{padding:14px 22px 6px;font:600 10.5px var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--side-mute)}
+.s-lab{padding:14px 22px 6px;font:600 11px var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--side-mute)}
 .s-nav{display:grid;gap:2px;padding:0 10px}
 .s-nav a{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:14px;color:var(--side-ink);text-decoration:none;font-size:14.5px;font-weight:500;
   transition:background .15s,transform .15s}
 .s-nav a svg{width:19px;height:19px;flex:none;opacity:.85}
 .s-nav a:active{transform:scale(.98)}.s-nav a:hover{background:var(--side-hover)}
-.s-nav a.on{background:var(--side-on);color:var(--side-on-ink);box-shadow:0 8px 18px -10px rgba(92,62,170,.9)}.s-nav a.on svg{opacity:1}
-.s-nav .cnt{margin-left:auto;min-width:22px;height:22px;padding:0 7px;border-radius:999px;display:grid;place-items:center;font:600 11.5px var(--font-ui);
+.s-nav a.on{background:var(--side-on);color:var(--side-on-ink);font-weight:600}.s-nav a.on svg{opacity:1}
+.s-nav .cnt{margin-left:auto;min-width:22px;height:22px;padding:0 7px;border-radius:999px;display:grid;place-items:center;font:600 12px var(--font-ui);
   background:var(--side-hover);color:var(--side-ink)}
-.s-nav a.on .cnt{background:rgba(255,255,255,.22);color:#fff}.s-nav .cnt.red{background:var(--side-badge);color:#fff}
+.s-nav a.on .cnt{background:var(--surface);color:var(--ink)}.s-nav .cnt.red{background:var(--side-badge);color:#fff}
 .s-foot{margin-top:auto;padding:14px;display:grid;gap:10px;border-top:1px solid var(--side-line)}
 .s-foot .row{justify-content:space-between}
 .s-seg{display:inline-flex;padding:3px;border-radius:999px;background:var(--side-chip);border:1px solid var(--side-line)}
 .s-seg button{border:0;background:none;padding:6px 12px;border-radius:999px;font:500 12.5px var(--font-ui);color:var(--side-ink)}
-.s-seg button[aria-pressed="true"]{background:var(--side-on);color:#fff}
-.s-out{display:inline-flex;align-items:center;justify-content:center;gap:8px;justify-self:stretch;height:40px;padding:0 14px;border-radius:12px;border:1px solid #f1c9c4;
-  background:rgba(255,255,255,.7);color:#b3261e;font:600 13.5px var(--font-ui);cursor:pointer;transition:background .15s}
+.s-seg button[aria-pressed="true"]{background:var(--side-on);color:var(--side-on-ink)}
+.s-out{display:inline-flex;align-items:center;justify-content:center;gap:8px;justify-self:stretch;height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--line);
+  background:var(--surface);color:var(--danger-ink);font:600 13.5px var(--font-ui);cursor:pointer;transition:background .15s}
 .s-out svg{width:16px;height:16px;flex:none}
-.s-out:hover,.s-out:active{background:#fdecea}
-:root[data-theme="dark"] .s-out{background:rgba(255,255,255,.04);border-color:rgba(239,106,95,.35);color:#f7a39a}
-.s-help{font-size:11.5px;color:var(--side-mute);padding:0 4px}
+.s-out:hover,.s-out:active{background:var(--danger-soft)}
+.s-help{font-size:12px;color:var(--side-mute);padding:0 4px}
 @media (prefers-reduced-motion:reduce){.sidebar,.side-scrim{transition:none}}
 
 /* ================= MOBILE APP SHELL: one phone-width column at every screen size ================= */
-:root{--shell-w:min(100vw,440px);--shell-l:max(0px,calc((100vw - 440px)/2));--r-card:20px;--r-tile:16px;--r-ctl:14px}
-html{background:radial-gradient(1200px 700px at 50% -10%,#efe9fc 0%,#e6e0f6 45%,#ddd6f1 100%) fixed;min-height:100%}
-html[data-theme="dark"]{background:#07060e}
+:root{--shell-w:min(100vw,440px);--shell-l:max(0px,calc((100vw - 440px)/2));--r-card:18px;--r-tile:14px;--r-ctl:10px}
+html{background:var(--hero);min-height:100%}
 body{max-width:440px;margin:0 auto;min-height:100vh;position:relative;background:var(--bg);overflow-x:hidden}
-@media (min-width:480px){body{box-shadow:0 0 0 1px rgba(60,40,140,.08),0 30px 80px -30px rgba(40,25,100,.45)}}
+@media (min-width:480px){body{box-shadow:0 0 0 1px rgba(18,26,38,.06),0 30px 80px -30px rgba(18,26,38,.35)}}
 /* every multi-column layout becomes one column */
-.side,.g2,.g3,#profile-grid,.prof2,.kvgrid,.kvgrid.kv3,.fgrid,.ccard-mid,.prof-foot{grid-template-columns:minmax(0,1fr)!important}
+.side,.g2,.g3,#profile-grid,.kvgrid,.kvgrid.kv3,.fgrid,.ccard-mid{grid-template-columns:minmax(0,1fr)!important}
 .home{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"card" "side" "prof"!important}
 .fcols{display:flex;flex-direction:column}.fcol{display:contents}
 .login{display:block!important}.login-brand{min-height:0!important;padding:28px 22px 8px!important}
@@ -451,19 +425,19 @@ body.side-open .sidebar{visibility:visible;transition:transform .3s cubic-bezier
 /* ================= LOOK AND FEEL ================= */
 .header{position:relative}
 .h1{font-size:26px;letter-spacing:-.02em}
-.eyebrow{font-size:10.5px}
 .card{border-radius:var(--r-card);padding:18px}
 .btn{height:46px;padding:0 18px;border-radius:var(--r-ctl);font-size:14.5px;gap:8px;
   transition:transform .12s ease,background .15s,border-color .15s,box-shadow .15s}
 .btn:active{transform:scale(.97)}
 .btn svg{width:18px;height:18px}
-.btn-primary{background:linear-gradient(180deg,#3b7bd6,#2d6fc8);border-color:#2a66b9;color:#fff;box-shadow:0 8px 18px -10px rgba(45,111,200,.9)}
-.btn-primary:hover{background:linear-gradient(180deg,#3577d3,#2763b7)}
-.btn-primary:disabled,.btn-primary[aria-disabled="true"]{background:#c9d6e8;border-color:#c9d6e8;box-shadow:none;cursor:not-allowed;color:#fff}
+/* primary is the pale soft blue with on-soft text (there is no saturated button); disabled stays visible */
+.btn-primary{background:var(--soft);border-color:var(--soft-line);color:var(--on-soft)}
+.btn-primary:hover{background:var(--soft-hover)}
+.btn:disabled,.btn[aria-disabled="true"]{background:var(--surface-2);border-color:var(--line);color:var(--grey);box-shadow:none;cursor:not-allowed;opacity:1}
 .btn-secondary{background:var(--surface);border-color:var(--line);color:var(--ink)}
-.btn-icon{width:42px;height:42px;border-radius:13px}
+.btn-icon{width:42px;height:42px;border-radius:var(--r-ctl)}
 .input{height:48px;border-radius:var(--r-ctl);font-size:16px;padding:0 14px;transition:border-color .15s,box-shadow .15s}
-.input:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 18%,transparent)}
+.input:focus{border-color:var(--accent)}
 textarea.input{height:auto;padding:12px 14px}
 .pill{height:26px;font-size:12px}
 .tile{border-radius:var(--r-tile)}
@@ -486,37 +460,20 @@ textarea.input{height:auto;padding:12px 14px}
 /* ================= APPOINTMENT BOOKING ================= */
 .bk-sec{display:grid;gap:10px}
 .bk-sec>h3{display:flex;align-items:center;gap:8px;font-size:14.5px;margin:0}
-.bk-sec>h3 .n{display:grid;place-items:center;width:22px;height:22px;border-radius:999px;background:var(--track);color:var(--link);font:700 11.5px var(--font-ui)}
-.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -18px;padding:2px 18px 6px;scroll-snap-type:x mandatory}
-.chip{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:62px;height:70px;padding:0 10px;
-  border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;scroll-snap-align:start;
-  transition:transform .12s,background .15s,border-color .15s}
-.chip small{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}.chip b{font-size:19px}
-.chip:active{transform:scale(.96)}
-.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}.chip[aria-pressed="true"] small{color:rgba(255,255,255,.85)}
-.chip:disabled{opacity:.4;cursor:not-allowed;background:var(--surface-2)}.chip:disabled b{text-decoration:line-through}
+.bk-sec>h3 .n{display:grid;place-items:center;width:22px;height:22px;border-radius:999px;background:var(--soft);color:var(--on-soft);font:700 12px var(--font-ui)}
 .who{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -18px;padding:2px 18px 6px}
 .who button{flex:none;display:flex;align-items:center;gap:8px;height:44px;padding:0 14px 0 6px;border:1px solid var(--line);border-radius:999px;background:var(--surface);
   font:500 13.5px var(--font-ui);color:var(--ink);cursor:pointer}
-.who button .av{width:32px;height:32px;font-size:10.5px}
-.who button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface));font-weight:600}
+.who button .av{width:32px;height:32px;font-size:11px}
+.who button[aria-pressed="true"]{border-color:var(--accent);background:var(--soft);color:var(--on-soft);font-weight:600}
 .docs{display:grid;gap:8px}
 .docopt{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--surface);text-align:left;font:inherit;color:inherit;cursor:pointer;
   transition:border-color .15s,background .15s,transform .12s}
 .docopt:active{transform:scale(.99)}
 .docopt .av{width:42px;height:42px;font-size:12px}
-.docopt[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--surface));box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 14%,transparent)}
-.docopt .tick{margin-left:auto;width:22px;height:22px;border-radius:999px;border:2px solid var(--line);display:grid;place-items:center;color:#fff}
+.docopt[aria-pressed="true"]{border-color:var(--accent);background:var(--soft);color:var(--on-soft)}
+.docopt .tick{margin-left:auto;width:22px;height:22px;border-radius:999px;border:2px solid var(--line);display:grid;place-items:center;color:var(--on-accent)}
 .docopt[aria-pressed="true"] .tick{background:var(--accent);border-color:var(--accent)}
-.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.slot{height:44px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font:600 14px var(--font-ui);color:var(--ink);cursor:pointer;transition:transform .12s,background .15s}
-.slot:active{transform:scale(.96)}
-.slot[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
-.slot:disabled{background:repeating-linear-gradient(135deg,var(--surface-2),var(--surface-2) 6px,var(--hair) 6px,var(--hair) 12px);color:var(--grey);
-  text-decoration:line-through;cursor:not-allowed;border-style:dashed}
-.legend{display:flex;gap:14px;font-size:12px;color:var(--mute)}.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-2px;border:1px solid var(--line)}
-.legend .tk{background:repeating-linear-gradient(135deg,var(--surface-2),var(--surface-2) 3px,var(--hair) 3px,var(--hair) 6px);border-style:dashed}
-.legend .sel{background:var(--accent);border-color:var(--accent)}
 .cta-bar{position:sticky;bottom:0;z-index:30;margin:16px calc(-1*var(--gutter)) -40px;padding:12px var(--gutter) calc(14px + env(safe-area-inset-bottom));
   background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:grid;gap:8px}
 .cta-bar .sum{font-size:12.5px;color:var(--mute);display:flex;justify-content:space-between;gap:8px}.cta-bar .sum b{color:var(--ink)}
@@ -527,9 +484,6 @@ textarea.input{height:auto;padding:12px 14px}
 .done-ring{width:76px;height:76px;border-radius:999px;display:grid;place-items:center;background:var(--success-soft);color:var(--success);animation:pop .5s cubic-bezier(.2,1.4,.4,1) both}
 .done-ring svg{width:38px;height:38px;stroke-dasharray:60;stroke-dashoffset:60;animation:draw .5s .25s ease forwards}
 @keyframes pop{from{transform:scale(.4);opacity:0}}@keyframes draw{to{stroke-dashoffset:0}}
-.email{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--surface)}
-.email .eh{padding:12px 14px;background:var(--surface-2);border-bottom:1px solid var(--line);display:grid;gap:3px;font-size:12.5px}
-.email .eh span{color:var(--mute)}.email .eb{padding:14px;font-size:13px;color:var(--body);white-space:pre-line;line-height:1.55}
 .appt{display:grid;grid-template-columns:58px 1fr;gap:12px;align-items:start}
 
 select.input,textarea.input,input.input{font-size:16px}
@@ -540,7 +494,7 @@ body:has(.cta-bar) .proto{bottom:132px!important}
 /* ================= PHONE SIZING (Apple HIG: 44pt minimum tap area; Material: 48dp touch target, ~40dp visual button) =================
    Buttons look 40px tall but every tap area reaches 44px; full-width main actions are 44px. Inputs 44px with 16px text
    (anything smaller makes phones zoom in on focus). Body text 14.5px, page titles 23px, cards 16px padding. */
-:root{--gutter:16px;--r-card:18px;--r-tile:14px;--r-ctl:12px}
+:root{--gutter:16px;--r-card:18px;--r-tile:14px;--r-ctl:10px}
 body{font-size:14.5px}
 .h1{font-size:23px;line-height:1.2}.h2{font-size:19px}.h3{font-size:15.5px}
 .lede{font-size:13.5px}.small{font-size:12.5px}
@@ -550,24 +504,22 @@ body{font-size:14.5px}
 .btn::after{content:"";position:absolute;inset:-2px 0}
 .btn svg{width:16px;height:16px}
 .btn-block,.cta-bar .btn,.hero-actions .btn-primary:first-child:nth-last-child(3){height:44px;font-size:15px}
-.btn-icon{width:40px;height:40px;border-radius:12px}.btn-icon svg{width:19px;height:19px}
+.btn-icon{width:40px;height:40px;border-radius:var(--r-ctl)}.btn-icon svg{width:19px;height:19px}
 .input{height:44px;padding:0 12px;border-radius:var(--r-ctl)}
 textarea.input{height:auto;padding:10px 12px}
-.pill{height:22px;padding:0 9px;font-size:11.5px;gap:5px}
+.pill{height:22px;padding:0 9px;font-size:12px;gap:5px}
 .header{height:54px;padding:0 10px}
 .hero{padding-top:14px;padding-bottom:14px}
 .hero-row{gap:10px}.hero-actions{gap:8px}
 .ico{width:34px;height:34px}
 .tile{padding:12px 14px}
-.chips{margin:0 -16px;padding:2px 16px 6px}.who{margin:0 -16px;padding:2px 16px 6px}
-.chip{min-width:54px;height:62px;border-radius:14px}.chip b{font-size:17px}.chip small{font-size:10.5px}
-.slot{height:40px;font-size:13.5px;border-radius:11px}
+.who{margin:0 -16px;padding:2px 16px 6px}
 .who button{height:40px;font-size:13px}.who button .av{width:28px;height:28px}
 .docopt{padding:10px 12px;border-radius:14px}.docopt .av{width:38px;height:38px}
 .s-nav a{padding:10px 12px;font-size:14px}.s-out{height:40px}
 .claim{padding:12px 14px}
 .done-ring{width:64px;height:64px}.done-ring svg{width:32px;height:32px}
-.btn,.input,.chip,.slot,.who button{box-sizing:border-box}
+.btn,.input,.who button{box-sizing:border-box}
 
 /* ================= SYMMETRY ================= */
 /* page actions: a policy picker is a full-width field (label above), and the button after it is full width too */
@@ -600,14 +552,14 @@ main .row.between.wrap:has(>.seg){display:grid;grid-template-columns:minmax(0,1f
   background:var(--field);transition:border-color .15s,box-shadow .15s,transform .12s}
 .sel-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .sel-btn svg{width:18px;height:18px;flex:none;color:var(--mute);transition:transform .25s}
-.sel-btn[aria-expanded="true"]{border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 16%,transparent)}
+.sel-btn[aria-expanded="true"]{border-color:var(--accent)}
 .sel-btn[aria-expanded="true"] svg{transform:rotate(180deg);color:var(--accent)}
 .sel-btn.placeholder span{color:var(--mute)}
 .sel-btn:disabled{cursor:not-allowed;background:var(--surface-2);color:var(--grey)}
 .sel-btn:active:not(:disabled){transform:scale(.99)}
-.sheet-scrim{position:fixed;top:0;bottom:0;left:var(--shell-l);width:var(--shell-w);z-index:90;background:rgba(24,16,52,.42);opacity:0;transition:opacity .25s ease}
+.sheet-scrim{position:fixed;top:0;bottom:0;left:var(--shell-l);width:var(--shell-w);z-index:90;background:var(--scrim);opacity:0;transition:opacity .25s ease}
 .sheet{position:fixed;bottom:0;left:var(--shell-l);width:var(--shell-w);z-index:91;max-height:min(78vh,620px);display:flex;flex-direction:column;
-  background:var(--surface);border-radius:24px 24px 0 0;box-shadow:0 -12px 40px rgba(24,16,52,.28);transform:translateY(102%);
+  background:var(--surface);border-radius:var(--r-card) var(--r-card) 0 0;box-shadow:0 -12px 40px rgba(18,26,38,.22);transform:translateY(102%);
   transition:transform .34s cubic-bezier(.2,.85,.2,1)}
 .sheet.open{transform:none}.sheet-scrim.open{opacity:1}
 .sheet .grab{width:40px;height:5px;border-radius:9px;background:var(--line);margin:9px auto 2px;flex:none}
@@ -623,8 +575,8 @@ main .row.between.wrap:has(>.seg){display:grid;grid-template-columns:minmax(0,1f
 .sopt:hover{background:var(--surface-2)}.sopt:active{background:var(--hair)}
 .sopt .tk{margin-left:auto;width:22px;height:22px;flex:none;border-radius:999px;display:grid;place-items:center;color:transparent}
 .sopt .tk svg{width:14px;height:14px}
-.sopt[aria-selected="true"]{background:color-mix(in srgb,var(--accent) 10%,var(--surface));color:var(--accent);font-weight:600}
-.sopt[aria-selected="true"] .tk{background:var(--accent);color:#fff}
+.sopt[aria-selected="true"]{background:var(--soft);color:var(--on-soft);font-weight:600}
+.sopt[aria-selected="true"] .tk{background:var(--accent);color:var(--on-accent)}
 .sopt:disabled{color:var(--grey);cursor:default;background:none}
 .sopt+.sopt{margin-top:2px}
 .sh-empty{padding:18px;text-align:center;color:var(--mute);font-size:13.5px}
@@ -643,12 +595,29 @@ body.printing .printme{zoom:1!important}
 .specs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .spec{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:64px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--surface);
   text-align:left;font:inherit;color:inherit;cursor:pointer;box-sizing:border-box;transition:transform .12s,background .15s,border-color .15s}
-.spec b{font-size:13.5px;line-height:1.25}.spec span{font-size:11.5px;line-height:1.3;color:var(--mute)}
+.spec b{font-size:13.5px;line-height:1.25}.spec span{font-size:12px;line-height:1.3;color:var(--mute)}
 .spec:active{transform:scale(.98)}
-.spec[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--surface));box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 14%,transparent)}
-.spec[aria-pressed="true"] b{color:var(--accent)}
+.spec[aria-pressed="true"]{border-color:var(--accent);background:var(--soft)}
+.spec[aria-pressed="true"] b,.spec[aria-pressed="true"] span{color:var(--on-soft)}
 .dtimes{display:block;margin-top:5px;font-size:12px;line-height:1.6;color:var(--body)}
 .dtimes svg{vertical-align:-2px;margin-right:5px;color:var(--link)}
+
+/* ================= MAIN TAB BAR: the four places members go most, always in view (plus Menu for the rest) ================= */
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.drop:focus-within{outline:2px solid var(--focus);outline-offset:2px}
+#main h1[tabindex="-1"]:focus{outline:none}
+.tabbar{position:fixed;bottom:0;left:var(--shell-l);width:var(--shell-w);z-index:60;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;
+  padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+.tabbar a,.tabbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;padding:0;border:0;border-radius:var(--r-ctl);
+  background:none;color:var(--mute);font:500 12px/1.2 var(--font-ui);text-decoration:none!important;cursor:pointer}
+.tabbar .ti{display:grid;place-items:center;width:48px;height:28px;border-radius:999px;transition:background .15s}
+.tabbar svg{width:20px;height:20px}
+.tabbar [aria-current="page"]{color:var(--ink);font-weight:600}
+.tabbar [aria-current="page"] .ti{background:var(--soft);color:var(--on-soft)}
+body:has(.tabbar) main{padding-bottom:104px}
+body:has(.tabbar) .proto{bottom:86px!important}
+@media (prefers-reduced-motion:reduce){.tabbar .ti{transition:none}}
+.nextstep{margin-top:14px}
 </style>
 </head>
 <body>
@@ -685,7 +654,7 @@ const P = {
   building:'<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/>',
   eye:'<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12"/><circle cx="12" cy="12" r="3"/>', lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
 }
-const ic = (n, s = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${s}>${P[n] || ''}</svg>`
+const ic = (n, s = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${s}>${P[n] || ''}</svg>`
 
 /* ------------------------------------------------------------------ demo data (made up) */
 const LOGO = '__LOGO__'
@@ -825,7 +794,7 @@ const person = (id) => family.find((p) => p.id === id)
 const pol = () => policies.find((p) => p.id === S.pol)
 const isOpen = (s) => ['submitted', 'action_needed', 'under_review', 'decision', 'approved'].includes(s)
 const pill = (s) => `<span class="pill t-${ST[s][1] === 'info' ? '' : ST[s][1]}">${ST[s][0]}</span>`
-function toast(msg) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.append(t); setTimeout(() => t.remove(), 2800) }
+function toast(msg) { const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = msg; document.body.append(t); setTimeout(() => t.remove(), 2800) }
 function go(h) { location.hash = h }
 function setTheme() { const r = document.documentElement; r.dataset.theme = r.dataset.theme === 'dark' ? 'light' : 'dark'; render() }
 
@@ -838,8 +807,7 @@ function frame(route, body) {
   const on = (h) => (h === '#/' ? route === '' : route.startsWith(h.slice(2))) ? 'on' : ''
   return `<header class="chrome no-print"><div class="brandbar"></div>
   <div class="header">
-    ${pageBack(route) ? `<button class="btn btn-icon" aria-label="Back" onclick="goBack('${pageBack(route)}')">${ic('back')}</button><span class="app-title"><b>${pageTitle(route)}</b></span>` : `<button class="btn btn-icon menu-btn" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false" onclick="sideOpen(true)">${ic('menu')}</button>
-    <a class="brand" href="#/"><img src="${LOGO}" alt=""><span class="txt"><b>Member Portal</b><span>${member.company}</span></span></a>`}
+    ${pageBack(route) ? `<button class="btn btn-icon" aria-label="Back" onclick="goBack('${pageBack(route)}')">${ic('back')}</button><span class="app-title"><b>${pageTitle(route)}</b></span>` : `<a class="brand" href="#/"><img src="${LOGO}" alt=""><span class="txt"><b>Member Portal</b><span>${member.company}</span></span></a>`}
     <div class="tools">
       <div class="seg lang" role="radiogroup" aria-label="Language"><button aria-pressed="true">EN</button><button onclick="toast('Urdu: every screen is translated in the build.')">اردو</button></div>
       <button class="btn btn-icon theme-btn" aria-label="Theme" onclick="setTheme()">${ic(document.documentElement.dataset.theme === 'dark' ? 'sun' : 'moon')}</button>
@@ -852,7 +820,16 @@ function frame(route, body) {
   </div>
   <nav class="nav" aria-label="Main">${TABS.map(([h, l]) => `<a class="${on(h)}" href="${h}">${l}</a>`).join('')}</nav></header>
   ${sidebar(route, unread)}
-  <main id="main">${body}</main>`
+  <main id="main">${body}</main>
+  ${pageBack(route) ? '' : tabbar(route)}`
+}
+/* The main tab bar: Home, Claims, Hospitals and Coverage are one tap away on every main page, labelled with words as
+   well as icons; Menu opens the drawer with everything else. */
+function tabbar(route) {
+  const is = (h) => h === '#/' ? route === '' || route === 'card' : route === h.slice(2) || route.startsWith(h.slice(2) + '/')
+  const tab = (h, icon, label) => `<a href="${h}" ${is(h) ? 'aria-current="page"' : ''}><span class="ti">${ic(icon)}</span>${label}</a>`
+  return `<nav class="tabbar no-print" aria-label="Main">${tab('#/', 'home', 'Home')}${tab('#/claims', 'file', 'Claims')}${tab('#/hospitals', 'hosp', 'Hospitals')}${tab('#/coverage', 'shield', 'Coverage')}
+    <button type="button" aria-controls="sidebar" aria-expanded="false" onclick="sideOpen(true)"><span class="ti">${ic('menu')}</span>Menu</button></nav>`
 }
 
 /* Inner pages show a back arrow and their title in the header; main pages show the menu button and the brand. */
@@ -861,19 +838,20 @@ function pageBack(route) {
   if (a === 'claims' && b) return '#/claims'
   if (a === 'letter') return `#/claims/${b}`
   if (a === 'book') return '#/hospitals'
-  if (a === 'booked') return '#/appointments'
+  if (a === 'booked') return '#/hospitals'
+  if (['appointments', 'profile', 'notifications', 'help', 'doctor'].includes(a)) return '#/'
   if (a === 'schedule') return '#/coverage'
   return ''
 }
 function pageTitle(route) {
   const [a, b] = route.split('/')
   if (a === 'claims') return b === 'new' ? 'New claim' : b === 'sent' ? 'Claim sent' : claims.find((c) => c.id === b)?.no ?? 'Claim'
-  return { letter: 'Approval letter', book: 'Book appointment', booked: 'Request sent', schedule: 'Policy schedule' }[a] ?? ''
+  return { letter: 'Approval letter', book: 'Book appointment', booked: 'Request sent', appointments: 'My appointment requests', profile: 'Profile', notifications: 'Notifications', help: 'Help', doctor: 'Doctor online', schedule: 'Policy schedule' }[a] ?? ''
 }
 const trail = []
-function goBack(fallback) { trail.pop(); const prev = trail.pop(); go(prev ?? fallback) }
+function goBack(fallback) { if (location.hash.startsWith('#/booked')) return go(fallback); trail.pop(); const prev = trail.pop(); go(prev ?? fallback) }
 
-/* Phone navigation (≤768px): the top tabs move into a sidebar in Crescent purple. Opens from the menu button or a swipe
+/* The menu drawer: everything not in the tab bar. Opens from Menu in the tab bar or a swipe
    in from the left edge; closes on the scrim, Esc, a swipe to the left, or choosing an item. */
 function sidebar(route, unread) {
   const open = claims.filter((c) => c.pol === S.pol && isOpen(c.status)).length
@@ -886,7 +864,7 @@ function sidebar(route, unread) {
     <div class="s-me"><span class="av">${initials(member.name)}</span><span><b>${member.name}</b><small>Member · ${member.company}</small></span></div>
     <div class="s-pols" role="radiogroup" aria-label="Policy">${policies.map((p) => `<button aria-pressed="${p.id === S.pol}" onclick="S.pol='${p.id}';render();sideOpen(true,true)">${p.name}</button>`).join('')}</div>
     <p class="s-lab">Menu</p>
-    <nav class="s-nav">${item('#/', 'home', 'Home')}${item('#/coverage', 'shield', 'Coverage')}${item('#/claims', 'file', 'Claims', open ? `<span class="cnt">${open}</span>` : '')}${item('#/hospitals', 'hosp', 'Hospitals')}${item('#/appointments', 'cal', 'Appointments')}${item('#/doctor', 'video', 'Doctor online')}</nav>
+    <nav class="s-nav">${item('#/', 'home', 'Home')}${item('#/coverage', 'shield', 'Coverage')}${item('#/claims', 'file', 'Claims', open ? `<span class="cnt">${open}</span>` : '')}${item('#/hospitals', 'hosp', 'Hospitals')}${item('#/appointments', 'cal', 'My appointment requests')}${item('#/doctor', 'video', 'Doctor online')}</nav>
     <p class="s-lab">Quick actions</p>
     <nav class="s-nav">${item('#/claims/new', 'plus', 'New claim')}${item('#/schedule', 'scroll', 'Policy schedule')}</nav>
     <p class="s-lab">Account</p>
@@ -904,7 +882,7 @@ function sideOpen(open, instant) {
   if (instant) { sb?.style.setProperty('transition', 'none'); requestAnimationFrame(() => sb?.style.removeProperty('transition')) }
   b.classList.toggle('side-open', open)
   sb?.setAttribute('aria-hidden', String(!open))
-  document.querySelector('.menu-btn')?.setAttribute('aria-expanded', String(open))
+  document.querySelectorAll('[aria-controls="sidebar"]').forEach((b) => b.setAttribute('aria-expanded', String(open)))
   if (open && !instant) sb?.querySelector('.s-nav a.on, .s-nav a')?.focus({ preventScroll: true })
 }
 // Swipe in from the left edge to open, swipe left on the sidebar to close.
@@ -949,38 +927,25 @@ function authPage(title, sub, form) {
 }
 const V = {}
 V.login = () => authPage('Sign in', 'Use your CNIC and the password you set.', `<form class="stack" onsubmit="event.preventDefault();S.signedIn=true;go('#/')">
-  <label class="field">Username (CNIC)<input class="input mono" placeholder="12345-1234567-1" value="35202-1234567-1"></label>
-  <label class="field">Password<input class="input" type="password" value="Member@123"></label>
+  <label class="field">Username (CNIC)<input class="input mono" autocomplete="username" inputmode="numeric" placeholder="12345-1234567-1" value="35202-1234567-1"></label>
+  <label class="field">Password<input class="input" type="password" autocomplete="current-password" value="Member@123"></label>
   <div class="row between"><a href="#/activate" class="small">First time? Set up your account</a><a href="#/forgot" class="small">Forgot password?</a></div>
   <button class="btn btn-primary btn-block" type="submit">Sign in</button>
   <p class="help">5 wrong tries lock the account for 15 minutes. You are signed out after 15 minutes with no activity.</p></form>`)
 V.activate = () => authPage('Set up your account', 'Your policy is active. We sent a temporary password to 0300 •••• 567 when your policy was approved.', `<form class="stack" onsubmit="event.preventDefault();toast('Password set. Welcome!');S.signedIn=true;go('#/')">
-  <label class="field">Username (CNIC)<input class="input mono" value="35202-1234567-1"></label>
-  <label class="field">Temporary password<input class="input" type="password" value="Temp-4821"></label>
-  <label class="field">New password<input class="input" type="password" value="Member@123"><span class="help">At least 8 characters, with a letter and a number.</span></label>
-  <label class="field">Confirm new password<input class="input" type="password" value="Member@123"></label>
+  <label class="field">Username (CNIC)<input class="input mono" autocomplete="username" inputmode="numeric" value="35202-1234567-1"></label>
+  <label class="field">Temporary password<input class="input" type="password" autocomplete="one-time-code" value="Temp-4821"></label>
+  <label class="field">New password<input class="input" type="password" autocomplete="new-password" value="Member@123"><span class="help">At least 8 characters, with a letter and a number.</span></label>
+  <label class="field">Confirm new password<input class="input" type="password" autocomplete="new-password" value="Member@123"></label>
   <button class="btn btn-primary btn-block">Set password and sign in</button><a href="#/login" class="small" style="display:block;text-align:center">Back to sign in</a></form>`)
 V.forgot = () => authPage('Forgot password', 'Enter your CNIC. We send a reset link to the phone and email on your policy record.', `<form class="stack" onsubmit="event.preventDefault();toast('Reset link sent to 0300 •••• 567 and a•••@example.com');go('#/login')">
-  <label class="field">Username (CNIC)<input class="input mono" placeholder="12345-1234567-1"></label>
+  <label class="field">Username (CNIC)<input class="input mono" autocomplete="username" inputmode="numeric" placeholder="12345-1234567-1"></label>
   <button class="btn btn-primary btn-block">Send reset link</button><a href="#/login" class="small" style="display:block;text-align:center">Back to sign in</a></form>`)
 
 /* ------------------------------------------------------------------ home (no balances) */
-/* Home, as app.crescentcare.co: the health cards in a sliding carousel (swipe, arrows, dots, auto-advance that
-   pauses on hover), a Profile panel that follows the card on screen, the things needing attention in a side
-   card, and recent claims. No balances anywhere. */
+/* Home, as app.crescentcare.co: the health cards in a sliding carousel (swipe, arrows, dots; it never moves on
+   its own), the things needing attention, and a button to the Profile page. No balances anywhere. */
 const GENDER = { self: 'Male', spouse: 'Female', son: 'Male', daughter: 'Female', father: 'Male', mother: 'Female' }
-function profPanel(p) {
-  const deps = family.filter((x) => x.id !== 'p-self' && x.cover[p.id])
-  return `<h2 class="h3">Profile</h2>
-    <div class="prof2"><div><p class="small muted" style="margin-top:10px">CNIC</p><p class="mono" style="font-size:18px;font-weight:600;color:var(--link)">35202-1234567-1</p>
-      <dl class="dl" style="margin-top:4px"><div><dt>Name</dt><dd>${member.name}</dd></div><div><dt>Plan</dt><dd>${p.plan}</dd></div><div><dt>Age</dt><dd>${age(member.dob)}</dd></div><div><dt>Relation</dt><dd>SELF</dd></div><div><dt>Gender</dt><dd>M</dd></div>
-      <div><dt>Effective date</dt><dd>${p.start}</dd></div><div><dt>Expiry date</dt><dd>${p.end}</dd></div></dl></div>
-    <div><h3 class="h3" style="margin-top:10px">Family members</h3>
-      ${deps.length ? `<table class="ftable"><thead><tr><th>S.No</th><th>Name</th><th class="r">Age</th></tr></thead><tbody>${deps.map((x, n) => `<tr><td>${n + 1}</td><td>${x.name}</td><td class="r">${age(x.dob)}</td></tr>`).join('')}</tbody></table>` : '<p class="small muted" style="margin-top:8px">No family members on this policy.</p>'}
-</div></div>
-    <div class="prof-foot"><div class="tile"><p class="small muted">Policy number</p><b class="mono">${p.no}</b></div><div class="tile"><p class="small muted">Your card number</p><b class="mono">${family[0].cover[p.id]}</b></div><div class="tile"><p class="small muted">Covers</p><b>${p.covers}</b></div></div>
-    <div class="row" style="justify-content:flex-end;margin-top:14px"><a class="btn btn-primary" href="#/profile">More details</a></div>`
-}
 /* move the carousel to card i without re-rendering the page, so the slide animates */
 function goSlide(i) {
   const n = policies.length; i = (i + n) % n
@@ -990,14 +955,9 @@ function goSlide(i) {
   document.querySelectorAll('.slide-item').forEach((el, k) => { el.classList.toggle('on', k === i); el.setAttribute('aria-hidden', k !== i) })
   document.querySelectorAll('.dots button').forEach((b, k) => b.setAttribute('aria-pressed', k === i))
   document.getElementById('card-label').textContent = `${p.name} · ${i + 1} of ${n}`
-  const prof = document.getElementById('prof-panel'); prof.innerHTML = profPanel(p); prof.classList.remove('fade'); void prof.offsetWidth; prof.classList.add('fade')
 }
 const slideIndex = () => policies.findIndex((x) => x.id === S.pol)
-function slideCard(step) { goSlide(slideIndex() + step); startAuto() }
-function startAuto() {
-  clearInterval(S.auto)
-  S.auto = setInterval(() => { const sl = document.querySelector('.slider'); if (!sl) return clearInterval(S.auto); if (!sl.matches(':hover') && !document.hidden) goSlide(slideIndex() + 1) }, 6000)
-}
+function slideCard(step) { goSlide(slideIndex() + step) }
 function bindSlider() {
   const sl = document.querySelector('.slider'); if (!sl || sl.dataset.bound) return
   sl.dataset.bound = '1'
@@ -1005,7 +965,6 @@ function bindSlider() {
   sl.addEventListener('pointerdown', (e) => { x0 = e.clientX })
   sl.addEventListener('pointerup', (e) => { if (x0 === null) return; const dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 40) slideCard(dx < 0 ? 1 : -1) })
   sl.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') slideCard(1); if (e.key === 'ArrowLeft') slideCard(-1) })
-  startAuto()
 }
 V[''] = () => {
   const i = Math.max(0, slideIndex()), p = policies[i]
@@ -1019,9 +978,9 @@ V[''] = () => {
       <div class="row" style="gap:6px"><button class="btn btn-icon" aria-label="Previous card" onclick="slideCard(-1)">${ic('back')}</button><button class="btn btn-icon" aria-label="Next card" onclick="slideCard(1)">${ic('chev')}</button></div></div>
     <div class="slider" tabindex="0" aria-roledescription="carousel" aria-label="Health cards" style="margin-top:14px"><div class="ctrack" style="transform:translateX(-${i * 100}%)">
       ${policies.map((x, k) => `<div class="slide-item ${k === i ? 'on' : ''}" aria-hidden="${k !== i}" aria-label="${x.name}"><div class="ccard-fit">${healthCard(x)}</div></div>`).join('')}</div></div>
-    <div class="dots">${policies.map((x, k) => `<button aria-label="${x.name}" aria-pressed="${k === i}" onclick="goSlide(${k});startAuto()"></button>`).join('')}</div>
+    <div class="dots">${policies.map((x, k) => `<button aria-label="${x.name}" aria-pressed="${k === i}" onclick="goSlide(${k})"></button>`).join('')}</div>
     <div class="row wrap" style="gap:8px;margin-top:12px"><button class="btn btn-primary" onclick="printCard(this)">${ic('down')}Download card</button><a class="btn btn-secondary" href="#/coverage">${ic('shield')}What’s covered</a><a class="btn btn-secondary" href="#/schedule">${ic('scroll')}Policy schedule</a></div></section>
-  <section class="card" id="prof-panel" style="grid-area:prof">${profPanel(p)}</section>
+  <a class="card prof-link" href="#/profile" style="grid-area:prof"><span class="av">${initials(member.name)}</span><span class="grow"><b>My profile</b><br><span class="small muted">Your details and family members</span></span>${ic('chev', 'width="18" height="18" style="color:var(--link);flex:none"')}</a>
   <div class="side-col" style="grid-area:side"><aside class="card"><h2 class="h3 row" style="gap:8px">${ic('bell', 'width="17" height="17" style="color:var(--link)"')}Needs your attention</h2>
     ${attention.length ? `<ul style="margin-top:8px">${attention.map((c) => item('alert', 'warn', `${person(c.who).name}’s claim needs ${c.missing.length} documents`, `${c.type} at ${c.place}, ${money(c.claimed)}`, `<a class="btn btn-primary" style="height:32px" href="#/claims/${c.id}">Send documents</a>`)).join('')}</ul>`
       : '<p class="small muted" style="margin-top:10px">Nothing needs your attention.</p>'}</aside></div>
@@ -1091,21 +1050,31 @@ V.claim = (id) => {
   const when = (s) => c.tl.find((t) => t[0] === s)?.[1]
   const flow = `<ul class="flow wflow">${order.map((s, i) => { const st = state(s, i)
     return `<li><div class="stage static ${st} ${s === 'action_needed' && st === 'cur' ? 'warn' : ''} ${s === 'rejected' && st === 'cur' ? 'bad' : ''}"><span class="box">${ic(ST[s][2])}</span><b>${ST[s][0]}</b><small>${st === 'skip' ? 'not needed' : st === 'todo' ? 'next' : when(s) ?? ''}</small></div></li>` }).join('')}</ul>`
+  const NEXT = {
+    submitted: 'We have your claim and will start checking it. You don’t need to do anything.',
+    action_needed: 'We need more documents from you. Upload them below.',
+    under_review: 'We are checking the claim against your policy. You don’t need to do anything.',
+    decision: 'Our doctor is reviewing the claim. You don’t need to do anything.',
+    approved: pre ? 'Approved. Show the approval letter at admission. After the treatment, upload the final bill here.' : 'Approved. The money will be sent to your bank account.',
+    rejected: 'Not approved. The reason is below.',
+    paid: c.pay ?? 'Paid.',
+  }
   const docs = c.docs.concat(S.added[c.id] ?? [])
   const upload = (title, text, extra = '') => `<section class="card" style="border-color:color-mix(in srgb,var(--warn) 45%,var(--line))"><span class="pill t-warn">Action needed</span><h2 class="h2" style="margin-top:10px">${title}</h2><p class="sub" style="margin-top:6px">${text}</p>${extra}
-    <label class="drop drop-row" style="margin-top:14px">${ic('upload', 'width="22" height="22" style="color:var(--link);flex:none"')}<span><b style="color:var(--ink)">Upload documents</b><br><span class="small">PDF, PNG or JPG, 20 MB each.</span></span><input type="file" multiple hidden onchange="(S.added['${c.id}']??=[]).push(...[...this.files].map(f=>f.name+' · New'));render()"></label>
+    <label class="drop drop-row" style="margin-top:14px">${ic('upload', 'width="22" height="22" style="color:var(--link);flex:none"')}<span><b style="color:var(--ink)">Upload documents</b><br><span class="small">PDF, PNG or JPG, 20 MB each.</span></span><input type="file" multiple class="sr-only" onchange="(S.added['${c.id}']??=[]).push(...[...this.files].map(f=>f.name+' · New'));render()"></label>
     <div class="row" style="margin-top:14px;gap:8px"><button class="btn btn-primary" onclick="toast('Sent. The claim goes back for verification.')">${ic('upload')}Send documents</button></div></section>`
-  return `<a class="back" href="#/claims">${ic('back')}All claims</a><div class="stack">
+  return `<div class="stack" style="padding-top:14px">
   <section class="card"><div class="row between wrap" style="align-items:flex-start"><div><p class="eyebrow">${pre ? 'Pre-authorisation' : 'Reimbursement'} · ${c.no}</p><h1 class="h2" style="margin-top:6px;font-size:22px">${c.type} for ${p.name}</h1>
     <p class="sub">${REL[p.rel] === 'You' ? 'You' : REL[p.rel]} · ${po.name} · ${c.place} · ${date(c.from)} · ${pre ? 'estimated' : 'claimed'} ${money(c.claimed)}</p></div>${pill(c.status)}</div>
-    <p class="eyebrow" style="margin-top:20px">Claim workflow</p>${flow}</section>
+    <div class="banner nextstep">${ic('help', 'width="18" height="18" style="flex:none"')}<span><b>What happens now:</b> ${NEXT[c.status]}</span></div>
+    <p class="eyebrow" style="margin-top:20px">Progress</p>${flow}</section>
   ${c.status === 'action_needed' ? upload(`We need ${c.missing.length} more documents`, 'Upload these so we can finish verifying the claim:', `<ul class="stack" style="margin-top:12px">${c.missing.map((m) => `<li class="tile row">${ic('file', 'width="16" height="16" style="color:var(--warn-ink);flex:none"')}<span class="grow">${m}</span></li>`).join('')}</ul>`) : ''}
   ${pre && c.status === 'approved' ? upload('Upload the bills and the approval letter',
     `After the treatment, upload the hospital’s final bill, the discharge summary and the signed approval letter on this claim. ${c.panel ? `${c.place} is on the panel, so we settle the bill with the hospital.` : `${c.place} is not on the panel: we pay you back up to ${money(c.approved)}.`}`,
     `<a class="btn btn-secondary" style="margin-top:12px" href="#/letter/${c.id}">${ic('file')}View approval letter</a>`) : ''}
   ${c.status === 'rejected' ? `<div class="banner" style="background:var(--danger-soft);color:var(--danger-ink)">${ic('alert', 'width="18" height="18" style="flex:none"')}<span><b>Why it was rejected.</b> ${c.reason}</span></div>` : ''}
   <section class="card"><div class="row between"><h2 class="h3">Documents</h2><span class="small muted mono">${docs.length + (pre ? 1 : 0)} on file</span></div>
-    <div class="docgrid">${docs.map((d, k) => { const [name, tag] = d.split(' · '); return `<div class="docitem docopen" role="button" tabindex="0" onclick="openDoc('${c.id}', ${k})" onkeydown="if(event.key==='Enter')openDoc('${c.id}', ${k})">${ic('file', 'width="18" height="18" style="color:var(--link);flex:none"')}<span class="grow" style="min-width:0"><span class="docname">${esc(name)}</span><span class="small muted">${esc(tag ?? '')}</span></span><button class="btn btn-ghost" style="padding:0 6px" aria-label="View ${esc(name)}">${ic('eye', 'width="16" height="16"')}</button></div>` }).join('')}
+    <div class="docgrid">${docs.map((d, k) => { const [name, tag] = d.split(' · '); return `<div class="docitem docopen" role="button" tabindex="0" onclick="openDoc('${c.id}', ${k})" aria-label="Open ${esc(name)}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDoc('${c.id}', ${k})}">${ic('file', 'width="18" height="18" style="color:var(--link);flex:none"')}<span class="grow" style="min-width:0"><span class="docname">${esc(name)}</span><span class="small muted">${esc(tag ?? '')}</span></span>${ic('eye', 'width="16" height="16" style="color:var(--link);flex:none"')}</div>` }).join('')}
     ${pre ? `<a class="docitem" href="#/letter/${c.id}" style="text-decoration:none;color:inherit">${ic('badge', 'width="18" height="18" style="color:var(--success);flex:none"')}<span class="grow"><span class="docname">Approval letter ${c.letter.no}</span><span class="small muted">Valid until ${date(c.letter.valid)}</span></span>${ic('eye', 'width="16" height="16" style="color:var(--link)"')}</a>` : ''}</div></section>
   </div>`
 }
@@ -1165,7 +1134,7 @@ V.letter = (id) => {
   const room = po.benefits.find((x) => x.code === 'ROOM')?.note?.replace('Rs ', '').replace(' a day', ' per day') ?? po.room
   const up = (s) => s.toUpperCase()
   const row = (k, v) => `<tr><th>${k}</th><td>${v}</td></tr>`
-  return `<div class="row wrap between no-print" style="margin:24px 0 14px"><a class="back" style="margin:0" href="#/claims/${c.id}">${ic('back')}Back to claim</a>
+  return `<h1 class="sr-only">Approval letter ${L.no}</h1><div class="row wrap between no-print" style="margin:24px 0 14px"><a class="back" style="margin:0" href="#/claims/${c.id}">${ic('back')}Back to claim</a>
     <div class="row" style="gap:8px"><button class="btn btn-secondary" onclick="window.print()">${ic('print')}Print</button><button class="btn btn-primary" onclick="window.print()">${ic('down')}Download PDF</button></div></div>
   <article class="lt">
     <div class="head"><table class="kv"><tbody><tr><td colspan="2"><b>${long(L.issued)}</b></td></tr><tr><td><b>Letter No.</b></td><td>: ${L.no}</td></tr><tr><td><b>Letter Issued On</b></td><td>: ${long(L.issued)}</td></tr>
@@ -1196,8 +1165,10 @@ V.letter = (id) => {
 /* New claim: the devser Claim Intimation Form layout, member side (no medium, no AI reader, no card check).
    Order as on devser: header, intimation type, upload documents, 1–6 in two columns, documents on file, buttons. */
 const NC0 = () => ({ started: false, kind: 'reimb', pol: '', who: '', idate: '2026-11-23', amount: '', panelH: '', nonPanel: '', phys: '', physPhone: '', physAddr: '', before: '', admit: '', discharge: '', ckind: '', emerg: '', cd: '', cm: '', cy: '', remarks: '', hospPhone: '', patPhone: '', symptoms: '', diag: '', treat: '', stay: '', docs: [], err: '' })
-const sec = (n, icon, title, body) => `<section class="card fsec" style="order:${n}"><h2 class="fhead">${ic(icon, 'width="16" height="16"')}${n ? n + '. ' : ''}${title}</h2><div class="fbody">${body}</div></section>`
-const fld = (label, input) => `<label class="field">${label}${input}</label>`
+/* labels and titles in sentence case; abbreviations (PKR, OPD, CNIC, ICD) and the first word keep their capitals */
+const sentence = (t) => t.replace(/(\s)([A-Z][a-z]+)/g, (m, sp, w) => sp + w.toLowerCase())
+const sec = (n, icon, title, body) => `<section class="card fsec" style="order:${n}"><h2 class="fhead">${ic(icon, 'width="16" height="16"')}${n ? n + '. ' : ''}${sentence(title)}</h2><div class="fbody">${body}</div></section>`
+const fld = (label, input) => `<label class="field">${sentence(label)}${input}</label>`
 const bind = (k) => `value="${esc(S.nc[k])}" oninput="S.nc.${k}=this.value"`
 /* Sections 1–6 of the intimation form. Reimbursement and pre-authorisation follow their devser forms; the member
    side leaves out the medium, the health card check, the AI reader and the ICD-10 / CPT code search. */
@@ -1210,11 +1181,10 @@ function formCols(n, pre, po, f, people, radio, ro) {
   const hospSelect = fld('Panel Hospital', `<select class="input" onchange="S.nc.panelH=this.value"><option value="">Select panel hospital…</option>${hospitals.map((h) => `<option ${n.panelH === h[0] + ' — ' + h[1] ? 'selected' : ''}>${h[0]} — ${h[1]}</option>`).join('')}</select>`)
   const nonPanel = fld('Non-panel Hospital', `<input class="input" placeholder="Hospital name, if not on the panel" ${bind('nonPanel')}>`)
   const remarks = sec(6, 'help', 'Remarks &amp; Notes', `<textarea class="input" rows="5" placeholder="Add any notes or the doctor’s remarks…" oninput="S.nc.remarks=this.value">${esc(n.remarks)}</textarea>`)
-  const claimNo = fld('Claim No.', '<input class="input ro mono" readonly value="Assigned on save">')
   const idate = fld('Intimation Date *', `<input class="input" type="date" ${bind('idate')}>`)
 
   if (pre) {
-    const left = sec(1, 'file', 'Claim Details', `<div class="fgrid">${claimNo}${idate}</div>`) + patient +
+    const left = sec(1, 'file', 'Claim Details', `<div class="fgrid">${idate}</div>`) + patient +
       sec(5, 'bed', 'Admission Information', `<div class="fgrid">
         ${fld('Treating Physician', `<input class="input" placeholder="Dr. full name" ${bind('phys')}>`)}
         ${fld('Admission Date', `<input class="input" type="date" ${bind('admit')}>`)}
@@ -1229,14 +1199,14 @@ function formCols(n, pre, po, f, people, radio, ro) {
     return `<div class="fcols"><div class="fcol">${left}</div><div class="fcol">${right}</div></div>`
   }
 
-  const left = sec(1, 'file', 'Claim Details', `<div class="fgrid">${claimNo}${idate}
+  const left = sec(1, 'file', 'Claim Details', `<div class="fgrid">${idate}
       ${fld('Claimed Amount (PKR) *', `<input class="input" inputmode="numeric" placeholder="e.g. 85000" ${bind('amount')}>`)}</div>`) + patient +
     sec(5, 'bed', 'Admission Information', `<div class="fgrid">
       ${fld('Date of Admission', `<input class="input" type="date" ${bind('admit')}>`)}
       ${fld('Date of Discharge', `<input class="input" type="date" ${bind('discharge')}>`)}</div>
-      <div class="field">Claim Kind<div class="row wrap" style="gap:18px">${radio('ckind', 'hosp', 'Hospitalization Claim')}${radio('ckind', 'prepost', 'Pre &amp; Post Hospitalization Claim')}${radio('ckind', 'opd', 'OPD (no admission)')}</div>
-        <span class="help">Pre &amp; Post: only the expenses before admission and after discharge are claimed, not the stay itself. OPD: treatment with no hospital admission.</span></div>
-      <div class="field">Emergency Treatment or Elective<div class="row wrap" style="gap:18px">${radio('emerg', 'emergency', 'Emergency')}${radio('emerg', 'elective', 'Elective')}</div></div>
+      <div class="field" role="radiogroup" aria-label="Claim kind">Claim kind<div class="row wrap" style="gap:18px">${radio('ckind', 'hosp', 'Hospital stay')}${radio('ckind', 'prepost', 'Before and after a hospital stay')}${radio('ckind', 'opd', 'OPD (no admission)')}</div>
+        <span class="help">Before and after: only the expenses before admission and after discharge are claimed, not the stay itself. OPD: treatment with no hospital admission.</span></div>
+      <div class="field" role="radiogroup" aria-label="Emergency or planned">Emergency or planned treatment<div class="row wrap" style="gap:18px">${radio('emerg', 'emergency', 'Emergency')}${radio('emerg', 'elective', 'Planned')}</div></div>
       <div class="field">When did the patient first consult for this complaint?<div class="fgrid3"><input class="input" placeholder="Day (DD)" inputmode="numeric" ${bind('cd')}><input class="input" placeholder="Month (MM)" inputmode="numeric" ${bind('cm')}><input class="input" placeholder="Year (YYYY)" inputmode="numeric" ${bind('cy')}></div></div>`)
   const right = sec(2, 'building', 'Hospital Details', `<div class="fgrid">${hospSelect}${nonPanel}
       ${fld('Treating Physician Name', `<input class="input" placeholder="Dr. full name" ${bind('phys')}>`)}
@@ -1257,20 +1227,20 @@ V.newclaim = () => {
       <span class="row" style="align-items:flex-start"><span class="ico">${ic(icon)}</span><span class="grow"><b style="font-size:16px">${title}</b><br><span class="small muted">${when}</span></span><span class="radio-dot" aria-hidden="true"></span></span>
       <ol class="typesteps">${steps.map((x) => `<li>${x}</li>`).join('')}</ol>
       <span class="small muted"><b style="color:var(--ink)">You’ll need:</b> ${need}</span></button>`
-    return hero('', 'New claim', 'Choose how you are claiming. Then fill in the intimation form.', `<a class="btn btn-secondary" href="#/claims">← Return to Claims</a>`) +
-      `<div class="stack">${sec(0, 'list', 'Choose Intimation Type', `<div class="grid g2">
+    return hero('', 'New claim', 'Choose how you are claiming. Then fill in the form.') +
+      `<div class="stack">${sec(0, 'list', 'What are you claiming for?', `<div class="grid g2">
         ${opt('reimb', 'Reimbursement', 'For treatment you have already paid for.', ['Fill in the intimation form and upload the bills', 'We check the claim against your policy', 'The approved amount is paid into your bank account'], 'bills (invoices), prescriptions, reports, discharge summary', 'wallet')}
         ${opt('preauth', 'Pre-authorisation', 'Before a planned hospital stay or surgery.', ['Fill in the intimation form with the doctor’s advice', 'You get an approval letter with the approved amount', 'Panel hospital bills us directly; non-panel: send the final bill later'], 'doctor’s admission advice, hospital cost estimate', 'badge')}</div>
         <div class="row between wrap"><span class="small muted">Selected: <b style="color:var(--ink)">${pre ? 'Pre-authorisation' : 'Reimbursement'}</b></span><button class="btn btn-primary" onclick="S.nc.started=true;render();scrollTo(0,0)">Continue ${ic('chev')}</button></div>`)}</div>`
   }
-  return hero('', 'Create Claim Intimation Form', 'Fill in the hospital and treatment details, pick the patient, and upload the claim’s documents.', `<a class="btn btn-primary" href="#/claims" onclick="S.nc=NC0()">← Return to Claims</a>`) +
+  return hero('', pre ? 'Pre-authorisation form' : 'Reimbursement form', 'Upload the documents, pick the patient, and fill in the details. Fields marked * are required.') +
   `<div class="stack">
-  <section class="card row between wrap" style="padding:18px 22px"><div class="row"><span class="ico" style="border-radius:10px">${ic('file')}</span><div><b>Intimation Details &amp; Hospital Admission Form</b><p class="small muted">${pre ? 'Pre-authorisation' : 'Reimbursement'} · <a href="javascript:void 0" onclick="S.nc.started=false;render()">change type</a></p></div></div><span class="pill plain t-mute mono">Ref: Assigned on save</span></section>
-  ${sec(0, 'upload', 'Upload Documents', `<label class="drop drop-row">${ic('upload', 'width="22" height="22" style="color:var(--link);flex:none"')}<span><b style="color:var(--ink)">Upload all the claim’s documents</b><br><span class="small">${pre ? 'Doctor’s admission advice, cost estimate, reports…' : 'Intimation form, discharge summary, bills, prescriptions, reports…'} (PDF, PNG, JPG or Word, 20 MB each, up to 20 files).</span></span><input type="file" multiple hidden onchange="S.nc.docs.push(...[...this.files].map(f=>f.name));render()"></label>`)}
+  <section class="card row between wrap" style="padding:18px 22px"><div class="row"><span class="ico" style="border-radius:10px">${ic('file')}</span><div><b>${pre ? 'Pre-authorisation' : 'Reimbursement'}</b><p class="small muted">${pre ? 'Before a planned hospital stay or surgery' : 'For treatment you have already paid for'}</p></div></div><button class="btn btn-secondary" onclick="S.nc.started=false;render()">Change type</button></section>
+  ${sec(0, 'upload', 'Upload Documents', `<label class="drop drop-row">${ic('upload', 'width="22" height="22" style="color:var(--link);flex:none"')}<span><b style="color:var(--ink)">Upload all the claim’s documents</b><br><span class="small">${pre ? 'Doctor’s admission advice, cost estimate, reports…' : 'Intimation form, discharge summary, bills, prescriptions, reports…'} (PDF, PNG, JPG or Word, 20 MB each, up to 20 files).</span></span><input type="file" multiple class="sr-only" onchange="S.nc.docs.push(...[...this.files].map(f=>f.name));render()"></label>`)}
   ${formCols(n, pre, po, f, people, radio, ro)}
   ${n.docs.length ? `<section class="card fsec"><div class="row between"><h2 class="fhead" style="margin:0">${ic('file', 'width="16" height="16"')}Documents on file</h2><span class="small muted mono">${n.docs.length} on file</span></div>
     <div class="docgrid">${n.docs.map((d, i) => `<div class="docitem">${ic('file', 'width="18" height="18" style="color:var(--link);flex:none"')}<span class="grow" style="min-width:0"><span class="docname">${esc(d)}</span><span class="small muted mono">${n.idate}</span></span><button class="btn btn-ghost" style="padding:0 6px" aria-label="Remove ${esc(d)}" onclick="S.nc.docs.splice(${i},1);render()">${ic('x', 'width="16" height="16"')}</button></div>`).join('')}</div></section>` : ''}
-  <div class="row" style="justify-content:flex-end;gap:10px">${n.err ? `<span class="small" style="color:var(--danger-ink)">${n.err}</span>` : ''}<a class="btn btn-secondary" href="#/claims" onclick="S.nc=NC0()">Cancel</a><button class="btn btn-primary" onclick="submitClaim()">${ic('file')}Save Intimation</button></div>
+  <div class="row" style="justify-content:flex-end;gap:10px">${n.err ? `<span class="small" role="alert" style="color:var(--danger-ink)">${n.err}</span>` : ''}<a class="btn btn-secondary" href="#/claims" onclick="S.nc=NC0()">Cancel</a><button class="btn btn-primary" onclick="submitClaim()">${ic('file')}${pre ? 'Send request' : 'Send claim'}</button></div>
   </div>`
 }
 function submitClaim() {
@@ -1413,29 +1383,20 @@ function bookAppt() {
   S.bk = BK0()
   go(`#/booked/${a.id}`)
 }
-function apptEmail(a) {
-  const p = person(a.who)
-  return { to: a.email, subject: `Appointment request ${a.ref}: ${p.name}, ${a.doc} (${specTitle(a.spec)})`,
-    body: `Dear ${a.hosp} appointments team,\n\nPlease book an appointment for a Crescent Care member.\n\nPatient: ${p.name} (${REL[p.rel] === 'You' ? 'member' : REL[p.rel].toLowerCase() + ' of ' + member.name})\nHealth card: ${p.cover['pol-grp'] ?? p.cover['pol-ind']}\nCheck-up: ${specTitle(a.spec)}\nDoctor: ${a.doc} (sits ${a.docTimes})${a.reason ? `\nReason: ${a.reason}` : ''}\nContact: ${a.phone || member.phone}\nReference: ${a.ref}\n\nPlease contact the member directly to confirm the date and time. Replies to this email go to the member.\n\nCrescent Care Member Portal` }
-}
 V.booked = (id) => {
-  const a = S.appts.find((x) => x.id === id); if (!a) return '<div class="empty">Appointment not found.</div>'
-  const e = apptEmail(a), p = person(a.who)
+  const a = S.appts.find((x) => x.id === id); if (!a) return '<div class="empty">Request not found.</div>'
   return `<div class="stack" style="padding-top:18px">
   <section class="card"><div class="done-hero"><span class="done-ring">${ic('tick', 'stroke-width="3"')}</span><h1 class="h2" style="margin-top:6px">Request sent</h1>
-    <p class="small muted">We emailed your request to ${a.hosp}. The hospital will contact you directly to confirm the date and time.</p></div>
-    <div class="appt" style="margin-top:16px">${apptTile}<div><b>${a.doc}</b><p class="small muted">${specTitle(a.spec)} · ${a.hosp}</p><p class="small muted">Sits ${a.docTimes}</p><p class="small" style="margin-top:4px">For ${p.name} · ref ${a.ref}</p></div></div>
-    <a class="btn btn-primary btn-block" style="margin-top:16px" href="#/appointments">See my appointments</a></section>
-  <section class="card"><h2 class="h3 row" style="gap:8px">${ic('mail', 'width="17" height="17" style="color:var(--link)"')}Email sent to the hospital</h2>
-    <div class="email" style="margin-top:12px"><div class="eh"><div><span>From</span> Crescent Care Member Portal &lt;appointments@crescentcare.co&gt;</div><div><span>To</span> ${e.to}</div><div><span>Reply-To</span> ${member.email}</div><div><span>Subject</span> <b>${esc(e.subject)}</b></div></div><div class="eb">${esc(e.body)}</div></div>
-    <p class="small muted" style="margin-top:10px">In the build our server sends this email; a copy goes to you.</p></section></div>`
+    <p class="small muted">${a.hosp} will contact you to confirm the time.</p></div>
+    <div class="appt" style="margin-top:16px">${apptTile}<div><b>${a.doc}</b><p class="small muted">${specTitle(a.spec)} · ${a.hosp}</p><p class="small" style="margin-top:4px">For ${person(a.who).name}</p></div></div>
+    <a class="btn btn-primary btn-block" style="margin-top:16px" href="#/appointments">My appointment requests</a></section></div>`
 }
 const apptTile = `<span class="ico" style="width:44px;height:44px">${ic('mail', 'width="20" height="20"')}</span>`
 V.appointments = () => {
   const card = (a) => { const p = person(a.who); return `<div class="card appt">${apptTile}<div style="min-width:0">
       <p><b>${a.doc}</b> <span class="small muted">· ${specTitle(a.spec)}</span></p><p class="small muted">${a.hosp}</p>
-      <p class="small" style="margin-top:4px">For ${p.name} · ref ${a.ref}</p><p class="small muted" style="margin-top:2px">Sent ${a.sent} to ${a.email}</p></div></div>` }
-  return hero('Appointments', 'Appointment requests', 'Requests we emailed to panel hospitals for you. Each hospital contacts you directly to confirm the time.', `<a class="btn btn-primary" href="#/hospitals">${ic('cal')}Book an appointment</a>`) +
+      <p class="small" style="margin-top:4px">For ${p.name} · sent ${a.sent}</p></div></div>` }
+  return hero('', 'My appointment requests', 'The hospital contacts you to confirm the time.', `<a class="btn btn-primary" href="#/hospitals">${ic('cal')}Book an appointment</a>`) +
   `<div class="stack">${S.appts.length ? S.appts.map(card).join('') : `<div class="card empty">${ic('cal', 'width="24" height="24" style="color:var(--link)"')}<p style="margin-top:8px"><b>No requests yet</b></p><p class="small">Pick a hospital to request a visit.</p></div>`}</div>`
 }
 V.family = () => V.profile()
@@ -1486,7 +1447,7 @@ V.profile = () => {
   </div></div>`
 }
 V.notifications = () => hero('Notifications', 'Notifications', 'Updates on your claims, cards and policies. We also send these by SMS.', `<button class="btn btn-secondary" onclick="notes.forEach(n=>n.unread=false);render()">Mark all as read</button>`) +
-  `<div class="card flush divide">${notes.map((n, i) => `<a class="claim" href="${n.go}" onclick="notes[${i}].unread=false" style="${n.unread ? 'background:var(--track)' : ''}"><span class="ico">${ic('bell')}</span><span class="grow"><b>${n.t}</b><br><span class="small" style="color:var(--body)">${n.b}</span></span><span class="small muted">${n.at}</span></a>`).join('')}</div>`
+  `<div class="card flush divide">${notes.map((n, i) => `<a class="claim" href="${n.go}" onclick="notes[${i}].unread=false" style="${n.unread ? 'background:var(--track)' : ''}"><span class="ico">${ic('bell')}</span><span class="grow"><b>${n.t}</b>${n.unread ? ' <span class="pill plain">New</span>' : ''}<br><span class="small" style="color:var(--body)">${n.b}</span></span><span class="small muted">${n.at}</span></a>`).join('')}</div>`
 
 /* ------------------------------------------------------------------ router */
 
@@ -1570,7 +1531,6 @@ function closeSheet(instant) {
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.querySelector('.sheet')) closeSheet() })
 
 function render() {
-  clearInterval(S.auto)
   const route = location.hash.replace(/^#\/?/, '')
   const open = ['login', 'activate', 'forgot']
   if (!S.signedIn && !open.includes(route)) { if (location.hash !== '#/login') return go('#/login') }
@@ -1587,9 +1547,9 @@ function render() {
   enhanceSelects()
   fitCards()
   // Animate a screen in only when it is opened, not when it re-renders after a tap.
-  if (route !== S.shown) $('#main')?.classList.add('enter')
+  if (route !== S.shown) { $('#main')?.classList.add('enter'); const h = $('#main h1'); if (h && S.shown !== undefined) { h.tabIndex = -1; h.focus({ preventScroll: true }) } }
   S.shown = route
-  const extra = { book: 'Book appointment', booked: 'Request sent', appointments: 'Appointment requests', letter: 'Approval letter', schedule: 'Policy schedule', profile: 'Profile', notifications: 'Notifications', activate: 'Set up your account', forgot: 'Forgot password', login: 'Sign in' }
+  const extra = { book: 'Book appointment', booked: 'Request sent', appointments: 'My appointment requests', letter: 'Approval letter', schedule: 'Policy schedule', profile: 'Profile', notifications: 'Notifications', activate: 'Set up your account', forgot: 'Forgot password', login: 'Sign in' }
   document.title = (extra[route.split('/')[0]] ?? TABS.find(([h]) => h.slice(2) === route.split('/')[0])?.[1] ?? 'Home') + ' · Member Portal'
 }
 addEventListener('hashchange', () => { closeDoc(); S.menu = false; document.body.classList.remove('side-open'); if (trail.at(-1) !== location.hash) trail.push(location.hash); if (trail.length > 30) trail.shift(); if (location.hash === '#/claims/new') S.nc = NC0(); if (location.hash.startsWith('#/book/')) S.bk = BK0(); if (!location.hash.startsWith('#/coverage') && !location.hash.startsWith('#/hospitals')) S.q = ''; render(); scrollTo(0, 0) })
