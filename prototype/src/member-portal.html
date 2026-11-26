@@ -203,7 +203,6 @@ main{padding:0 var(--gutter) 64px}
 .side-col{position:sticky;top:120px;display:grid;gap:16px}
 .attn-item{display:flex;gap:10px;padding:14px 0;border-top:1px solid var(--hair)}.attn-item:first-child{border-top:0}
 /* profile */
-.dep-chev{transform:rotate(-90deg);color:var(--link);transition:transform .15s}.dep[open] .dep-chev{transform:rotate(90deg)}
 .pf-cover{height:120px;border:1px solid var(--line);border-radius:var(--r-tile);background:var(--hero);position:relative;margin-bottom:44px}
 .pf-av{position:absolute;right:24px;bottom:-40px;width:84px;height:84px;font-size:24px;border:4px solid var(--surface)}
 .pf-list{margin:0;display:grid;gap:12px}.pf-list dt{font-size:12px;color:var(--mute)}.pf-list dd{margin:2px 0 0;font-weight:600;font-size:15px;color:var(--ink);overflow-wrap:anywhere}
@@ -222,9 +221,7 @@ main{padding:0 var(--gutter) 64px}
 .kvgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0}.kvgrid.kv3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .kv{background:var(--surface-2);border:1px solid var(--hair);border-radius:12px;padding:10px 14px;min-width:0}.kv dt{font-size:12px;color:var(--mute)}.kv dd{margin:2px 0 0;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
 @media (max-width:700px){.kvgrid,.kvgrid.kv3{grid-template-columns:minmax(0,1fr)}}
-.deplist{margin-top:12px}.deprow{border-top:1px solid var(--hair)}.deprow:first-child{border-top:0}
-.deprow summary{display:flex;align-items:center;gap:12px;padding:12px 0;cursor:pointer;list-style:none}.deprow summary::-webkit-details-marker{display:none}
-.deprow .dep-chev{transform:rotate(-90deg);color:var(--mute);transition:transform .15s}.deprow[open] .dep-chev{transform:rotate(90deg);color:var(--link)}
+.deplist{margin-top:12px}.deprow{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--hair)}.deprow:first-child{border-top:0}
 
 /* document viewer */
 .docopen{cursor:pointer;transition:border-color .15s}.docopen:hover{border-color:var(--accent)}
@@ -1439,8 +1436,7 @@ V.profile = () => {
     <section class="card"><div class="row"><span class="ico">${ic('shield')}</span><div><h3 class="h3">Policy details</h3><p class="small muted">${p.name} · ${p.company ?? 'Personal policy'}</p></div></div>
       <dl class="kvgrid" style="margin-top:16px">${kv('Policy number', p.no, true)}${kv('Plan', p.plan)}${kv('Member code', code(me.cover[p.id]), true)}${kv('Dependents', deps.length)}${kv('Effective date', date(p.start))}${kv('Expiry date', date(p.end))}</dl></section>
     <section class="card"><div class="row"><span class="ico">${ic('users')}</span><div><h3 class="h3">Dependents</h3><p class="small muted">${deps.length ? `${deps.length} covered with you on this policy` : 'Covered with you on this policy'}</p></div></div>
-      ${deps.length ? `<div class="deplist">${deps.map((x) => `<details class="deprow"><summary><span class="av" style="width:36px;height:36px">${initials(x.name)}</span><span class="grow"><b>${x.name}</b><br><span class="small muted">${REL[x.rel]} · ${age(x.dob)} years</span></span>${ic('back', 'width="16" height="16" class="dep-chev"')}</summary>
-        <dl class="kvgrid" style="margin:4px 0 12px 48px">${kv('Date of birth', date(x.dob))}${kv('Gender', GENDER[x.rel])}${kv('Member code', code(x.cover[p.id]), true)}${kv('Plan', p.plan)}</dl></details>`).join('')}</div>`
+      ${deps.length ? `<div class="deplist">${deps.map((x) => `<div class="deprow"><span class="av" style="width:36px;height:36px">${initials(x.name)}</span><span class="grow"><b>${x.name}</b><br><span class="small muted">${REL[x.rel]} · ${age(x.dob)} ${age(x.dob) === 1 ? 'year' : 'years'}</span></span></div>`).join('')}</div>`
         : `<div class="empty" style="padding:28px 12px"><span class="ico" style="margin:0 auto 8px">${ic('users')}</span>No dependents on this policy.</div>`}</section>
   </div></div>`
 }
