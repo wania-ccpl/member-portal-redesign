@@ -896,8 +896,8 @@ function sideOpen(open, instant) {
   }, { passive: true })
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.body.classList.contains('side-open')) sideOpen(false) })
 })()
-function hero(eyebrow, title, sub, actions = '') {
-  return `<header class="hero"><img class="wm" src="${LOGO}" alt=""><div class="hero-row"><div class="hero-title">${eyebrow ? `<p class="eyebrow">${eyebrow}</p>` : ''}<h1 class="h1">${title}</h1>${sub ? `<p class="lede">${sub}</p>` : ''}</div>${actions ? `<div class="hero-actions">${actions}</div>` : ''}</div></header>`
+function hero(eyebrow, title, actions = '') {
+  return `<header class="hero"><img class="wm" src="${LOGO}" alt=""><div class="hero-row"><div class="hero-title">${eyebrow ? `<p class="eyebrow">${eyebrow}</p>` : ''}<h1 class="h1">${title}</h1></div>${actions ? `<div class="hero-actions">${actions}</div>` : ''}</div></header>`
 }
 function picker() {
   return `<label class="row small muted" style="gap:8px">Policy <select class="input" style="width:auto;min-width:260px" onchange="S.pol=this.value;render()">${policies.map((p) => `<option value="${p.id}" ${p.id === S.pol ? 'selected' : ''}>${p.name} · ${p.company ?? 'Personal'}</option>`).join('')}</select></label>`
@@ -912,7 +912,7 @@ function claimRow(c, showPol) {
 /* ------------------------------------------------------------------ sign in */
 function authPage(title, sub, form) {
   return `<div class="login"><section class="login-brand"><img class="wm" src="${LOGO}" alt=""><img src="${LOGO}" alt="Crescent Care" style="width:68px;height:68px;object-fit:contain">
-  <div style="display:flex;flex-direction:column;gap:14px;max-width:520px;padding:40px 0"><h1 class="h1">Member Portal</h1><p class="lede">See what you and your family are covered for, show your health card, read your policy schedule, and claim back what you paid, then follow it to payment.</p></div>
+  <div style="display:flex;flex-direction:column;gap:14px;max-width:520px;padding:40px 0"><h1 class="h1">Member Portal</h1></div>
   <p class="small muted"><span class="dot"></span>Powered by Crescent Care Pvt. Ltd.</p></section>
   <main class="login-panel" style="padding:64px 24px"><button class="btn btn-icon" style="position:absolute;top:24px;right:24px" onclick="setTheme()" aria-label="Theme">${ic(document.documentElement.dataset.theme === 'dark' ? 'sun' : 'moon')}</button>
   <div class="card login-card"><h2 class="h2">${title}</h2><p class="sub" style="margin-top:4px">${sub}</p><div style="margin-top:18px">${form}</div></div>
@@ -965,7 +965,7 @@ V[''] = () => {
   const attention = claims.filter((c) => c.status === 'action_needed')
   const item = (icon, tone, title, text, btn) => `<li class="attn-item"><span class="ico ${tone}" style="width:34px;height:34px">${ic(icon, 'width="16" height="16"')}</span><div class="grow"><b style="font-size:13.5px">${title}</b><p class="small muted" style="margin-top:2px">${text}</p><div style="margin-top:8px">${btn}</div></div></li>`
   setTimeout(bindSlider)
-  return hero(member.company, 'Good afternoon, Ahmed', 'Here’s your cover at a glance.',
+  return hero(member.company, 'Good afternoon, Ahmed',
     `<a class="btn btn-primary" href="#/claims/new">${ic('plus')}New claim</a><a class="btn btn-secondary" href="#/hospitals">${ic('hosp')}Find a hospital</a><a class="btn btn-secondary" href="#/doctor">${ic('steth')}See a doctor</a>`) +
   `<div class="home">
   <section class="card cardwrap" style="grid-area:card"><div class="row between"><div><h2 class="h3">Health card</h2><p class="small muted" id="card-label">${p.name} · ${i + 1} of ${policies.length}</p></div>
@@ -988,7 +988,7 @@ V.coverage = () => {
   const lim = (x) => !x.covered ? '<span class="muted">Not covered</span>' : x.limit != null ? `<b class="amount">${money(x.limit)}</b><span class="small muted"> ${x.per ?? ''}</span>` : `<span>${x.note ?? 'Covered'}</span>`
   const CI = { opd: 'steth', ipd: 'hosp', mat: 'users', other: 'shield' }
   const facts = [['Policy number', `<span class="mono">${p.no}</span>`], ['Your plan', p.plan], ['Policyholder', p.company ?? member.name], ['Covers', p.covers], ['Your card number', `<span class="mono">${family[0].cover[p.id]}</span>`], ['Valid', `${date(p.start)} – ${date(p.end)}`]]
-  return hero(`What’s covered · ${p.company ?? 'Personal policy'}`, p.name, `Your plan is ${p.plan}. These are the benefits of your plan and the most each one pays.`, picker()) +
+  return hero(`What’s covered · ${p.company ?? 'Personal policy'}`, p.name, picker()) +
   `<div class="stack">
   <section class="card flush"><div class="row wrap between" style="padding:20px 22px"><div class="row"><span class="ico">${ic('shield')}</span><div><p class="eyebrow">${p.type}</p><h2 class="h2" style="margin-top:2px">${p.name}</h2></div></div>
     <div class="row" style="gap:8px"><span class="pill t-success">Active</span><a class="btn btn-secondary" href="#/schedule">${ic('scroll')}Policy schedule</a><a class="btn btn-ghost" href="#/">${ic('card')}Health card</a></div></div>
@@ -998,15 +998,14 @@ V.coverage = () => {
     return `<section class="card flush"><div class="row" style="padding:16px 20px;border-bottom:1px solid var(--line)"><span class="ico" style="width:32px;height:32px">${ic(CI[cat], 'width="16" height="16"')}</span><h3 class="h3">${CAT[cat]}</h3></div>
       <table class="blist"><tbody>${ms.map((m) => `<tr class="${m.covered ? '' : 'off'}"><td>${m.name}</td><td class="r">${lim(m)}</td></tr>` +
         p.benefits.filter((s) => s.of === m.code && s.covered).map((s) => `<tr class="subrow"><td>${s.name}</td><td class="r">${lim(s)}</td></tr>`).join('')).join('')}</tbody></table></section>`
-  }).join('')}</div>
-  <p class="small muted">Indented rows are sub-limits: they are paid from the benefit above them. Conditions, terms and what is not covered are in your <a href="#/schedule">policy schedule</a>.</p></div>`
+  }).join('')}</div></div>`
 }
 
 /* ------------------------------------------------------------------ policy schedule (document view) */
 V.schedule = () => {
   const p = pol(), main = p.benefits.filter((x) => !x.of && x.covered)
   const rows = (list) => list.map((x) => `<tr><td>${x.of ? '&nbsp;&nbsp;&nbsp;↳ ' : ''}${x.name}${x.cond ? `<div style="font-size:12px;color:#5b6573">${x.cond.join('; ')}</div>` : ''}</td><td class="r">${x.limit != null ? x.limit.toLocaleString('en-PK') : (x.note ?? 'Covered')}</td></tr>`).join('')
-  return hero(`Policy schedule · ${p.no}`, p.name, 'Your policy schedule as issued. Download it or print it any time.', `${picker()}<button class="btn btn-secondary" onclick="window.print()">${ic('print')}Print</button><button class="btn btn-primary" onclick="toast('Downloads the signed PDF from devser in the build.')">${ic('down')}Download PDF</button>`) +
+  return hero(`Policy schedule · ${p.no}`, p.name, `${picker()}<button class="btn btn-primary" onclick="toast('Downloads the signed PDF from devser in the build.')">${ic('down')}Download PDF</button>`) +
   `<article class="doc"><h1>POLICY SCHEDULE</h1>
   <dl class="kv"><dt>Policy Number:</dt><dd>${p.no}</dd><dt>Policyholder:</dt><dd>${p.company ?? member.name}</dd><dt>Policy Type:</dt><dd>${p.type}</dd>
   <dt>Policy Effective Date:</dt><dd>${date(p.issued)}</dd><dt>Period of Insurance:</dt><dd>${date(p.start)} to ${date(p.end)} (both days inclusive)</dd>
@@ -1016,15 +1015,14 @@ V.schedule = () => {
   <h2>Inclusions</h2>${p.included.map(([t, items]) => `<p style="font-weight:600;margin-top:10px">${t}</p><ul>${items.map((i) => `<li>${i}</li>`).join('')}</ul>`).join('')}
   <h2>Exclusions</h2><ul>${p.excluded.map((t) => `<li>${t}</li>`).join('')}</ul>
   <p style="margin-top:36px;font-size:13px"><b>Authorized Signatory</b><br>Crescent Care (Pvt.) Ltd.<br>Dated: ${date(p.issued)}</p>
-  <div class="foot"><b>Crescent Care (Pvt.) Ltd.</b><br>Head Office: Office No 108, 1st Floor, Sidco Avenue Centre, Din Muhammad Wafai Road, Karachi, 71200</div></article>
-  <p class="small muted" style="text-align:center;margin-top:14px">Members see their own plan. The employer’s premium page is not part of the member’s schedule.</p>`
+  <div class="foot"><b>Crescent Care (Pvt.) Ltd.</b><br>Head Office: Office No 108, 1st Floor, Sidco Avenue Centre, Din Muhammad Wafai Road, Karachi, 71200</div></article>`
 }
 
 /* ------------------------------------------------------------------ claims */
 V.claims = () => {
   const p = pol(), mine = claims.filter((c) => c.pol === p.id)
   const list = mine.filter((c) => (S.claimTab === 'open' ? isOpen(c.status) : !isOpen(c.status)) && (!S.claimStatus || c.status === S.claimStatus))
-  return hero(`Claims · ${p.name}`, 'Claims', 'Claims you sent us and hospital pre-approvals, from submission to payment.', `${picker()}<a class="btn btn-primary" href="#/claims/new">${ic('plus')}New claim</a>`) +
+  return hero(`Claims · ${p.name}`, 'Claims', `${picker()}<a class="btn btn-primary" href="#/claims/new">${ic('plus')}New claim</a>`) +
   // The workflow graph is shown on a claim's own page (its status), not here across all claims.
   `<div class="stack"><div class="row between wrap"><div class="seg"><button aria-pressed="${S.claimTab === 'open'}" onclick="S.claimTab='open';S.claimStatus='';render()">In progress</button><button aria-pressed="${S.claimTab === 'done'}" onclick="S.claimTab='done';S.claimStatus='';render()">Completed</button></div>${S.claimStatus ? `<button class="btn btn-ghost" onclick="S.claimStatus='';render()">Showing: ${ST[S.claimStatus][0]} · clear</button>` : ''}</div>
   <div class="card flush divide">${list.length ? list.map((c) => claimRow(c)).join('') : `<div class="empty">${S.claimTab === 'open' ? 'Nothing in progress. Paid a bill yourself? Claim it back in a few minutes.' : 'No completed claims yet.'}</div>`}</div></div>`
@@ -1119,7 +1117,7 @@ V.letter = (id) => {
   const up = (s) => s.toUpperCase()
   const row = (k, v) => `<tr><th>${k}</th><td>${v}</td></tr>`
   return `<h1 class="sr-only">Approval letter ${L.no}</h1><div class="row wrap between no-print" style="margin:24px 0 14px"><a class="back" style="margin:0" href="#/claims/${c.id}">${ic('back')}Back to claim</a>
-    <div class="row" style="gap:8px"><button class="btn btn-secondary" onclick="window.print()">${ic('print')}Print</button><button class="btn btn-primary" onclick="window.print()">${ic('down')}Download PDF</button></div></div>
+    <div class="row" style="gap:8px"><button class="btn btn-primary" onclick="window.print()">${ic('down')}Download PDF</button></div></div>
   <article class="lt">
     <div class="head"><table class="kv"><tbody><tr><td colspan="2"><b>${long(L.issued)}</b></td></tr><tr><td><b>Letter No.</b></td><td>: ${L.no}</td></tr><tr><td><b>Letter Issued On</b></td><td>: ${long(L.issued)}</td></tr>
       <tr><td><b>Valid Upto</b></td><td>: ${dmy(L.valid)}</td></tr><tr><td><b>MR / Case No. / Ref. No.</b></td><td>: ${c.no}</td></tr><tr><td><b>Date of Admission</b></td><td>: ${dmy(L.admit)}</td></tr></tbody></table>
@@ -1211,13 +1209,13 @@ V.newclaim = () => {
       <span class="row" style="align-items:flex-start"><span class="ico">${ic(icon)}</span><span class="grow"><b style="font-size:16px">${title}</b><br><span class="small muted">${when}</span></span><span class="radio-dot" aria-hidden="true"></span></span>
       <ol class="typesteps">${steps.map((x) => `<li>${x}</li>`).join('')}</ol>
       <span class="small muted"><b style="color:var(--ink)">You’ll need:</b> ${need}</span></button>`
-    return hero('', 'New claim', 'Choose how you are claiming. Then fill in the form.') +
+    return hero('', 'New claim') +
       `<div class="stack">${sec(0, 'list', 'What are you claiming for?', `<div class="grid g2">
         ${opt('reimb', 'Reimbursement', 'For treatment you have already paid for.', ['Fill in the intimation form and upload the bills', 'We check the claim against your policy', 'The approved amount is paid into your bank account'], 'bills (invoices), prescriptions, reports, discharge summary', 'wallet')}
         ${opt('preauth', 'Pre-authorisation', 'Before a planned hospital stay or surgery.', ['Fill in the intimation form with the doctor’s advice', 'You get an approval letter with the approved amount', 'Panel hospital bills us directly; non-panel: send the final bill later'], 'doctor’s admission advice, hospital cost estimate', 'badge')}</div>
         <div class="row between wrap"><span class="small muted">Selected: <b style="color:var(--ink)">${pre ? 'Pre-authorisation' : 'Reimbursement'}</b></span><button class="btn btn-primary" onclick="S.nc.started=true;render();scrollTo(0,0)">Continue ${ic('chev')}</button></div>`)}</div>`
   }
-  return hero('', pre ? 'Pre-authorisation form' : 'Reimbursement form', 'Upload the documents, pick the patient, and fill in the details. Fields marked * are required.') +
+  return hero('', pre ? 'Pre-authorisation form' : 'Reimbursement form') +
   `<div class="stack">
   <section class="card row between wrap" style="padding:18px 22px"><div class="row"><span class="ico" style="border-radius:10px">${ic('file')}</span><div><b>${pre ? 'Pre-authorisation' : 'Reimbursement'}</b><p class="small muted">${pre ? 'Before a planned hospital stay or surgery' : 'For treatment you have already paid for'}</p></div></div><button class="btn btn-secondary" onclick="S.nc.started=false;render()">Change type</button></section>
   ${sec(0, 'upload', 'Upload Documents', `<label class="drop drop-row">${ic('upload', 'width="22" height="22" style="color:var(--link);flex:none"')}<span><b style="color:var(--ink)">Upload all the claim’s documents</b><br><span class="small">${pre ? 'Doctor’s admission advice, cost estimate, reports…' : 'Intimation form, discharge summary, bills, prescriptions, reports…'} (PDF, PNG, JPG or Word, 20 MB each, up to 20 files).</span></span><input type="file" multiple class="sr-only" onchange="S.nc.docs.push(...[...this.files].map(f=>f.name));render()"></label>`)}
@@ -1287,7 +1285,7 @@ function hospCard(h) {
 }
 V.hospitals = () => {
   const q = S.q.toLowerCase(), list = hospitals.filter((h) => (!S.city || h[1] === S.city) && (!q || (h[0] + h[2] + h[4]).toLowerCase().includes(q)))
-  return hero('Hospitals', 'Panel hospitals', 'Show your health card at these hospitals. Cashless ones bill Crescent Care directly for covered care.') +
+  return hero('Hospitals', 'Panel hospitals') +
   `<div class="stack">
   <div class="card row wrap hfilter" style="padding:14px 18px"><label class="field grow">Search<input class="input" placeholder="Hospital, area or speciality" value="${esc(S.q)}" onchange="S.q=this.value;render()"></label>
     <label class="field">City<select class="input" style="min-width:180px" onchange="S.city=this.value;render()"><option value="">All cities</option>${[...new Set(hospitals.map((h) => h[1]))].map((c) => `<option ${S.city === c ? 'selected' : ''}>${c}</option>`).join('')}</select></label></div>
@@ -1380,13 +1378,13 @@ V.appointments = () => {
   const card = (a) => { const p = person(a.who); return `<div class="card appt">${apptTile}<div style="min-width:0">
       <p><b>${a.doc}</b> <span class="small muted">· ${specTitle(a.spec)}</span></p><p class="small muted">${a.hosp}</p>
       <p class="small" style="margin-top:4px">For ${p.name} · sent ${a.sent}</p></div></div>` }
-  return hero('', 'My appointment requests', 'The hospital contacts you to confirm the time.', `<a class="btn btn-primary" href="#/hospitals">${ic('cal')}Book an appointment</a>`) +
+  return hero('', 'My appointment requests', `<a class="btn btn-primary" href="#/hospitals">${ic('cal')}Book an appointment</a>`) +
   `<div class="stack">${S.appts.length ? S.appts.map(card).join('') : `<div class="card empty">${ic('cal', 'width="24" height="24" style="color:var(--link)"')}<p style="margin-top:8px"><b>No requests yet</b></p><p class="small">Pick a hospital to request a visit.</p></div>`}</div>`
 }
 V.family = () => V.profile()
 /* Doctor online: the call itself happens in the Crescent Care consultation app, so this page only explains that and
    sends the member there. */
-V.doctor = () => hero('Doctor online', 'Talk to a doctor online', 'Video consultations with a Crescent Care GP happen in our consultation app.') +
+V.doctor = () => hero('Doctor online', 'Talk to a doctor online') +
   `<div class="card" style="max-width:720px"><div class="row" style="gap:14px;align-items:flex-start"><span class="ico" style="width:44px;height:44px;flex:none">${ic('video', 'width="20" height="20"')}</span>
     <div class="grow"><h2 class="h3">Consultations are in the Crescent Care consultation app</h2>
     <p class="small" style="margin-top:6px;color:var(--body)">The button below opens it in a new tab. Sign in there with the same CNIC, choose who the call is for (you or anyone on your policy), and a GP sees you on video. If you need medicines, the prescription is sent to you by SMS after the call.</p>
@@ -1394,7 +1392,7 @@ V.doctor = () => hero('Doctor online', 'Talk to a doctor online', 'Video consult
     <a class="btn btn-primary" style="margin-top:14px" href="${CONSULT_APP}" target="_blank" rel="noopener">${ic('video')}Open the consultation app</a></div></div></div>`
 
 /* ------------------------------------------------------------------ help, profile, notifications */
-V.help = () => hero('Help', 'Help and support', 'Answers to common questions, or ask us about a claim or your cover.', `<a class="btn btn-primary" href="tel:080000000">${ic('phone')}0800-00000</a>`) +
+V.help = () => hero('Help', 'Help and support', `<a class="btn btn-primary" href="tel:080000000">${ic('phone')}0800-00000</a>`) +
   `<div class="grid side"><div class="stack"><div class="card"><h2 class="h3">Common questions</h2><div class="divide">${[
     ['How do I claim back a bill I paid?', 'Go to Claims, choose New claim, pick who was treated, add the bills and send. Most claims are checked within 7 working days.'],
     ['What does “Needs pre-approval” mean?', 'For planned hospital stays the hospital asks us first. At a cashless panel hospital, show your health card and the hospital does this for you.'],
@@ -1413,7 +1411,7 @@ V.profile = () => {
   const p = pol(), me = family[0], deps = family.filter((x) => x.id !== me.id && x.cover[p.id])
   const code = (card) => card.split('-').slice(2).join('-')
   const kv = (k, v, mono) => `<div class="kv"><dt>${k}</dt><dd class="${mono ? 'mono' : ''}">${v}</dd></div>`
-  return hero('Profile', 'Profile', 'Your details, and the family members covered with you.') +
+  return hero('Profile', 'Profile') +
   `<div class="stack">
   <section class="card cardwrap pf-head"><div class="row wrap between" style="gap:16px"><div class="row" style="gap:16px"><span class="av" style="width:64px;height:64px;font-size:20px">${initials(member.name)}</span>
       <div><h2 class="h2" style="font-size:22px">${member.name}</h2><p class="sub">Member · ${member.company}</p></div></div>
@@ -1429,7 +1427,7 @@ V.profile = () => {
         : `<div class="empty" style="padding:28px 12px"><span class="ico" style="margin:0 auto 8px">${ic('users')}</span>No dependents on this policy.</div>`}</section>
   </div></div>`
 }
-V.notifications = () => hero('Notifications', 'Notifications', 'Updates on your claims, cards and policies. We also send these by SMS.', `<button class="btn btn-secondary" onclick="notes.forEach(n=>n.unread=false);render()">Mark all as read</button>`) +
+V.notifications = () => hero('Notifications', 'Notifications', `<button class="btn btn-secondary" onclick="notes.forEach(n=>n.unread=false);render()">Mark all as read</button>`) +
   `<div class="card flush divide">${notes.map((n, i) => `<a class="claim" href="${n.go}" onclick="notes[${i}].unread=false" style="${n.unread ? 'background:var(--track)' : ''}"><span class="ico">${ic('bell')}</span><span class="grow"><b>${n.t}</b>${n.unread ? ' <span class="pill plain">New</span>' : ''}<br><span class="small" style="color:var(--body)">${n.b}</span></span><span class="small muted">${n.at}</span></a>`).join('')}</div>`
 
 /* ------------------------------------------------------------------ router */
