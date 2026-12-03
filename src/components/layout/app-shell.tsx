@@ -1,194 +1,606 @@
 /*
-  The member app's frame, the same as the devser Provider Portal's: the Crescent Care brand stripe, a header
-  (logo, "Member portal" and the member's company; theme, notifications and account on the right) and a row
-  of tabs under it. On a phone the tab row scrolls sideways, as it does on the Provider Portal.
+  The signed-in frame (prototype frame(), sidebar(), tabbar(), autoBack()): brand bar, glass header with the
+  bell and account menus, the side menu (a drawer on phones and tablets, fixed on laptops >= 1180px), the
+  page with its automatic back link, and the phone tab bar on top-level screens. Screens set their title,
+  back link and tab bar through the route's `staticData` (see router.tsx).
 */
-import { Link, useNavigate } from '@tanstack/react-router'
-import clsx from 'clsx'
-import { Bell, LifeBuoy, LogOut, Moon, Sun, User, Users } from 'lucide-react'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { useQueryClient } from '@tanstack/react-query'
-import { api } from '@/api'
-import { useMe, useNotifications } from '@/api/queries'
-import { initials } from '@/lib/format'
-import { useDocumentLanguage, useT, type StringKey } from '@/lib/i18n'
-import { useTheme } from '@/lib/theme'
-import { IDLE_TIMEOUT_MS, useSession } from '@/store/session'
-import { LOGO_SRC } from './brand'
+import { Link, useLocation, useMatches } from "@tanstack/react-router";
+import { AnimatePresence, motion } from "motion/react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
+import type { AppNotification } from "@/api/types";
+import {
+  useClaims,
+  useCurrentPolicy,
+  useMarkRead,
+  useNotifications,
+  useSignOut,
+} from "@/api/queries";
+import { BackLink } from "@/components/back-link";
+import { Icon, type IconName } from "@/components/icon";
+import { dropdownMotion } from "@/components/motion";
+import { LOGO } from "@/lib/assets";
+import { isOpen } from "@/lib/claim-status";
+import { dayMonth, initials } from "@/lib/format";
+import { install, useInstall } from "@/lib/install";
+import { setTheme, useTheme } from "@/lib/theme";
+import { useDialog } from "@/lib/use-dialog";
+import { useMediaQuery } from "@/lib/use-media-query";
+import { IDLE_TIMEOUT_MS } from "@/store/session";
 
-type NavItem = { to: string; key: StringKey; exact?: boolean }
+type NavTo =
+  | "/"
+  | "/utilization"
+  | "/claims"
+  | "/hospitals"
+  | "/doctor"
+  | "/help"
+  | "/appointments"
+  | "/claims/new"
+  | "/salient"
+  | "/bmi"
+  | "/profile";
 
-const TABS: NavItem[] = [
-  { to: '/', key: 'navHome', exact: true },
-  { to: '/coverage', key: 'navCoverage' },
-  { to: '/claims', key: 'navClaims' },
-  { to: '/card', key: 'navCard' },
-  { to: '/usage', key: 'navUsage' },
-  { to: '/hospitals', key: 'navHospitals' },
-  { to: '/family', key: 'navFamily' },
-  { to: '/doctor', key: 'navDoctor' },
-  { to: '/help', key: 'navHelp' },
-]
+const TABS: [NavTo, string, IconName][] = [
+  ["/", "Home", "home"],
+  ["/utilization", "Utilization", "wallet"],
+  ["/claims", "My Claims", "file"],
+  ["/hospitals", "Hospitals", "hosp"],
+  ["/doctor", "Doctor online", "video"],
+  ["/help", "Help", "help"],
+];
+
+const ACTIVE = { className: "active" };
 
 export function AppShell({ children }: { children: ReactNode }) {
-  useDocumentLanguage()
-  useIdleSignOut()
-  const { t } = useT()
-  const me = useMe().data
+  const { me, policy } = useCurrentPolicy();
+  const claims = useClaims(policy?.id);
+  const openClaims = claims.data?.filter(isOpen).length ?? 0;
+  const { mutate: signOut } = useSignOut();
+
+  const leaf = useMatches({ select: (m) => m[m.length - 1] });
+  const pathname = useLocation({ select: (l) => l.pathname });
+  const sd = leaf?.staticData ?? {};
+  const params = (leaf?.params ?? {}) as Record<string, string>;
+  const title = typeof sd.title === "function" ? sd.title(params) : sd.title;
+  const back =
+    sd.back === false ? null : (sd.back ?? { to: "/" as const, label: "Home" });
+
+  // phone / tablet drawer
+  const [drawer, setDrawer] = useState(false);
+  const phone = useMediaQuery("(max-width: 1179px)");
+  const asideRef = useRef<HTMLElement>(null);
+  useDialog(drawer && phone, asideRef, () => setDrawer(false), {
+    lockScroll: false,
+  });
+  useEffect(() => {
+    document.body.classList.toggle("side-open", drawer);
+    return () => document.body.classList.remove("side-open");
+  }, [drawer]);
+  const closeDrawer = () => setDrawer(false);
+
+  // route change: replay the page-enter animation, move focus to the page, name the tab
+  const mainRef = useRef<HTMLElement>(null);
+  const firstRender = useRef(true);
+  const [enter, setEnter] = useState(true);
+  useEffect(() => {
+    setEnter(true);
+    const t = setTimeout(() => setEnter(false), 600);
+    if (!firstRender.current) mainRef.current?.focus({ preventScroll: true });
+    firstRender.current = false;
+    return () => clearTimeout(t);
+  }, [pathname]);
+  useEffect(() => {
+    document.title = `${title || "Home"} · Crescent Care Member Portal`;
+  }, [title]);
+
+  // idle sign-out (design doc: 15 minutes); an interval also catches a laptop waking from sleep
+  useEffect(() => {
+    let last = Date.now();
+    const bump = () => {
+      last = Date.now();
+    };
+    const events = [
+      "pointerdown",
+      "keydown",
+      "wheel",
+      "touchstart",
+      "scroll",
+    ] as const;
+    events.forEach((e) => window.addEventListener(e, bump, { passive: true }));
+    const id = setInterval(() => {
+      if (Date.now() - last < IDLE_TIMEOUT_MS) return;
+      signOut();
+      toast("You were signed out after 15 minutes without activity.");
+    }, 30_000);
+    return () => {
+      events.forEach((e) => window.removeEventListener(e, bump));
+      clearInterval(id);
+    };
+  }, [signOut]);
+
+  const name = me?.name ?? "";
+  const company = me?.company ?? "";
 
   return (
-    <div className="mp-frame">
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-50 cc-btn cc-btn--secondary">Skip to content</a>
-      <header className="mp-chrome">
-        <div className="cc-brandbar" aria-hidden />
-        <div className="cc-header">
-          <Link to="/" className="cc-brand" aria-label="Crescent Care member portal, home">
-            <img src={LOGO_SRC} alt="" />
-            <span className="mp-brand__text">
-              <b>Member Portal</b>
-              <span className="cc-ell">{me?.company ?? t('brand')}</span>
-            </span>
-          </Link>
-          <div className="cc-header__tools">
-            <LangSwitch />
-            <ThemeButton />
-            <BellButton />
-            <AccountMenu />
-          </div>
-        </div>
-        <nav className="cc-nav cc-chrome-row2" aria-label="Main">
-          {TABS.map((item) => (
-            <Link key={item.to} to={item.to} activeOptions={{ exact: item.exact }}>
-              {t(item.key)}
+    <>
+      <a
+        className="skip-link"
+        href="#main"
+        onClick={(e) => {
+          e.preventDefault();
+          mainRef.current?.focus();
+        }}
+      >
+        Skip to content
+      </a>
+      <div className="brandbar" />
+      <header className="site-header no-print">
+        <div className="container header-inner">
+          <div className="row" style={{ gap: 10 }}>
+            <button
+              className="btn btn-icon mobile-menu-btn"
+              aria-label="Open menu"
+              aria-controls="sidebar"
+              aria-expanded={drawer}
+              onClick={() => setDrawer(true)}
+            >
+              <Icon name="menu" />
+            </button>
+            <Link className="brand-group" to="/">
+              <img src={LOGO} alt="Crescent Care" className="brand-logo" />
+              <div className="brand-text">
+                <span className="brand-title">Member Portal</span>
+                <span className="brand-org">{company}</span>
+              </div>
             </Link>
-          ))}
-        </nav>
+          </div>
+
+          <nav className="desktop-nav" aria-label="Main Navigation">
+            {TABS.map(([to, label, icon]) => (
+              <Link
+                key={to}
+                className="nav-link"
+                to={to}
+                activeProps={ACTIVE}
+                activeOptions={{ exact: to === "/" }}
+              >
+                <Icon name={icon} size={16} />
+                <span>{label}</span>
+              </Link>
+            ))}
+          </nav>
+
+          <HeaderTools
+            name={name}
+            company={company}
+            onSignOut={() => signOut()}
+          />
+        </div>
       </header>
 
-      <main id="main" className="mp-main">{children}</main>
-    </div>
-  )
-}
-
-function LangSwitch() {
-  const lang = useSession((s) => s.lang)
-  const setLang = useSession((s) => s.setLang)
-  return (
-    <div role="radiogroup" aria-label="Language" className="cc-seg !hidden sm:!inline-flex" dir="ltr">
-      {([['en', 'EN'], ['ur', 'اردو']] as const).map(([k, label]) => (
-        <button key={k} type="button" role="radio" aria-checked={lang === k} aria-pressed={lang === k} onClick={() => setLang(k)} className={clsx(k === 'ur' && 'urdu')}>
-          {label}
-        </button>
-      ))}
-    </div>
-  )
-}
-
-function ThemeButton() {
-  const { theme, toggle } = useTheme()
-  return (
-    <button type="button" className="cc-btn cc-btn--secondary cc-btn--icon" onClick={toggle} aria-label={theme === 'dark' ? 'Use light theme' : 'Use dark theme'}>
-      {theme === 'dark' ? <Sun /> : <Moon />}
-    </button>
-  )
-}
-
-function BellButton() {
-  const { t } = useT()
-  const unread = useNotifications().data?.filter((n) => !n.read).length ?? 0
-  return (
-    <Link to="/notifications" className="cc-btn cc-btn--secondary cc-btn--icon relative" aria-label={`${t('navNotifications')}${unread ? `, ${unread} unread` : ''}`}>
-      <Bell />
-      {unread ? (
-        <span className="absolute -end-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-[var(--badge)] px-1 text-[11px] font-bold text-[var(--on-badge)]">{unread}</span>
-      ) : null}
-    </Link>
-  )
-}
-
-function AccountMenu() {
-  const { t } = useT()
-  const me = useMe().data
-  const [open, setOpen] = useState(false)
-  const ref = useOutsideClose<HTMLDivElement>(open, () => setOpen(false))
-  const signOut = useSignOut()
-  const lang = useSession((s) => s.lang)
-  const setLang = useSession((s) => s.setLang)
-  const item = 'flex w-full cursor-pointer items-center gap-2.5 rounded-[10px] border-0 bg-transparent px-3 py-2 text-[13.5px] text-ink !no-underline hover:bg-surface-2 [&_svg]:size-4 [&_svg]:text-mute'
-  return (
-    <div className="relative" ref={ref}>
-      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label="Account" className="cc-user">
-        <span className="cc-avatar">{initials(me?.name ?? '?')}</span>
-        <span className="cc-user__text">
-          <b className="cc-ell cc-user__name">{me?.name ?? ''}</b>
-          <span>Member</span>
-        </span>
-      </button>
-      {open ? (
-        <div className="absolute end-0 top-12 z-50 w-64 rounded-[var(--radius-tile)] border border-line bg-surface p-1.5 shadow-[var(--shadow-menu)]">
-          {me ? (
-            <div className="border-b border-hair px-3 pb-3 pt-2">
-              <p className="m-0 text-[13px] font-semibold text-ink">{me.name}</p>
-              <p className="m-0 text-[12.5px] text-mute">{me.company}</p>
-            </div>
-          ) : null}
-          <Link to="/profile" onClick={() => setOpen(false)} className={clsx(item, 'mt-1')}><User />{t('navProfile')}</Link>
-          <Link to="/family" onClick={() => setOpen(false)} className={item}><Users />{t('navFamily')}</Link>
-          <Link to="/help" onClick={() => setOpen(false)} className={item}><LifeBuoy />{t('navHelp')}</Link>
-          {/* On phones the language switch lives here (no room in the header). */}
-          <button type="button" onClick={() => setLang(lang === 'en' ? 'ur' : 'en')} className={clsx(item, 'sm:!hidden')}>{lang === 'en' ? 'اردو' : 'English'}</button>
-          <button type="button" onClick={signOut} className={clsx(item, 'mt-1 !text-danger-ink')}><LogOut />{t('signOut')}</button>
+      <div className="side-scrim no-print" onClick={closeDrawer} />
+      <aside
+        ref={asideRef}
+        className="sidebar no-print"
+        id="sidebar"
+        aria-label="Menu Drawer"
+        inert={phone && !drawer}
+      >
+        <div className="s-head">
+          <div className="row" style={{ gap: 10 }}>
+            {/* the portal is Crescent Care's: its logo in the menu (insurer logos are on the card and salient features) */}
+            <img src={LOGO} alt="" style={{ height: 32 }} />
+            <b style={{ fontSize: 16 }}>Member Portal</b>
+          </div>
+          <button
+            className="btn btn-icon"
+            style={{ width: 38, height: 38 }}
+            aria-label="Close menu"
+            onClick={closeDrawer}
+          >
+            <Icon name="close" />
+          </button>
         </div>
-      ) : null}
+
+        <div className="s-me">
+          <span
+            className="user-avatar"
+            style={{ width: 40, height: 40, fontSize: 14 }}
+          >
+            {initials(name)}
+          </span>
+          <div>
+            <b style={{ display: "block", fontSize: 14.5 }}>{name}</b>
+            <span className="small muted">{company}</span>
+          </div>
+        </div>
+
+        <p className="s-sec-title">Main Menu</p>
+        <nav className="s-nav" aria-label="Main Menu">
+          <SideItem to="/" icon="home" label="Home" onClick={closeDrawer} />
+          <SideItem
+            to="/utilization"
+            icon="wallet"
+            label="Utilization"
+            onClick={closeDrawer}
+          />
+          <SideItem
+            to="/claims"
+            icon="file"
+            label="My Claims"
+            onClick={closeDrawer}
+            count={openClaims}
+          />
+          <SideItem
+            to="/hospitals"
+            icon="hosp"
+            label="Panel Hospitals"
+            onClick={closeDrawer}
+          />
+          <SideItem
+            to="/appointments"
+            icon="cal"
+            label="Appointment History"
+            onClick={closeDrawer}
+          />
+          <SideItem
+            to="/doctor"
+            icon="video"
+            label="Doctor Online (Teleconsult)"
+            onClick={closeDrawer}
+          />
+        </nav>
+
+        <p className="s-sec-title">Quick Actions</p>
+        <nav className="s-nav" aria-label="Quick Actions">
+          <SideItem
+            to="/claims/new"
+            icon="plus"
+            label="New Claim"
+            onClick={closeDrawer}
+          />
+          <SideItem
+            to="/salient"
+            icon="scroll"
+            label="Salient Features"
+            onClick={closeDrawer}
+          />
+          <SideItem
+            to="/bmi"
+            icon="scale"
+            label="BMI Calculator"
+            onClick={closeDrawer}
+          />
+        </nav>
+
+        <p className="s-sec-title">Account &amp; Support</p>
+        <nav className="s-nav" aria-label="Account and Support">
+          <SideItem
+            to="/profile"
+            icon="user"
+            label="Profile & Family"
+            onClick={closeDrawer}
+          />
+          <SideItem
+            to="/help"
+            icon="help"
+            label="Help & Helpline"
+            onClick={closeDrawer}
+          />
+          <InstallItem onDone={closeDrawer} />
+        </nav>
+
+        <SideFoot
+          onSignOut={() => {
+            closeDrawer();
+            signOut();
+          }}
+        />
+      </aside>
+
+      <main
+        id="main"
+        ref={mainRef}
+        tabIndex={-1}
+        className={enter ? "enter" : undefined}
+      >
+        <div className="container">
+          {back && <BackLink to={back.to}>Back to {back.label}</BackLink>}
+          {children}
+        </div>
+      </main>
+
+      {sd.tabbar && <Tabbar />}
+    </>
+  );
+}
+
+function SideItem({
+  to,
+  icon,
+  label,
+  count = 0,
+  onClick,
+}: {
+  to: NavTo;
+  icon: IconName;
+  label: string;
+  count?: number;
+  onClick: () => void;
+}) {
+  return (
+    <Link
+      to={to}
+      activeProps={ACTIVE}
+      activeOptions={{ exact: to === "/" }}
+      onClick={onClick}
+    >
+      <Icon name={icon} />
+      <span>{label}</span>
+      {count > 0 && <span className="s-cnt alert">{count}</span>}
+    </Link>
+  );
+}
+
+/** Progressive web app: "Install app" while the portal can be installed (lib/install). */
+function InstallItem({ onDone }: { onDone: () => void }) {
+  const offer = useInstall();
+  if (!offer) return null;
+  return (
+    <button
+      type="button"
+      className="s-install"
+      onClick={() => {
+        onDone();
+        if (offer === "ios") {
+          toast("To install: tap the Share button in Safari, then Add to Home Screen.", { duration: 8000 });
+          return;
+        }
+        void install().then((ok) => ok && toast.success("Crescent Care is on your home screen."));
+      }}
+    >
+      <Icon name="download" />
+      <span>Install app</span>
+    </button>
+  );
+}
+
+function SideFoot({ onSignOut }: { onSignOut: () => void }) {
+  const { theme } = useTheme();
+  const dark = theme === "dark";
+  return (
+    <div className="s-foot">
+      <div className="row between">
+        <span className="small muted">Appearance</span>
+        <div className="seg" role="group" aria-label="Appearance">
+          <button aria-pressed={!dark} onClick={() => setTheme("light")}>
+            Light
+          </button>
+          <button aria-pressed={dark} onClick={() => setTheme("dark")}>
+            Dark
+          </button>
+        </div>
+      </div>
+      <button
+        className="btn btn-secondary btn-block"
+        style={{ color: "var(--danger)", borderColor: "var(--danger-line)" }}
+        onClick={onSignOut}
+      >
+        <Icon name="out" /> Sign out
+      </button>
+      <div className="small muted" style={{ textAlign: "center" }}>
+        Helpline: 0800-00000 · Mon–Sat, 9am–6pm
+      </div>
     </div>
-  )
+  );
 }
 
-export function useSignOut() {
-  const navigate = useNavigate()
-  const qc = useQueryClient()
-  const signOut = useSession((s) => s.signOut)
-  return () => {
-    void api.signOut().catch(() => undefined)
-    signOut()
-    qc.clear() // no member data left in memory after sign-out
-    try { sessionStorage.removeItem('mp-claim-draft') } catch { /* nothing stored */ }
-    void navigate({ to: '/login' })
-  }
+function Tabbar() {
+  const tab = (
+    to: "/" | "/claims" | "/hospitals" | "/utilization",
+    icon: IconName,
+    label: string,
+  ) => (
+    <Link
+      to={to}
+      className="tab-item"
+      activeProps={ACTIVE}
+      activeOptions={{ exact: to === "/" }}
+    >
+      <Icon name={icon} />
+      <span>{label}</span>
+    </Link>
+  );
+  return (
+    <nav className="bottom-tabbar no-print" aria-label="Mobile Navigation">
+      {tab("/", "home", "Home")}
+      {tab("/claims", "file", "My Claims")}
+      {tab("/hospitals", "hosp", "Hospitals")}
+      {tab("/utilization", "wallet", "Utilization")}
+    </nav>
+  );
 }
 
-/** Sign out after 15 minutes with no input (scope document, Sessions). */
-function useIdleSignOut() {
-  const signOut = useSignOut()
-  const ref = useRef(signOut)
-  ref.current = signOut
+// ------------------------------------------------------------------------------------------ header tools
+
+function HeaderTools({
+  name,
+  company,
+  onSignOut,
+}: {
+  name: string;
+  company: string;
+  onSignOut: () => void;
+}) {
+  const { theme, toggle } = useTheme();
+  const [open, setOpen] = useState<"bell" | "menu" | null>(null);
+  const bellRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const notes = useNotifications();
+  const markRead = useMarkRead();
+  const unread: AppNotification[] = notes.data?.filter((n) => !n.read) ?? [];
+
+  // close on a click outside the open menu, or Esc (focus back to its button)
   useEffect(() => {
-    let timer = window.setTimeout(() => ref.current(), IDLE_TIMEOUT_MS)
-    const reset = () => {
-      window.clearTimeout(timer)
-      timer = window.setTimeout(() => ref.current(), IDLE_TIMEOUT_MS)
-    }
-    const events = ['pointerdown', 'keydown', 'scroll', 'touchstart'] as const
-    events.forEach((e) => window.addEventListener(e, reset, { passive: true }))
+    if (!open) return;
+    const box = open === "bell" ? bellRef.current : menuRef.current;
+    const onDown = (e: PointerEvent) => {
+      if (!box?.contains(e.target as Node)) setOpen(null);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(null);
+      box?.querySelector("button")?.focus();
+    };
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
     return () => {
-      window.clearTimeout(timer)
-      events.forEach((e) => window.removeEventListener(e, reset))
-    }
-  }, [])
-}
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
 
-function useOutsideClose<T extends HTMLElement>(open: boolean, close: () => void) {
-  const ref = useRef<T>(null)
-  useEffect(() => {
-    if (!open) return
-    const onDown = (e: PointerEvent) => { if (!ref.current?.contains(e.target as Node)) close() }
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') close() }
-    document.addEventListener('pointerdown', onDown)
-    document.addEventListener('keydown', onKey)
-    return () => {
-      document.removeEventListener('pointerdown', onDown)
-      document.removeEventListener('keydown', onKey)
-    }
-  }, [open, close])
-  return ref
+  const close = () => setOpen(null);
+
+  return (
+    <div className="header-tools">
+      <div className="seg no-print" role="group" aria-label="Language">
+        <button aria-pressed="true">EN</button>
+        <button
+          aria-pressed="false"
+          lang="ur"
+          onClick={() =>
+            toast("Urdu: Urdu translations available in the production build.")
+          }
+        >
+          اردو
+        </button>
+      </div>
+
+      <button
+        className="btn btn-icon"
+        aria-label="Toggle theme"
+        onClick={toggle}
+      >
+        <Icon name={theme === "dark" ? "sun" : "moon"} />
+      </button>
+
+      <div ref={bellRef} style={{ position: "relative" }}>
+        <button
+          className="btn btn-icon bell-btn"
+          aria-label={
+            unread.length
+              ? `Notifications, ${unread.length} unread`
+              : "Notifications"
+          }
+          aria-expanded={open === "bell"}
+          onClick={() => setOpen(open === "bell" ? null : "bell")}
+        >
+          <Icon name="bell" />
+          {unread.length > 0 && (
+            <span className="badge-num">{unread.length}</span>
+          )}
+        </button>
+        <AnimatePresence>
+          {open === "bell" && (
+            <motion.div className="user-menu bell-menu" {...dropdownMotion}>
+              <div className="menu-head row between">
+                <b style={{ fontSize: 13.5 }}>Notifications</b>
+                {unread.length > 0 && (
+                  <button
+                    className="bell-clear"
+                    onClick={() => {
+                      markRead.mutate("all");
+                      close();
+                    }}
+                  >
+                    Mark all read
+                  </button>
+                )}
+              </div>
+              {unread.length ? (
+                unread.map((n) => (
+                  <Link
+                    key={n.id}
+                    className="bell-item"
+                    to={n.link ?? "/"}
+                    onClick={() => {
+                      markRead.mutate([n.id]);
+                      close();
+                    }}
+                  >
+                    <b>{n.title}</b>
+                    <span>{n.body}</span>
+                    <small>{dayMonth(n.at)}</small>
+                  </Link>
+                ))
+              ) : (
+                <p className="small muted" style={{ padding: "14px 12px" }}>
+                  You’re all caught up.
+                </p>
+              )}
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+
+      <div ref={menuRef} style={{ position: "relative" }}>
+        <button
+          className="user-chip"
+          aria-label={`Account menu, ${name}`}
+          aria-expanded={open === "menu"}
+          onClick={() => setOpen(open === "menu" ? null : "menu")}
+        >
+          <span className="user-avatar">{initials(name)}</span>
+          <span className="user-info">
+            <span className="user-name">{name}</span>
+            <span className="user-role">
+              {company ? "Policyholder" : "Member"}
+            </span>
+          </span>
+          <Icon
+            name="chevd"
+            size={15}
+            style={{ color: "var(--mute)", marginLeft: 2 }}
+          />
+        </button>
+        <AnimatePresence>
+          {open === "menu" && (
+            <motion.div className="user-menu" {...dropdownMotion}>
+              <div className="menu-head">
+                <div style={{ fontWeight: 700, fontSize: 13.5 }}>{name}</div>
+                <div className="small muted">{company}</div>
+              </div>
+              <Link to="/profile" onClick={close}>
+                <Icon name="user" /> Profile &amp; Family
+              </Link>
+              <Link to="/salient" onClick={close}>
+                <Icon name="scroll" /> Salient Features
+              </Link>
+              <Link to="/help" onClick={close}>
+                <Icon name="help" /> Help &amp; Support
+              </Link>
+              <div
+                style={{
+                  height: 1,
+                  background: "var(--hair)",
+                  margin: "4px 0",
+                }}
+              />
+              <button
+                style={{ color: "var(--danger)" }}
+                onClick={() => {
+                  close();
+                  onSignOut();
+                }}
+              >
+                <Icon name="out" /> Sign out
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </div>
+  );
 }

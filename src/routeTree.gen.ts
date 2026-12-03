@@ -14,18 +14,23 @@ import { Route as ActivateRouteImport } from './routes/activate'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
-import { Route as AppCardRouteImport } from './routes/_app/card'
-import { Route as AppCoverageRouteImport } from './routes/_app/coverage'
+import { Route as AppAppointmentsRouteImport } from './routes/_app/appointments'
+import { Route as AppBmiRouteImport } from './routes/_app/bmi'
 import { Route as AppDoctorRouteImport } from './routes/_app/doctor'
-import { Route as AppFamilyRouteImport } from './routes/_app/family'
 import { Route as AppHelpRouteImport } from './routes/_app/help'
-import { Route as AppHospitalsRouteImport } from './routes/_app/hospitals'
-import { Route as AppNotificationsRouteImport } from './routes/_app/notifications'
 import { Route as AppProfileRouteImport } from './routes/_app/profile'
-import { Route as AppUsageRouteImport } from './routes/_app/usage'
+import { Route as AppSalientRouteImport } from './routes/_app/salient'
+import { Route as AppUtilizationRouteImport } from './routes/_app/utilization'
+import { Route as AppBookHospitalIdRouteImport } from './routes/_app/book.$hospitalId'
 import { Route as AppClaimsIndexRouteImport } from './routes/_app/claims.index'
-import { Route as AppClaimsClaimIdRouteImport } from './routes/_app/claims.$claimId'
+import { Route as AppClaimsClaimNoRouteImport } from './routes/_app/claims.$claimNo'
 import { Route as AppClaimsNewRouteImport } from './routes/_app/claims.new'
+import { Route as AppClaimsSentRouteImport } from './routes/_app/claims.sent'
+import { Route as AppHospitalsIndexRouteImport } from './routes/_app/hospitals.index'
+import { Route as AppHospitalsNearRouteImport } from './routes/_app/hospitals.near'
+import { Route as AppLetterClaimNoRouteImport } from './routes/_app/letter.$claimNo'
+import { Route as AppHospitalsCityIndexRouteImport } from './routes/_app/hospitals.$city.index'
+import { Route as AppHospitalsCityHospitalIdRouteImport } from './routes/_app/hospitals.$city.$hospitalId'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -51,14 +56,14 @@ const AppIndexRoute = AppIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AppRoute,
 } as any)
-const AppCardRoute = AppCardRouteImport.update({
-  id: '/card',
-  path: '/card',
+const AppAppointmentsRoute = AppAppointmentsRouteImport.update({
+  id: '/appointments',
+  path: '/appointments',
   getParentRoute: () => AppRoute,
 } as any)
-const AppCoverageRoute = AppCoverageRouteImport.update({
-  id: '/coverage',
-  path: '/coverage',
+const AppBmiRoute = AppBmiRouteImport.update({
+  id: '/bmi',
+  path: '/bmi',
   getParentRoute: () => AppRoute,
 } as any)
 const AppDoctorRoute = AppDoctorRouteImport.update({
@@ -66,24 +71,9 @@ const AppDoctorRoute = AppDoctorRouteImport.update({
   path: '/doctor',
   getParentRoute: () => AppRoute,
 } as any)
-const AppFamilyRoute = AppFamilyRouteImport.update({
-  id: '/family',
-  path: '/family',
-  getParentRoute: () => AppRoute,
-} as any)
 const AppHelpRoute = AppHelpRouteImport.update({
   id: '/help',
   path: '/help',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppHospitalsRoute = AppHospitalsRouteImport.update({
-  id: '/hospitals',
-  path: '/hospitals',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppNotificationsRoute = AppNotificationsRouteImport.update({
-  id: '/notifications',
-  path: '/notifications',
   getParentRoute: () => AppRoute,
 } as any)
 const AppProfileRoute = AppProfileRouteImport.update({
@@ -91,9 +81,19 @@ const AppProfileRoute = AppProfileRouteImport.update({
   path: '/profile',
   getParentRoute: () => AppRoute,
 } as any)
-const AppUsageRoute = AppUsageRouteImport.update({
-  id: '/usage',
-  path: '/usage',
+const AppSalientRoute = AppSalientRouteImport.update({
+  id: '/salient',
+  path: '/salient',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppUtilizationRoute = AppUtilizationRouteImport.update({
+  id: '/utilization',
+  path: '/utilization',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppBookHospitalIdRoute = AppBookHospitalIdRouteImport.update({
+  id: '/book/$hospitalId',
+  path: '/book/$hospitalId',
   getParentRoute: () => AppRoute,
 } as any)
 const AppClaimsIndexRoute = AppClaimsIndexRouteImport.update({
@@ -101,9 +101,9 @@ const AppClaimsIndexRoute = AppClaimsIndexRouteImport.update({
   path: '/claims/',
   getParentRoute: () => AppRoute,
 } as any)
-const AppClaimsClaimIdRoute = AppClaimsClaimIdRouteImport.update({
-  id: '/claims/$claimId',
-  path: '/claims/$claimId',
+const AppClaimsClaimNoRoute = AppClaimsClaimNoRouteImport.update({
+  id: '/claims/$claimNo',
+  path: '/claims/$claimNo',
   getParentRoute: () => AppRoute,
 } as any)
 const AppClaimsNewRoute = AppClaimsNewRouteImport.update({
@@ -111,42 +111,83 @@ const AppClaimsNewRoute = AppClaimsNewRouteImport.update({
   path: '/claims/new',
   getParentRoute: () => AppRoute,
 } as any)
+const AppClaimsSentRoute = AppClaimsSentRouteImport.update({
+  id: '/claims/sent',
+  path: '/claims/sent',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppHospitalsIndexRoute = AppHospitalsIndexRouteImport.update({
+  id: '/hospitals/',
+  path: '/hospitals/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppHospitalsNearRoute = AppHospitalsNearRouteImport.update({
+  id: '/hospitals/near',
+  path: '/hospitals/near',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppLetterClaimNoRoute = AppLetterClaimNoRouteImport.update({
+  id: '/letter/$claimNo',
+  path: '/letter/$claimNo',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppHospitalsCityIndexRoute = AppHospitalsCityIndexRouteImport.update({
+  id: '/hospitals/$city/',
+  path: '/hospitals/$city/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppHospitalsCityHospitalIdRoute =
+  AppHospitalsCityHospitalIdRouteImport.update({
+    id: '/hospitals/$city/$hospitalId',
+    path: '/hospitals/$city/$hospitalId',
+    getParentRoute: () => AppRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/activate': typeof ActivateRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
-  '/card': typeof AppCardRoute
-  '/coverage': typeof AppCoverageRoute
+  '/appointments': typeof AppAppointmentsRoute
+  '/bmi': typeof AppBmiRoute
   '/doctor': typeof AppDoctorRoute
-  '/family': typeof AppFamilyRoute
   '/help': typeof AppHelpRoute
-  '/hospitals': typeof AppHospitalsRoute
-  '/notifications': typeof AppNotificationsRoute
   '/profile': typeof AppProfileRoute
-  '/usage': typeof AppUsageRoute
-  '/claims/$claimId': typeof AppClaimsClaimIdRoute
+  '/salient': typeof AppSalientRoute
+  '/utilization': typeof AppUtilizationRoute
+  '/book/$hospitalId': typeof AppBookHospitalIdRoute
+  '/claims/$claimNo': typeof AppClaimsClaimNoRoute
   '/claims/new': typeof AppClaimsNewRoute
+  '/claims/sent': typeof AppClaimsSentRoute
+  '/hospitals/near': typeof AppHospitalsNearRoute
+  '/letter/$claimNo': typeof AppLetterClaimNoRoute
   '/claims/': typeof AppClaimsIndexRoute
+  '/hospitals/': typeof AppHospitalsIndexRoute
+  '/hospitals/$city/$hospitalId': typeof AppHospitalsCityHospitalIdRoute
+  '/hospitals/$city/': typeof AppHospitalsCityIndexRoute
 }
 export interface FileRoutesByTo {
   '/activate': typeof ActivateRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
-  '/card': typeof AppCardRoute
-  '/coverage': typeof AppCoverageRoute
+  '/appointments': typeof AppAppointmentsRoute
+  '/bmi': typeof AppBmiRoute
   '/doctor': typeof AppDoctorRoute
-  '/family': typeof AppFamilyRoute
   '/help': typeof AppHelpRoute
-  '/hospitals': typeof AppHospitalsRoute
-  '/notifications': typeof AppNotificationsRoute
   '/profile': typeof AppProfileRoute
-  '/usage': typeof AppUsageRoute
+  '/salient': typeof AppSalientRoute
+  '/utilization': typeof AppUtilizationRoute
   '/': typeof AppIndexRoute
-  '/claims/$claimId': typeof AppClaimsClaimIdRoute
+  '/book/$hospitalId': typeof AppBookHospitalIdRoute
+  '/claims/$claimNo': typeof AppClaimsClaimNoRoute
   '/claims/new': typeof AppClaimsNewRoute
+  '/claims/sent': typeof AppClaimsSentRoute
+  '/hospitals/near': typeof AppHospitalsNearRoute
+  '/letter/$claimNo': typeof AppLetterClaimNoRoute
   '/claims': typeof AppClaimsIndexRoute
+  '/hospitals': typeof AppHospitalsIndexRoute
+  '/hospitals/$city/$hospitalId': typeof AppHospitalsCityHospitalIdRoute
+  '/hospitals/$city': typeof AppHospitalsCityIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -154,19 +195,24 @@ export interface FileRoutesById {
   '/activate': typeof ActivateRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
-  '/_app/card': typeof AppCardRoute
-  '/_app/coverage': typeof AppCoverageRoute
+  '/_app/appointments': typeof AppAppointmentsRoute
+  '/_app/bmi': typeof AppBmiRoute
   '/_app/doctor': typeof AppDoctorRoute
-  '/_app/family': typeof AppFamilyRoute
   '/_app/help': typeof AppHelpRoute
-  '/_app/hospitals': typeof AppHospitalsRoute
-  '/_app/notifications': typeof AppNotificationsRoute
   '/_app/profile': typeof AppProfileRoute
-  '/_app/usage': typeof AppUsageRoute
+  '/_app/salient': typeof AppSalientRoute
+  '/_app/utilization': typeof AppUtilizationRoute
   '/_app/': typeof AppIndexRoute
-  '/_app/claims/$claimId': typeof AppClaimsClaimIdRoute
+  '/_app/book/$hospitalId': typeof AppBookHospitalIdRoute
+  '/_app/claims/$claimNo': typeof AppClaimsClaimNoRoute
   '/_app/claims/new': typeof AppClaimsNewRoute
+  '/_app/claims/sent': typeof AppClaimsSentRoute
+  '/_app/hospitals/near': typeof AppHospitalsNearRoute
+  '/_app/letter/$claimNo': typeof AppLetterClaimNoRoute
   '/_app/claims/': typeof AppClaimsIndexRoute
+  '/_app/hospitals/': typeof AppHospitalsIndexRoute
+  '/_app/hospitals/$city/$hospitalId': typeof AppHospitalsCityHospitalIdRoute
+  '/_app/hospitals/$city/': typeof AppHospitalsCityIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -175,55 +221,70 @@ export interface FileRouteTypes {
     | '/activate'
     | '/forgot-password'
     | '/login'
-    | '/card'
-    | '/coverage'
+    | '/appointments'
+    | '/bmi'
     | '/doctor'
-    | '/family'
     | '/help'
-    | '/hospitals'
-    | '/notifications'
     | '/profile'
-    | '/usage'
-    | '/claims/$claimId'
+    | '/salient'
+    | '/utilization'
+    | '/book/$hospitalId'
+    | '/claims/$claimNo'
     | '/claims/new'
+    | '/claims/sent'
+    | '/hospitals/near'
+    | '/letter/$claimNo'
     | '/claims/'
+    | '/hospitals/'
+    | '/hospitals/$city/$hospitalId'
+    | '/hospitals/$city/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/activate'
     | '/forgot-password'
     | '/login'
-    | '/card'
-    | '/coverage'
+    | '/appointments'
+    | '/bmi'
     | '/doctor'
-    | '/family'
     | '/help'
-    | '/hospitals'
-    | '/notifications'
     | '/profile'
-    | '/usage'
+    | '/salient'
+    | '/utilization'
     | '/'
-    | '/claims/$claimId'
+    | '/book/$hospitalId'
+    | '/claims/$claimNo'
     | '/claims/new'
+    | '/claims/sent'
+    | '/hospitals/near'
+    | '/letter/$claimNo'
     | '/claims'
+    | '/hospitals'
+    | '/hospitals/$city/$hospitalId'
+    | '/hospitals/$city'
   id:
     | '__root__'
     | '/_app'
     | '/activate'
     | '/forgot-password'
     | '/login'
-    | '/_app/card'
-    | '/_app/coverage'
+    | '/_app/appointments'
+    | '/_app/bmi'
     | '/_app/doctor'
-    | '/_app/family'
     | '/_app/help'
-    | '/_app/hospitals'
-    | '/_app/notifications'
     | '/_app/profile'
-    | '/_app/usage'
+    | '/_app/salient'
+    | '/_app/utilization'
     | '/_app/'
-    | '/_app/claims/$claimId'
+    | '/_app/book/$hospitalId'
+    | '/_app/claims/$claimNo'
     | '/_app/claims/new'
+    | '/_app/claims/sent'
+    | '/_app/hospitals/near'
+    | '/_app/letter/$claimNo'
     | '/_app/claims/'
+    | '/_app/hospitals/'
+    | '/_app/hospitals/$city/$hospitalId'
+    | '/_app/hospitals/$city/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -270,18 +331,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppIndexRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/card': {
-      id: '/_app/card'
-      path: '/card'
-      fullPath: '/card'
-      preLoaderRoute: typeof AppCardRouteImport
+    '/_app/appointments': {
+      id: '/_app/appointments'
+      path: '/appointments'
+      fullPath: '/appointments'
+      preLoaderRoute: typeof AppAppointmentsRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/coverage': {
-      id: '/_app/coverage'
-      path: '/coverage'
-      fullPath: '/coverage'
-      preLoaderRoute: typeof AppCoverageRouteImport
+    '/_app/bmi': {
+      id: '/_app/bmi'
+      path: '/bmi'
+      fullPath: '/bmi'
+      preLoaderRoute: typeof AppBmiRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/doctor': {
@@ -291,32 +352,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppDoctorRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/family': {
-      id: '/_app/family'
-      path: '/family'
-      fullPath: '/family'
-      preLoaderRoute: typeof AppFamilyRouteImport
-      parentRoute: typeof AppRoute
-    }
     '/_app/help': {
       id: '/_app/help'
       path: '/help'
       fullPath: '/help'
       preLoaderRoute: typeof AppHelpRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/hospitals': {
-      id: '/_app/hospitals'
-      path: '/hospitals'
-      fullPath: '/hospitals'
-      preLoaderRoute: typeof AppHospitalsRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/notifications': {
-      id: '/_app/notifications'
-      path: '/notifications'
-      fullPath: '/notifications'
-      preLoaderRoute: typeof AppNotificationsRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/profile': {
@@ -326,11 +366,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppProfileRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/usage': {
-      id: '/_app/usage'
-      path: '/usage'
-      fullPath: '/usage'
-      preLoaderRoute: typeof AppUsageRouteImport
+    '/_app/salient': {
+      id: '/_app/salient'
+      path: '/salient'
+      fullPath: '/salient'
+      preLoaderRoute: typeof AppSalientRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/utilization': {
+      id: '/_app/utilization'
+      path: '/utilization'
+      fullPath: '/utilization'
+      preLoaderRoute: typeof AppUtilizationRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/book/$hospitalId': {
+      id: '/_app/book/$hospitalId'
+      path: '/book/$hospitalId'
+      fullPath: '/book/$hospitalId'
+      preLoaderRoute: typeof AppBookHospitalIdRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/claims/': {
@@ -340,11 +394,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppClaimsIndexRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/claims/$claimId': {
-      id: '/_app/claims/$claimId'
-      path: '/claims/$claimId'
-      fullPath: '/claims/$claimId'
-      preLoaderRoute: typeof AppClaimsClaimIdRouteImport
+    '/_app/claims/$claimNo': {
+      id: '/_app/claims/$claimNo'
+      path: '/claims/$claimNo'
+      fullPath: '/claims/$claimNo'
+      preLoaderRoute: typeof AppClaimsClaimNoRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/claims/new': {
@@ -354,39 +408,91 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppClaimsNewRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/claims/sent': {
+      id: '/_app/claims/sent'
+      path: '/claims/sent'
+      fullPath: '/claims/sent'
+      preLoaderRoute: typeof AppClaimsSentRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/hospitals/': {
+      id: '/_app/hospitals/'
+      path: '/hospitals'
+      fullPath: '/hospitals/'
+      preLoaderRoute: typeof AppHospitalsIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/hospitals/near': {
+      id: '/_app/hospitals/near'
+      path: '/hospitals/near'
+      fullPath: '/hospitals/near'
+      preLoaderRoute: typeof AppHospitalsNearRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/letter/$claimNo': {
+      id: '/_app/letter/$claimNo'
+      path: '/letter/$claimNo'
+      fullPath: '/letter/$claimNo'
+      preLoaderRoute: typeof AppLetterClaimNoRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/hospitals/$city/': {
+      id: '/_app/hospitals/$city/'
+      path: '/hospitals/$city'
+      fullPath: '/hospitals/$city/'
+      preLoaderRoute: typeof AppHospitalsCityIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/hospitals/$city/$hospitalId': {
+      id: '/_app/hospitals/$city/$hospitalId'
+      path: '/hospitals/$city/$hospitalId'
+      fullPath: '/hospitals/$city/$hospitalId'
+      preLoaderRoute: typeof AppHospitalsCityHospitalIdRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
 interface AppRouteChildren {
-  AppCardRoute: typeof AppCardRoute
-  AppCoverageRoute: typeof AppCoverageRoute
+  AppAppointmentsRoute: typeof AppAppointmentsRoute
+  AppBmiRoute: typeof AppBmiRoute
   AppDoctorRoute: typeof AppDoctorRoute
-  AppFamilyRoute: typeof AppFamilyRoute
   AppHelpRoute: typeof AppHelpRoute
-  AppHospitalsRoute: typeof AppHospitalsRoute
-  AppNotificationsRoute: typeof AppNotificationsRoute
   AppProfileRoute: typeof AppProfileRoute
-  AppUsageRoute: typeof AppUsageRoute
+  AppSalientRoute: typeof AppSalientRoute
+  AppUtilizationRoute: typeof AppUtilizationRoute
   AppIndexRoute: typeof AppIndexRoute
-  AppClaimsClaimIdRoute: typeof AppClaimsClaimIdRoute
+  AppBookHospitalIdRoute: typeof AppBookHospitalIdRoute
+  AppClaimsClaimNoRoute: typeof AppClaimsClaimNoRoute
   AppClaimsNewRoute: typeof AppClaimsNewRoute
+  AppClaimsSentRoute: typeof AppClaimsSentRoute
+  AppHospitalsNearRoute: typeof AppHospitalsNearRoute
+  AppLetterClaimNoRoute: typeof AppLetterClaimNoRoute
   AppClaimsIndexRoute: typeof AppClaimsIndexRoute
+  AppHospitalsIndexRoute: typeof AppHospitalsIndexRoute
+  AppHospitalsCityHospitalIdRoute: typeof AppHospitalsCityHospitalIdRoute
+  AppHospitalsCityIndexRoute: typeof AppHospitalsCityIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
-  AppCardRoute: AppCardRoute,
-  AppCoverageRoute: AppCoverageRoute,
+  AppAppointmentsRoute: AppAppointmentsRoute,
+  AppBmiRoute: AppBmiRoute,
   AppDoctorRoute: AppDoctorRoute,
-  AppFamilyRoute: AppFamilyRoute,
   AppHelpRoute: AppHelpRoute,
-  AppHospitalsRoute: AppHospitalsRoute,
-  AppNotificationsRoute: AppNotificationsRoute,
   AppProfileRoute: AppProfileRoute,
-  AppUsageRoute: AppUsageRoute,
+  AppSalientRoute: AppSalientRoute,
+  AppUtilizationRoute: AppUtilizationRoute,
   AppIndexRoute: AppIndexRoute,
-  AppClaimsClaimIdRoute: AppClaimsClaimIdRoute,
+  AppBookHospitalIdRoute: AppBookHospitalIdRoute,
+  AppClaimsClaimNoRoute: AppClaimsClaimNoRoute,
   AppClaimsNewRoute: AppClaimsNewRoute,
+  AppClaimsSentRoute: AppClaimsSentRoute,
+  AppHospitalsNearRoute: AppHospitalsNearRoute,
+  AppLetterClaimNoRoute: AppLetterClaimNoRoute,
   AppClaimsIndexRoute: AppClaimsIndexRoute,
+  AppHospitalsIndexRoute: AppHospitalsIndexRoute,
+  AppHospitalsCityHospitalIdRoute: AppHospitalsCityHospitalIdRoute,
+  AppHospitalsCityIndexRoute: AppHospitalsCityIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

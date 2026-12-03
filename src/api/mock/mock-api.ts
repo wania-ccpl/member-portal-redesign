@@ -1,40 +1,34 @@
 /*
-  In-browser stand-in for the ccpl-api member module, so the portal can be built and demoed before the
-  backend exists. It behaves like the real API where the portal depends on it: same shapes, latency,
-  errors with safe messages, an OTP step on new devices, and no reveal of whether a CNIC has an account.
-  Changes (new claims, tickets, read notifications) are kept in localStorage so a demo survives a reload.
+  In-browser stand-in for ccpl-api's member module, so the portal runs and demos before the backend exists.
+  Same shapes, latency and safe error messages as the real API; ids that are not on the demo account get 404.
+  Claims, appointments and read notifications the demo member creates are kept in localStorage (demo data
+  only, never the phone number typed into a booking) so a demo survives a reload. resetMockData() wipes them.
 */
 import type { MemberApi } from '../contract'
+import { assessBmi } from './bmi'
 import { ApiError } from '../errors'
 import type {
-  AppNotification, BenefitUsage, ChangeRequest, Claim, ClaimCheck, Device, ID, NewClaimInput, Policy,
-  PolicyUsage, Ticket,
+  AppNotification, Appointment, Benefit, BenefitCategory, Claim, ClaimDocument, Doctor, Hospital, ID, Person,
+  Policy, UtilizationPool,
 } from '../types'
-import { peopleFor } from '@/lib/cover'
+import { useSession } from '@/store/session'
 import * as seed from './seed'
 
-const DB_KEY = 'mp-mock-db-v2'
-const TRUSTED_KEY = 'mp-mock-trusted-device'
-/** Filing window after treatment, until the open question on deadlines is answered. */
-export const CLAIM_DEADLINE_DAYS = 90
+const DB_KEY = 'mp-mock-db-v3'
 
 interface Db {
   claims: Claim[]
+  appointments: Appointment[]
   notifications: AppNotification[]
-  tickets: Ticket[]
-  devices: Device[]
-  changeRequests: ChangeRequest[]
   seq: number
 }
 
 function fresh(): Db {
   return {
     claims: structuredClone(seed.claims),
+    appointments: structuredClone(seed.appointments),
     notifications: structuredClone(seed.notifications),
-    tickets: structuredClone(seed.tickets),
-    devices: structuredClone(seed.devices),
-    changeRequests: [],
-    seq: 1000,
+    seq: 0,
   }
 }
 
@@ -48,7 +42,7 @@ function load(): Db {
   return fresh()
 }
 
-const db: Db = load()
+let db = load()
 
 function save() {
   try {
@@ -58,259 +52,386 @@ function save() {
   }
 }
 
-const wait = (ms = 220 + Math.random() * 280) => new Promise((r) => setTimeout(r, ms))
-const nextId = (prefix: string) => `${prefix}-${++db.seq}`
-const now = () => new Date().toISOString()
+/** Back to the prototype's demo data (drops claims, bookings and read marks made in the demo). */
+export function resetMockData(): void {
+  try {
+    localStorage.removeItem(DB_KEY)
+  } catch {
+    // nothing stored
+  }
+  db = fresh()
+}
+
+// ------------------------------------------------------------------------------------------------ helpers
+
+const wait = (ms = 250 + Math.random() * 350) => new Promise((r) => setTimeout(r, ms))
+const clone = <T>(v: T): T => structuredClone(v)
+const today = () => new Date().toISOString().slice(0, 10)
 const digits = (s: string) => s.replace(/\D/g, '')
 
-let signedIn = false
-const challenges = new Map<string, true>()
+const notFound = (what: string) => new ApiError(404, 'not_found', `We couldn’t find that ${what}.`)
+const invalid = (message: string) => new ApiError(400, 'invalid', message)
 
-function requireSession() {
-  if (!signedIn && !sessionStorage.getItem('mp-session')) throw new ApiError(401, 'unauthenticated', 'Your session has ended. Please sign in again.')
+/** Every member call needs a session, as the real API does. */
+async function authed(): Promise<void> {
+  await wait()
+  if (!useSession.getState().token) {
+    useSession.getState().signOut()
+    throw new ApiError(401, 'unauthenticated', 'Your session has ended. Please sign in again.')
+  }
 }
 
-function policyOf(id: ID): Policy {
-  const p = seed.policies.find((x) => x.id === id)
-  if (!p) throw new ApiError(404, 'not_found', 'That policy is not on your account.')
+const policyOf = (id: ID): Policy => {
+  const p = seed.me.policies.find((x) => x.id === id)
+  if (!p) throw notFound('policy')
   return p
 }
+const personOf = (id: ID): Person => {
+  const p = seed.me.people.find((x) => x.id === id)
+  if (!p) throw notFound('person')
+  return p
+}
+const hospitalOf = (id: ID): Hospital => {
+  const h = seed.hospitals.find((x) => x.id === id)
+  if (!h) throw notFound('hospital')
+  return h
+}
+const covers = (policy: Policy, person: Person) => person.cards.some((c) => c.policyId === policy.id)
 
-/** Claims that count against limits: approved or paid, treated inside the policy period. */
-function counted(policy: Policy) {
-  return db.claims.filter(
-    (c) => c.policyId === policy.id && (c.status === 'approved' || c.status === 'paid') && c.treatmentFrom >= policy.startDate,
-  )
+// Who a "who" sentence covers (prototype WHO); a benefit without one covers everyone on the policy.
+const WHO: Record<string, Person['relation'][]> = {
+  'You, your spouse and children': ['self', 'spouse', 'son', 'daughter'],
+  'Your parents': ['father', 'mother'],
+  'You and your spouse': ['self', 'spouse'],
+}
+function benefitCovers(policy: Policy, b: Benefit, person: Person): boolean {
+  const main = b.sublimitOf ? policy.benefits.find((x) => x.code === b.sublimitOf) ?? b : b
+  return !main.who || (WHO[main.who] ?? []).includes(person.relation)
 }
 
-function computeUsage(policy: Policy): PolicyUsage {
-  const used = counted(policy)
-  const benefits: BenefitUsage[] = policy.plan.benefits
-    .filter((b) => b.covered && b.limit !== null)
+// ---------------------------------------------------------------------------------------- utilization
+
+const POOL_NAME: Record<string, string> = {
+  OPD: 'Outpatient (OPD)', HOSP: 'Family Hospitalisation', 'HOSP-P': 'Parents Hospitalisation', MAT: 'Maternity',
+  AMB: 'Ambulance', CRIT: 'Critical Illness',
+}
+
+/** The pool a claim is paid from (prototype poolOf). */
+function poolOf(c: Claim, policy: Policy): string {
+  if (c.claimType === 'OPD') return 'OPD'
+  if (c.claimType === 'Maternity') return 'MAT'
+  const parent = ['father', 'mother'].includes(personOf(c.patientId).relation)
+  return parent && policy.benefits.some((b) => b.code === 'HOSP-P') ? 'HOSP-P' : 'HOSP'
+}
+
+/** Paid, or approved and not yet paid, counts as used (prototype usedBy). */
+const usedOf = (c: Claim) => c.paid ?? (c.status === 'approved' ? c.approved ?? 0 : 0)
+
+export function utilizationOf(policy: Policy, claims: Claim[]): UtilizationPool[] {
+  return policy.benefits
+    .filter((b) => !b.sublimitOf && b.covered && b.limit !== null)
     .map((b) => {
-      // A claim under a sub-limit (dental within OPD) also uses up the main benefit.
-      const codes = new Set([b.code, ...policy.plan.benefits.filter((x) => x.sublimitOf === b.code).map((x) => x.code)])
-      const forBenefit = used.filter((c) => codes.has(c.benefitCode))
-      const people = peopleFor(policy, b, seed.family)
-      const byPerson = people.map((p) => ({
-        personId: p.id,
-        used: forBenefit.filter((c) => c.patientId === p.id).reduce((s, c) => s + (c.approved ?? 0), 0),
-        limit: b.limit!,
-      }))
-      const total = byPerson.reduce((s, x) => s + x.used, 0)
+      // like the server: maternity is for the wife only (a married woman)
+      const people = seed.me.people.filter(
+        (x) => covers(policy, x) && benefitCovers(policy, b, x) && (b.category !== 'mat' || (x.gender === 'F' && ['self', 'spouse'].includes(x.relation)))
+      )
+      // like the server's usage ledger: only claims that charged something count
+      const mine = claims.filter((c) => c.policyId === policy.id && poolOf(c, policy) === b.code && usedOf(c) > 0)
+      const usedBy = (id?: ID) => mine.filter((c) => !id || c.patientId === id).reduce((n, c) => n + usedOf(c), 0)
+      const claimsOf = (id: ID) => mine.filter((c) => c.patientId === id)
+      const family = !!b.per?.includes('shared')
+      const limit = b.limit! * (family ? 1 : people.length)
+      const used = usedBy()
       return {
-        benefitCode: b.code, name: b.name, category: b.category, sublimitOf: b.sublimitOf, scope: b.scope,
-        limit: b.scope === 'family' ? b.limit! : b.limit! * people.length, used: total, byPerson,
+        code: b.code,
+        name: b.code === 'HOSP' && !policy.company ? 'Hospitalisation' : POOL_NAME[b.code] ?? b.name,
+        basis: family ? ('family' as const) : ('member' as const),
+        limitLabel: family ? 'Per family annual limit' : 'Per-insured annual limit',
+        limit,
+        used,
+        balance: Math.max(0, limit - used),
+        claims: mine.length,
+        people: people.map((x) => {
+          const own = usedBy(x.id)
+          const balance = Math.max(0, family ? Math.min(b.limit! - own, limit - used) : b.limit! - own)
+          const claimList = claimsOf(x.id)
+            .map((c) => ({ claimNo: c.claimNo, amount: usedOf(c), approvedAt: c.submittedAt.slice(0, 10) }))
+            .sort((a, z) => z.approvedAt.localeCompare(a.approvedAt))
+          const lastClaimAt = claimList[0]?.approvedAt ?? null
+          return { personId: x.id, name: x.name, relation: x.relation, limit: b.limit!, used: own, balance, claims: claimList.length, lastClaimAt, claimList }
+        }),
       }
     })
-  return { benefits }
 }
 
-function leftOn(usage: BenefitUsage | undefined, patientId: ID): number | null {
-  if (!usage) return null
-  if (usage.scope === 'family') return Math.max(0, usage.limit - usage.used)
-  const mine = usage.byPerson.find((p) => p.personId === patientId)
-  return mine ? Math.max(0, mine.limit - mine.used) : 0
-}
+// -------------------------------------------------------------------------------------------- claims
 
-/** What's left for this person under a benefit: its own limit and, for a sub-limit, the main benefit's. */
-function remainingFor(policy: Policy, patientId: ID, benefitCode: string): number {
-  const all = computeUsage(policy).benefits
-  const benefit = policy.plan.benefits.find((b) => b.code === benefitCode)
-  const own = leftOn(all.find((u) => u.benefitCode === benefitCode), patientId)
-  const main = benefit?.sublimitOf ? leftOn(all.find((u) => u.benefitCode === benefit.sublimitOf), patientId) : null
-  const limits = [own, main].filter((x): x is number => x !== null)
-  return limits.length ? Math.min(...limits) : 0
+const REQUIRED_DOCS: Record<BenefitCategory, string[]> = {
+  opd: ['Paid bill or invoice', 'Doctor’s prescription'],
+  ipd: ['Final hospital bill', 'Discharge summary'],
+  mat: ['Final hospital bill', 'Discharge summary'],
+  other: ['Paid bill or invoice', 'Medical report'],
 }
+const CLAIM_TYPE: Record<BenefitCategory, string> = { opd: 'OPD', ipd: 'Hospitalisation', mat: 'Maternity', other: 'Hospitalisation' }
 
-function claimOrThrow(id: ID): Claim {
-  const c = db.claims.find((x) => x.id === id)
-  if (!c) throw new ApiError(404, 'not_found', 'We could not find that claim on your account.')
+const fileDocs = (claimId: ID, start: number, files: File[], tag: string): ClaimDocument[] =>
+  files.map((f, k) => ({ id: `${claimId}-d${start + k + 1}`, name: f.name, tag }))
+
+const claimByNo = (claimNo: string) => {
+  const c = db.claims.find((x) => x.claimNo === claimNo)
+  if (!c) throw notFound('claim')
   return c
 }
 
-function pushNotification(n: Omit<AppNotification, 'id' | 'at' | 'read'>) {
-  db.notifications.unshift({ ...n, id: nextId('n'), at: now(), read: false })
+// ----------------------------------------------------------------------------------------- doctors
+
+// Doctors are generated the way the prototype's booking screen does: the same hospital and specialty
+// always list the same four doctors.
+const hashOf = (s: string) => [...s].reduce((n, ch) => (n * 31 + ch.charCodeAt(0)) >>> 0, 7)
+const DOC_NAMES = ['Dr Ayesha Siddiqui', 'Dr Bilal Ahmed', 'Dr Sana Malik', 'Dr Usman Tariq', 'Dr Hina Qureshi', 'Dr Faisal Iqbal', 'Dr Mariam Khan', 'Dr Omer Farooq', 'Dr Zainab Raza']
+const HOURS = ['9:00 am – 1:00 pm', '10:00 am – 2:00 pm', '5:00 pm – 9:00 pm']
+const DAYS = ['Mon, Wed, Fri', 'Tue, Thu, Sat', 'Mon to Fri', 'Sat, Sun']
+
+export function doctorsAt(h: Hospital, specialty: string): Doctor[] {
+  return [0, 1, 2, 3].map((k) => ({
+    id: `${hashOf(specialty).toString(36)}-${k}`,
+    name: DOC_NAMES[(hashOf(h.name + specialty) + k) % DOC_NAMES.length]!,
+    specialty,
+    hours: HOURS[k % HOURS.length]!,
+    days: DAYS[(hashOf(specialty) + k) % DAYS.length]!,
+  }))
 }
 
+// ------------------------------------------------------------------------------------------- account
+
+let failedSignIns = 0
+let password = seed.DEMO_PASSWORD
+
+/** Same words in any order and case (the backend also forgives small spelling slips; the demo keeps it simple). */
+const nameKey = (n: string) => n.toLowerCase().replace(/[^a-z\s]/g, ' ').split(/\s+/).filter(Boolean).sort().join(' ')
+
+/** Activation and reset proof, as on ccpl-api: CNIC + name of an active card holder. */
+function matchCardHolder(cnic: string, name: string) {
+  if (digits(cnic) !== digits(seed.DEMO_CNIC) || nameKey(name) !== nameKey(seed.me.name)) {
+    throw invalid('We could not match that CNIC and name to an active health card. Check them, or call the helpline.')
+  }
+}
+
+// getRandomValues, not randomUUID: randomUUID exists only on https / localhost, and the demo is also opened over the LAN
+const newToken = () => `mock.${Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('')}`
+
+// -------------------------------------------------------------------------------------------- the API
+
 export const mockApi: MemberApi = {
-  async signIn(cnic, password) {
-    await wait(500)
-    if (digits(cnic) !== seed.DEMO.cnic || password !== seed.DEMO.password) {
-      throw new ApiError(401, 'invalid_credentials', 'That CNIC and password don’t match. Check them and try again.')
-    }
-    if (localStorage.getItem(TRUSTED_KEY)) {
-      signedIn = true
-      return { status: 'ok', token: 'mock-token' }
-    }
-    const challengeId = `ch-${Date.now()}`
-    challenges.set(challengeId, true)
-    return { status: 'otp_required', challengeId, sentTo: seed.member.phoneMasked }
+  async bmi(input) {
+    await authed()
+    return assessBmi(input)
   },
 
-  async verifyDeviceOtp(challengeId, code) {
-    await wait(400)
-    if (!challenges.has(challengeId)) throw new ApiError(410, 'expired', 'This code has expired. Please sign in again.')
-    if (code !== seed.DEMO.otp) throw new ApiError(400, 'invalid_code', 'That code isn’t right. Check the SMS and try again.')
-    challenges.delete(challengeId)
-    localStorage.setItem(TRUSTED_KEY, '1')
-    signedIn = true
-    return { token: 'mock-token' }
-  },
-
-  async requestPasswordReset() {
-    await wait(500)
-    // Same answer whether or not the CNIC has an account.
-  },
-
-  async getActivation(token) {
+  async signIn(cnic, pass) {
     await wait()
-    if (token !== seed.DEMO.activationToken) {
-      throw new ApiError(410, 'expired', 'This activation link has expired or was already used. Ask Crescent Care for a new one.')
+    if (failedSignIns >= 5) {
+      throw new ApiError(429, 'TOO_MANY_REQUESTS', 'Too many wrong passwords. Try again in 15 minutes, or use Forgot password.')
     }
-    return { name: seed.member.name.split(' ')[0], sentTo: seed.member.phoneMasked }
+    if (digits(cnic) !== digits(seed.DEMO_CNIC) || pass !== password) {
+      failedSignIns++
+      throw new ApiError(401, 'AUTH_FAILURE', 'That CNIC and password don’t match. Check them and try again.')
+    }
+    failedSignIns = 0
+    return { token: newToken() }
   },
 
-  async completeActivation(token, code) {
-    await wait(500)
-    if (token !== seed.DEMO.activationToken) throw new ApiError(410, 'expired', 'This activation link has expired.')
-    if (code !== seed.DEMO.otp) throw new ApiError(400, 'invalid_code', 'That code isn’t right. Check the SMS and try again.')
-    localStorage.setItem(TRUSTED_KEY, '1')
-    signedIn = true
-    return { token: 'mock-token' }
+  // Demo: activation and reset both set the password, so either flow can be tried end to end.
+  async activate(cnic, name, newPassword) {
+    await wait()
+    matchCardHolder(cnic, name)
+    password = newPassword // in memory only: a reload goes back to the demo password
+    failedSignIns = 0
+    return { token: newToken() }
+  },
+
+  async resetPassword(cnic, name, newPassword) {
+    await wait()
+    matchCardHolder(cnic, name)
+    password = newPassword
+    failedSignIns = 0
+    return { token: newToken() }
   },
 
   async signOut() {
-    signedIn = false
+    await wait(100)
   },
 
-  async changePassword(current) {
-    await wait(500)
-    if (current !== seed.DEMO.password) throw new ApiError(400, 'invalid_password', 'Your current password isn’t right.')
+  async me() {
+    await authed()
+    return clone(seed.me)
   },
 
-  async me() { requireSession(); await wait(); return structuredClone(seed.member) },
-  async family() { requireSession(); await wait(); return structuredClone(seed.family) },
-  async policies() { requireSession(); await wait(); return structuredClone(seed.policies) },
-  async usage(policyId) { requireSession(); await wait(); return computeUsage(policyOf(policyId)) },
-  async devices() { requireSession(); await wait(); return structuredClone(db.devices) },
-
-  async signOutDevice(id) {
-    await wait()
-    db.devices = db.devices.filter((d) => d.id !== id || d.current)
-    save()
+  async utilization(policyId) {
+    await authed()
+    return utilizationOf(policyOf(policyId), db.claims)
   },
 
-  async changeRequests() { requireSession(); await wait(); return structuredClone(db.changeRequests) },
+  async salientFeatures(policyId) {
+    await authed()
+    policyOf(policyId)
+    return clone(seed.salient[policyId]!)
+  },
 
-  async requestChange(field, value) {
-    await wait(500)
-    const v = value.trim()
-    const masked = field === 'email' ? v.replace(/^(.).*(@.*)$/, '$1•••$2') : `•••• ${digits(v).slice(-4)}`
-    const req: ChangeRequest = { id: nextId('cr'), field, newValueMasked: masked, status: 'pending', createdAt: now() }
-    db.changeRequests = [req, ...db.changeRequests.filter((r) => !(r.field === field && r.status === 'pending'))]
-    save()
-    return req
+  async salientPdf(policyId) {
+    await authed()
+    policyOf(policyId)
+    // the PDF is drawn by ccpl-api; the in-browser demo has no server to draw it
+    throw new ApiError(501, 'demo', 'The PDF download works on the live portal.')
+  },
+
+  async logoFile(url) {
+    await authed()
+    return (await fetch(url)).blob()
   },
 
   async claims(policyId) {
-    requireSession(); await wait()
-    return structuredClone(db.claims.filter((c) => c.policyId === policyId).sort((a, b) => b.submittedAt.localeCompare(a.submittedAt)))
+    await authed()
+    policyOf(policyId)
+    return clone(db.claims.filter((c) => c.policyId === policyId).sort((a, b) => b.submittedAt.localeCompare(a.submittedAt)))
   },
 
-  async claim(id) { requireSession(); await wait(); return structuredClone(claimOrThrow(id)) },
+  async claim(claimNo) {
+    await authed()
+    return clone(claimByNo(claimNo))
+  },
 
-  async checkClaim({ policyId, patientId, benefitCode, treatmentTo, amount }): Promise<ClaimCheck> {
-    await wait(250)
+  async documentFile(documentId) {
+    await authed()
+    const doc = db.claims.flatMap((c) => c.documents).find((d) => d.id === documentId)
+    if (!doc) throw notFound('document')
+    return new Blob([`${doc.name}: Verified claim document on file with Crescent Care.`], { type: 'text/plain' })
+  },
+
+  async claimOptions(policyId, personId) {
+    await authed()
     const policy = policyOf(policyId)
-    const remaining = remainingFor(policy, patientId, benefitCode)
-    const dup = db.claims.find((c) => c.patientId === patientId && c.treatmentTo === treatmentTo && c.claimed === amount)
-    const ageDays = treatmentTo ? (Date.now() - Date.parse(treatmentTo)) / 864e5 : 0
-    return {
-      remaining,
-      overBalance: amount > remaining,
-      possibleDuplicate: dup ? { claimNo: dup.claimNo } : null,
-      pastDeadline: ageDays > CLAIM_DEADLINE_DAYS,
-      deadlineDays: CLAIM_DEADLINE_DAYS,
-    }
+    const person = personOf(personId)
+    if (!covers(policy, person)) throw notFound('person')
+    return policy.benefits
+      .filter((b) => b.covered && benefitCovers(policy, b, person))
+      .map((b) => ({ code: b.code, name: b.name, requiredDocuments: REQUIRED_DOCS[b.category] }))
   },
 
-  async submitClaim(input: NewClaimInput) {
-    requireSession(); await wait(700)
-    if (!(input.amount > 0)) throw new ApiError(422, 'invalid_amount', 'Enter the amount you paid.')
-    if (input.documents.length === 0) throw new ApiError(422, 'no_documents', 'Add at least one document, such as the bill.')
-    const at = now()
+  async submitClaim(input) {
+    await authed()
+    const policy = policyOf(input.policyId)
+    const person = personOf(input.patientId)
+    if (!covers(policy, person)) throw notFound('person')
+    if (!input.files.length) throw invalid('Please upload supporting documents.')
+    const pre = input.kind === 'preauth'
+    const hospital = pre ? hospitalOf(input.hospitalId ?? '') : null
+    if (pre && !input.admitOn) throw invalid('Please choose the expected admission date.')
+    if (pre && !(input.amount && input.amount > 0)) throw invalid('Please enter the estimated cost.')
+    if (!pre && !(input.amount && input.amount > 0)) throw invalid('Please enter the claimed amount.')
+    if (!pre && !input.treatmentDate) throw invalid('Please enter the treatment date.')
+
+    const first = policy.benefits.find((b) => input.benefitCodes?.includes(b.code))
+    const n = db.seq++
+    const id = `c-new-${Date.now().toString(36)}`
     const claim: Claim = {
-      id: nextId('c'), claimNo: `CC-CLM-26-${db.seq + 10000}`, policyId: input.policyId, kind: 'reimbursement', patientId: input.patientId,
-      claimType: input.claimType, benefitCode: input.benefitCode, hospital: input.hospital,
-      panel: !!input.hospitalId && seed.hospitals.some((h) => h.id === input.hospitalId && h.panel),
-      treatmentFrom: input.treatmentFrom, treatmentTo: input.treatmentTo, submittedAt: at, status: 'submitted',
-      claimed: input.amount, approved: null, paid: null, deductions: [], rejectionReason: null, missingDocuments: [],
-      documents: input.documents.map((d) => ({ ...d, id: nextId('d'), uploadedAt: at })),
-      timeline: [{ status: 'submitted', at }], payment: null, letterNo: null,
+      id,
+      claimNo: pre ? `CC-PA-26-${String(3411 + n).padStart(5, '0')}` : `CC-CLM-26-${10551 + n}`,
+      policyId: policy.id,
+      kind: input.kind,
+      patientId: person.id,
+      claimType: pre ? 'Hospitalisation' : first ? CLAIM_TYPE[first.category] : 'OPD',
+      place: hospital?.name ?? '',
+      ...(hospital ? { city: hospital.city } : {}),
+      panel: !!hospital,
+      treatmentDate: (pre ? input.admitOn : input.treatmentDate)!,
+      submittedAt: today(),
+      status: 'submitted',
+      claimed: input.amount ?? 0,
+      approved: null,
+      paid: null,
+      deductions: [],
+      rejectionReason: null,
+      missingDocuments: [],
+      documents: fileDocs(id, 0, input.files, 'Uploaded'),
+      timeline: [{ status: 'submitted', at: today(), ...(input.remarks ? { note: input.remarks } : {}) }],
+      letter: null,
     }
     db.claims.unshift(claim)
-    pushNotification({ kind: 'claim', title: 'Claim received', body: `We have your claim ${claim.claimNo} and will start checking it within 2 working days.`, link: `/claims/${claim.id}` })
     save()
-    return structuredClone(claim)
+    return clone(claim)
   },
 
-  async uploadMissingDocuments(claimId, files) {
-    requireSession(); await wait(700)
-    const c = claimOrThrow(claimId)
-    if (c.status !== 'action_needed') throw new ApiError(409, 'not_pending', 'This claim is not waiting for documents any more.')
-    const at = now()
-    c.documents.push(...files.map((f) => ({ ...f, id: nextId('d'), uploadedAt: at })))
-    c.missingDocuments = []
-    c.status = 'under_review'
-    c.timeline.push({ status: 'under_review', at, note: 'You sent the documents. We are checking the claim again.' })
-    db.notifications.forEach((n) => { if (n.link === `/claims/${c.id}` && n.kind === 'documents') n.read = true })
+  async sendDocuments(claimNo, files) {
+    await authed()
+    const c = claimByNo(claimNo)
+    if (!files.length) throw invalid('Please add at least one document.')
+    c.documents.push(...fileDocs(c.id, c.documents.length, files, 'New'))
+    if (c.status === 'action_needed') {
+      c.status = 'under_review'
+      c.missingDocuments = []
+      c.timeline.push({ status: 'under_review', at: today() })
+    }
     save()
-    return structuredClone(c)
+    return clone(c)
   },
 
-  async hospitals() { await wait(); return structuredClone(seed.hospitals) },
+  async hospitals() {
+    await authed()
+    return clone(seed.hospitals)
+  },
 
-  async notifications() { requireSession(); await wait(); return structuredClone(db.notifications) },
+  async doctors(hospitalId, specialty) {
+    await authed()
+    return doctorsAt(hospitalOf(hospitalId), specialty)
+  },
+
+  async appointments() {
+    await authed()
+    return clone(db.appointments)
+  },
+
+  async requestAppointment(input) {
+    await authed()
+    const h = hospitalOf(input.hospitalId)
+    personOf(input.patientId)
+    const doc = doctorsAt(h, input.specialty).find((d) => d.id === input.doctorId)
+    if (!doc) throw invalid('Please choose a doctor.')
+    if (digits(input.phone).length < 10) throw invalid('Please enter a phone number we can reach you on.')
+    const appointment: Appointment = {
+      id: `ap-${Date.now().toString(36)}`,
+      ref: `AP-26-${1200 + db.appointments.length}`,
+      hospitalId: h.id,
+      hospitalName: h.name,
+      hospitalEmail: h.email,
+      patientId: input.patientId,
+      specialty: input.specialty,
+      doctorName: doc.name,
+      doctorTimes: `${doc.days} · ${doc.hours}`,
+      ...(input.reason ? { reason: input.reason } : {}),
+      sentAt: new Date().toISOString(),
+    }
+    db.appointments.unshift(appointment)
+    db.notifications.unshift({
+      id: `n-${appointment.id}`,
+      title: `Appointment requested at ${h.name}`,
+      body: `${doc.name} (${input.specialty}). Hospital will email time confirmation.`,
+      at: appointment.sentAt,
+      read: false,
+      link: '/appointments',
+    })
+    save()
+    return clone(appointment)
+  },
+
+  async notifications() {
+    await authed()
+    return clone(db.notifications)
+  },
 
   async markNotificationsRead(ids) {
-    await wait(120)
-    db.notifications.forEach((n) => { if (ids === 'all' || ids.includes(n.id)) n.read = true })
+    await authed()
+    for (const n of db.notifications) if (ids === 'all' || ids.includes(n.id)) n.read = true
     save()
   },
-
-  async tickets() { requireSession(); await wait(); return structuredClone(db.tickets) },
-
-  async createTicket({ category, subject, body, claimId }) {
-    requireSession(); await wait(600)
-    if (!subject.trim() || !body.trim()) throw new ApiError(422, 'invalid', 'Add a subject and a message.')
-    const at = now()
-    const t: Ticket = { id: nextId('t'), ref: `HLP-${20000 + db.seq}`, subject: subject.trim(), category, status: 'open', claimId, createdAt: at, messages: [{ from: 'member', body: body.trim(), at }] }
-    db.tickets.unshift(t)
-    save()
-    return structuredClone(t)
-  },
-
-  async replyTicket(id, body) {
-    requireSession(); await wait(400)
-    const t = db.tickets.find((x) => x.id === id)
-    if (!t) throw new ApiError(404, 'not_found', 'We could not find that request.')
-    t.messages.push({ from: 'member', body: body.trim(), at: now() })
-    t.status = 'open'
-    save()
-    return structuredClone(t)
-  },
-
-  async consultHandover() {
-    await wait(400)
-    // The teleconsult app's patient entry (CCPL-Teleconsult-Frontend, port 5175 in dev).
-    return { url: 'http://localhost:5175/patient/home' }
-  },
-}
-
-/** Reset the demo data (Profile > Reset demo data, mock mode only). */
-export function resetMockData() {
-  Object.assign(db, fresh())
-  save()
-  localStorage.removeItem(TRUSTED_KEY)
 }

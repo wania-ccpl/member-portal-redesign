@@ -1,72 +1,56 @@
 import { create } from 'zustand'
 
-export type Lang = 'en' | 'ur'
-
 /*
-  The sign-in token lives in sessionStorage (one tab, gone when the browser closes), never localStorage.
-  Only harmless preferences are remembered across visits: language and the last policy picked.
+  The sign-in token lives in sessionStorage (this tab only, gone when the browser closes), never localStorage.
+  Only the last policy picked is remembered across visits: an opaque id, no personal data.
 */
 const TOKEN_KEY = 'mp-session'
-const PREFS_KEY = 'mp-prefs'
+const POLICY_KEY = 'mp-policy'
 
-interface Prefs {
-  lang: Lang
-  policyId: string | null
-}
-
-function readPrefs(): Prefs {
+function read(storage: () => Storage, key: string): string | null {
   try {
-    const p = JSON.parse(localStorage.getItem(PREFS_KEY) ?? '{}') as Partial<Prefs>
-    return { lang: p.lang === 'ur' ? 'ur' : 'en', policyId: typeof p.policyId === 'string' ? p.policyId : null }
-  } catch {
-    return { lang: 'en', policyId: null }
-  }
-}
-
-function readToken(): string | null {
-  try {
-    return sessionStorage.getItem(TOKEN_KEY)
+    return storage().getItem(key)
   } catch {
     return null
   }
 }
 
-interface SessionState extends Prefs {
-  token: string | null
-  signIn: (token: string) => void
-  signOut: () => void
-  setLang: (lang: Lang) => void
-  setPolicyId: (id: string) => void
-}
-
-function persist(prefs: Prefs) {
+function write(storage: () => Storage, key: string, value: string | null) {
   try {
-    localStorage.setItem(PREFS_KEY, JSON.stringify(prefs))
+    if (value === null) storage().removeItem(key)
+    else storage().setItem(key, value)
   } catch {
-    // storage blocked: preferences last for this visit
+    // storage blocked: the value lasts for this visit only
   }
 }
 
-export const useSession = create<SessionState>((set, get) => ({
-  ...readPrefs(),
-  token: readToken(),
+const session = () => sessionStorage
+const local = () => localStorage
+
+interface SessionState {
+  token: string | null
+  policyId: string | null
+  signIn: (token: string) => void
+  signOut: () => void
+  setPolicyId: (id: string) => void
+}
+
+export const useSession = create<SessionState>((set) => ({
+  token: read(session, TOKEN_KEY),
+  policyId: read(local, POLICY_KEY),
   signIn: (token) => {
-    try { sessionStorage.setItem(TOKEN_KEY, token) } catch { /* tab-only session */ }
+    write(session, TOKEN_KEY, token)
     set({ token })
   },
   signOut: () => {
-    try { sessionStorage.removeItem(TOKEN_KEY) } catch { /* nothing stored */ }
+    write(session, TOKEN_KEY, null)
     set({ token: null })
   },
-  setLang: (lang) => {
-    set({ lang })
-    persist({ lang, policyId: get().policyId })
-  },
   setPolicyId: (policyId) => {
+    write(local, POLICY_KEY, policyId)
     set({ policyId })
-    persist({ lang: get().lang, policyId })
   },
 }))
 
-/** Sign out after this long without any input (scope document: 15 minutes). */
+/** Sign out after this long without any input (design doc: 15 minutes). */
 export const IDLE_TIMEOUT_MS = 15 * 60 * 1000

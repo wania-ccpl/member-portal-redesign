@@ -1,113 +1,286 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
-import { AlertCircle, BadgeCheck, FilePlus2, FileText, Inbox, ShieldCheck, SlidersHorizontal, Wallet, XCircle } from 'lucide-react'
-import { useMemo, useState, type ReactNode } from 'react'
-import type { MemberClaimStatus, Policy } from '@/api/types'
-import { useClaims, useFamily } from '@/api/queries'
-import { ClaimRow, PolicyPicker, QueryError, WithPolicy, policyLabel } from '@/components/domain'
-import { Card, EmptyState, LoadingCards, PageHeader, Segmented, SelectField, TextField, WorkflowStrip } from '@/components/ui'
-import { isOpen } from '@/lib/claim-status'
-import { money } from '@/lib/format'
-import { useT } from '@/lib/i18n'
+import type { KeyboardEvent } from 'react'
+import { z } from 'zod'
+import { useClaims, useCurrentPolicy } from '@/api/queries'
+import type { Claim, ClaimDocument, Me } from '@/api/types'
+import { ClaimInfo } from '@/components/claims/claim-info'
+import { DocumentModal } from '@/components/claims/document-modal'
+import { useOpenItem } from '@/components/claims/use-open-item'
+import { Icon } from '@/components/icon'
+import { Stagger, StaggerItem } from '@/components/motion'
+import { PageHero } from '@/components/page-hero'
+import { PolicyPicker } from '@/components/policy-picker'
+import { Sheet } from '@/components/sheet'
+import { EmptyState, ErrorState, LoadingCards } from '@/components/states'
+import { StatusPill } from '@/components/status-pill'
+import { ST, isOpen } from '@/lib/claim-status'
+import { RELATION_LABEL, date, money } from '@/lib/format'
 
-export const Route = createFileRoute('/_app/claims/')({ component: () => <WithPolicy>{(p) => <Claims key={p.id} policy={p} />}</WithPolicy> })
+const STATUSES = ['submitted', 'action_needed', 'under_review', 'decision', 'approved', 'rejected', 'paid'] as const
 
-const STATUSES: MemberClaimStatus[] = ['submitted', 'under_review', 'action_needed', 'approved', 'rejected', 'paid']
+export const Route = createFileRoute('/_app/claims/')({
+  staticData: { title: 'My Claims', tabbar: true },
+  // In Progress / Completed tab and an optional status filter, in the URL so they survive a reload and can be shared
+  validateSearch: z.object({
+    tab: z.enum(['open', 'done']).default('open').catch('open'),
+    status: z.enum(STATUSES).optional().catch(undefined),
+  }),
+  component: Screen,
+})
 
-/** The claims workflow stages, as on the devser ERP dashboard, in the member's words. */
-const STAGE: Record<MemberClaimStatus, { icon: ReactNode; sub: string }> = {
-  submitted: { icon: <Inbox />, sub: 'with Crescent Care' },
-  under_review: { icon: <ShieldCheck />, sub: 'being checked' },
-  action_needed: { icon: <AlertCircle />, sub: 'documents needed' },
-  approved: { icon: <BadgeCheck />, sub: 'awaiting payment' },
-  rejected: { icon: <XCircle />, sub: 'with the reason' },
-  paid: { icon: <Wallet />, sub: 'money sent' },
-}
+const typeOf = (c: Claim) => (c.kind === 'reimbursement' ? c.claimType : 'Hospital pre-approval')
+const personOf = (me: Me, c: Claim) => me.people.find((x) => x.id === c.patientId)
 
-function Claims({ policy }: { policy: Policy }) {
-  const { t } = useT()
-  const claims = useClaims(policy.id)
-  const family = useFamily().data ?? []
-  const [tab, setTab] = useState<'open' | 'done'>('open')
-  const [showFilters, setShowFilters] = useState(false)
-  const [patient, setPatient] = useState('')
-  const [status, setStatus] = useState('')
-  const [from, setFrom] = useState('')
+function Screen() {
+  const { tab, status } = Route.useSearch()
+  const navigate = Route.useNavigate()
+  const { policy, me, isPending, error, refetch } = useCurrentPolicy()
+  const claims = useClaims(policy?.id)
+  const sheet = useOpenItem<Claim>()
+  const docs = useOpenItem<ClaimDocument>()
 
-  const list = useMemo(() => (claims.data ?? []).filter((c) =>
-    (tab === 'open' ? isOpen(c.status) : !isOpen(c.status)) &&
-    (!patient || c.patientId === patient) &&
-    (!status || c.status === status) &&
-    (!from || c.treatmentFrom >= from),
-  ), [claims.data, tab, patient, status, from])
+  const hero = (
+    <PageHero
+      title="My Claims"
+      actions={
+        <>
+          <PolicyPicker />
+          <Link className="btn btn-primary" to="/claims/new">
+            <Icon name="plus" /> New Claim
+          </Link>
+        </>
+      }
+    />
+  )
 
-  const openCount = (claims.data ?? []).filter((c) => isOpen(c.status)).length
-  const paidTotal = (claims.data ?? []).reduce((s, c) => s + (c.paid ?? 0), 0)
-  const people = family.filter((p) => p.cover.some((c) => c.policyId === policy.id))
-  const filtersOn = !!(patient || status || from)
+  let body
+  if (error || claims.error) {
+    body = <ErrorState error={error ?? claims.error} onRetry={() => void (error ? refetch() : claims.refetch())} />
+  } else if (isPending || !me || (policy && claims.isPending)) {
+    body = <LoadingCards />
+  } else {
+    const mine = claims.data ?? []
+    const list = mine.filter((c) => (tab === 'open' ? isOpen(c) : !isOpen(c)) && (!status || c.status === status))
+    const openCount = mine.filter(isOpen).length
+    const setTab = (t: 'open' | 'done') => void navigate({ search: { tab: t }, replace: true })
+
+    body = (
+      <div className="stack">
+        <div className="row between wrap" style={{ gap: 12 }}>
+          <div className="seg" role="tablist">
+            <button role="tab" aria-selected={tab === 'open'} aria-pressed={tab === 'open'} onClick={() => setTab('open')}>
+              In Progress ({openCount})
+            </button>
+            <button role="tab" aria-selected={tab === 'done'} aria-pressed={tab === 'done'} onClick={() => setTab('done')}>
+              Completed ({mine.length - openCount})
+            </button>
+          </div>
+          {status && (
+            <button className="btn btn-ghost" onClick={() => void navigate({ search: { tab }, replace: true })}>
+              Filter: {ST[status].label} ×
+            </button>
+          )}
+        </div>
+
+        <div className="card flush mc-card">
+          {list.length ? (
+            <>
+              <ClaimsTable list={list} me={me} onOpen={(claimNo) => void navigate({ to: '/claims/$claimNo', params: { claimNo } })} />
+              <Stagger key={`${tab}-${status ?? ''}`} className="mc-list">
+                {list.map((c) => (
+                  <StaggerItem key={c.id}>
+                    <ClaimCard claim={c} me={me} onOpen={() => sheet.show(c)} />
+                  </StaggerItem>
+                ))}
+              </Stagger>
+            </>
+          ) : (
+            <EmptyState card={false} icon="file" title={tab === 'open' ? 'No claims currently in progress' : 'No completed claims yet'}>
+              <p className="small muted" style={{ marginTop: 6, maxWidth: 320 }}>
+                {tab === 'open'
+                  ? 'Submit an OPD or Hospitalization claim in just 2 minutes.'
+                  : 'Your settled claims and reimbursement history will appear here.'}
+              </p>
+              <Link className="btn btn-primary" to="/claims/new" style={{ marginTop: 16 }}>
+                <Icon name="plus" /> Submit a Claim
+              </Link>
+            </EmptyState>
+          )}
+        </div>
+
+        {sheet.item && (
+          <>
+            <ClaimSheet claim={sheet.item} me={me} open={sheet.open} onClose={sheet.close} onOpenDoc={docs.show} />
+            <DocumentModal claim={sheet.item} viewer={docs} />
+          </>
+        )}
+      </div>
+    )
+  }
 
   return (
     <>
-      <PageHeader
-        eyebrow={`${t('navClaims')} · ${policyLabel(policy)}`}
-        title="Claims"
-        sub="Claims you sent us and hospital pre-approvals, from submission to payment."
-        action={<><PolicyPicker /><Link to="/claims/new" className="mp-btn mp-btn--solid"><FilePlus2 />{t('newClaim')}</Link></>}
-      />
-
-      <div className="mb-4">
-        <WorkflowStrip
-          title={`Claims workflow · ${policy.policyNo}`}
-          stages={STATUSES.map((s) => {
-            const n = (claims.data ?? []).filter((c) => c.status === s).length
-            const total = claims.data?.length ?? 0
-            return {
-              key: s, icon: STAGE[s].icon, label: t(`st_${s}`), sub: STAGE[s].sub, value: n,
-              foot: total ? `${((n / total) * 100).toFixed(1)}%` : '0%',
-              tone: s === 'action_needed' && n ? 'warn' as const : undefined,
-              active: status === s,
-              onClick: () => { setTab(isOpen(s) ? 'open' : 'done'); setStatus(status === s ? '' : s) },
-            }
-          })}
-          foot={<>Your claims on this policy by where they are now; each percentage is a share of all {claims.data?.length ?? 0} claims. {openCount} in progress, {money(paidTotal)} paid so far. Tap a step to list its claims.</>}
-        />
-      </div>
-
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <Segmented label="Claim list" value={tab} onChange={setTab} options={[{ value: 'open', label: 'In progress' }, { value: 'done', label: 'Completed' }]} />
-        <button type="button" className={`mp-btn mp-btn--sm ${filtersOn ? 'mp-btn--primary' : 'mp-btn--secondary'}`} aria-expanded={showFilters} onClick={() => setShowFilters((s) => !s)}>
-          <SlidersHorizontal />Filter{filtersOn ? ' · on' : ''}
-        </button>
-      </div>
-
-      {showFilters ? (
-        <Card className="mb-3 grid gap-3 sm:grid-cols-4 sm:items-end">
-          <SelectField label="Patient" value={patient} onChange={(e) => setPatient(e.target.value)}>
-            <option value="">Everyone</option>
-            {people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-          </SelectField>
-          <SelectField label="Status" value={status} onChange={(e) => setStatus(e.target.value)}>
-            <option value="">Any status</option>
-            {STATUSES.map((s) => <option key={s} value={s}>{t(`st_${s}`)}</option>)}
-          </SelectField>
-          <TextField label="Treated on or after" type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
-          <button type="button" className="mp-btn mp-btn--ghost" onClick={() => { setPatient(''); setStatus(''); setFrom('') }} disabled={!filtersOn}>Clear filters</button>
-        </Card>
-      ) : null}
-
-      {claims.isError ? <QueryError error={claims.error} onRetry={() => claims.refetch()} /> : claims.isPending ? <LoadingCards /> : (
-        <Card pad={false} className="overflow-hidden">
-          {list.length === 0 ? (
-            <EmptyState
-              icon={<FileText />}
-              title={filtersOn ? 'No claims match these filters' : tab === 'open' ? 'Nothing in progress' : 'No completed claims yet'}
-              body={tab === 'open' && !filtersOn ? 'Paid a bill yourself? Claim it back in a few minutes.' : undefined}
-              action={tab === 'open' && !filtersOn ? <Link to="/claims/new" className="mp-btn mp-btn--primary">{t('newClaim')}</Link> : undefined}
-            />
-          ) : (
-            <div className="mp-divide">{list.map((c) => <ClaimRow key={c.id} claim={c} />)}</div>
-          )}
-        </Card>
-      )}
+      {hero}
+      {body}
     </>
+  )
+}
+
+/** Laptop: the claims table (prototype .mc-table); a row opens the claim. */
+function ClaimsTable({ list, me, onOpen }: { list: Claim[]; me: Me; onOpen: (claimNo: string) => void }) {
+  return (
+    <div className="mc-wrap">
+      <table className="mc-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Name</th>
+            <th>Claim no</th>
+            <th>Relation</th>
+            <th>Type</th>
+            <th>Date</th>
+            <th className="r">Claim amount</th>
+            <th>Status</th>
+            <th className="r">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {list.map((c, k) => {
+            const per = personOf(me, c)
+            const needs = c.status === 'action_needed'
+            return (
+              <tr key={c.id} className={needs ? 'mc-needs' : undefined} onClick={() => onOpen(c.claimNo)}>
+                <td className="mc-n" data-l="#">
+                  {k + 1}.
+                </td>
+                <td data-l="Name">
+                  <b>{per?.name}</b>
+                </td>
+                <td data-l="Claim no" className="mc-mono">
+                  {c.claimNo}
+                </td>
+                <td data-l="Relation">{per && RELATION_LABEL[per.relation]}</td>
+                <td data-l="Type">
+                  {typeOf(c)}
+                  <span className="mc-sub">{c.place}</span>
+                </td>
+                <td data-l="Date">{date(c.treatmentDate)}</td>
+                <td data-l="Claim amount" className="r">
+                  <b>{money(c.claimed)}</b>
+                </td>
+                <td data-l="Status">
+                  <StatusPill status={c.status} />
+                </td>
+                <td className="r mc-act" onClick={(e) => e.stopPropagation()}>
+                  {needs ? (
+                    <Link className="btn btn-coral mc-btn" to="/claims/$claimNo" params={{ claimNo: c.claimNo }}>
+                      <Icon name="upload" /> Send documents
+                    </Link>
+                  ) : (
+                    <Link className="btn btn-secondary mc-btn" to="/claims/$claimNo" params={{ claimNo: c.claimNo }}>
+                      View
+                    </Link>
+                  )}
+                </td>
+              </tr>
+            )
+          })}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+/** Phone: one card per claim (prototype .mcc); tapping it opens the details sheet. */
+function ClaimCard({ claim: c, me, onOpen }: { claim: Claim; me: Me; onOpen: () => void }) {
+  const per = personOf(me, c)
+  const needs = c.status === 'action_needed'
+  const paid = c.paid != null
+  const n = c.documents.length
+  const onKey = (e: KeyboardEvent) => {
+    if (e.target !== e.currentTarget || (e.key !== 'Enter' && e.key !== ' ')) return
+    e.preventDefault()
+    onOpen()
+  }
+  return (
+    <div className={needs ? 'mcc mcc-needs' : 'mcc'} role="button" tabIndex={0} onClick={onOpen} onKeyDown={onKey}>
+      <div className="mcc-top">
+        <span className="mc-mono">{c.claimNo}</span>
+        <StatusPill status={c.status} />
+      </div>
+      <div className="mcc-mid">
+        <div className="mcc-who">
+          <div className="mcc-name">
+            <b>{per?.name}</b>
+            {per && <span className="mcc-rel">{RELATION_LABEL[per.relation]}</span>}
+          </div>
+          <span className="mcc-meta">
+            {typeOf(c)} · {date(c.treatmentDate)}
+          </span>
+        </div>
+        <div className="mcc-amt">
+          <span>{paid ? 'Paid amount' : 'Claim amount'}</span>
+          <b>{money(paid ? c.paid : c.claimed)}</b>
+        </div>
+      </div>
+      <div className="mcc-foot">
+        <span className="mcc-docs">
+          <Icon name="file" size={16} /> {n} document{n === 1 ? '' : 's'}
+        </span>
+        {needs ? (
+          <Link className="btn btn-coral mc-btn" to="/claims/$claimNo" params={{ claimNo: c.claimNo }} onClick={(e) => e.stopPropagation()}>
+            <Icon name="upload" /> Send documents
+          </Link>
+        ) : (
+          <span className="mcc-more">
+            Details <Icon name="chev" size={16} />
+          </span>
+        )}
+      </div>
+    </div>
+  )
+}
+
+interface ClaimSheetProps {
+  claim: Claim
+  me: Me
+  open: boolean
+  onClose: () => void
+  onOpenDoc: (doc: ClaimDocument) => void
+}
+
+/** Prototype claimSheet(): the claim's details in a bottom sheet (phone). */
+function ClaimSheet({ claim: c, me, open, onClose, onOpenDoc }: ClaimSheetProps) {
+  const name = personOf(me, c)?.name ?? ''
+  return (
+    <Sheet
+      open={open}
+      onClose={onClose}
+      label={`Claim details for ${name}`}
+      title={
+        <div style={{ minWidth: 0 }}>
+          <b className="cs-name">{name}</b>
+          <div className="cs-sub">
+            <span className="mc-mono">{c.claimNo}</span>
+            <StatusPill status={c.status} />
+          </div>
+        </div>
+      }
+    >
+      <div className="cs-body">
+        <ClaimInfo claim={c} me={me} onOpenDoc={onOpenDoc} />
+      </div>
+      <div className="cs-foot">
+        {c.status === 'action_needed' ? (
+          <Link className="btn btn-coral" to="/claims/$claimNo" params={{ claimNo: c.claimNo }}>
+            <Icon name="upload" /> Send documents
+          </Link>
+        ) : (
+          <Link className="btn btn-primary" to="/claims/$claimNo" params={{ claimNo: c.claimNo }}>
+            See claim progress
+          </Link>
+        )}
+      </div>
+    </Sheet>
   )
 }
