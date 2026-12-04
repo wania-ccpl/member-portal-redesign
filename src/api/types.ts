@@ -259,6 +259,8 @@ export interface Hospital {
   services: HospitalService[]
   lat: number
   lng: number
+  /** takes online appointment requests: its departments, doctors and appointment email are set up (by the admin) */
+  bookable?: boolean
 }
 
 export interface Doctor {

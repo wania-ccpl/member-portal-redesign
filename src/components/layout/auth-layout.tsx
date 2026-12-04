@@ -2,38 +2,29 @@ import { type ReactNode, useEffect } from 'react'
 import { API_MODE } from '@/api'
 import { LOGO } from '@/lib/assets'
 
-/** Prototype authWrapper(): the centred sign-in card. */
+/** Sign-in, activation and reset: brand on deep blue, the form in a sheet that rises from the bottom (phones). */
 export function AuthLayout({ title, sub, children }: { title: string; sub?: ReactNode; children: ReactNode }) {
   useEffect(() => {
     document.title = `${title} · Crescent Care Member Portal`
   }, [title])
 
   return (
-    <main id="main" style={{ minHeight: '90vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px 16px' }}>
-      <div className="card stack" style={{ width: 'min(440px, 100%)', padding: '36px 32px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <img src={LOGO} alt="Crescent Care" style={{ height: 38 }} />
-          <div>
-            <b style={{ fontSize: 16, display: 'block' }}>Crescent Care</b>
-            <span className="small muted">Member Portal</span>
-          </div>
+    <main id="main" className="m-auth">
+      <div className="m-auth-top">
+        <div className="m-logo-disc">
+          <img src={LOGO} alt="" />
         </div>
-        <div style={{ marginTop: 14 }}>
-          <h1 className="h1" style={{ fontSize: 24 }}>
-            {title}
-          </h1>
-          {sub && (
-            <p className="sub" style={{ marginTop: 4 }}>
-              {sub}
-            </p>
-          )}
-        </div>
+        <p className="m-auth-name">Crescent Care</p>
+        <p className="m-auth-sub">Health cover for you and your family</p>
+      </div>
+      <div className="m-auth-sheet">
+        <h1>{title}</h1>
+        {sub && <p className="m-auth-lead">{sub}</p>}
         <div style={{ marginTop: 16 }}>{children}</div>
-        {API_MODE === 'mock' && (
-          <div className="small muted" style={{ marginTop: 16, padding: 12, background: 'var(--surface-2)', borderRadius: 'var(--r-ctl)', textAlign: 'center' }}>
-            Demo mode: CNIC 35202-1234567-1, password Member@123. To activate or reset, use name Ahmed Raza.
-          </div>
-        )}
+        {API_MODE === 'mock' && <p className="m-auth-demo">Demo: CNIC 35202-1234567-1, password Member@123. To activate or reset, use name Ahmed Raza.</p>}
+        <p className="m-auth-help">
+          Need help? Call <b>021 111 112 275</b>
+        </p>
       </div>
     </main>
   )

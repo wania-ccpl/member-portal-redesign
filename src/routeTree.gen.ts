@@ -16,7 +16,10 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppAppointmentsRouteImport } from './routes/_app/appointments'
 import { Route as AppBmiRouteImport } from './routes/_app/bmi'
+import { Route as AppCardRouteImport } from './routes/_app/card'
+import { Route as AppDiscountsRouteImport } from './routes/_app/discounts'
 import { Route as AppDoctorRouteImport } from './routes/_app/doctor'
+import { Route as AppHealthRouteImport } from './routes/_app/health'
 import { Route as AppHelpRouteImport } from './routes/_app/help'
 import { Route as AppProfileRouteImport } from './routes/_app/profile'
 import { Route as AppSalientRouteImport } from './routes/_app/salient'
@@ -66,9 +69,24 @@ const AppBmiRoute = AppBmiRouteImport.update({
   path: '/bmi',
   getParentRoute: () => AppRoute,
 } as any)
+const AppCardRoute = AppCardRouteImport.update({
+  id: '/card',
+  path: '/card',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppDiscountsRoute = AppDiscountsRouteImport.update({
+  id: '/discounts',
+  path: '/discounts',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppDoctorRoute = AppDoctorRouteImport.update({
   id: '/doctor',
   path: '/doctor',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppHealthRoute = AppHealthRouteImport.update({
+  id: '/health',
+  path: '/health',
   getParentRoute: () => AppRoute,
 } as any)
 const AppHelpRoute = AppHelpRouteImport.update({
@@ -150,7 +168,10 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/appointments': typeof AppAppointmentsRoute
   '/bmi': typeof AppBmiRoute
+  '/card': typeof AppCardRoute
+  '/discounts': typeof AppDiscountsRoute
   '/doctor': typeof AppDoctorRoute
+  '/health': typeof AppHealthRoute
   '/help': typeof AppHelpRoute
   '/profile': typeof AppProfileRoute
   '/salient': typeof AppSalientRoute
@@ -172,7 +193,10 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/appointments': typeof AppAppointmentsRoute
   '/bmi': typeof AppBmiRoute
+  '/card': typeof AppCardRoute
+  '/discounts': typeof AppDiscountsRoute
   '/doctor': typeof AppDoctorRoute
+  '/health': typeof AppHealthRoute
   '/help': typeof AppHelpRoute
   '/profile': typeof AppProfileRoute
   '/salient': typeof AppSalientRoute
@@ -197,7 +221,10 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/_app/appointments': typeof AppAppointmentsRoute
   '/_app/bmi': typeof AppBmiRoute
+  '/_app/card': typeof AppCardRoute
+  '/_app/discounts': typeof AppDiscountsRoute
   '/_app/doctor': typeof AppDoctorRoute
+  '/_app/health': typeof AppHealthRoute
   '/_app/help': typeof AppHelpRoute
   '/_app/profile': typeof AppProfileRoute
   '/_app/salient': typeof AppSalientRoute
@@ -223,7 +250,10 @@ export interface FileRouteTypes {
     | '/login'
     | '/appointments'
     | '/bmi'
+    | '/card'
+    | '/discounts'
     | '/doctor'
+    | '/health'
     | '/help'
     | '/profile'
     | '/salient'
@@ -245,7 +275,10 @@ export interface FileRouteTypes {
     | '/login'
     | '/appointments'
     | '/bmi'
+    | '/card'
+    | '/discounts'
     | '/doctor'
+    | '/health'
     | '/help'
     | '/profile'
     | '/salient'
@@ -269,7 +302,10 @@ export interface FileRouteTypes {
     | '/login'
     | '/_app/appointments'
     | '/_app/bmi'
+    | '/_app/card'
+    | '/_app/discounts'
     | '/_app/doctor'
+    | '/_app/health'
     | '/_app/help'
     | '/_app/profile'
     | '/_app/salient'
@@ -345,11 +381,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppBmiRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/card': {
+      id: '/_app/card'
+      path: '/card'
+      fullPath: '/card'
+      preLoaderRoute: typeof AppCardRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/discounts': {
+      id: '/_app/discounts'
+      path: '/discounts'
+      fullPath: '/discounts'
+      preLoaderRoute: typeof AppDiscountsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/doctor': {
       id: '/_app/doctor'
       path: '/doctor'
       fullPath: '/doctor'
       preLoaderRoute: typeof AppDoctorRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/health': {
+      id: '/_app/health'
+      path: '/health'
+      fullPath: '/health'
+      preLoaderRoute: typeof AppHealthRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/help': {
@@ -456,7 +513,10 @@ declare module '@tanstack/react-router' {
 interface AppRouteChildren {
   AppAppointmentsRoute: typeof AppAppointmentsRoute
   AppBmiRoute: typeof AppBmiRoute
+  AppCardRoute: typeof AppCardRoute
+  AppDiscountsRoute: typeof AppDiscountsRoute
   AppDoctorRoute: typeof AppDoctorRoute
+  AppHealthRoute: typeof AppHealthRoute
   AppHelpRoute: typeof AppHelpRoute
   AppProfileRoute: typeof AppProfileRoute
   AppSalientRoute: typeof AppSalientRoute
@@ -477,7 +537,10 @@ interface AppRouteChildren {
 const AppRouteChildren: AppRouteChildren = {
   AppAppointmentsRoute: AppAppointmentsRoute,
   AppBmiRoute: AppBmiRoute,
+  AppCardRoute: AppCardRoute,
+  AppDiscountsRoute: AppDiscountsRoute,
   AppDoctorRoute: AppDoctorRoute,
+  AppHealthRoute: AppHealthRoute,
   AppHelpRoute: AppHelpRoute,
   AppProfileRoute: AppProfileRoute,
   AppSalientRoute: AppSalientRoute,

@@ -33,5 +33,7 @@ declare module '@tanstack/react-router' {
     back?: false | BackTarget
     /** show the phone tab bar (top-level screens only, as in the prototype) */
     tabbar?: boolean
+    /** the screen draws its own blue header on phones (the shell hides its header there) */
+    band?: boolean
   }
 }

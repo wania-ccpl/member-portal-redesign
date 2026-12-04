@@ -1039,27 +1039,24 @@ b, strong { font-weight: 600; }
 }
 .ccard-mini:focus-visible { outline: 2px solid var(--field-focus); outline-offset: 2px; }
 .ccard-mini img { -webkit-user-drag: none; pointer-events: none; }
-.cm-main { padding: 12px 14px 14px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
-.cm-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 8px; border-bottom: 2px solid var(--cc-red); }
-.cm-top img { height: 30px; width: auto; }
+.cm-main { min-width: 0; display: flex; flex-direction: column; padding: 12px 14px 10px; }
+.ccard-mini { aspect-ratio: 85.6 / 54; }
+.cm-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 7px; border-bottom: 2px solid var(--cc-red); }
+.cm-top img { height: 28px; width: auto; }
 .cm-ins { font-size: 11px; font-weight: 600; color: #4b5563; text-align: right; }
-.cm-row { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
-.cm-no { font-family: var(--font-mono); font-size: 11px; color: #4b5563; white-space: nowrap; }
-.cm-name { font-size: 15px; font-weight: 600; color: #111827; margin-top: 2px; }
-.cm-co { font-size: 12.5px; color: #374151; }
-.cm-dates { display: flex; gap: 10px; flex-shrink: 0; text-align: right; }
-.cm-dates span, .cm-kv span, .cm-ben-grid span { display: block; font-size: 11px; color: #6b7280; }
-.cm-dates b { font-size: 12px; font-weight: 600; color: #111827; }
-.cm-kv { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 14px; align-items: baseline; }
-.cm-kv b { font-size: 12.5px; font-weight: 600; color: #111827; overflow-wrap: anywhere; }
-.cm-ben { border-top: 1px dashed #e5e7eb; padding-top: 8px; }
-.cm-ben-tag { font-size: 11.5px; font-weight: 600; color: var(--cc-red); }
-.cm-ben-grid { display: grid; grid-template-columns: repeat(2, auto minmax(0, 1fr)); gap: 3px 10px; margin-top: 4px; align-items: baseline; }
-.cm-ben-grid b { font-size: 12px; font-weight: 600; color: #111827; text-align: right; }
+.cm-who { margin-top: 10px; min-width: 0; }
+.cm-name { font-size: 17px; font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; color: #111827; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cm-co { margin-top: 1px; font-size: 12px; color: #4b5563; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cm-facts { margin-top: auto; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: end; }
+.cm-facts span { display: block; font-size: 10.5px; color: #6b7280; }
+.cm-facts b { display: block; font-size: 13px; font-weight: 600; color: #111827; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cm-facts > div:last-child { text-align: right; }
+.cm-foot { margin-top: 8px; padding-top: 6px; border-top: 1px dashed #e5e7eb; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11.5px; color: #4b5563; }
+.cm-foot > span:first-child { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cm-open { display: inline-flex; align-items: center; gap: 2px; flex-shrink: 0; font-weight: 600; color: var(--cc-red); }
 .cm-pop { width: min(100%, 560px); max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; }
 .cm-pop .ccard { display: grid; flex-shrink: 0; }
 .cm-x { align-self: flex-end; margin-bottom: 8px; background: #ffffff; }
-@media screen and (max-width: 400px) { .cm-ben-grid { grid-template-columns: auto minmax(0, 1fr); } }
 /* compact back link above a page title */
 .back-link { display: inline-flex; align-items: center; gap: 4px; margin-top: 12px; font-size: 14px; font-weight: 500; color: var(--brand); text-decoration: none; min-height: 32px; }
 .back-link:hover { text-decoration: underline; }
@@ -1493,37 +1490,96 @@ a.ud-claim:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px;
 .bmi-note a { color: inherit; text-decoration: underline; }
 .uz-arrow:disabled { opacity: .35; cursor: default; }
 
-/* BMI on phones: three screens (details, result, tips), each sized to the screen, no page scroll */
-.bmi-ph { display: flex; flex-direction: column; overflow: hidden; }
-.bmi-ph-screen { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
-.bmi-ph-head { display: grid; grid-template-columns: 36px minmax(0, 1fr) 36px; align-items: center; }
-.bmi-ph-back { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--hair); background: var(--surface); color: var(--ink); cursor: pointer; }
-span.bmi-ph-back { border: 0; background: none; }
+/* BMI on phones: three screens (details, result, tips), each one screen tall, no page scroll.
+   Details: one header (back, title, units), who, the stage (figure and ruler, no box), the weight dial with its value in
+   the middle like a scale, and one action bar that carries the live BMI. */
+.container:has(> .bmi-ph) > .back-link { display: none; }
+.bmi-ph { display: flex; flex-direction: column; overflow: hidden; padding-top: 8px; }
+.bmi-ph-screen { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 14px; }
+.bmi-ph-headwrap { display: flex; flex-direction: column; gap: 10px; }
+.bmi-ph-head { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 40px; }
+.bmi-ph-back { width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--surface-2); color: var(--ink); cursor: pointer; text-decoration: none; transition: transform .12s ease-out; }
+.bmi-ph-back:active { transform: scale(.94); }
 .bmi-ph-back:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
-.bmi-ph-title { margin: 0; text-align: center; font-size: 18px; font-weight: 600; color: var(--ink); }
-.bmi-ph-steps { display: flex; justify-content: flex-end; gap: 4px; }
-.bmi-ph-steps span { width: 6px; height: 6px; border-radius: 3px; background: var(--line); transition: width .2s ease-out; }
-.bmi-ph-steps span.done { background: var(--mute); }
-.bmi-ph-steps span.on { width: 14px; background: var(--ink); }
-.bmi-who-ph .bmi-people { justify-content: safe center; gap: 4px; }
-.bmi-who-ph .bmi-person { width: 62px; padding: 4px 2px; gap: 2px; }
-.bmi-who-ph .bmi-person-other { width: 34px; height: 34px; }
-.bmi-who-ph .bmi-person-name { font-size: 12px; }
+.bmi-ph-title { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; color: var(--ink); }
+.bmi-ph-right { display: flex; justify-content: flex-end; }
+.bmi-ph-right .seg button { height: 30px; padding: 0 10px; font-size: 12.5px; white-space: nowrap; }
+.bmi-ph-progress { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+.bmi-ph-progress span { height: 3px; border-radius: 2px; background: var(--line); transition: background-color .3s ease-out; }
+.bmi-ph-progress span.on { background: var(--brand); }
+
+.bmi-who-ph .bmi-people { justify-content: safe center; gap: 4px; padding: 4px 2px; }
+.bmi-who-ph .bmi-person { width: 62px; padding: 2px; gap: 6px; border: 0; background: none; }
+.bmi-who-ph .bmi-person:hover, .bmi-who-ph .bmi-person.is-on { background: none; border-color: transparent; }
+.bmi-who-ph .bmi-person > svg, .bmi-who-ph .bmi-person-other { width: 40px; height: 40px; border-radius: 50%; outline: 2px solid transparent; outline-offset: 2px; transition: outline-color .2s ease-out; }
+.bmi-who-ph .bmi-person.is-on > svg, .bmi-who-ph .bmi-person.is-on .bmi-person-other { outline-color: var(--brand); }
+.bmi-who-ph .bmi-person-name { font-size: 12px; font-weight: 500; color: var(--mute); }
+.bmi-who-ph .bmi-person.is-on .bmi-person-name { color: var(--ink); font-weight: 600; }
 .bmi-who-ph .bmi-other { justify-content: center; margin-top: 6px; padding-top: 8px; }
 .bmi-who-ph .bmi-age .input { width: 80px; height: 36px; }
+
 .bmi-ph-stage { position: relative; flex: 1; min-height: 0; }
-.bmi-ph-stage .bmi-stage { margin-top: 0; }
-.bmi-ph-tool { position: absolute; top: 10px; right: 76px; }
-.bmi-ph-tool .seg button { height: 28px; padding: 0 12px; font-size: 12px; }
-.bmi-ph-weight { flex-shrink: 0; }
-.bmi-ph-weight .seg button { height: 30px; padding: 0 12px; }
-.bmi-ph-dial { position: relative; }
-.bmi-ph-dial .bmi-dial-svg { max-width: 290px; }
-.bmi-next { position: absolute; left: 50%; bottom: 0; width: 56px; height: 56px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--brand); color: #fff; cursor: pointer; transform: translateX(-50%); box-shadow: 0 2px 6px rgba(0, 0, 0, .18); transition: transform .12s ease-out; }
-.bmi-next:active { transform: translateX(-50%) scale(.95); }
-.bmi-next:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.bmi-stage.is-bare { margin-top: 0; background: none; border: 0; border-radius: 0; overflow: visible; }
+.bmi-stage.is-bare .bmi-floor { background: none; border-top: 1px solid var(--line); }
+.bmi-stage.is-bare .bmi-ruler { width: 56px; background: none; border-left: 0; }
+.bmi-stage.is-bare .bmi-headline { left: 36%; right: 56px; border-top-color: var(--brand); opacity: .55; }
+.bmi-stage.is-bare .bmi-figure-wrap { left: 46%; }
+.bmi-readout { position: absolute; top: 2px; left: 0; display: flex; flex-direction: column; pointer-events: none; }
+.bmi-readout span { font-size: 12.5px; color: var(--mute); }
+.bmi-readout b { font-size: 34px; line-height: 1.05; font-weight: 600; letter-spacing: -0.02em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.bmi-readout small { margin-left: 3px; font-size: 15px; font-weight: 500; letter-spacing: 0; color: var(--mute); }
+
+.bmi-ph-dial { position: relative; flex-shrink: 0; }
+.bmi-ph-dial .bmi-dial { margin-top: 0; }
+.bmi-ph-dial .bmi-dial-svg { max-width: 330px; }
+.bmi-readout.is-weight { top: auto; bottom: 0; left: 50%; align-items: center; transform: translateX(-50%); }
+.bmi-readout.is-weight b { font-size: 30px; }
+
+.bmi-cta { flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 58px; padding: 0 8px 0 18px; border: 0; border-radius: 16px; background: var(--brand); color: #fff; font: inherit; cursor: pointer; box-shadow: 0 8px 18px -10px rgba(15, 23, 42, .45); transition: transform .12s ease-out; }
+.bmi-cta:active { transform: scale(.985); }
+.bmi-cta:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.bmi-cta-now { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: rgba(255, 255, 255, .85); }
+.bmi-cta-now b { font-size: 21px; font-weight: 600; color: #fff; font-variant-numeric: tabular-nums; }
+.bmi-cta-go { display: flex; align-items: center; gap: 2px; height: 42px; padding: 0 10px 0 16px; border-radius: 11px; background: rgba(255, 255, 255, .16); font-size: 14px; font-weight: 600; }
+.bmi-dot { width: 12px; height: 12px; flex-shrink: 0; border-radius: 50%; border: 2px solid #fff; animation: bmi-pop .4s cubic-bezier(.34, 1.56, .64, 1); }
+.bmi-dot.is-under { background: #7fb2e5; }
+.bmi-dot.is-healthy { background: #6bb26b; }
+.bmi-dot.is-over { background: #e9a23b; }
+.bmi-dot.is-obese { background: #d9534f; }
+@keyframes bmi-pop { from { transform: scale(.3); } to { transform: scale(1); } }
+
+/* BMI phone, step 1: who is this for (large rows) */
+.bmi-pick { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.bmi-pick-row { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 72px; padding: 10px 14px 10px 12px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink); font: inherit; text-align: left; cursor: pointer; transition: border-color .15s ease-out, background-color .15s ease-out, transform .12s ease-out; }
+.bmi-pick-row:hover { border-color: var(--brand-soft-line); }
+.bmi-pick-row:active { transform: scale(.985); background: var(--surface-2); }
+.bmi-pick-row:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.bmi-pick-row > svg:last-child { margin-left: auto; color: var(--mute); flex-shrink: 0; }
+.bmi-pick-row .bmi-person-other { width: 48px; height: 48px; flex-shrink: 0; }
+.bmi-pick-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.bmi-pick-text b { font-size: 15.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bmi-pick-text span { font-size: 13px; color: var(--mute); }
+.bmi-pick li.is-open .bmi-pick-row { border-color: var(--brand-soft-line); border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.bmi-pick-other { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 14px 14px; border: 1px solid var(--brand-soft-line); border-top: 0; border-radius: 0 0 16px 16px; background: var(--surface); }
+.bmi-pick-other .input { width: 84px; height: 40px; }
+.bmi-pick-other .btn { margin-left: auto; }
+
+/* step 2: the person in the header; a small unit switch under each value */
+.bmi-ph-who { display: inline-flex; align-items: center; gap: 8px; max-width: 132px; font-size: 13px; font-weight: 600; color: var(--ink); }
+.bmi-ph-who > span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bmi-ph-who .bmi-person-other { width: 32px; height: 32px; flex-shrink: 0; }
+.bmi-unit { margin-top: 6px; pointer-events: auto; }
+.bmi-unit .seg { padding: 2px; }
+.bmi-unit .seg button { height: 26px; padding: 0 10px; font-size: 12px; }
+.bmi-unit.is-weight { position: absolute; top: 0; left: 0; z-index: 1; margin-top: 0; }
+
+/* step 3: tips straight under the result */
+.bmi-ph-tips { display: flex; flex-direction: column; gap: 10px; padding-top: 4px; }
+.bmi-ph-tips .bmi-tips-title { margin: 0; }
+.bmi-tip-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .bmi-ph-body { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
 .bmi-ph-actions { flex-shrink: 0; display: flex; flex-direction: column; gap: 8px; }
+.bmi-ph-actions .btn-primary, .bmi-ph-actions .btn-secondary { min-height: 54px; border-radius: 16px; font-size: 15px; }
 .bmi-for { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); }
 .bmi-for b { display: block; font-size: 14px; color: var(--ink); }
 .bmi-for span { font-size: 12px; color: var(--mute); font-variant-numeric: tabular-nums; }
@@ -1533,17 +1589,8 @@ span.bmi-ph-back { border: 0; background: none; }
 .bmi-ph .bmi-score { font-size: 44px; }
 .bmi-ph .bmi-lines { margin-top: 4px; text-align: center; }
 .bmi-ph .bmi-note { text-align: center; }
-.bmi-deck-for { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; color: var(--body); }
-.bmi-deck-stage { flex: 1; min-height: 200px; display: grid; align-items: center; outline: none; touch-action: pan-y; }
-.bmi-deck-stage:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; border-radius: 16px; }
-.bmi-tip.is-card { grid-area: 1 / 1; gap: 12px; padding: 28px 22px; min-height: 240px; border-radius: 16px; background: var(--surface); border-color: var(--line); }
-.bmi-tip.is-card .bmi-tip-title { font-size: 21px; line-height: 1.25; }
-.bmi-tip.is-card .bmi-tip-text { font-size: 16px; line-height: 1.55; }
-.bmi-tip.is-card .bmi-tip-src { font-size: 12.5px; }
-.bmi-tip-no { font-size: 12px; color: var(--mute); font-variant-numeric: tabular-nums; }
-.bmi-pager { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.bmi-pager .uz-dots { margin-top: 0; }
 @media (prefers-reduced-motion: reduce) {
   .bmi-figure.is-walking .bmi-limb, .bmi-figure.is-walking .bmi-body, .bmi-figure.is-walking .bmi-head { animation: none; }
   .bmi-figure-wrap, .bmi-body, .bmi-head, .bmi-headline, .bmi-ruler-knob, .bmi-gauge-needle { transition: none; }
+  .bmi-dot { animation: none; }
 }

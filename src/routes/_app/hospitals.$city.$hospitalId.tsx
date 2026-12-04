@@ -63,9 +63,15 @@ function Screen() {
             {h.cashless && <span className="h-chip">Cashless with your card</span>}
           </div>
           <div className="stack" style={{ gap: 8, marginTop: 4 }}>
-            <Link className="btn btn-primary btn-block" to="/book/$hospitalId" params={{ hospitalId: h.id }}>
-              <Icon name="cal" /> Book appointment
-            </Link>
+            {h.bookable ? (
+              <Link className="btn btn-primary btn-block" to="/book/$hospitalId" params={{ hospitalId: h.id }}>
+                <Icon name="cal" /> Book appointment
+              </Link>
+            ) : (
+              <p className="small muted" style={{ margin: 0 }}>
+                Online booking is not available for this hospital yet. Please call to book.
+              </p>
+            )}
             <div className="row" style={{ gap: 8 }}>
               <a className="btn btn-secondary grow" href={`tel:${h.phone}`}>
                 <Icon name="phone" /> Call

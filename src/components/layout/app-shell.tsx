@@ -17,6 +17,7 @@ import {
   useSignOut,
 } from "@/api/queries";
 import { BackLink } from "@/components/back-link";
+import { Glyph, type GlyphName } from "@/components/app/glyph";
 import { Icon, type IconName } from "@/components/icon";
 import { dropdownMotion } from "@/components/motion";
 import { LOGO } from "@/lib/assets";
@@ -78,6 +79,16 @@ export function AppShell({ children }: { children: ReactNode }) {
     return () => document.body.classList.remove("side-open");
   }, [drawer]);
   const closeDrawer = () => setDrawer(false);
+  useEffect(() => {
+    const open = () => setDrawer(true);
+    window.addEventListener("mp:drawer", open);
+    return () => window.removeEventListener("mp:drawer", open);
+  }, []);
+  // screens with their own blue header on phones (staticData.band): the shell header and back link step aside
+  useEffect(() => {
+    document.body.classList.toggle("has-band", !!sd.band);
+    return () => document.body.classList.remove("has-band");
+  }, [sd.band]);
 
   // route change: replay the page-enter animation, move focus to the page, name the tab
   const mainRef = useRef<HTMLElement>(null);
@@ -396,28 +407,26 @@ function SideFoot({ onSignOut }: { onSignOut: () => void }) {
   );
 }
 
+/** Phone bottom bar: Home, Claims, the raised card in the middle, Hospitals, Health. */
 function Tabbar() {
-  const tab = (
-    to: "/" | "/claims" | "/hospitals" | "/utilization",
-    icon: IconName,
-    label: string,
-  ) => (
-    <Link
-      to={to}
-      className="tab-item"
-      activeProps={ACTIVE}
-      activeOptions={{ exact: to === "/" }}
-    >
-      <Icon name={icon} />
+  const tab = (to: "/" | "/claims" | "/hospitals" | "/health", icon: GlyphName, label: string) => (
+    <Link to={to} className="tab-item" activeProps={ACTIVE} activeOptions={{ exact: to === "/" }}>
+      <Glyph name={icon} />
       <span>{label}</span>
     </Link>
   );
   return (
-    <nav className="bottom-tabbar no-print" aria-label="Mobile Navigation">
+    <nav className="bottom-tabbar m-tabbar no-print" aria-label="Mobile Navigation">
       {tab("/", "home", "Home")}
-      {tab("/claims", "file", "My Claims")}
+      {tab("/claims", "receipt", "Claims")}
+      <Link to="/card" className="tab-item m-tab-card" activeProps={ACTIVE}>
+        <span className="m-tab-mid">
+          <Glyph name="card" />
+        </span>
+        <span>My card</span>
+      </Link>
       {tab("/hospitals", "hosp", "Hospitals")}
-      {tab("/utilization", "wallet", "Utilization")}
+      {tab("/health", "heart", "Health")}
     </nav>
   );
 }

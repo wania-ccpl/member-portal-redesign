@@ -35,6 +35,8 @@ function Screen() {
   }
   const h = hospitals.data.find((x) => x.id === hospitalId)
   if (!h || !me.data.people.length) return <EmptyState>Hospital not found.</EmptyState>
+  // only hospitals whose departments, doctors and appointment email are set up take online requests
+  if (!h.bookable) return <EmptyState>Online booking is not available for {h.name} yet. Please call {h.phone} to book.</EmptyState>
   return <Booking key={h.id} hospital={h} people={me.data.people} />
 }
 

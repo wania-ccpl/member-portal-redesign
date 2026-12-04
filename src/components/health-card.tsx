@@ -12,13 +12,13 @@ interface CardProps {
 }
 
 const self = (me: Me) => me.people.find((p) => p.relation === 'self') ?? me.people[0]
-const cardNo = (me: Me, policyId: string) => self(me)?.cards.find((c) => c.policyId === policyId)?.cardNo ?? ''
+export const cardNo = (me: Me, policyId: string) => self(me)?.cards.find((c) => c.policyId === policyId)?.cardNo ?? ''
 
 /**
  * The four limits printed on a card (prototype cardBenefits). Demo benefits have named codes; live ones carry the
  * ccpl-api benefit code, so they are matched by category and name instead.
  */
-function cardBenefits(p: Policy): [string, string][] {
+export function cardBenefits(p: Policy): [string, string][] {
   const lim = (code: string, match: (b: Benefit) => boolean) => p.benefits.find((x) => x.covered && (x.code === code || match(x)))
   const amount = (b: Benefit | undefined) => (b?.limit === null || b?.limit === undefined ? '' : money(b.limit))
   const rows: [string, string][] = [
@@ -128,8 +128,8 @@ export function HealthCard({ me, policy: p }: CardProps) {
 }
 
 /**
- * Compact card for phones, like the old Crescent Care app card (prototype healthCardMini). Tapping it, or
- * Enter / Space, calls onOpen (show HealthCardModal). Inside a swipe carousel, ignore the click after a drag.
+ * Phone card: the shape of a real wallet card (85.6 × 54 mm ratio) with who it belongs to, the card number and how long
+ * it is valid. The family and benefits are on the full card, one tap away (HealthCardModal).
  */
 export function HealthCardMini({ me, policy: p, onOpen }: CardProps & { onOpen: () => void }) {
   const onKey = (e: KeyboardEvent) => {
@@ -147,43 +147,29 @@ export function HealthCardMini({ me, policy: p, onOpen }: CardProps & { onOpen: 
           <InsurerLogo
             url={p.insurerLogoUrl}
             insurer={p.insurer}
-            style={{ height: 28, maxWidth: 96, objectFit: 'contain' }}
+            style={{ height: 26, maxWidth: 90, objectFit: 'contain' }}
             fallback={<span className="cm-ins">{p.insurer}</span>}
           />
         </div>
-        <div className="cm-row">
-          <div style={{ minWidth: 0 }}>
-            <div className="cm-no">{p.policyNo}</div>
-            <div className="cm-name">{me.name}</div>
-            <div className="cm-co">{p.company ?? 'Personal Policy'}</div>
+        <div className="cm-who">
+          <div className="cm-name">{me.name}</div>
+          <div className="cm-co">{p.company ?? 'Personal Policy'}</div>
+        </div>
+        <div className="cm-facts">
+          <div>
+            <span>Card No</span>
+            <b>{cardNo(me, p.id)}</b>
           </div>
-          <div className="cm-dates">
-            <div>
-              <span>Effective</span>
-              <b>{dmy(p.startDate)}</b>
-            </div>
-            <div>
-              <span>Expiry</span>
-              <b>{dmy(p.endDate)}</b>
-            </div>
+          <div>
+            <span>Valid till</span>
+            <b>{dmy(p.endDate)}</b>
           </div>
         </div>
-        <div className="cm-kv">
-          <span>Card No</span>
-          <b>{cardNo(me, p.id)}</b>
-          <span>Policy type</span>
-          <b>{p.name}</b>
-        </div>
-        <div className="cm-ben">
-          <div className="cm-ben-tag">Benefits covered</div>
-          <div className="cm-ben-grid">
-            {cardBenefits(p).map(([k, v]) => (
-              <Fragment key={k}>
-                <span>{k}</span>
-                <b>{v}</b>
-              </Fragment>
-            ))}
-          </div>
+        <div className="cm-foot">
+          <span>{p.name}</span>
+          <span className="cm-open">
+            Full card <Icon name="chev" size={14} />
+          </span>
         </div>
       </div>
     </div>

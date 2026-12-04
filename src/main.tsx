@@ -17,6 +17,7 @@ import { setUpPwa } from '@/lib/install'
 import { queryClient } from '@/lib/query-client'
 import { router } from './router'
 import './index.css'
+import './styles/app.css'
 
 setUpPwa()
 

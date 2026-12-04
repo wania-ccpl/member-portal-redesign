@@ -1,7 +1,10 @@
 import { Link } from '@tanstack/react-router'
 import { type PointerEvent, useRef, useState } from 'react'
 import type { Me, Policy } from '@/api/types'
-import { HealthCard, HealthCardMini, HealthCardModal, printHealthCard } from '@/components/health-card'
+import { useLogoSrc } from '@/api/queries'
+import { downloadCard } from '@/components/app/card-download'
+import { HealthCard, HealthCardMini, HealthCardModal } from '@/components/health-card'
+import { toast } from 'sonner'
 import { Icon } from '@/components/icon'
 import '@/styles/home.css'
 
@@ -25,6 +28,7 @@ const offset = (i: number, dx = 0) => (dx ? `translateX(calc(-${i * 100}% + ${dx
  */
 export function HealthCardShowcase({ me, policies, policy, setPolicyId }: Props) {
   const n = policies.length
+  const logo = useLogoSrc(policy.insurerLogoUrl)
   const i = Math.max(0, policies.findIndex((p) => p.id === policy.id))
   const goSlide = (k: number) => setPolicyId(policies[(k + n) % n]!.id)
 
@@ -110,7 +114,7 @@ export function HealthCardShowcase({ me, policies, policy, setPolicyId }: Props)
       </div>
 
       <div className="ccard-actions-row">
-        <button className="btn btn-primary" onClick={() => printHealthCard(showcaseRef.current)}>
+        <button className="btn btn-primary" onClick={() => downloadCard(me, policy, logo).then(() => toast.success('Card saved to your downloads'), () => toast.error('Could not save the card. Please try again.'))}>
           <Icon name="down" /> Download Card
         </button>
         <Link className="btn btn-secondary" to="/utilization">

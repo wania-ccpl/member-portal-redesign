@@ -890,6 +890,37 @@ export const claims: Claim[] = [
 ]
 
 export const hospitals: Hospital[] = [
+  // the two hospitals that take online appointment requests first (departments and doctors come from the admin later)
+  {
+    id: 'aga-khan-university-hospital',
+    name: 'Aga Khan University Hospital',
+    city: 'Karachi',
+    area: 'National Stadium Road',
+    tier: 'A',
+    specialities: ['Cardiology', 'Surgery', 'Maternity', 'Eye', 'Paediatrics', 'Orthopaedics'],
+    phone: '021-111-911-911',
+    email: '',
+    cashless: true,
+    services: ['IPD', 'OPD'],
+    lat: 24.8928,
+    lng: 67.08294,
+    bookable: true,
+  },
+  {
+    id: 'shifa-international-hospital',
+    name: 'Shifa International Hospital',
+    city: 'Islamabad',
+    area: 'Sector H-8/4',
+    tier: 'A',
+    specialities: ['Cardiology', 'Surgery', 'Maternity', 'Eye', 'Paediatrics', 'Orthopaedics'],
+    phone: '051-8463666',
+    email: '',
+    cashless: true,
+    services: ['IPD', 'OPD'],
+    lat: 33.6753,
+    lng: 73.0727,
+    bookable: true,
+  },
   {
     id: 'lakeview-general-hospital',
     name: 'Lakeview General Hospital',

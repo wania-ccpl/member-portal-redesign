@@ -36,14 +36,18 @@ export function HeightRuler({
     }
   }
 
+  // labels at least 28px apart (every 20 cm on the laptop stage, every 50 cm on a short phone stage), minor ticks at least
+  // 4px apart, and nothing drawn above the tallest height: the ruler stays readable however tall the stage is
+  const labelEvery = [10, 20, 50].find((s) => s * pxPerCm >= 28) ?? 50
+  const tickEvery = [2, 5, 10].find((s) => s * pxPerCm >= 4) ?? 10
   const ticks = []
-  const top = Math.floor((height - floor) / pxPerCm)
+  const top = Math.min(HEIGHT_CM.max + 10, Math.floor((height - floor) / pxPerCm))
   for (let v = 40; v <= top; v++) {
-    const label = unit === 'cm' ? v % 10 === 0 : Math.round((v / 30.48) * 100) % 100 === 0
+    const label = unit === 'cm' ? v % labelEvery === 0 : Math.round((v / 30.48) * 100) % 100 === 0
     const major = v % 10 === 0 || label
-    if (!major && v % 2) continue
+    if (!major && v % tickEvery) continue
     const y = yOf(v)
-    ticks.push(<line key={v} x1={major ? 8 : 22} x2="34" y1={y} y2={y} className={major ? 'bmi-tick is-major' : 'bmi-tick'} />)
+    ticks.push(<line key={v} x1={label ? 8 : major ? 18 : 24} x2="34" y1={y} y2={y} className={label ? 'bmi-tick is-major' : 'bmi-tick'} />)
     if (label) ticks.push(<text key={`t${v}`} x="38" y={y + 4} className="bmi-tick-label">{unit === 'cm' ? v : `${Math.round(v / 30.48)} ft`}</text>)
   }
   const { ft, in: inch } = cmToFtIn(cm)

@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { API_MODE, messageOf } from '@/api'
 import { useSignIn } from '@/api/queries'
 import { Field, PasswordInput } from '@/components/fields'
+import { queueIntro } from '@/components/app/intro'
 import { AuthLayout } from '@/components/layout/auth-layout'
 import { formatCnic } from '@/lib/format'
 import { cnicSchema, errorsOf, safeNext } from '@/lib/validation'
@@ -33,11 +34,11 @@ function Login() {
     const found = errorsOf(schema, { cnic, password })
     setErrors(found)
     if (found || signIn.isPending) return
-    signIn.mutate({ cnic, password }, { onSuccess: () => void navigate({ href: safeNext(next), replace: true }) })
+    signIn.mutate({ cnic, password }, { onSuccess: () => { queueIntro(); void navigate({ href: safeNext(next), replace: true }) } })
   }
 
   return (
-    <AuthLayout title="Welcome Back">
+    <AuthLayout title="Sign in" sub="Use the CNIC printed on your health card">
       <form className="stack" onSubmit={submit} noValidate>
         {signIn.isError && (
           <div className="form-error" role="alert">

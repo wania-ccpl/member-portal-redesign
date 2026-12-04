@@ -6,11 +6,13 @@ import { HealthCardShowcase } from "@/components/home/health-card-showcase";
 import { Icon } from "@/components/icon";
 import { Stagger, StaggerItem } from "@/components/motion";
 import { ErrorState } from "@/components/states";
+import { MobileHome } from "@/components/home/mobile-home";
 import { isOpen } from "@/lib/claim-status";
+import { useMediaQuery } from "@/lib/use-media-query";
 import { initials, money } from "@/lib/format";
 
 export const Route = createFileRoute("/_app/")({
-  staticData: { title: "Home", back: false, tabbar: true },
+  staticData: { title: "Home", back: false, tabbar: true, band: true },
   component: Screen,
 });
 
@@ -20,6 +22,9 @@ function Screen() {
     useCurrentPolicy();
   const claims = useClaims(policy?.id);
   const allClaims = useAllClaims(policies);
+  // phones get the app layout (own blue header, grouped services); laptops keep the dashboard
+  const phone = useMediaQuery("(max-width: 767px)");
+  if (phone) return <MobileHome />;
 
   if (error) return <ErrorState error={error} onRetry={() => void refetch()} />;
   if (isPending || !me || !policy) return <HomeSkeleton />;

@@ -1,5 +1,6 @@
 import { Navigate, Outlet, createFileRoute, redirect } from '@tanstack/react-router'
 import { useLiveClaimStatus } from '@/api/live-status'
+import { Intro } from '@/components/app/intro'
 import { AppShell } from '@/components/layout/app-shell'
 import { useSession } from '@/store/session'
 
@@ -18,6 +19,7 @@ function AppLayout() {
   if (!token) return <Navigate to="/login" replace />
   return (
     <AppShell>
+      <Intro />
       <Outlet />
     </AppShell>
   )

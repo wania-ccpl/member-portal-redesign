@@ -1,6 +1,6 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { AnimatePresence, motion } from 'motion/react'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import { useBmi, useMe } from '@/api/queries'
 import type { BmiInput, BmiResult, BmiTip, Gender, Person } from '@/api/types'
 import { BmiGauge } from '@/components/bmi/bmi-gauge'
@@ -26,14 +26,12 @@ const FLOOR = 18
 const HEADROOM = 30
 /** how long the figure keeps walking after the last change */
 const WALK_MS = 450
-/** a sideways swipe of at least this many px turns the tip card */
-const SWIPE_PX = 50
 
 type Who = { key: string; person: Person | null }
 type Sizes = Record<string, { cm: number; kg: number }>
 type Other = { gender: Gender; age: number | null }
-type Step = 'details' | 'result' | 'tips'
-const STEPS: Step[] = ['details', 'result', 'tips']
+type Step = 'who' | 'measure' | 'result'
+const STEPS: Step[] = ['who', 'measure', 'result']
 
 /** The value once it has stopped changing for `ms` (compared by content, so an equal new object is no change). */
 function useSettled<T>(value: T, ms: number): T {
@@ -84,10 +82,10 @@ function Screen() {
   const [whoKey, setWhoKey] = useState<string | null>(null)
   const [other, setOther] = useState<Other>({ gender: 'M', age: null })
   const [sizes, setSizes] = useState<Sizes>({})
-  const [hUnit, setHUnit] = useState<'cm' | 'ft'>('cm')
+  const [hUnit, setHUnit] = useState<'cm' | 'ft'>('ft')
   const [wUnit, setWUnit] = useState<'kg' | 'lb'>('kg')
   const [walking, setWalking] = useState(false)
-  const [step, setStep] = useState<Step>('details')
+  const [step, setStep] = useState<Step>('who')
   const [dir, setDir] = useState(1)
   const [stageRef, measured] = useHeight()
   const walkTimer = useRef(0)
@@ -125,13 +123,18 @@ function Screen() {
     setDir(STEPS.indexOf(s) > STEPS.indexOf(step) ? 1 : -1)
     setStep(s)
   }
-
   const bmi = bmiOf(size.cm, size.kg)
   const band = bandOf(bmi)
+  // crossing into another band: a short tap on phones that can (Android), alongside the dot's pop
+  const lastBand = useRef(band)
+  useEffect(() => {
+    if (lastBand.current !== band && phone && step === 'measure') navigator.vibrate?.(12)
+    lastBand.current = band
+  }, [band, phone, step])
   const input: BmiInput = { heightCm: Math.round(size.cm), weightKg: size.kg, ...(years !== null ? { age: years } : {}) }
   const settled = useSettled(input, 350)
-  // phone: asked once the member taps Next (the details screen shows the live number); laptop: whenever values settle
-  const assessment = useBmi(phone && step === 'details' ? null : settled)
+  // phone: asked on the result screen (the measuring screen shows the live number); laptop: whenever values settle
+  const assessment = useBmi(phone && step !== 'result' ? null : settled)
   const fresh = assessment.data && !assessment.isPlaceholderData ? assessment.data : null
 
   const { ft, in: inch } = cmToFtIn(size.cm)
@@ -139,8 +142,9 @@ function Screen() {
   const weightText = wUnit === 'kg' ? `${size.kg.toFixed(1).replace(/\.0$/, '')} kg` : `${Math.round(kgToLb(size.kg))} lb`
 
   const whoPicker = <WhoPicker people={people} who={who} pick={pick} other={other} setOther={setOther} walk={walk} compact={phone} />
-  const stage = (stageH: number) => (
+  const stage = (stageH: number, bare = false) => (
     <Stage
+      bare={bare}
       who={who}
       variant={variant}
       girth={clamp(Math.sqrt(bmi / 22), 0.8, 1.55)}
@@ -169,6 +173,7 @@ function Screen() {
   const retry = assessment.error && <ErrorState error={assessment.error} onRetry={() => void assessment.refetch()} />
 
   if (phone) {
+    const firstName = who.person ? displayName(who.person.name).split(' ')[0] : 'Someone else'
     return (
       <div className="bmi-ph" ref={fillScreen}>
         <AnimatePresence mode="wait" initial={false}>
@@ -180,57 +185,121 @@ function Screen() {
             exit={{ x: dir * -40, opacity: 0 }}
             transition={{ duration: 0.25, ease: EASE }}
           >
-            {step === 'details' && (
+            {step === 'who' && (
               <>
-                <PhoneHead title="Choose details" step={step} />
-                {whoPicker}
+                <PhoneHead title="Who is this for?" step={step} />
+                <WhoList
+                  people={people}
+                  other={other}
+                  setOther={setOther}
+                  onPick={(key) => {
+                    pick(key)
+                    move('measure')
+                  }}
+                />
+              </>
+            )}
+
+            {step === 'measure' && (
+              <>
+                <PhoneHead
+                  title="Height & weight"
+                  step={step}
+                  onBack={() => move('who')}
+                  backLabel="Choose someone else"
+                  right={
+                    <span className="bmi-ph-who">
+                      {who.person ? (
+                        <FamilyAvatar relation={who.person.relation} gender={who.person.gender} age={years} size={32} />
+                      ) : (
+                        <span className="bmi-person-other" aria-hidden="true">
+                          <Icon name="user" />
+                        </span>
+                      )}
+                      <span>{firstName}</span>
+                    </span>
+                  }
+                />
                 <div className="bmi-ph-stage" ref={stageRef}>
-                  {measured > 0 && stage(measured)}
-                  <div className="bmi-ph-tool">{hSeg}</div>
-                </div>
-                <div className="bmi-ph-weight">
-                  {weightHead}
-                  <div className="bmi-ph-dial">
-                    <WeightDial kg={size.kg} unit={wUnit} onChange={(kg) => update({ kg })} />
-                    <button type="button" className="bmi-next" onClick={() => move('result')} aria-label="See the result">
-                      <Icon name="chev" size={26} />
-                    </button>
+                  {measured > 0 && stage(measured, true)}
+                  <div className="bmi-readout">
+                    <span aria-hidden="true">Height</span>
+                    <b aria-hidden="true">
+                      {hUnit === 'cm' ? (
+                        <>
+                          {Math.round(size.cm)}
+                          <small>cm</small>
+                        </>
+                      ) : (
+                        <>
+                          {ft}
+                          <small>ft</small> {inch}
+                          <small>in</small>
+                        </>
+                      )}
+                    </b>
+                    <div className="bmi-unit">{hSeg}</div>
                   </div>
                 </div>
+                <div className="bmi-ph-dial">
+                  <div className="bmi-unit is-weight">{wSeg}</div>
+                  <WeightDial kg={size.kg} unit={wUnit} onChange={(kg) => update({ kg })} />
+                  <div className="bmi-readout is-weight" aria-hidden="true">
+                    <span>Weight</span>
+                    <b>
+                      {wUnit === 'kg' ? size.kg.toFixed(1).replace(/\.0$/, '') : Math.round(kgToLb(size.kg))}
+                      <small>{wUnit}</small>
+                    </b>
+                  </div>
+                </div>
+                <button type="button" className="bmi-cta" onClick={() => move('result')} aria-label={`See the result. BMI ${bmi.toFixed(1)}, ${BAND_LABEL[band]}`}>
+                  <span className="bmi-cta-now">
+                    <i key={band} className={`bmi-dot is-${band}`} aria-hidden="true" />
+                    <b>{bmi.toFixed(1)}</b>
+                    <span>{BAND_LABEL[band]}</span>
+                  </span>
+                  <span className="bmi-cta-go">
+                    See result <Icon name="chev" size={18} />
+                  </span>
+                </button>
               </>
             )}
 
             {step === 'result' && (
               <>
-                <PhoneHead title="Your result" step={step} onBack={() => move('details')} backLabel="Change details" />
+                <PhoneHead title="Your result" step={step} onBack={() => move('measure')} backLabel="Change height or weight" />
                 <div className="bmi-ph-body">
                   <ForWhom who={who} heightText={heightText} weightText={weightText} />
                   {retry || summary}
+                  <section className="bmi-ph-tips" aria-label="Tips for you">
+                    <h2 className="bmi-tips-title">Tips for you</h2>
+                    {fresh ? (
+                      <ul className="bmi-tip-list">
+                        {fresh.tips.map((t, i) => (
+                          <motion.li
+                            key={t.title}
+                            className="bmi-tip"
+                            initial={{ opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.35, ease: EASE, delay: 0.15 + 0.06 * i }}
+                          >
+                            <TipBody tip={t} />
+                          </motion.li>
+                        ))}
+                      </ul>
+                    ) : (
+                      !retry && <div className="skel" style={{ height: 160 }} />
+                    )}
+                  </section>
                 </div>
-                <div className="bmi-ph-actions">
-                  <button type="button" className="btn btn-primary btn-block" onClick={() => move('tips')} disabled={!fresh}>
-                    Tips for you <Icon name="chev" />
-                  </button>
-                </div>
-              </>
-            )}
-
-            {step === 'tips' && (
-              <>
-                <PhoneHead title="Tips for you" step={step} onBack={() => move('result')} backLabel="Back to the result" />
-                {fresh ? (
-                  <TipDeck result={fresh} />
-                ) : (
-                  <div className="bmi-ph-body">{retry || <div className="skel" style={{ height: 220 }} />}</div>
-                )}
                 <div className="bmi-ph-actions">
                   {fresh && fresh.band !== 'healthy' && (
-                    <Link to="/doctor" className="btn btn-secondary btn-block">
+                    <Link to="/doctor" className="btn btn-primary btn-block">
                       <Icon name="video" /> Talk to a doctor online
                     </Link>
                   )}
-                  <button type="button" className="btn btn-ghost btn-block" onClick={() => move('details')}>
-                    Start again
+                  <button type="button" className="btn btn-secondary btn-block" onClick={() => move('who')}>
+                    Check someone else
                   </button>
                 </div>
               </>
@@ -300,7 +369,7 @@ function Screen() {
   )
 }
 
-function Seg<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: T[]; onChange: (v: T) => void }) {
+function Seg<T extends string>({ label, value, options, onChange }: { label: string; value: T | string; options: T[]; onChange: (v: T) => void }) {
   return (
     <div className="seg" role="group" aria-label={label}>
       {options.map((o) => (
@@ -333,7 +402,7 @@ function WhoPicker({ people, who, pick, other, setOther, walk, compact }: WhoPic
           return (
             <li key={p.id}>
               <button type="button" className={`bmi-person${on ? ' is-on' : ''}`} aria-pressed={on} onClick={() => pick(p.id)}>
-                <FamilyAvatar relation={p.relation} gender={p.gender} age={y} size={compact ? 34 : 44} />
+                <FamilyAvatar relation={p.relation} gender={p.gender} age={y} size={compact ? 40 : 44} />
                 <span className="bmi-person-name">{displayName(p.name).split(' ')[0]}</span>
                 {!compact && <span className="bmi-person-rel">{RELATION_LABEL[p.relation]}</span>}
               </button>
@@ -380,6 +449,8 @@ function WhoPicker({ people, who, pick, other, setOther, walk, compact }: WhoPic
 }
 
 interface StageProps {
+  /** phone: the screen shows height and BMI itself, so the stage draws only the figure, line and ruler */
+  bare: boolean
   who: Who
   variant: ReturnType<typeof avatarVariant>
   girth: number
@@ -394,13 +465,13 @@ interface StageProps {
 }
 
 /** The figure stands on the floor and grows against the ruler. */
-function Stage({ who, variant, girth, walking, cm, onCm, hUnit, stageH, heightText, bmi, band }: StageProps) {
+function Stage({ bare, who, variant, girth, walking, cm, onCm, hUnit, stageH, heightText, bmi, band }: StageProps) {
   const pxPerCm = (stageH - FLOOR - HEADROOM) / HEIGHT_CM.max
   const figH = cm * pxPerCm
   return (
-    <div className="bmi-stage" style={{ height: stageH }}>
+    <div className={`bmi-stage${bare ? ' is-bare' : ''}`} style={{ height: stageH }}>
       <div className="bmi-headline" style={{ bottom: FLOOR + figH }}>
-        <span>{heightText}</span>
+        {!bare && <span>{heightText}</span>}
       </div>
       <AnimatePresence initial={false}>
         <motion.div
@@ -417,30 +488,47 @@ function Stage({ who, variant, girth, walking, cm, onCm, hUnit, stageH, heightTe
       </AnimatePresence>
       <div className="bmi-floor" style={{ height: FLOOR }} />
       <HeightRuler cm={cm} onChange={onCm} unit={hUnit} pxPerCm={pxPerCm} floor={FLOOR} height={stageH} />
-      <div className={`bmi-live is-${band}`} aria-hidden="true">
-        <b>{bmi.toFixed(1)}</b> BMI
-      </div>
+      {!bare && (
+        <div className={`bmi-live is-${band}`} aria-hidden="true">
+          <b>{bmi.toFixed(1)}</b> BMI
+        </div>
+      )}
     </div>
   )
 }
 
-function PhoneHead({ title, step, onBack, backLabel }: { title: string; step: Step; onBack?: () => void; backLabel?: string }) {
+interface PhoneHeadProps {
+  title: string
+  step: Step
+  /** the previous step; on the first step the back arrow goes Home */
+  onBack?: () => void
+  backLabel?: string
+  right?: ReactNode
+}
+
+/** Phone header: back, title, an optional control, and a three-part progress line underneath. */
+function PhoneHead({ title, step, onBack, backLabel, right }: PhoneHeadProps) {
   const at = STEPS.indexOf(step)
   return (
-    <div className="bmi-ph-head">
-      {onBack ? (
-        <button type="button" className="bmi-ph-back" onClick={onBack} aria-label={backLabel}>
-          <Icon name="back" size={20} />
-        </button>
-      ) : (
-        <span className="bmi-ph-back" aria-hidden="true" />
-      )}
-      <h1 className="bmi-ph-title">{title}</h1>
-      <span className="bmi-ph-steps" role="img" aria-label={`Step ${at + 1} of ${STEPS.length}`}>
+    <div className="bmi-ph-headwrap">
+      <div className="bmi-ph-head">
+        {onBack ? (
+          <button type="button" className="bmi-ph-back" onClick={onBack} aria-label={backLabel}>
+            <Icon name="back" size={20} />
+          </button>
+        ) : (
+          <Link to="/" className="bmi-ph-back" aria-label="Back to Home">
+            <Icon name="back" size={20} />
+          </Link>
+        )}
+        <h1 className="bmi-ph-title">{title}</h1>
+        <div className="bmi-ph-right">{right}</div>
+      </div>
+      <div className="bmi-ph-progress" role="progressbar" aria-label="Step" aria-valuemin={1} aria-valuemax={STEPS.length} aria-valuenow={at + 1}>
         {STEPS.map((s, i) => (
-          <span key={s} className={i === at ? 'on' : i < at ? 'done' : undefined} />
+          <span key={s} className={i <= at ? 'on' : undefined} />
         ))}
-      </span>
+      </div>
     </div>
   )
 }
@@ -525,73 +613,74 @@ function TipBody({ tip }: { tip: BmiTip }) {
   )
 }
 
-/** Phone: one tip card at a time; swipe, the arrows or the arrow keys turn it. */
-function TipDeck({ result }: { result: BmiResult }) {
-  const [at, setAt] = useState(0)
-  const [dir, setDir] = useState(1)
-  const start = useRef<{ x: number; y: number } | null>(null)
-  const n = result.tips.length
-  const go = (d: number) => {
-    const next = clamp(at + d, 0, n - 1)
-    if (next === at) return
-    setDir(d)
-    setAt(next)
-  }
+interface WhoListProps {
+  people: Person[]
+  other: Other
+  setOther: (f: (o: Other) => Other) => void
+  onPick: (key: string) => void
+}
+
+/** Phone, step 1: everyone on the card as a large row; tapping one moves on. Someone else asks gender and age first. */
+function WhoList({ people, other, setOther, onPick }: WhoListProps) {
+  const [open, setOpen] = useState(false)
   return (
-    <div className="bmi-ph-body bmi-deck">
-      <p className="bmi-deck-for">
-        For a BMI of <b>{result.bmi.toFixed(1)}</b> <span className={`bmi-band is-${result.band}`}>{result.label}</span>
-      </p>
-      <div
-        className="bmi-deck-stage"
-        tabIndex={0}
-        role="group"
-        aria-roledescription="carousel"
-        aria-label={`Tip ${at + 1} of ${n}`}
-        onKeyDown={(e) => {
-          if (e.key === 'ArrowRight') go(1)
-          if (e.key === 'ArrowLeft') go(-1)
-        }}
-        onTouchStart={(e) => (start.current = { x: e.touches[0]!.clientX, y: e.touches[0]!.clientY })}
-        onTouchEnd={(e) => {
-          const s = start.current
-          start.current = null
-          if (!s) return
-          const dx = e.changedTouches[0]!.clientX - s.x
-          const dy = e.changedTouches[0]!.clientY - s.y
-          // only a mostly sideways swipe
-          if (Math.abs(dx) >= SWIPE_PX && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1)
-        }}
-      >
-        <AnimatePresence mode="popLayout" initial={false}>
-          <motion.article
-            key={at}
-            className="bmi-tip is-card"
-            initial={{ x: dir * 60, opacity: 0 }}
-            animate={{ x: 0, opacity: 1 }}
-            exit={{ x: dir * -60, opacity: 0 }}
-            transition={{ duration: 0.3, ease: EASE }}
-          >
-            <span className="bmi-tip-no">
-              {at + 1} / {n}
+    <div className="bmi-ph-body">
+      <ul className="bmi-pick">
+        {people.map((p, i) => {
+          const y = age(p.dob)
+          return (
+            <motion.li key={p.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE, delay: 0.04 * i }}>
+              <button type="button" className="bmi-pick-row" onClick={() => onPick(p.id)}>
+                <FamilyAvatar relation={p.relation} gender={p.gender} age={y} size={48} />
+                <span className="bmi-pick-text">
+                  <b>{displayName(p.name)}</b>
+                  <span>
+                    {RELATION_LABEL[p.relation]} · {y} {y === 1 ? 'year' : 'years'}
+                  </span>
+                </span>
+                <Icon name="chev" size={18} />
+              </button>
+            </motion.li>
+          )
+        })}
+        <li className={open ? 'is-open' : undefined}>
+          <button type="button" className="bmi-pick-row" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+            <span className="bmi-person-other" aria-hidden="true">
+              <Icon name="plus" />
             </span>
-            <TipBody tip={result.tips[at]!} />
-          </motion.article>
-        </AnimatePresence>
-      </div>
-      <div className="bmi-pager">
-        <button type="button" className="uz-arrow" onClick={() => go(-1)} disabled={at === 0} aria-label="Previous tip">
-          <Icon name="back" />
-        </button>
-        <div className="uz-dots" aria-hidden="true">
-          {result.tips.map((t, i) => (
-            <span key={t.title} className={i === at ? 'on' : undefined} />
-          ))}
-        </div>
-        <button type="button" className="uz-arrow" onClick={() => go(1)} disabled={at === n - 1} aria-label="Next tip">
-          <Icon name="chev" />
-        </button>
-      </div>
+            <span className="bmi-pick-text">
+              <b>Someone else</b>
+              <span>Not on your card</span>
+            </span>
+            <Icon name={open ? 'chevd' : 'chev'} size={18} />
+          </button>
+          {open && (
+            <div className="bmi-pick-other">
+              <div className="seg" role="group" aria-label="Gender">
+                {(['F', 'M'] as const).map((g) => (
+                  <button key={g} type="button" aria-pressed={other.gender === g} onClick={() => setOther((o) => ({ ...o, gender: g }))}>
+                    {g === 'F' ? 'Female' : 'Male'}
+                  </button>
+                ))}
+              </div>
+              <input
+                className="input"
+                type="number"
+                inputMode="numeric"
+                min={2}
+                max={110}
+                placeholder="Age"
+                aria-label="Age in years"
+                value={other.age ?? ''}
+                onChange={(e) => setOther((o) => ({ ...o, age: e.target.value === '' ? null : clamp(Number(e.target.value), 2, 110) }))}
+              />
+              <button type="button" className="btn btn-primary" onClick={() => onPick('other')}>
+                Continue
+              </button>
+            </div>
+          )}
+        </li>
+      </ul>
     </div>
   )
 }
