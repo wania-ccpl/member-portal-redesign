@@ -2,6 +2,7 @@
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import basicSsl from '@vitejs/plugin-basic-ssl'
 import { tanstackRouter } from '@tanstack/router-plugin/vite'
 
 // Same toolchain as CCPL-ERP-Frontend and the teleconsult app; its own port so all can run at once.
@@ -11,7 +12,8 @@ export default defineConfig(({ mode }) => {
   const prototype = mode === 'prototype'
   return {
     base: prototype ? './' : process.env.VITE_BASE_PATH || '/',
-    plugins: [tanstackRouter({ target: 'react', autoCodeSplitting: !prototype }), react()],
+    // `--host` (testing on a phone over Wi-Fi) serves HTTPS: phones only give location (Near me) and install the PWA on a secure page
+    plugins: [tanstackRouter({ target: 'react', autoCodeSplitting: !prototype }), react(), ...(process.argv.includes('--host') ? [basicSsl()] : [])],
     resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
     server: {
       port: 5177,

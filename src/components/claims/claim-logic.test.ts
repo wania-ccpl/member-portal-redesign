@@ -127,8 +127,6 @@ describe("claimFormErrors", () => {
     policyId: "",
     patientId: "",
     amount: "",
-    treatmentDate: "",
-    benefitCodes: [],
     hospitalId: "",
     admitOn: "",
     remarks: "",
@@ -142,8 +140,6 @@ describe("claimFormErrors", () => {
         patientId: "Please select the patient.",
         files: "Please upload supporting documents.",
         amount: "Please enter the claimed amount.",
-        treatmentDate: "Please enter the treatment date.",
-        benefitCodes: "Please select at least one covered benefit.",
       },
     );
     expect(Object.keys(claimFormErrors("preauth", empty)!)).toEqual([
@@ -163,8 +159,6 @@ describe("claimFormErrors", () => {
       claimFormErrors("reimbursement", {
         ...base,
         amount: "4200",
-        treatmentDate: "2026-11-04",
-        benefitCodes: ["OPD"],
       }),
     ).toBeNull();
     expect(

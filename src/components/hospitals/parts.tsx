@@ -6,7 +6,7 @@ import { toast } from 'sonner'
 import type { Hospital } from '@/api/types'
 import { Icon } from '@/components/icon'
 import { slug } from '@/lib/format'
-import type { City, LatLng } from './hospitals'
+import { type City, type LatLng, kmLabel } from './hospitals'
 import type { HospitalMapProps } from './hospital-map'
 import '@/styles/hospitals.css'
 
@@ -41,8 +41,20 @@ export function ServiceChips({ hospital }: { hospital: Hospital }) {
   ))
 }
 
-/** One hospital in a list; `extra` sits before the name (the distance on Near me). */
-export function HospitalRow({ hospital: h, extra, from }: { hospital: Hospital; extra?: ReactNode; from?: 'near' }) {
+/** One hospital in a list: name, area, IPD/OPD, distance when known; Online booking marked. `extra` sits before the name. */
+export function HospitalRow({
+  hospital: h,
+  extra,
+  from,
+  km,
+  showCity,
+}: {
+  hospital: Hospital
+  extra?: ReactNode
+  from?: 'near'
+  km?: number
+  showCity?: boolean
+}) {
   return (
     <Link
       className="h-row"
@@ -53,11 +65,11 @@ export function HospitalRow({ hospital: h, extra, from }: { hospital: Hospital; 
       {extra}
       <div className="grow" style={{ minWidth: 0 }}>
         <b className="h-name">{h.name}</b>
-        <span className="h-addr">
-          {h.area}, {h.city}
-        </span>
+        <span className="h-addr">{[h.area, showCity || !h.area ? h.city : ''].filter(Boolean).join(', ')}</span>
         <div className="h-chips">
           <ServiceChips hospital={h} />
+          {h.bookable && <span className="h-chip book">Online booking</span>}
+          {km !== undefined && <span className="h-dist">{kmLabel(km)}</span>}
         </div>
       </div>
       <Icon name="chev" size={18} className="h-chev" />
@@ -162,23 +174,23 @@ export function useMyLocation() {
   const [pending, setPending] = useState(false)
   const [failed, setFailed] = useState(false)
 
-  async function locate(): Promise<boolean> {
+  async function locate(): Promise<LatLng | null> {
     if (!('geolocation' in navigator)) {
       toast('Your browser cannot share location. Search by city instead.')
       setFailed(true)
-      return false
+      return null
     }
     const id = toast.loading('Getting your location…')
     setPending(true)
     try {
-      await qc.fetchQuery({ ...myLocation, staleTime: 0 })
+      const at = await qc.fetchQuery({ ...myLocation, staleTime: 0 })
       toast.dismiss(id)
       setFailed(false)
-      return true
+      return at
     } catch {
       toast('Location is turned off. Search by city instead.', { id })
       setFailed(true)
-      return false
+      return null
     } finally {
       setPending(false)
     }

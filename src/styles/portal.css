@@ -953,7 +953,14 @@ b, strong { font-weight: 600; }
 .cd-item { background: var(--surface-2); border: 1px solid var(--hair); border-radius: 10px; padding: 10px 14px; display: flex; flex-direction: column; gap: 2px; }
 .cd-item span { font-size: 12.5px; color: var(--mute); }
 .cd-item b { font-size: 15px; font-weight: 600; color: var(--ink); }
-@media (max-width: 640px) { .cd-grid { grid-template-columns: minmax(0, 1fr); } }
+/* phones: two per row, as in the Crescent Care app; long values (hospital name) take the whole row */
+@media (max-width: 640px) {
+  .cd-grid { gap: 8px; }
+  .cd-item { padding: 8px 12px; border-radius: 8px; }
+  .cd-item span { font-size: 12px; }
+  .cd-item b { font-size: 14px; overflow-wrap: anywhere; }
+  .cd-item.wide { grid-column: 1 / -1; }
+}
 .cd-card { padding-top: 0; padding-bottom: 0; }
 .cd-sum { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 0; }
 .cd-sum::-webkit-details-marker { display: none; }

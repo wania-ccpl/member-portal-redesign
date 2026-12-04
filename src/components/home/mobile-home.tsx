@@ -12,7 +12,7 @@ import { firstName } from '@/lib/format'
 export const openDrawer = () => window.dispatchEvent(new Event('mp:drawer'))
 
 type Item = { icon: GlyphName; label: string; tone: string; badge?: string } & (
-  | { to: LinkProps['to'] }
+  | { to: LinkProps['to']; search?: { kind: 'reimbursement' | 'preauth' } }
   | { soon: 'Pharmacy' | 'Lab tests' | 'AI Vitals' }
 )
 
@@ -22,8 +22,8 @@ const GROUPS: { title: string; sub: string; items: Item[] }[] = [
     title: 'Claims',
     sub: 'Money back or approval first',
     items: [
-      { icon: 'receipt', label: 'Claim money back', tone: 'blue', to: '/claims/new' },
-      { icon: 'clock', label: 'Pre-approval', tone: 'violet', to: '/claims/new' },
+      { icon: 'receipt', label: 'Reimbursement', tone: 'blue', to: '/claims/new', search: { kind: 'reimbursement' } },
+      { icon: 'clock', label: 'Pre-approval', tone: 'violet', to: '/claims/new', search: { kind: 'preauth' } },
       { icon: 'list', label: 'Track claims', tone: 'green', to: '/claims' },
       { icon: 'chart', label: 'Utilization', tone: 'amber', to: '/utilization' },
     ],
@@ -33,7 +33,6 @@ const GROUPS: { title: string; sub: string; items: Item[] }[] = [
     sub: 'Hospitals, doctors and savings',
     items: [
       { icon: 'hosp', label: 'Hospitals', tone: 'red', to: '/hospitals' },
-      { icon: 'cal', label: 'Book appointment', tone: 'blue', to: '/hospitals' },
       { icon: 'video', label: 'Doctor online', tone: 'teal', to: '/doctor' },
       { icon: 'tag', label: 'Discounts', tone: 'amber', to: '/discounts' },
       { icon: 'pill', label: 'Pharmacy', tone: 'green', soon: 'Pharmacy', badge: 'Soon' },
@@ -149,11 +148,11 @@ export function MobileHome() {
                 <>
                   {it.badge && <span className="m-badge">{it.badge}</span>}
                   <Tile name={it.icon} tone={it.tone} />
-                  {it.label}
+                  <span className={/ /.test(it.label) ? undefined : "m-q-one"}>{it.label}</span>
                 </>
               )
               return 'to' in it ? (
-                <Link key={it.label} className="m-q" to={it.to}>
+                <Link key={it.label} className="m-q" to={it.to} search={it.search as never}>
                   {body}
                 </Link>
               ) : (

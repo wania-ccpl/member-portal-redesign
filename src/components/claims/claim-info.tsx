@@ -13,7 +13,7 @@ interface ClaimInfoProps {
 const Grid = ({ rows }: { rows: [string, string][] }) => (
   <div className="cd-grid">
     {rows.map(([k, v]) => (
-      <div key={k} className="cd-item">
+      <div key={k} className={v.length > 22 ? "cd-item wide" : "cd-item"}>
         <span>{k}</span>
         <b>{v}</b>
       </div>

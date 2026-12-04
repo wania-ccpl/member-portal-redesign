@@ -57,9 +57,32 @@ export function kmFrom([a, b]: LatLng, [c, d]: LatLng): number {
   return 12742 * Math.asin(Math.sqrt(x))
 }
 
+/** Has a map position (some panel hospitals are not in the address sheet yet). */
+export const hasPosition = (h: Pick<Hospital, 'lat' | 'lng'>) => Number.isFinite(h.lat) && Number.isFinite(h.lng)
+
+/**
+ * Drops map positions that sit far from the rest of their city (the address sheet has wrong coordinates, e.g. a
+ * Karachi hospital placed in Balochistan): one stray pin zooms the city map out to the whole country. The hospital
+ * stays in the list, without a pin.
+ */
+export function dropStrayPins(list: Hospital[], maxKm = 40): Hospital[] {
+  const byCity = new Map<string, Hospital[]>()
+  for (const h of list) if (hasPosition(h)) byCity.set(h.city, [...(byCity.get(h.city) ?? []), h])
+  const centre = new Map<string, LatLng>()
+  const mid = (xs: number[]) => xs.sort((a, b) => a - b)[Math.floor(xs.length / 2)]!
+  for (const [city, hs] of byCity) centre.set(city, [mid(hs.map((h) => h.lat)), mid(hs.map((h) => h.lng))])
+  return list.map((h) =>
+    hasPosition(h) && kmFrom(centre.get(h.city)!, [h.lat, h.lng]) > maxKm ? { ...h, lat: NaN, lng: NaN } : h,
+  )
+}
+
+/** The city whose hospital is nearest to the member (their current city); undefined when no hospital has a pin. */
+export const cityNear = (hospitals: Hospital[], at: LatLng) => nearest(hospitals, at, 1)[0]?.hospital.city
+
 /** The `limit` nearest hospitals with their distance, nearest first (prototype hNear: 20). */
 export function nearest(hospitals: Hospital[], from: LatLng, limit = 20): { hospital: Hospital; km: number }[] {
   return hospitals
+    .filter(hasPosition)
     .map((hospital) => ({ hospital, km: kmFrom(from, [hospital.lat, hospital.lng]) }))
     .sort((a, b) => a.km - b.km)
     .slice(0, limit)

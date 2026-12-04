@@ -10,6 +10,7 @@ import { useEffect, useRef } from 'react'
 import type { Hospital } from '@/api/types'
 import { slug } from '@/lib/format'
 import type { LatLng } from './hospitals'
+import { hasPosition, kmFrom } from './hospitals'
 
 export interface HospitalMapProps {
   hospitals: Hospital[]
@@ -43,7 +44,8 @@ export default function HospitalMapView({ hospitals, me, from }: HospitalMapProp
     const { map: m, pins } = map.current
     pins.clearLayers()
     const brand = getComputedStyle(document.documentElement).getPropertyValue('--brand').trim() || '#1d3bb8'
-    const pts: LatLngTuple[] = hospitals.map((h) => {
+    // hospitals without a map position (not yet in the address sheet) stay in the list but get no pin
+    const pts: LatLngTuple[] = hospitals.filter(hasPosition).map((h) => {
       const to = '/hospitals/$city/$hospitalId' as const
       const params = { city: slug(h.city), hospitalId: h.id }
       const search = from ? { from } : {}
@@ -56,10 +58,11 @@ export default function HospitalMapView({ hospitals, me, from }: HospitalMapProp
         e.preventDefault()
         void router.navigate({ to, params, search })
       })
-      circleMarker([h.lat, h.lng], { radius: 9, color: '#ffffff', weight: 2, fillColor: brand, fillOpacity: 1 }).bindPopup(a).addTo(pins)
+      circleMarker([h.lat, h.lng], { radius: 7, color: '#ffffff', weight: 2, fillColor: brand, fillOpacity: 1 }).bindPopup(a).addTo(pins)
       return [h.lat, h.lng]
     })
-    if (me) {
+    // the member's dot, and the view around it, only when they are in this city (not 1,000 km away)
+    if (me && pts.some((p) => kmFrom(me, [p[0], p[1]]) < 30)) {
       circleMarker(me, { radius: 7, color: '#ffffff', weight: 3, fillColor: '#0ea5e9', fillOpacity: 1 }).bindPopup('You are here').addTo(pins)
       pts.push(me)
     }

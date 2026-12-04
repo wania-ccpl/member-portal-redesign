@@ -10,3 +10,31 @@
 
 /* the chosen specialty is marked by its tint and tick, not bold text (prototype #claim-sheet rule) */
 .sp-opt[aria-selected="true"] { font-weight: 400; }
+
+/* Hospitals screen (city from location, city picker, compact list) */
+.hx { gap: 12px; }
+.hx-top { display: flex; gap: 8px; }
+.hx-city { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 0 12px; height: 46px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); color: var(--brand); }
+.hx-city select { flex: 1; min-width: 0; appearance: none; border: 0; background: none; font: inherit; font-size: 15px; font-weight: 600; color: var(--ink); height: 100%; outline: none; }
+.hx-city:focus-within { border-color: var(--field-focus); }
+.hx-city > svg:last-child { color: var(--mute); pointer-events: none; }
+.hx-near { display: inline-flex; align-items: center; gap: 6px; height: 46px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--brand); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.hx-near[aria-pressed='true'] { background: var(--brand-soft); border-color: transparent; }
+.hx .seg { width: 100%; }
+.hx .seg button { flex: 1; }
+.hx .hmap { height: 230px; }
+.hx .h-row { padding: 11px 14px; gap: 10px; }
+.hx .h-name { font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hx .h-addr { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hx .h-chips { margin-top: 5px; align-items: center; gap: 5px; }
+.hx .h-chip { font-size: 11px; padding: 1px 7px; }
+.h-chip.book { background: var(--success-soft); color: var(--success-ink); }
+.h-dist { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--mute); }
+@media (min-width: 861px) { .hx .hmap { height: 340px; } }
+
+/* hospital page: Call · Directions · Book */
+.h-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.h-act { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 6px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--brand); font: inherit; font-size: 13px; font-weight: 600; text-decoration: none; cursor: pointer; }
+.h-act.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+.h-act:disabled { color: var(--mute); background: var(--surface-2); cursor: not-allowed; }
+.h-act:active:not(:disabled) { transform: scale(0.97); }

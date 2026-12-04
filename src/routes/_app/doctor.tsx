@@ -1,7 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { Icon } from '@/components/icon'
-import { PageHero } from '@/components/page-hero'
-import { Stagger, StaggerItem } from '@/components/motion'
+import { HELPLINE, HELPLINE_TEL } from '@/components/app/sheets'
 
 export const Route = createFileRoute('/_app/doctor')({
   staticData: { title: 'Doctor Online' },
@@ -11,40 +10,61 @@ export const Route = createFileRoute('/_app/doctor')({
 /** Crescent Care's video consultation app (prototype CONSULT_APP). */
 const CONSULT_APP = import.meta.env.VITE_CONSULT_APP_URL || 'https://apps.crescentcare.co/consultation/'
 
-const POINTS = [
-  'Available Monday to Friday, 9:00 AM – 6:00 PM',
-  'Covers you and all enrolled family members',
-  'Cashless consultation included in your plan',
+const FACTS = [
+  { icon: 'clock', title: 'Mon to Fri', text: '9:00 AM – 6:00 PM' },
+  { icon: 'users', title: 'Whole family', text: 'You and every enrolled member' },
+  { icon: 'wallet', title: 'No charge', text: 'Included in your plan' },
+] as const
+
+const STEPS = [
+  'Tap Start consultation to open the Crescent Care consultation app.',
+  'Sign in and choose who the consultation is for.',
+  'A general physician joins you on video and can send a prescription.',
 ]
 
-/** Prototype V.doctor. */
+/** Doctor Online: video call with a general physician through Crescent Care's consultation app. */
 function Screen() {
   return (
-    <>
-      <PageHero title="Doctor Online" />
-      <div className="card stack">
-        <div className="row" style={{ gap: 16, alignItems: 'flex-start' }}>
-          <div className="service-icon-box" style={{ width: 52, height: 52 }}>
-            <Icon name="video" size={26} />
+    <div className="stack dr">
+      <section className="dr-hero">
+        <span className="dr-ico">
+          <Icon name="video" size={26} />
+        </span>
+        <h1>Talk to a doctor on video</h1>
+        <p>See a general physician (GP) from home, for fever, flu, follow-ups and everyday health questions.</p>
+        <a className="dr-cta" href={CONSULT_APP} target="_blank" rel="noopener noreferrer">
+          <Icon name="video" size={18} /> Start consultation
+          <span className="sr-only"> (opens in a new tab)</span>
+        </a>
+      </section>
+
+      <div className="dr-facts">
+        {FACTS.map((f) => (
+          <div key={f.title} className="dr-fact">
+            <Icon name={f.icon} size={20} />
+            <b>{f.title}</b>
+            <span>{f.text}</span>
           </div>
-          <div className="grow">
-            <h2 className="h2">Video Call a General Physician (GP)</h2>
-            <Stagger className="grid g3" style={{ gap: 10, marginTop: 18 }}>
-              {POINTS.map((t) => (
-                <StaggerItem key={t} className="tile row">
-                  <Icon name="check" size={18} style={{ color: 'var(--success)', flexShrink: 0 }} /> {t}
-                </StaggerItem>
-              ))}
-            </Stagger>
-            <div style={{ marginTop: 24 }}>
-              <a className="btn btn-primary" href={CONSULT_APP} target="_blank" rel="noopener noreferrer">
-                <Icon name="video" /> Launch Consultation Portal
-                <span className="sr-only"> (opens in a new tab)</span>
-              </a>
-            </div>
-          </div>
-        </div>
+        ))}
       </div>
-    </>
+
+      <section className="card">
+        <h2 className="h3">How it works</h2>
+        <ol className="dr-steps">
+          {STEPS.map((s) => (
+            <li key={s}>{s}</li>
+          ))}
+        </ol>
+      </section>
+
+      <a className="card dr-help" href={`tel:${HELPLINE_TEL}`}>
+        <Icon name="phone" size={20} />
+        <span className="grow">
+          <b>Need help or an emergency?</b>
+          <span>Call Crescent Care {HELPLINE}</span>
+        </span>
+        <Icon name="chev" size={18} />
+      </a>
+    </div>
   )
 }

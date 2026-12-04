@@ -1,7 +1,7 @@
 import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
-import { type FormEvent, useId, useRef, useState } from 'react'
+import { type FormEvent, useRef, useState } from 'react'
 import { messageOf } from '@/api/errors'
-import { useClaimOptions, useHospitals, useMe, useSubmitClaim } from '@/api/queries'
+import { useHospitals, useMe, useSubmitClaim } from '@/api/queries'
 import type { ClaimKind, Me, NewClaimInput } from '@/api/types'
 import { type ClaimForm, type ClaimFormErrors, claimFormErrors, todayIso } from '@/components/claims/claim-logic'
 import { FileDrop } from '@/components/claims/file-drop'
@@ -14,6 +14,8 @@ import { RELATION_LABEL } from '@/lib/format'
 
 export const Route = createFileRoute('/_app/claims/new')({
   staticData: { title: 'New Claim', back: { to: '/claims', label: 'My Claims' } },
+  validateSearch: (s: Record<string, unknown>): { kind?: ClaimKind } =>
+    s.kind === 'reimbursement' || s.kind === 'preauth' ? { kind: s.kind } : {},
   component: Screen,
 })
 
@@ -21,7 +23,7 @@ const CHOICES: { kind: ClaimKind; icon: 'wallet' | 'steth'; title: string; point
   {
     kind: 'reimbursement',
     icon: 'wallet',
-    title: 'Reimbursement Claim',
+    title: 'Reimbursement',
     points: ['Fill intimation details', 'Upload invoices & prescriptions', 'Track your claim live in My Claims'],
     button: 'Continue with Reimbursement',
   },
@@ -37,13 +39,12 @@ const CHOICES: { kind: ClaimKind; icon: 'wallet' | 'steth'; title: string; point
 function Screen() {
   const me = useMe()
   // the type stays chosen while the member goes back and forth (prototype S.nc.started); the form keeps its values
-  const [kind, setKind] = useState<ClaimKind | null>(null)
+  // Home's Reimbursement / Pre-approval tiles open the form directly (?kind=)
+  const [kind, setKind] = useState<ClaimKind | null>(Route.useSearch().kind ?? null)
   const [form, setForm] = useState<ClaimForm>(() => ({
     policyId: '',
     patientId: '',
     amount: '',
-    treatmentDate: todayIso(),
-    benefitCodes: [],
     hospitalId: '',
     admitOn: '',
     remarks: '',
@@ -111,12 +112,10 @@ function IntimationForm({ kind, me, form, setForm, onChangeType }: FormProps) {
   const submitClaim = useSubmitClaim()
   const [errors, setErrors] = useState<ClaimFormErrors | null>(null)
   const formRef = useRef<HTMLFormElement>(null)
-  const benefitsLabel = useId()
   const pre = kind === 'preauth'
 
   const policy = me.policies.find((x) => x.id === form.policyId)
   const people = policy ? me.people.filter((x) => x.cards.some((c) => c.policyId === policy.id)) : []
-  const options = useClaimOptions(!pre ? policy?.id : undefined, !pre && form.patientId ? form.patientId : undefined)
 
   /** Change fields and drop their errors (they are checked again on Submit). */
   const set = (patch: Partial<ClaimForm>) => {
@@ -154,8 +153,6 @@ function IntimationForm({ kind, me, form, setForm, onChangeType }: FormProps) {
           policyId: form.policyId,
           patientId: form.patientId,
           amount: Number(form.amount),
-          treatmentDate: form.treatmentDate,
-          benefitCodes: form.benefitCodes,
           files: form.files,
         }
     if (form.remarks.trim()) input.remarks = form.remarks.trim()
@@ -163,9 +160,6 @@ function IntimationForm({ kind, me, form, setForm, onChangeType }: FormProps) {
       onSuccess: (claim) => void navigate({ to: '/claims/sent', search: { claimNo: claim.claimNo, kind }, replace: true }),
     })
   }
-
-  const toggleBenefit = (code: string) =>
-    set({ benefitCodes: form.benefitCodes.includes(code) ? form.benefitCodes.filter((c) => c !== code) : [...form.benefitCodes, code] })
 
   return (
     <form ref={formRef} className="card stack" onSubmit={submit} noValidate>
@@ -185,7 +179,7 @@ function IntimationForm({ kind, me, form, setForm, onChangeType }: FormProps) {
       <div className="grid g2">
         <Field label="Select Policy *" error={errors?.policyId}>
           {(p) => (
-            <select {...p} className="input" value={form.policyId} onChange={(e) => set({ policyId: e.target.value, patientId: '', benefitCodes: [] })}>
+            <select {...p} className="input" value={form.policyId} onChange={(e) => set({ policyId: e.target.value, patientId: '' })}>
               <option value="">Select your policy…</option>
               {me.policies.map((x) => (
                 <option key={x.id} value={x.id}>
@@ -203,7 +197,7 @@ function IntimationForm({ kind, me, form, setForm, onChangeType }: FormProps) {
               className="input"
               disabled={!policy}
               value={form.patientId}
-              onChange={(e) => set({ patientId: e.target.value, benefitCodes: [] })}
+              onChange={(e) => set({ patientId: e.target.value })}
             >
               <option value="">{policy ? 'Select patient…' : 'Select policy first'}</option>
               {people.map((x) => (
@@ -232,50 +226,6 @@ function IntimationForm({ kind, me, form, setForm, onChangeType }: FormProps) {
                 />
               )}
             </Field>
-            <Field label="Treatment Date *" error={errors?.treatmentDate}>
-              {(p) => (
-                <input {...p} className="input" type="date" max={todayIso()} value={form.treatmentDate} onChange={(e) => set({ treatmentDate: e.target.value })} />
-              )}
-            </Field>
-          </div>
-
-          <div className="field" role="group" aria-labelledby={benefitsLabel} aria-describedby={errors?.benefitCodes ? `${benefitsLabel}-error` : undefined}>
-            <span id={benefitsLabel}>Select Covered Benefits *</span>
-            {options.error ? (
-              <ErrorState error={options.error} onRetry={() => void options.refetch()} />
-            ) : options.isFetching && !options.data ? (
-              <div className="grid g2" style={{ marginTop: 4 }} aria-busy="true">
-                <div className="skel" style={{ height: 52 }} />
-                <div className="skel" style={{ height: 52 }} />
-              </div>
-            ) : (
-              options.data && (
-                <Stagger key={form.patientId} className="grid g2" style={{ marginTop: 4 }}>
-                  {options.data.map((b, i) => (
-                    <StaggerItem key={b.code}>
-                      <label className="tile row" style={{ cursor: 'pointer', height: '100%' }}>
-                        <input
-                          type="checkbox"
-                          style={{ width: 18, height: 18, flexShrink: 0 }}
-                          checked={form.benefitCodes.includes(b.code)}
-                          onChange={() => toggleBenefit(b.code)}
-                          aria-invalid={i === 0 && !!errors?.benefitCodes}
-                        />
-                        <span className="grow" style={{ fontSize: 13.5 }}>
-                          {b.name}
-                          {b.requiredDocuments.length > 0 && <span className="nc-docs">{b.requiredDocuments.join(' · ')}</span>}
-                        </span>
-                      </label>
-                    </StaggerItem>
-                  ))}
-                </Stagger>
-              )
-            )}
-            {errors?.benefitCodes && (
-              <span id={`${benefitsLabel}-error`} className="field-error" role="alert">
-                {errors.benefitCodes}
-              </span>
-            )}
           </div>
         </>
       ) : (

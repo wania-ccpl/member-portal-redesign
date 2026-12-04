@@ -342,7 +342,6 @@ export const mockApi: MemberApi = {
     if (pre && !input.admitOn) throw invalid('Please choose the expected admission date.')
     if (pre && !(input.amount && input.amount > 0)) throw invalid('Please enter the estimated cost.')
     if (!pre && !(input.amount && input.amount > 0)) throw invalid('Please enter the claimed amount.')
-    if (!pre && !input.treatmentDate) throw invalid('Please enter the treatment date.')
 
     const first = policy.benefits.find((b) => input.benefitCodes?.includes(b.code))
     const n = db.seq++
@@ -357,7 +356,7 @@ export const mockApi: MemberApi = {
       place: hospital?.name ?? '',
       ...(hospital ? { city: hospital.city } : {}),
       panel: !!hospital,
-      treatmentDate: (pre ? input.admitOn : input.treatmentDate)!,
+      treatmentDate: (pre ? input.admitOn : input.treatmentDate) ?? today(),
       submittedAt: today(),
       status: 'submitted',
       claimed: input.amount ?? 0,

@@ -105,8 +105,6 @@ export interface ClaimForm {
   policyId: string;
   patientId: string;
   amount: string;
-  treatmentDate: string;
-  benefitCodes: string[];
   hospitalId: string;
   admitOn: string;
   remarks: string;
@@ -127,10 +125,6 @@ const reimbursement = z.object({
   amount: z
     .string()
     .refine((v) => Number(v) > 0, "Please enter the claimed amount."),
-  treatmentDate: z.string().min(1, "Please enter the treatment date."),
-  benefitCodes: z
-    .array(z.string())
-    .min(1, "Please select at least one covered benefit."),
 });
 const preauth = z.object({
   ...common,

@@ -10,6 +10,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
+import { dropStrayPins } from "@/components/hospitals/hospitals";
 import { api } from "@/api";
 import type {
   AppNotification,
@@ -184,7 +185,7 @@ export const useClaimOptions = (
 export const useHospitals = () =>
   useQuery({
     queryKey: qk.hospitals,
-    queryFn: api.hospitals,
+    queryFn: () => api.hospitals().then(dropStrayPins),
     staleTime: 60 * MIN,
   });
 

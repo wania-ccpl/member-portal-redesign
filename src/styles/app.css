@@ -116,6 +116,9 @@
 .m-grp h2 small { font-size: 12.5px; font-weight: 500; color: var(--mute); }
 .m-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 4px; }
 .m-q { position: relative; display: flex; flex-direction: column; align-items: center; gap: 7px; font-size: 12px; font-weight: 500; text-align: center; line-height: 1.2; color: var(--body); text-decoration: none; background: none; border: 0; padding: 0; cursor: pointer; }
+.m-q { min-width: 0; }
+/* a single long word (Reimbursement) cannot wrap: keep it on one line inside its column */
+.m-q-one { max-width: 100%; white-space: nowrap; font-size: clamp(10px, 2.7vw, 12px); letter-spacing: -.2px; }
 .m-q:active .m-tile { transform: scale(.92); }
 .m-q:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 12px; }
 .m-badge { position: absolute; top: -5px; right: 4px; z-index: 1; font-size: 9.5px; font-weight: 700; padding: 1px 6px; border-radius: 999px; background: #fdf0dc; color: #8a5a0b; }
@@ -215,3 +218,23 @@
 .m-shared { min-height: 100dvh; background: var(--bg); }
 .m-shared .m-brand { position: relative; z-index: 1; }
 .m-shared .m-empty .m-ic { color: var(--mute); }
+
+/* Doctor Online */
+.dr { gap: 14px; }
+.dr-hero { border-radius: 20px; padding: 22px 20px; color: #fff; background: linear-gradient(160deg, #2446c9, #16309a); }
+.dr-ico { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; background: rgba(255,255,255,.16); }
+.dr-hero h1 { margin: 14px 0 6px; font-size: 21px; font-weight: 600; line-height: 1.25; color: #fff; }
+.dr-hero p { margin: 0; font-size: 14px; line-height: 1.5; color: rgba(255,255,255,.85); }
+.dr-cta { margin-top: 18px; display: flex; align-items: center; justify-content: center; gap: 8px; height: 48px; border-radius: 12px; background: #fff; color: #16309a; font-weight: 600; font-size: 15px; text-decoration: none; }
+.dr-cta:active { transform: scale(.98); }
+.dr-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.dr-fact { display: flex; flex-direction: column; gap: 3px; padding: 12px 10px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); color: var(--brand); }
+.dr-fact b { margin-top: 4px; font-size: 13px; color: var(--ink); }
+.dr-fact span { font-size: 11.5px; line-height: 1.35; color: var(--mute); }
+.dr-steps { margin: 12px 0 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 12px; }
+.dr-steps li { counter-increment: s; display: flex; gap: 12px; font-size: 14px; line-height: 1.45; color: var(--body); }
+.dr-steps li::before { content: counter(s); flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--brand-soft); color: var(--brand); font-size: 13px; font-weight: 600; }
+.dr-help { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--brand); }
+.dr-help b { display: block; font-size: 14px; color: var(--ink); }
+.dr-help span span { display: block; font-size: 12.5px; color: var(--mute); }
+@media (min-width: 861px) { .dr { max-width: 640px; } }
