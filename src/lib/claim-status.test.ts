@@ -1,29 +1,19 @@
 import { describe, expect, it } from 'vitest'
-import { isOpen, toMemberStatus } from './claim-status'
+import { STATUS_ORDER, isOpen } from './claim-status'
 
-describe('toMemberStatus', () => {
-  it('maps every seeded devser status as the scope document says', () => {
-    expect(toMemberStatus('Intimated')).toBe('submitted')
-    for (const s of ['Processing', 'Human Review', 'Pass', 'Fail', 'Pending Verification', 'Fraud']) {
-      expect(toMemberStatus(s)).toBe('under_review')
-    }
-    expect(toMemberStatus('Documents Pending')).toBe('action_needed')
-    expect(toMemberStatus('Approved')).toBe('approved')
-    expect(toMemberStatus('Rejected')).toBe('rejected')
-    expect(toMemberStatus('Disbursed')).toBe('paid')
-    expect(toMemberStatus('Paid')).toBe('paid')
-    expect(toMemberStatus('Superseded')).toBe('hidden')
+const letter = { no: 'L1', issued: '2026-11-16', validUntil: '2026-12-16', admitOn: '2026-11-20', stayDays: 2, diagnosis: 'x', approvedBy: 'y' }
+
+describe('claim status', () => {
+  it('keeps the prototype progress order', () => {
+    expect(STATUS_ORDER).toEqual(['submitted', 'action_needed', 'under_review', 'decision', 'approved', 'rejected', 'paid'])
   })
 
-  it('never shows an unknown internal status to a member', () => {
-    expect(toMemberStatus('Some New Internal Step')).toBe('under_review')
-  })
-})
-
-describe('isOpen', () => {
-  it('treats paid and rejected claims as completed', () => {
-    expect(isOpen('paid')).toBe(false)
-    expect(isOpen('rejected')).toBe(false)
-    expect(isOpen('action_needed')).toBe(true)
+  it('treats claims still moving as open', () => {
+    expect(isOpen({ status: 'submitted', letter: null })).toBe(true)
+    expect(isOpen({ status: 'decision', letter: null })).toBe(true)
+    expect(isOpen({ status: 'approved', letter: null })).toBe(true)
+    expect(isOpen({ status: 'approved', letter })).toBe(false)
+    expect(isOpen({ status: 'paid', letter: null })).toBe(false)
+    expect(isOpen({ status: 'rejected', letter: null })).toBe(false)
   })
 })

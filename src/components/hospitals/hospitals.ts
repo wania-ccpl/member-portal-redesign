@@ -1,0 +1,90 @@
+/*
+  Pure helpers for the panel hospital and booking screens (prototype CITIES, hResults, hCityList, kmFrom,
+  SPECS, specOpts). No React here, so they are unit-tested on their own.
+*/
+import type { Hospital, HospitalService } from '@/api/types'
+import { slug } from '@/lib/format'
+
+/** Province shown under a city's name (prototype CITIES). Cities come from the hospital list itself. */
+const PROVINCE: Record<string, string> = {
+  Karachi: 'Sindh',
+  Lahore: 'Punjab',
+  Islamabad: 'Islamabad Capital Territory',
+  Rawalpindi: 'Punjab',
+  Faisalabad: 'Punjab',
+  Peshawar: 'Khyber Pakhtunkhwa',
+  Quetta: 'Balochistan',
+  Hyderabad: 'Sindh',
+  Multan: 'Punjab',
+}
+export const provinceOf = (city: string) => PROVINCE[city] ?? ''
+
+export interface City {
+  name: string
+  /** URL segment, e.g. "karachi" */
+  key: string
+  count: number
+}
+
+/** Every city with panel hospitals, most hospitals first (prototype V.hospitals). */
+export function citiesOf(hospitals: Hospital[]): City[] {
+  const counts = new Map<string, number>()
+  for (const h of hospitals) counts.set(h.city, (counts.get(h.city) ?? 0) + 1)
+  return [...counts]
+    .map(([name, count]) => ({ name, key: slug(name), count }))
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
+}
+
+/** Name, area or speciality contains the search text (prototype hResults / hCityList). */
+export function matches(h: Hospital, q: string): boolean {
+  const t = q.trim().toLowerCase()
+  return !t || `${h.name} ${h.area} ${h.specialities.join(', ')}`.toLowerCase().includes(t)
+}
+
+export type ServiceFilter = 'all' | HospitalService
+
+/** A city's list after the All / IPD / OPD filter and the search box. */
+export function filterHospitals(list: Hospital[], filter: ServiceFilter, q: string): Hospital[] {
+  return list.filter((h) => (filter === 'all' || h.services.includes(filter)) && matches(h, q))
+}
+
+export type LatLng = [number, number]
+
+/** Great-circle distance in km (prototype kmFrom). */
+export function kmFrom([a, b]: LatLng, [c, d]: LatLng): number {
+  const r = Math.PI / 180
+  const x = Math.sin(((c - a) * r) / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin(((d - b) * r) / 2) ** 2
+  return 12742 * Math.asin(Math.sqrt(x))
+}
+
+/** The `limit` nearest hospitals with their distance, nearest first (prototype hNear: 20). */
+export function nearest(hospitals: Hospital[], from: LatLng, limit = 20): { hospital: Hospital; km: number }[] {
+  return hospitals
+    .map((hospital) => ({ hospital, km: kmFrom(from, [hospital.lat, hospital.lng]) }))
+    .sort((a, b) => a.km - b.km)
+    .slice(0, limit)
+}
+
+/** "3.4 km" under 10 km, "27 km" above. */
+export const kmLabel = (km: number) => `${km < 10 ? km.toFixed(1) : Math.round(km)} km`
+
+/** Bookable specialties: [key sent to the API, title, problems it covers] (prototype SPECS). */
+export const SPECS = [
+  ['General physician', 'General Physician', 'Fever, flu, general check-up'],
+  ['Cardiology', 'Cardiologist', 'Heart, blood pressure, chest pain'],
+  ['Orthopaedics', 'Orthopaedic Surgeon', 'Bones, joints, back pain'],
+  ['Gynaecology', 'Gynaecologist', 'Women’s health, maternity'],
+  ['Paediatrics', 'Paediatrician', 'Child healthcare'],
+  ['Eye', 'Eye Specialist', 'Eyesight, cataracts, vision'],
+] as const
+
+export type Spec = (typeof SPECS)[number]
+
+/** Specialties whose title or problems contain the search (prototype specOpts: "back pain" finds orthopaedics). */
+export function findSpecs(q: string): readonly Spec[] {
+  const t = q.trim().toLowerCase()
+  return SPECS.filter(([, title, about]) => `${title} ${about}`.toLowerCase().includes(t))
+}
+
+/** At least 10 digits (a Pakistani mobile or landline with area code), spaces and dashes allowed. */
+export const isPhone = (v: string) => /^[\d\s()+-]+$/.test(v.trim()) && v.replace(/\D/g, '').length >= 10

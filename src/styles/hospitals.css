@@ -1,0 +1,12 @@
+/* Panel hospitals: additions to portal.css for the React screens. */
+
+/* rows animate in wrapped in a motion div, so the divider sits between the wrappers */
+.h-list > div + div > .h-row { border-top: 1px solid var(--hair); }
+.hc-grid > div { display: grid; min-width: 0; }
+
+.h-row:focus-visible, .hc-tile:focus-visible { outline: 2px solid var(--field-focus); outline-offset: -2px; }
+.hc-tile { min-height: 64px; transition: border-color 0.15s ease, transform 0.12s ease; }
+.hc-tile:active, .h-row:active { transform: scale(0.99); }
+
+/* the chosen specialty is marked by its tint and tick, not bold text (prototype #claim-sheet rule) */
+.sp-opt[aria-selected="true"] { font-weight: 400; }

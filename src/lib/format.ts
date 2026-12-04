@@ -1,100 +1,121 @@
-import type { Relation } from '@/api/types'
+import type { Gender, Relation } from "@/api/types";
 
-const pkr = new Intl.NumberFormat('en-PK', { maximumFractionDigits: 0 })
+const pkr = new Intl.NumberFormat("en-PK", { maximumFractionDigits: 0 });
+const MONTHS = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
 
-/** Rs 12,500 */
+/** "Rs 12,500"; "—" when there is no amount */
 export function money(n: number | null | undefined): string {
-  if (n === null || n === undefined) return '—'
-  return `Rs ${pkr.format(Math.round(n))}`
+  if (n === null || n === undefined) return "—";
+  return `Rs ${pkr.format(Math.round(n))}`;
 }
 
-/** Rs 12.5k for tight spaces */
-export function moneyShort(n: number): string {
-  if (n >= 100000) return `Rs ${(n / 100000).toFixed(n % 100000 === 0 ? 0 : 1)} lakh`
-  if (n >= 1000) return `Rs ${(n / 1000).toFixed(n % 1000 === 0 ? 0 : 1)}k`
-  return money(n)
+/** Plain digits with separators, for tables that print "PKR" in the header: "12,500" */
+export function amount(n: number): string {
+  return pkr.format(Math.round(n));
 }
 
-const dateFmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
-const dayFmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' })
-const timeFmt = new Intl.DateTimeFormat('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true })
-
-/** "4 Nov 2026" (dates without a time are read as calendar dates, not UTC midnight) */
-export function date(iso: string): string {
-  return dateFmt.format(parse(iso))
+// Read the calendar date straight from the string so time zones never shift it a day.
+function ymd(iso: string): [number, number, number] {
+  const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
+  return [y!, m!, d!];
 }
 
+/** "6 Nov 2026" */
+export function date(iso: string | null | undefined): string {
+  if (!iso) return "";
+  const [y, m, d] = ymd(iso);
+  return `${d} ${MONTHS[m - 1]} ${y}`;
+}
+
+/** "06/11/2026" (health cards) */
+export function dmy(iso: string): string {
+  const [y, m, d] = ymd(iso);
+  return `${String(d).padStart(2, "0")}/${String(m).padStart(2, "0")}/${y}`;
+}
+
+/** "16 Nov" (notifications) */
 export function dayMonth(iso: string): string {
-  return dayFmt.format(parse(iso))
+  const [, m, d] = ymd(iso);
+  return `${d} ${MONTHS[m - 1]}`;
 }
 
-export function dateTime(iso: string): string {
-  const d = parse(iso)
-  return `${dateFmt.format(d)}, ${timeFmt.format(d)}`
-}
-
-function parse(iso: string): Date {
-  return /^\d{4}-\d{2}-\d{2}$/.test(iso) ? new Date(`${iso}T00:00:00`) : new Date(iso)
-}
-
-/** "2 days ago", "just now" — for notifications */
-export function ago(iso: string, now = Date.now()): string {
-  const s = Math.max(0, (now - parse(iso).getTime()) / 1000)
-  if (s < 60) return 'just now'
-  if (s < 3600) return `${Math.floor(s / 60)} min ago`
-  if (s < 86400) return `${Math.floor(s / 3600)} h ago`
-  const d = Math.floor(s / 86400)
-  if (d < 30) return d === 1 ? 'yesterday' : `${d} days ago`
-  return date(iso)
-}
-
-export function daysUntil(iso: string, now = Date.now()): number {
-  return Math.ceil((parse(iso).getTime() - now) / 864e5)
-}
-
+/** Whole years from a date of birth. */
 export function age(dob: string, now = new Date()): number {
-  const b = parse(dob)
-  let a = now.getFullYear() - b.getFullYear()
-  const m = now.getMonth() - b.getMonth()
-  if (m < 0 || (m === 0 && now.getDate() < b.getDate())) a--
-  return Math.max(0, a)
-}
-
-/** "1 yr", "8 months" for babies */
-export function ageLabel(dob: string, now = new Date()): string {
-  const a = age(dob, now)
-  if (a >= 1) return `${a} yr${a === 1 ? '' : 's'}`
-  const b = parse(dob)
-  const months = (now.getFullYear() - b.getFullYear()) * 12 + now.getMonth() - b.getMonth()
-  return `${Math.max(0, months)} month${months === 1 ? '' : 's'}`
+  const [y, m, d] = ymd(dob);
+  let a = now.getFullYear() - y;
+  if (now.getMonth() + 1 < m || (now.getMonth() + 1 === m && now.getDate() < d))
+    a--;
+  return Math.max(0, a);
 }
 
 export const RELATION_LABEL: Record<Relation, string> = {
-  self: 'You',
-  spouse: 'Spouse',
-  son: 'Son',
-  daughter: 'Daughter',
-  father: 'Father',
-  mother: 'Mother',
-}
+  self: "You",
+  spouse: "Spouse",
+  son: "Son",
+  daughter: "Daughter",
+  father: "Father",
+  mother: "Mother",
+};
 
 export function firstName(name: string): string {
-  return name.split(' ')[0] ?? name
+  return name.trim().split(/\s+/)[0] ?? name;
 }
 
+/** "DR KAMRAN QADEER" as "Dr Kamran Qadeer" (enrolment files are often all caps); mixed-case names stay as typed */
+export function displayName(name: string): string {
+  if (name !== name.toUpperCase()) return name;
+  return name.toLowerCase().replace(/(^|[\s.'-])(\p{L})/gu, (_, p: string, c: string) => p + c.toUpperCase());
+}
+
+/** "AR" from "Ahmed Raza Khan" */
 export function initials(name: string): string {
-  return name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]!.toUpperCase()).join('')
+  return name
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]!.toUpperCase())
+    .join("");
 }
 
-/** Format typed CNIC digits as 12345-1234567-1 */
+/** Typed CNIC digits as 12345-1234567-1 */
 export function formatCnic(raw: string): string {
-  const d = raw.replace(/\D/g, '').slice(0, 13)
-  if (d.length <= 5) return d
-  if (d.length <= 12) return `${d.slice(0, 5)}-${d.slice(5)}`
-  return `${d.slice(0, 5)}-${d.slice(5, 12)}-${d.slice(12)}`
+  const d = raw.replace(/\D/g, "").slice(0, 13);
+  if (d.length <= 5) return d;
+  if (d.length <= 12) return `${d.slice(0, 5)}-${d.slice(5)}`;
+  return `${d.slice(0, 5)}-${d.slice(5, 12)}-${d.slice(12)}`;
 }
 
+/** Prototype homeHero: morning 5–12, afternoon 12–17, else evening. */
 export function greeting(now = new Date()): string {
-  const h = now.getHours()
-  return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'
+  const h = now.getHours();
+  return h >= 5 && h < 12
+    ? "Good morning"
+    : h >= 12 && h < 17
+      ? "Good afternoon"
+      : "Good evening";
 }
+
+/** URL slug of a name, as the prototype's slug(): "Children’s Care Clinic" → "children-s-care-clinic" */
+export function slug(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+/** Gender as the profile writes it (prototype GENDER). */
+export const GENDER_LABEL: Record<Gender, string> = { M: "Male", F: "Female" };

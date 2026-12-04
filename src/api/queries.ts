@@ -1,131 +1,318 @@
 /*
-  TanStack Query hooks over the member API: one place for query keys, cache times and invalidation,
-  so screens never call `api` directly.
+  TanStack Query hooks over the member API: the only way screens read or change data. One place for query
+  keys, cache times and invalidation.
 */
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useEffect, useMemo } from 'react'
-import { api } from '@/api'
-import type { ChangeRequest, ID, NewClaimInput, Policy, TicketCategory } from '@/api/types'
-import { useSession } from '@/store/session'
+import {
+  keepPreviousData,
+  useMutation,
+  useQueries,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
+import { useEffect, useState } from "react";
+import { api } from "@/api";
+import type {
+  AppNotification,
+  AppointmentInput,
+  BmiInput,
+  Claim,
+  ID,
+  NewClaimInput,
+  Policy,
+} from "@/api/types";
+import { useSession } from "@/store/session";
 
 export const qk = {
-  me: ['me'] as const,
-  family: ['family'] as const,
-  policies: ['policies'] as const,
-  usage: (id: ID) => ['usage', id] as const,
-  claims: (policyId: ID) => ['claims', policyId] as const,
-  claim: (id: ID) => ['claim', id] as const,
-  hospitals: ['hospitals'] as const,
-  notifications: ['notifications'] as const,
-  tickets: ['tickets'] as const,
-  devices: ['devices'] as const,
-  changeRequests: ['change-requests'] as const,
+  me: ["me"] as const,
+  utilization: (policyId: ID) => ["utilization", policyId] as const,
+  salient: (policyId: ID) => ["salient", policyId] as const,
+  claims: (policyId: ID) => ["claims", policyId] as const,
+  claim: (claimNo: string) => ["claim", claimNo] as const,
+  claimOptions: (policyId: ID, personId: ID) =>
+    ["claim-options", policyId, personId] as const,
+  hospitals: ["hospitals"] as const,
+  doctors: (hospitalId: ID, specialty: string) =>
+    ["doctors", hospitalId, specialty] as const,
+  appointments: ["appointments"] as const,
+  notifications: ["notifications"] as const,
+};
+
+const MIN = 60_000;
+
+// ------------------------------------------------------------------------------------------------- reads
+
+export const useMe = () =>
+  useQuery({ queryKey: qk.me, queryFn: api.me, staleTime: 5 * MIN });
+
+const NO_POLICIES: Policy[] = [];
+
+/**
+ * The policy picked in a policy switcher (kept in the session store). Falls back to the first active policy,
+ * and repairs a remembered choice that is no longer on the account.
+ */
+export function useCurrentPolicy() {
+  const me = useMe();
+  const policyId = useSession((s) => s.policyId);
+  const setPolicyId = useSession((s) => s.setPolicyId);
+  const policies = me.data?.policies ?? NO_POLICIES;
+  const policy =
+    policies.find((p) => p.id === policyId) ??
+    policies.find((p) => p.status === "active") ??
+    policies[0];
+  useEffect(() => {
+    if (policy && policy.id !== policyId) setPolicyId(policy.id);
+  }, [policy, policyId, setPolicyId]);
+  return {
+    policy,
+    policies,
+    setPolicyId,
+    me: me.data,
+    isPending: me.isPending,
+    error: me.error,
+    refetch: me.refetch,
+  };
 }
 
-export const useMe = () => useQuery({ queryKey: qk.me, queryFn: api.me, staleTime: 5 * 60_000 })
-export const useFamily = () => useQuery({ queryKey: qk.family, queryFn: api.family, staleTime: 5 * 60_000 })
-export const usePolicies = () => useQuery({ queryKey: qk.policies, queryFn: api.policies, staleTime: 5 * 60_000 })
-// Balances change when a claim is approved: never cache them for long.
-export const useUsage = (policyId: ID | undefined) =>
-  useQuery({ queryKey: qk.usage(policyId ?? ''), queryFn: () => api.usage(policyId!), enabled: !!policyId, staleTime: 30_000 })
-export const useClaims = (policyId: ID | undefined) =>
-  useQuery({ queryKey: qk.claims(policyId ?? ''), queryFn: () => api.claims(policyId!), enabled: !!policyId, staleTime: 30_000 })
-export const useClaim = (id: ID) => useQuery({ queryKey: qk.claim(id), queryFn: () => api.claim(id), staleTime: 30_000 })
-export const useHospitals = () => useQuery({ queryKey: qk.hospitals, queryFn: api.hospitals, staleTime: 60 * 60_000 })
-export const useNotifications = () =>
-  useQuery({ queryKey: qk.notifications, queryFn: api.notifications, refetchInterval: 60_000 })
-export const useTickets = () => useQuery({ queryKey: qk.tickets, queryFn: api.tickets })
-export const useDevices = () => useQuery({ queryKey: qk.devices, queryFn: api.devices })
-export const useChangeRequests = () => useQuery({ queryKey: qk.changeRequests, queryFn: api.changeRequests })
-
-/** All claims across the member's policies, newest first (Home, notifications). */
-export function useAllClaims() {
-  const policies = usePolicies().data
-  const ids = policies?.map((p) => p.id) ?? []
-  return useQuery({
-    queryKey: ['claims', 'all', ...ids],
-    queryFn: async () => (await Promise.all(ids.map((id) => api.claims(id)))).flat().sort((a, b) => b.submittedAt.localeCompare(a.submittedAt)),
-    enabled: ids.length > 0,
+// Limits used change only when a claim is paid or approved: short cache.
+export const useUtilization = (policyId: ID | undefined) =>
+  useQuery({
+    queryKey: qk.utilization(policyId ?? ""),
+    queryFn: () => api.utilization(policyId!),
+    enabled: !!policyId,
     staleTime: 30_000,
-  })
+  });
+
+export const useSalient = (policyId: ID | undefined) =>
+  useQuery({
+    queryKey: qk.salient(policyId ?? ""),
+    queryFn: () => api.salientFeatures(policyId!),
+    enabled: !!policyId,
+    staleTime: 30 * MIN,
+  });
+
+/**
+ * An <img> src for an insurer logo: a plain URL as it is; a logo served by the API (/api/member/logos/...) needs
+ * the session token, so it is fetched once and shown as an object URL. null while loading or when there is none.
+ */
+export function useLogoSrc(url: string | null | undefined): string | null {
+  const viaApi = !!url && url.startsWith("/api/member/");
+  const file = useQuery({
+    queryKey: ["logo", url],
+    queryFn: () => api.logoFile(url!),
+    enabled: viaApi,
+    staleTime: Infinity,
+    retry: false,
+  });
+  const [objectUrl, setObjectUrl] = useState<string | null>(null);
+  useEffect(() => {
+    if (!file.data) return;
+    const u = URL.createObjectURL(file.data);
+    setObjectUrl(u);
+    return () => URL.revokeObjectURL(u);
+  }, [file.data]);
+  return viaApi ? objectUrl : (url ?? null);
 }
 
 /**
- * The policy picked in the switcher. Falls back to the first active policy, and repairs a remembered
- * choice that is no longer on the account.
+ * BMI result and tips from the API. Sent only once the values settle (the caller debounces), and the last result stays
+ * on screen while the next one loads. Kept in memory only; cleared with everything else at sign-out.
  */
-export function useCurrentPolicy(): { policy: Policy | undefined; policies: Policy[]; isLoading: boolean } {
-  const { data, isLoading } = usePolicies()
-  const policyId = useSession((s) => s.policyId)
-  const setPolicyId = useSession((s) => s.setPolicyId)
-  const policies = useMemo(() => data ?? [], [data])
-  const policy = policies.find((p) => p.id === policyId) ?? policies.find((p) => p.status === 'active') ?? policies[0]
-  useEffect(() => {
-    if (policy && policy.id !== policyId) setPolicyId(policy.id)
-  }, [policy, policyId, setPolicyId])
-  return { policy, policies, isLoading }
+export const useBmi = (input: BmiInput | null) =>
+  useQuery({
+    queryKey: ["bmi", input],
+    queryFn: () => api.bmi(input!),
+    enabled: !!input,
+    staleTime: Infinity,
+    placeholderData: keepPreviousData,
+  });
+
+export const useClaims = (policyId: ID | undefined) =>
+  useQuery({
+    queryKey: qk.claims(policyId ?? ""),
+    queryFn: () => api.claims(policyId!),
+    enabled: !!policyId,
+    staleTime: 30_000,
+  });
+
+/**
+ * Claims of every policy on the account: one cached query per policy (the same cache useClaims reads), flattened.
+ * For views that look across policies, e.g. Home's "Needs your attention".
+ */
+export function useAllClaims(policies: Policy[]) {
+  return useQueries({
+    queries: policies.map((p) => ({
+      queryKey: qk.claims(p.id),
+      queryFn: () => api.claims(p.id),
+      staleTime: 30_000,
+    })),
+    combine: (results) => ({
+      data: results.flatMap((r) => r.data ?? []),
+      isPending: results.some((r) => r.isPending),
+    }),
+  });
 }
 
+export function useClaim(claimNo: string) {
+  const qc = useQueryClient();
+  return useQuery({
+    queryKey: qk.claim(claimNo),
+    queryFn: () => api.claim(claimNo),
+    staleTime: 30_000,
+    // Opened from a list: show the row already loaded while the full claim refreshes.
+    placeholderData: () =>
+      qc
+        .getQueriesData<Claim[]>({ queryKey: ["claims"] })
+        .flatMap(([, list]) => list ?? [])
+        .find((c) => c.claimNo === claimNo),
+  });
+}
+
+export const useClaimOptions = (
+  policyId: ID | undefined,
+  personId: ID | undefined,
+) =>
+  useQuery({
+    queryKey: qk.claimOptions(policyId ?? "", personId ?? ""),
+    queryFn: () => api.claimOptions(policyId!, personId!),
+    enabled: !!policyId && !!personId,
+    staleTime: 30 * MIN,
+  });
+
+export const useHospitals = () =>
+  useQuery({
+    queryKey: qk.hospitals,
+    queryFn: api.hospitals,
+    staleTime: 60 * MIN,
+  });
+
+export const useDoctors = (
+  hospitalId: ID | undefined,
+  specialty: string | undefined,
+) =>
+  useQuery({
+    queryKey: qk.doctors(hospitalId ?? "", specialty ?? ""),
+    queryFn: () => api.doctors(hospitalId!, specialty!),
+    enabled: !!hospitalId && !!specialty,
+    staleTime: 60 * MIN,
+  });
+
+export const useAppointments = () =>
+  useQuery({ queryKey: qk.appointments, queryFn: api.appointments });
+
+export const useNotifications = () =>
+  useQuery({
+    queryKey: qk.notifications,
+    queryFn: api.notifications,
+    refetchInterval: MIN,
+  });
+
+// ---------------------------------------------------------------------------------------------- account
+
+/** Sign in with CNIC + password; on success the session holds the token (the screen then navigates). */
+export function useSignIn() {
+  const signIn = useSession((s) => s.signIn);
+  return useMutation({
+    mutationFn: ({ cnic, password }: { cnic: string; password: string }) =>
+      api.signIn(cnic, password),
+    onSuccess: ({ token }) => signIn(token),
+  });
+}
+
+export type SetPasswordInput = { cnic: string; name: string; password: string };
+
+/** First-time setup: CNIC + name as enrolled + new password; signs the member in. */
+export function useActivate() {
+  const signIn = useSession((s) => s.signIn);
+  return useMutation({
+    mutationFn: ({ cnic, name, password }: SetPasswordInput) => api.activate(cnic, name, password),
+    onSuccess: ({ token }) => signIn(token),
+  });
+}
+
+/** Forgot password: the same CNIC + name proof + new password; signs the member in. */
+export function useResetPassword() {
+  const signIn = useSession((s) => s.signIn);
+  return useMutation({
+    mutationFn: ({ cnic, name, password }: SetPasswordInput) => api.resetPassword(cnic, name, password),
+    onSuccess: ({ token }) => signIn(token),
+  });
+}
+
+/** Ends the session here even if the server call fails (the cache is cleared by lib/query-client). */
+export function useSignOut() {
+  const signOut = useSession((s) => s.signOut);
+  return useMutation({
+    mutationFn: () => api.signOut().catch(() => undefined),
+    onSettled: () => signOut(),
+  });
+}
+
+// ------------------------------------------------------------------------------------------------ claims
+
 export function useSubmitClaim() {
-  const qc = useQueryClient()
+  const qc = useQueryClient();
   return useMutation({
     mutationFn: (input: NewClaimInput) => api.submitClaim(input),
     onSuccess: (claim) => {
-      qc.invalidateQueries({ queryKey: ['claims'] })
-      qc.invalidateQueries({ queryKey: qk.notifications })
-      qc.setQueryData(qk.claim(claim.id), claim)
+      qc.setQueryData(qk.claim(claim.claimNo), claim);
+      void qc.invalidateQueries({ queryKey: qk.claims(claim.policyId) });
+      void qc.invalidateQueries({ queryKey: qk.notifications });
     },
-  })
+  });
 }
 
-export function useUploadMissing(claimId: ID) {
-  const qc = useQueryClient()
+export function useSendDocuments(claimNo: string) {
+  const qc = useQueryClient();
   return useMutation({
-    mutationFn: (files: Parameters<typeof api.uploadMissingDocuments>[1]) => api.uploadMissingDocuments(claimId, files),
+    mutationFn: (files: File[]) => api.sendDocuments(claimNo, files),
     onSuccess: (claim) => {
-      qc.setQueryData(qk.claim(claimId), claim)
-      qc.invalidateQueries({ queryKey: ['claims'] })
-      qc.invalidateQueries({ queryKey: qk.notifications })
+      qc.setQueryData(qk.claim(claimNo), claim);
+      void qc.invalidateQueries({ queryKey: qk.claims(claim.policyId) });
+      void qc.invalidateQueries({ queryKey: qk.notifications });
     },
-  })
+  });
 }
 
+/** Fetches the salient features PDF (made by the server) for download. */
+export const useSalientPdf = () =>
+  useMutation({ mutationFn: (policyId: ID) => api.salientPdf(policyId) });
+
+/** Fetches one document's file (with the session token) for a viewer or download. */
+export const useDocumentFile = () =>
+  useMutation({ mutationFn: (documentId: ID) => api.documentFile(documentId) });
+
+// ------------------------------------------------------------------------------------------ appointments
+
+export function useRequestAppointment() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: AppointmentInput) => api.requestAppointment(input),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: qk.appointments });
+      void qc.invalidateQueries({ queryKey: qk.notifications });
+    },
+  });
+}
+
+// ----------------------------------------------------------------------------------------- notifications
+
+/** Marks read at once (optimistic), rolls back if the server refuses. */
 export function useMarkRead() {
-  const qc = useQueryClient()
+  const qc = useQueryClient();
   return useMutation({
-    mutationFn: (ids: ID[] | 'all') => api.markNotificationsRead(ids),
-    onSuccess: () => qc.invalidateQueries({ queryKey: qk.notifications }),
-  })
-}
-
-export function useCreateTicket() {
-  const qc = useQueryClient()
-  return useMutation({
-    mutationFn: (input: { category: TicketCategory; subject: string; body: string; claimId: ID | null }) => api.createTicket(input),
-    onSuccess: () => qc.invalidateQueries({ queryKey: qk.tickets }),
-  })
-}
-
-export function useReplyTicket() {
-  const qc = useQueryClient()
-  return useMutation({
-    mutationFn: ({ id, body }: { id: ID; body: string }) => api.replyTicket(id, body),
-    onSuccess: () => qc.invalidateQueries({ queryKey: qk.tickets }),
-  })
-}
-
-export function useRequestChange() {
-  const qc = useQueryClient()
-  return useMutation({
-    mutationFn: ({ field, value }: { field: ChangeRequest['field']; value: string }) => api.requestChange(field, value),
-    onSuccess: () => qc.invalidateQueries({ queryKey: qk.changeRequests }),
-  })
-}
-
-export function useSignOutDevice() {
-  const qc = useQueryClient()
-  return useMutation({
-    mutationFn: (id: ID) => api.signOutDevice(id),
-    onSuccess: () => qc.invalidateQueries({ queryKey: qk.devices }),
-  })
+    mutationFn: (ids: ID[] | "all") => api.markNotificationsRead(ids),
+    onMutate: async (ids) => {
+      await qc.cancelQueries({ queryKey: qk.notifications });
+      const before = qc.getQueryData<AppNotification[]>(qk.notifications);
+      qc.setQueryData<AppNotification[]>(qk.notifications, (list) =>
+        list?.map((n) =>
+          ids === "all" || ids.includes(n.id) ? { ...n, read: true } : n,
+        ),
+      );
+      return { before };
+    },
+    onError: (_err, _ids, ctx) =>
+      qc.setQueryData(qk.notifications, ctx?.before),
+    onSettled: () => qc.invalidateQueries({ queryKey: qk.notifications }),
+  });
 }

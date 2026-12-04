@@ -1,56 +1,55 @@
 import type {
-  AppNotification, ChangeRequest, Claim, ClaimCheck, Device, Hospital, ID, Member, NewClaimInput,
-  Person, Policy, PolicyUsage, SignInResult, Ticket, TicketCategory,
+  AppNotification, Appointment, AppointmentInput, BmiInput, BmiResult, Claim, ClaimOption, Doctor, Hospital, ID, Me,
+  NewClaimInput, SalientFeatures, SignInResult, UtilizationPool,
 } from './types'
 
 /**
- * The member module's API, as the portal uses it. Two implementations: api/mock (in-browser demo data,
- * the default until the ccpl-api member module exists) and api/http (the real endpoints under /api/member).
- * Every call after sign-in is scoped by the token to one member and their family; no call takes a CNIC,
- * employee ID or policy holder ID in its path.
+ * The member API as the portal uses it (docs/member-portal-design.md, section 5). Two implementations:
+ * api/mock (in-browser demo data, the default until the ccpl-api member module is live) and api/http-api
+ * (the real endpoints under /api/member). The member is always taken from the token: no call sends a CNIC
+ * or member id to choose whose data comes back, and anything not on the member's account returns 404.
  */
 export interface MemberApi {
-  // --- account
+  // --- auth: CNIC + password; first-time setup and reset use CNIC + name as enrolled (decisions.md Q1-Q2)
   signIn(cnic: string, password: string): Promise<SignInResult>
-  verifyDeviceOtp(challengeId: string, code: string): Promise<{ token: string }>
-  /** always resolves the same way, whether or not the CNIC has an account */
-  requestPasswordReset(cnic: string): Promise<void>
-  getActivation(token: string): Promise<{ name: string; sentTo: string }>
-  completeActivation(token: string, code: string, password: string): Promise<{ token: string }>
+  /** first-time setup: CNIC + name as enrolled match an active card holder; sets the password and signs in */
+  activate(cnic: string, name: string, password: string): Promise<SignInResult>
+  /** forgot password: the same CNIC + name proof; sets a new password and signs in */
+  resetPassword(cnic: string, name: string, password: string): Promise<SignInResult>
   signOut(): Promise<void>
-  changePassword(current: string, next: string): Promise<void>
 
-  // --- member
-  me(): Promise<Member>
-  family(): Promise<Person[]>
-  /** every policy this CNIC is on (one CNIC can hold several), each with only the member's own plan */
-  policies(): Promise<Policy[]>
-  usage(policyId: ID): Promise<PolicyUsage>
-  devices(): Promise<Device[]>
-  signOutDevice(id: ID): Promise<void>
-  changeRequests(): Promise<ChangeRequest[]>
-  requestChange(field: ChangeRequest['field'], value: string): Promise<ChangeRequest>
+  // --- member (home, card, profile)
+  me(): Promise<Me>
+  utilization(policyId: ID): Promise<UtilizationPool[]>
+  salientFeatures(policyId: ID): Promise<SalientFeatures>
+  /** the salient features document as a PDF file made by the server, fetched with the session token */
+  salientPdf(policyId: ID): Promise<Blob>
+  /** an insurer logo served by the API (an insurerLogoUrl under /api/member), fetched with the session token */
+  logoFile(url: string): Promise<Blob>
+
+  /** BMI, its band, the healthy weight for the height and tips with their sources (nothing is stored) */
+  bmi(input: BmiInput): Promise<BmiResult>
 
   // --- claims
   claims(policyId: ID): Promise<Claim[]>
-  claim(id: ID): Promise<Claim>
-  checkClaim(input: Pick<NewClaimInput, 'policyId' | 'patientId' | 'benefitCode' | 'treatmentTo' | 'amount'>): Promise<ClaimCheck>
+  /** by claim number, e.g. CC-CLM-26-10482 */
+  claim(claimNo: string): Promise<Claim>
+  /**
+   * One document's file (ownership checked by the server). Fetched with the session token, because a plain
+   * link cannot carry the Authorization header; show it with URL.createObjectURL.
+   */
+  documentFile(documentId: ID): Promise<Blob>
+  claimOptions(policyId: ID, personId: ID): Promise<ClaimOption[]>
   submitClaim(input: NewClaimInput): Promise<Claim>
-  uploadMissingDocuments(claimId: ID, files: { name: string; tag: Claim['documents'][number]['tag']; sizeKb: number }[]): Promise<Claim>
+  sendDocuments(claimNo: string, files: File[]): Promise<Claim>
 
-  // --- hospitals
+  // --- hospitals and appointments
   hospitals(): Promise<Hospital[]>
+  doctors(hospitalId: ID, specialty: string): Promise<Doctor[]>
+  appointments(): Promise<Appointment[]>
+  requestAppointment(input: AppointmentInput): Promise<Appointment>
 
   // --- notifications
   notifications(): Promise<AppNotification[]>
   markNotificationsRead(ids: ID[] | 'all'): Promise<void>
-
-  // --- help
-  tickets(): Promise<Ticket[]>
-  createTicket(input: { category: TicketCategory; subject: string; body: string; claimId: ID | null }): Promise<Ticket>
-  replyTicket(id: ID, body: string): Promise<Ticket>
-
-  // --- doctor online
-  /** a one-time hand-over link that opens the consult app already signed in */
-  consultHandover(): Promise<{ url: string }>
 }

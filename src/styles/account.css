@@ -1,0 +1,32 @@
+/* Account area (profile, doctor online, help, salient features): only what portal.css does not already cover. */
+
+/* Accordions (native <details>): the panel grows open where the browser can animate to auto height, and the
+   content fades in everywhere. portal.css switches all transitions and animations off for reduced motion. */
+.acc-anim { interpolate-size: allow-keywords; }
+.acc-anim::details-content {
+  block-size: 0;
+  overflow: hidden;
+  transition: block-size 0.26s cubic-bezier(0.22, 1, 0.36, 1), content-visibility 0.26s allow-discrete;
+}
+.acc-anim[open]::details-content { block-size: auto; }
+.acc-anim[open] > :not(summary) { animation: accIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes accIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.acc-anim > summary { min-height: 44px; }
+.acc-anim > summary:hover b, .acc-anim > summary:hover { color: var(--brand); }
+
+/* Dependent avatars on phones: press feedback; the row they open clears the sticky header */
+.pf-avs button { transition: transform 0.12s ease; min-height: 44px; }
+.pf-avs button:active { transform: scale(0.96); }
+.pf-dep { scroll-margin: 96px; }
+
+/* Help: contact tiles are tel:/mailto: links */
+a.acc-contact { color: var(--body); min-height: 44px; transition: border-color 0.15s ease, background-color 0.15s ease; }
+a.acc-contact:hover { text-decoration: none; border-color: var(--brand); }
+a.acc-contact b { color: var(--ink); }
+
+
+
+@media print {
+  .lt-fit { height: auto !important; overflow: visible !important; border: 0 !important; box-shadow: none !important; }
+  .lt-fit .lt { transform: none !important; }
+}
