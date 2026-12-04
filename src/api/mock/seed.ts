@@ -2,7 +2,7 @@
   Demo data from the approved prototype (prototype/src/member-portal-v2.html), in api/types.ts shapes.
   Generated once from the prototype; edit here from now on. Demo member only: no real personal data.
 */
-import type { AppNotification, Appointment, Claim, Hospital, Me, SalientFeatures } from '../types'
+import type { AppNotification, Appointment, Claim, HealthRecord, Hospital, Me, SalientFeatures } from '../types'
 import { PGI_LOGO } from '@/lib/assets'
 
 /** Demo sign-in (mock API only). */
@@ -1343,4 +1343,16 @@ export const appointments: Appointment[] = [
     reason: 'Follow-up consultation',
     sentAt: '2026-11-22'
   }
+]
+
+/**
+ * Lab at Doorstep reports already in the family's folders (demo). The rest of a folder is gathered from the
+ * documents sent with that person's claims (mock-api healthRecordsOf).
+ */
+export const labReports: HealthRecord[] = [
+  { id: 'lab-1', personId: 'p-self', title: 'Lipid profile', tag: 'Lab report', date: '2026-11-18', source: 'lab', origin: 'Lab at Doorstep', fileName: 'lipid-profile.pdf', mime: 'application/pdf' },
+  { id: 'lab-2', personId: 'p-self', title: 'HbA1c (3-month sugar)', tag: 'Lab report', date: '2026-05-09', source: 'lab', origin: 'Lab at Doorstep', fileName: 'hba1c.pdf', mime: 'application/pdf' },
+  { id: 'lab-3', personId: 'p-spouse', title: 'Complete blood count', tag: 'Lab report', date: '2026-10-12', source: 'lab', origin: 'Lab at Doorstep', fileName: 'cbc.pdf', mime: 'application/pdf' },
+  { id: 'lab-4', personId: 'p-father', title: 'Kidney function tests', tag: 'Lab report', date: '2026-09-03', source: 'lab', origin: 'Lab at Doorstep', fileName: 'kidney-function.pdf', mime: 'application/pdf' },
+  { id: 'lab-5', personId: 'p-mother', title: 'Thyroid profile', tag: 'Lab report', date: '2025-12-20', source: 'lab', origin: 'Lab at Doorstep', fileName: 'thyroid-profile.pdf', mime: 'application/pdf' },
 ]

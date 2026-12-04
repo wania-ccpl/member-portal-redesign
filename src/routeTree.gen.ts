@@ -24,6 +24,7 @@ import { Route as AppHelpRouteImport } from './routes/_app/help'
 import { Route as AppProfileRouteImport } from './routes/_app/profile'
 import { Route as AppSalientRouteImport } from './routes/_app/salient'
 import { Route as AppUtilizationRouteImport } from './routes/_app/utilization'
+import { Route as SharedTokenRouteImport } from './routes/shared.$token'
 import { Route as AppBookHospitalIdRouteImport } from './routes/_app/book.$hospitalId'
 import { Route as AppClaimsIndexRouteImport } from './routes/_app/claims.index'
 import { Route as AppClaimsClaimNoRouteImport } from './routes/_app/claims.$claimNo'
@@ -109,6 +110,11 @@ const AppUtilizationRoute = AppUtilizationRouteImport.update({
   path: '/utilization',
   getParentRoute: () => AppRoute,
 } as any)
+const SharedTokenRoute = SharedTokenRouteImport.update({
+  id: '/shared/$token',
+  path: '/shared/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppBookHospitalIdRoute = AppBookHospitalIdRouteImport.update({
   id: '/book/$hospitalId',
   path: '/book/$hospitalId',
@@ -176,6 +182,7 @@ export interface FileRoutesByFullPath {
   '/profile': typeof AppProfileRoute
   '/salient': typeof AppSalientRoute
   '/utilization': typeof AppUtilizationRoute
+  '/shared/$token': typeof SharedTokenRoute
   '/book/$hospitalId': typeof AppBookHospitalIdRoute
   '/claims/$claimNo': typeof AppClaimsClaimNoRoute
   '/claims/new': typeof AppClaimsNewRoute
@@ -201,6 +208,7 @@ export interface FileRoutesByTo {
   '/profile': typeof AppProfileRoute
   '/salient': typeof AppSalientRoute
   '/utilization': typeof AppUtilizationRoute
+  '/shared/$token': typeof SharedTokenRoute
   '/': typeof AppIndexRoute
   '/book/$hospitalId': typeof AppBookHospitalIdRoute
   '/claims/$claimNo': typeof AppClaimsClaimNoRoute
@@ -229,6 +237,7 @@ export interface FileRoutesById {
   '/_app/profile': typeof AppProfileRoute
   '/_app/salient': typeof AppSalientRoute
   '/_app/utilization': typeof AppUtilizationRoute
+  '/shared/$token': typeof SharedTokenRoute
   '/_app/': typeof AppIndexRoute
   '/_app/book/$hospitalId': typeof AppBookHospitalIdRoute
   '/_app/claims/$claimNo': typeof AppClaimsClaimNoRoute
@@ -258,6 +267,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/salient'
     | '/utilization'
+    | '/shared/$token'
     | '/book/$hospitalId'
     | '/claims/$claimNo'
     | '/claims/new'
@@ -283,6 +293,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/salient'
     | '/utilization'
+    | '/shared/$token'
     | '/'
     | '/book/$hospitalId'
     | '/claims/$claimNo'
@@ -310,6 +321,7 @@ export interface FileRouteTypes {
     | '/_app/profile'
     | '/_app/salient'
     | '/_app/utilization'
+    | '/shared/$token'
     | '/_app/'
     | '/_app/book/$hospitalId'
     | '/_app/claims/$claimNo'
@@ -328,6 +340,7 @@ export interface RootRouteChildren {
   ActivateRoute: typeof ActivateRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   LoginRoute: typeof LoginRoute
+  SharedTokenRoute: typeof SharedTokenRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -436,6 +449,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/utilization'
       preLoaderRoute: typeof AppUtilizationRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/shared/$token': {
+      id: '/shared/$token'
+      path: '/shared/$token'
+      fullPath: '/shared/$token'
+      preLoaderRoute: typeof SharedTokenRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_app/book/$hospitalId': {
       id: '/_app/book/$hospitalId'
@@ -565,6 +585,7 @@ const rootRouteChildren: RootRouteChildren = {
   ActivateRoute: ActivateRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   LoginRoute: LoginRoute,
+  SharedTokenRoute: SharedTokenRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

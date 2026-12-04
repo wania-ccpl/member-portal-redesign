@@ -1,6 +1,7 @@
 import type {
-  AppNotification, Appointment, AppointmentInput, BmiInput, BmiResult, Claim, ClaimOption, Doctor, Hospital, ID, Me,
-  NewClaimInput, SalientFeatures, SignInResult, UtilizationPool,
+  AppNotification, Appointment, AppointmentInput, BmiInput, BmiResult, Claim, ClaimOption, Doctor, HealthRecord,
+  Hospital, ID, Me, NewClaimInput, RecordsShare, RecordsShareInput, SalientFeatures, SharedRecords, SignInResult,
+  UtilizationPool,
 } from './types'
 
 /**
@@ -52,4 +53,18 @@ export interface MemberApi {
   // --- notifications
   notifications(): Promise<AppNotification[]>
   markNotificationsRead(ids: ID[] | 'all'): Promise<void>
+
+  // --- health records (My health folders) and sharing them
+  /** one family member's records, newest first */
+  healthRecords(personId: ID): Promise<HealthRecord[]>
+  /** one record's file, fetched with the session token */
+  recordFile(recordId: ID): Promise<Blob>
+  /** an expiring link to some of one person's records (sent on WhatsApp or shown as a QR) */
+  createRecordsShare(input: RecordsShareInput): Promise<RecordsShare>
+  /** stop a link before it expires */
+  revokeRecordsShare(token: string): Promise<void>
+  /** public, no session: what a shared link shows; 404 once it has expired or been stopped */
+  sharedRecords(token: string): Promise<SharedRecords>
+  /** public, no session: one file of a shared link */
+  sharedRecordFile(token: string, recordId: ID): Promise<Blob>
 }

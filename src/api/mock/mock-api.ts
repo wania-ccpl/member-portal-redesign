@@ -8,9 +8,11 @@ import type { MemberApi } from '../contract'
 import { assessBmi } from './bmi'
 import { ApiError } from '../errors'
 import type {
-  AppNotification, Appointment, Benefit, BenefitCategory, Claim, ClaimDocument, Doctor, Hospital, ID, Person,
-  Policy, UtilizationPool,
+  AppNotification, Appointment, Benefit, BenefitCategory, Claim, ClaimDocument, Doctor, HealthRecord, Hospital, ID,
+  Person, Policy, RecordTag, UtilizationPool,
 } from '../types'
+import { demoPdf } from './demo-pdf'
+import { firstName } from '@/lib/format'
 import { useSession } from '@/store/session'
 import * as seed from './seed'
 
@@ -20,7 +22,17 @@ interface Db {
   claims: Claim[]
   appointments: Appointment[]
   notifications: AppNotification[]
+  /** shared-records links; kept here so "Reset demo data" drops them too */
+  shares?: MockShare[]
   seq: number
+}
+
+interface MockShare {
+  token: string
+  personId: ID
+  recordIds: ID[]
+  expiresAt: string
+  revoked: boolean
 }
 
 function fresh(): Db {
@@ -28,6 +40,7 @@ function fresh(): Db {
     claims: structuredClone(seed.claims),
     appointments: structuredClone(seed.appointments),
     notifications: structuredClone(seed.notifications),
+    shares: [],
     seq: 0,
   }
 }
@@ -434,4 +447,141 @@ export const mockApi: MemberApi = {
     for (const n of db.notifications) if (ids === 'all' || ids.includes(n.id)) n.read = true
     save()
   },
+
+  async healthRecords(personId) {
+    await authed()
+    personOf(personId)
+    return clone(healthRecordsOf(personId, db.claims))
+  },
+
+  async recordFile(recordId) {
+    await authed()
+    return recordPdf(recordById(recordId))
+  },
+
+  async createRecordsShare({ personId, recordIds, hours }) {
+    await authed()
+    personOf(personId)
+    const own = new Set(healthRecordsOf(personId, db.claims).map((r) => r.id))
+    if (recordIds.length === 0) throw invalid('Choose at least one record to share.')
+    // another person's (or a made-up) record id is treated as not found, like the real API
+    if (!recordIds.every((id) => own.has(id))) throw notFound('record')
+    if (!(hours > 0 && hours <= 24 * 7)) throw invalid('A link can stay open for up to 7 days.')
+    const share: MockShare = {
+      token: randomToken(),
+      personId,
+      recordIds: [...new Set(recordIds)],
+      expiresAt: new Date(Date.now() + hours * 3_600_000).toISOString(),
+      revoked: false,
+    }
+    ;(db.shares ??= []).push(share)
+    save()
+    return { token: share.token, url: shareUrl(share.token), expiresAt: share.expiresAt, recordIds: [...share.recordIds] }
+  },
+
+  async revokeRecordsShare(token) {
+    await authed()
+    const share = (db.shares ?? []).find((s) => s.token === token)
+    if (!share) throw notFound('link')
+    share.revoked = true
+    save()
+  },
+
+  // Public: no session. The demo data lives in this browser, so a link only opens here (scanning it from another
+  // phone shows "expired"); on the live portal the server answers for any device.
+  async sharedRecords(token) {
+    await wait()
+    const share = liveShare(token)
+    const records = healthRecordsOf(share.personId, db.claims).filter((r) => share.recordIds.includes(r.id))
+    return {
+      sharedBy: firstName(seed.me.name),
+      personName: firstName(personOf(share.personId).name),
+      expiresAt: share.expiresAt,
+      records: clone(records),
+    }
+  },
+
+  async sharedRecordFile(token, recordId) {
+    await wait()
+    const share = liveShare(token)
+    if (!share.recordIds.includes(recordId)) throw notFound('record')
+    return recordPdf(recordById(recordId))
+  },
+}
+
+// ------------------------------------------------------------------------------------------ health records
+
+const words = (fileName: string) => {
+  const base = fileName.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').trim()
+  return base.charAt(0).toUpperCase() + base.slice(1)
+}
+
+function tagOf(doc: ClaimDocument): RecordTag {
+  if (/discharge/i.test(doc.name)) return 'Discharge summary'
+  const known: RecordTag[] = ['Lab report', 'Prescription', 'Medical report', 'Invoice']
+  return known.find((t) => t === doc.tag) ?? 'Medical report'
+}
+
+/**
+ * One person's folder: every document sent with their claims, plus their Lab at Doorstep reports, newest first.
+ * Demo files are all served as PDFs, so names end in .pdf.
+ */
+export function healthRecordsOf(personId: ID, claims: Claim[]): HealthRecord[] {
+  const fromClaims = claims
+    .filter((c) => c.patientId === personId)
+    .flatMap((c) =>
+      c.documents.map<HealthRecord>((d) => ({
+        id: `rec-${d.id}`,
+        personId,
+        title: words(d.name),
+        tag: tagOf(d),
+        date: c.treatmentDate,
+        source: 'claim',
+        origin: `Claim ${c.claimNo} · ${c.place}`,
+        fileName: d.name.replace(/\.[^.]+$/, '.pdf'),
+        mime: 'application/pdf',
+      })),
+    )
+  const labs = seed.labReports.filter((r) => r.personId === personId)
+  return [...fromClaims, ...labs].sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title))
+}
+
+function recordById(recordId: ID): HealthRecord {
+  for (const p of seed.me.people) {
+    const r = healthRecordsOf(p.id, db.claims).find((x) => x.id === recordId)
+    if (r) return r
+  }
+  throw notFound('record')
+}
+
+function recordPdf(r: HealthRecord): Blob {
+  const person = seed.me.people.find((p) => p.id === r.personId)
+  return demoPdf([
+    `${r.title}`,
+    `${r.tag} - ${r.date}`,
+    `Patient: ${person?.name ?? ''}`,
+    `From: ${r.origin}`,
+    'Demo record from the Crescent Care member portal (made-up data).',
+  ])
+}
+
+function randomToken(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(18))
+  return btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+}
+
+function shareUrl(token: string): string {
+  // the single-file prototype routes with #/ addresses (router.tsx)
+  if (import.meta.env.MODE === 'prototype') return `${location.href.split('#')[0]}#/shared/${token}`
+  const base = import.meta.env.BASE_URL || '/'
+  return `${location.origin}${base.endsWith('/') ? base : `${base}/`}shared/${token}`
+}
+
+/** An open link, or 404 (the same answer for unknown, expired and stopped, so links can't be probed). */
+function liveShare(token: string): MockShare {
+  const share = (db.shares ?? []).find((s) => s.token === token)
+  if (!share || share.revoked || Date.parse(share.expiresAt) <= Date.now()) {
+    throw new ApiError(404, 'not_found', 'This link has expired or was stopped.')
+  }
+  return share
 }

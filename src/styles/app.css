@@ -175,3 +175,43 @@
   .m-intro-ring { stroke-dashoffset: 0; }
   .m-flip-in { transition: none; }
 }
+
+/* ---------- health records: folder, list, share sheet, shared page ---------- */
+.m-folder-head { display: flex; align-items: center; gap: 12px; margin: 10px 16px 0; }
+.m-folder-head b { display: block; font-size: 18px; font-weight: 600; color: var(--ink); }
+.m-folder-head span { font-size: 13px; color: var(--mute); }
+.m-folder-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 16px 0; }
+.m-folder-acts:has(> :only-child) { grid-template-columns: 1fr; }
+.m-btn:disabled { opacity: .55; cursor: default; }
+.m-btn-ghost { background: var(--surface); color: var(--brand); box-shadow: inset 0 0 0 1.5px var(--line); }
+.m-sheet-body .m-btn-ghost { margin-top: 6px; }
+.m-records { margin: 6px 16px 0; }
+.m-rec-year { margin: 18px 4px 8px; font-size: 13px; font-weight: 600; letter-spacing: .04em; color: var(--mute); }
+.m-rec { display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 6px; margin-bottom: 8px; border-radius: 18px; background: var(--surface); box-shadow: 0 1px 2px rgba(15,23,42,.05), 0 10px 24px -14px rgba(15,23,42,.2); }
+.m-rec-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 6px; border: 0; background: none; text-align: left; color: var(--ink); cursor: pointer; border-radius: 14px; }
+.m-rec-main:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.m-rec-main > div { min-width: 0; }
+.m-rec-main b { display: block; font-size: 15px; font-weight: 600; }
+.m-rec-main span { display: block; font-size: 12.5px; color: var(--body); }
+.m-rec-main small { display: block; font-size: 12px; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.m-glass.m-rec-dl { background: var(--surface-2); color: var(--brand); }
+.m-glass.m-rec-dl:focus-visible { outline-color: var(--brand); }
+.m-pick-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; color: var(--ink); }
+.m-pick { max-height: 38dvh; overflow-y: auto; border-radius: 16px; background: var(--surface-2); padding: 4px; }
+.m-pick-row { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 12px; cursor: pointer; min-height: 44px; }
+.m-pick-row input { width: 20px; height: 20px; accent-color: var(--brand); flex: none; }
+.m-pick-row b { display: block; font-size: 14.5px; font-weight: 600; color: var(--ink); }
+.m-pick-row small { font-size: 12.5px; color: var(--mute); }
+.m-chips-flat { padding: 0; }
+.m-srow-btn { width: 100%; border: 0; text-align: left; cursor: pointer; font: inherit; }
+.m-srow > div { min-width: 0; }
+.m-srow > div > span { display: block; line-height: 1.4; margin-top: 2px; }
+.m-ellipsis { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.m-qr { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 18px 16px 16px; margin-bottom: 8px; border-radius: 18px; background: var(--surface-2); text-align: center; }
+.m-qr b { margin-top: 8px; font-size: 15px; font-weight: 600; color: var(--ink); }
+.m-qr span { font-size: 13px; color: var(--mute); max-width: 30ch; }
+/* white behind the code in dark mode too, or cameras can't read it */
+.qr-code { display: block; background: #fff; border-radius: 12px; padding: 6px; }
+.m-shared { min-height: 100dvh; background: var(--bg); }
+.m-shared .m-brand { position: relative; z-index: 1; }
+.m-shared .m-empty .m-ic { color: var(--mute); }

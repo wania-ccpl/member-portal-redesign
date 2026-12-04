@@ -8,3 +8,8 @@ dist-prototype
 
 # router plugin cache
 .tanstack
+
+# local Claude working context (see CLAUDE.md)
+context.md
+# local Claude instructions (private)
+CLAUDE.local.md

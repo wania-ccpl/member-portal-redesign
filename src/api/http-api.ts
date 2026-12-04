@@ -14,8 +14,9 @@ const OFFLINE = 'We can’t reach Crescent Care right now. Check your connection
 
 type Body = Record<string, unknown> | FormData
 
-async function send(method: string, path: string, body?: Body): Promise<Response> {
-  const token = useSession.getState().token
+/** `open`: a public call (a shared-records link) that sends no token and never ends the member's session. */
+async function send(method: string, path: string, body?: Body, open = false): Promise<Response> {
+  const token = open ? null : useSession.getState().token
   const json = body !== undefined && !(body instanceof FormData)
   let res: Response
   try {
@@ -34,7 +35,7 @@ async function send(method: string, path: string, body?: Body): Promise<Response
     throw new ApiError(0, 'network', OFFLINE)
   }
   // On /auth a 401 is a wrong CNIC or password, not an ended session: let the server's message through.
-  if (res.status === 401 && !path.startsWith('/auth/')) {
+  if (res.status === 401 && !open && !path.startsWith('/auth/')) {
     useSession.getState().signOut()
     throw new ApiError(401, 'unauthenticated', 'Your session has ended. Please sign in again.')
   }
@@ -54,8 +55,8 @@ const FALLBACK: Record<number, string> = {
 }
 
 /** ccpl-api wraps every result as { success: true, data } */
-async function call<T>(method: string, path: string, body?: Body): Promise<T> {
-  const res = await send(method, path, body)
+async function call<T>(method: string, path: string, body?: Body, open = false): Promise<T> {
+  const res = await send(method, path, body, open)
   if (res.status === 204) return undefined as T
   const json = (await res.json()) as { data?: T }
   return json.data as T
@@ -103,4 +104,14 @@ export const httpApi: MemberApi = {
 
   notifications: () => call('GET', '/notifications'),
   markNotificationsRead: (ids) => call('POST', '/notifications/read', { ids }),
+
+  // Health records. Proposed paths, to agree with the backend team. /shared/* is public: the token in the path is
+  // the only key, so the server must make it long and random, expire it and stop it on revoke.
+  healthRecords: (personId) => call('GET', `/health-records?person=${seg(personId)}`),
+  recordFile: async (recordId) => (await send('GET', `/health-records/${seg(recordId)}/file`)).blob(),
+  createRecordsShare: (input) => call('POST', '/health-records/shares', { ...input }),
+  revokeRecordsShare: (token) => call('DELETE', `/health-records/shares/${seg(token)}`),
+  sharedRecords: (token) => call('GET', `/shared/${seg(token)}`, undefined, true),
+  sharedRecordFile: async (token, recordId) =>
+    (await send('GET', `/shared/${seg(token)}/files/${seg(recordId)}`, undefined, true)).blob(),
 }

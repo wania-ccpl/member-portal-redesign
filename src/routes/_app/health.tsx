@@ -1,11 +1,15 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
-import { useMe } from '@/api/queries'
+import { useHealthRecords, useMe, useRecordFile } from '@/api/queries'
+import type { HealthRecord, Person } from '@/api/types'
 import { Glyph, Tile } from '@/components/app/glyph'
 import { SoonSheet } from '@/components/app/sheets'
+import { useOpenItem } from '@/components/claims/use-open-item'
 import { FamilyAvatar } from '@/components/family-avatar'
+import { RecordList, RecordViewer } from '@/components/health/record-list'
+import { ShareRecordsSheet } from '@/components/health/share-records-sheet'
 import { openDrawer } from '@/components/home/mobile-home'
-import { LoadingCards } from '@/components/states'
+import { ErrorState, LoadingCards } from '@/components/states'
 import { RELATION_LABEL, age, firstName } from '@/lib/format'
 
 export const Route = createFileRoute('/_app/health')({
@@ -14,8 +18,9 @@ export const Route = createFileRoute('/_app/health')({
 })
 
 /**
- * My health: one folder per family member (the records vault fills these: lab reports, prescriptions, discharge
- * summaries) and the health tools. Storing files needs the backend, so a folder opens empty for now.
+ * My health: one folder per family member with their records gathered over time (documents sent with claims,
+ * Lab at Doorstep reports), which the member can share on WhatsApp or by QR, and the health tools.
+ * Adding a report of their own is still to come.
  */
 function Screen() {
   const { data: me } = useMe()
@@ -42,14 +47,7 @@ function Screen() {
               <Glyph name="back" size={18} /> All folders
             </button>
           </div>
-          <div className="m-empty">
-            <FamilyAvatar relation={open.relation} gender={open.gender} age={age(open.dob)} size={64} />
-            <b>{firstName(open.name)}'s folder is empty</b>
-            <span>Lab reports from Lab at Doorstep will appear here by themselves. You can also add a photo or PDF of any report.</span>
-            <button className="m-btn" onClick={() => setSoon(true)}>
-              <Glyph name="plus" /> Add a report
-            </button>
-          </div>
+          <Folder person={open} onAdd={() => setSoon(true)} />
         </>
       ) : (
         <>
@@ -92,5 +90,53 @@ function Screen() {
         onClose={() => setSoon(false)}
       />
     </div>
+  )
+}
+
+/** One person's records, newest first, with Share (WhatsApp / QR) and a viewer. */
+function Folder({ person, onAdd }: { person: Person; onAdd: () => void }) {
+  const { data: records, error, refetch } = useHealthRecords(person.id)
+  const { mutateAsync: fetchFile } = useRecordFile()
+  const viewer = useOpenItem<HealthRecord>()
+  const [sharing, setSharing] = useState(false)
+  const name = firstName(person.name)
+
+  if (error) return <ErrorState error={error} onRetry={() => void refetch()} />
+  if (!records) return <LoadingCards count={3} />
+  if (records.length === 0) {
+    return (
+      <div className="m-empty">
+        <FamilyAvatar relation={person.relation} gender={person.gender} age={age(person.dob)} size={64} />
+        <b>{name}'s folder is empty</b>
+        <span>Lab reports from Lab at Doorstep and documents sent with claims will appear here by themselves. You can also add a photo or PDF of any report.</span>
+        <button className="m-btn" onClick={onAdd}>
+          <Glyph name="plus" /> Add a report
+        </button>
+      </div>
+    )
+  }
+  return (
+    <>
+      <div className="m-folder-head">
+        <FamilyAvatar relation={person.relation} gender={person.gender} age={age(person.dob)} size={48} />
+        <div>
+          <b>{name}'s records</b>
+          <span>
+            {records.length} document{records.length === 1 ? '' : 's'} · {RELATION_LABEL[person.relation]}
+          </span>
+        </div>
+      </div>
+      <div className="m-folder-acts">
+        <button className="m-btn" onClick={() => setSharing(true)}>
+          <Glyph name="share" /> Share records
+        </button>
+        <button className="m-btn m-btn-ghost" onClick={onAdd}>
+          <Glyph name="plus" /> Add a report
+        </button>
+      </div>
+      <RecordList records={records} onOpen={viewer.show} />
+      <RecordViewer viewer={viewer} load={fetchFile} />
+      <ShareRecordsSheet open={sharing} onClose={() => setSharing(false)} person={person} records={records} />
+    </>
   )
 }

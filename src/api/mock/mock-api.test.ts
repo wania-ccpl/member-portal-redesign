@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useSession } from '@/store/session'
 import { ApiError } from '../errors'
-import { doctorsAt, mockApi, resetMockData, utilizationOf } from './mock-api'
+import { doctorsAt, healthRecordsOf, mockApi, resetMockData, utilizationOf } from './mock-api'
 import * as seed from './seed'
 
 vi.useFakeTimers({ toFake: ['setTimeout'] })
@@ -49,5 +49,59 @@ describe('mock member API', () => {
     const h = seed.hospitals[0]!
     expect(doctorsAt(h, 'Cardiology')).toEqual(doctorsAt(h, 'Cardiology'))
     expect(doctorsAt(h, 'Cardiology')).toHaveLength(4)
+  })
+
+  describe('health records and sharing', () => {
+    const signedIn = () => useSession.getState().signIn('mock.t')
+
+    it("fills a folder from that person's claim documents and lab reports only, newest first", () => {
+      const records = healthRecordsOf('p-self', seed.claims)
+      const claimDocs = seed.claims.filter((c) => c.patientId === 'p-self').flatMap((c) => c.documents)
+      const labs = seed.labReports.filter((r) => r.personId === 'p-self')
+      expect(records).toHaveLength(claimDocs.length + labs.length)
+      expect(records.every((r) => r.personId === 'p-self')).toBe(true)
+      expect(records.map((r) => r.date)).toEqual(records.map((r) => r.date).sort().reverse())
+      expect(records.find((r) => /discharge/i.test(r.title))?.tag).toBe('Discharge summary')
+    })
+
+    it('shares exactly the chosen records, publicly, with first names only', async () => {
+      signedIn()
+      const [a, , c] = await run(mockApi.healthRecords('p-self'))
+      const share = await run(mockApi.createRecordsShare({ personId: 'p-self', recordIds: [a!.id, c!.id], hours: 24 }))
+      expect(share.url).toMatch(new RegExp(`/shared/${share.token}$`))
+      useSession.getState().signOut() // whoever opens the link has no session
+      const shared = await run(mockApi.sharedRecords(share.token))
+      expect(shared.records.map((r) => r.id)).toEqual([a!.id, c!.id])
+      expect(shared).toMatchObject({ sharedBy: 'Ahmed', personName: 'Ahmed' })
+      const file = await run(mockApi.sharedRecordFile(share.token, a!.id))
+      expect(file.type).toBe('application/pdf')
+      await expect(run(mockApi.sharedRecordFile(share.token, 'rec-not-shared'))).rejects.toMatchObject({ status: 404 })
+    })
+
+    it("refuses another person's record ids and an empty choice", async () => {
+      signedIn()
+      const spouse = await run(mockApi.healthRecords('p-spouse'))
+      await expect(
+        run(mockApi.createRecordsShare({ personId: 'p-self', recordIds: [spouse[0]!.id], hours: 1 })),
+      ).rejects.toMatchObject({ status: 404 })
+      await expect(run(mockApi.createRecordsShare({ personId: 'p-self', recordIds: [], hours: 1 }))).rejects.toMatchObject({ status: 400 })
+    })
+
+    it('stops opening once expired or stopped', async () => {
+      signedIn()
+      const [r] = await run(mockApi.healthRecords('p-self'))
+      const one = await run(mockApi.createRecordsShare({ personId: 'p-self', recordIds: [r!.id], hours: 1 }))
+      const two = await run(mockApi.createRecordsShare({ personId: 'p-self', recordIds: [r!.id], hours: 24 }))
+      const now = Date.now()
+      const clock = vi.spyOn(Date, 'now').mockReturnValue(now + 2 * 3_600_000)
+      try {
+        await expect(run(mockApi.sharedRecords(one.token))).rejects.toMatchObject({ status: 404 })
+        await expect(run(mockApi.sharedRecords(two.token))).resolves.toBeTruthy()
+      } finally {
+        clock.mockRestore()
+      }
+      await run(mockApi.revokeRecordsShare(two.token))
+      await expect(run(mockApi.sharedRecords(two.token))).rejects.toMatchObject({ status: 404 })
+    })
   })
 })

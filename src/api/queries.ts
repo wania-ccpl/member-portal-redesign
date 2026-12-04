@@ -19,6 +19,7 @@ import type {
   ID,
   NewClaimInput,
   Policy,
+  RecordsShareInput,
 } from "@/api/types";
 import { useSession } from "@/store/session";
 
@@ -35,6 +36,8 @@ export const qk = {
     ["doctors", hospitalId, specialty] as const,
   appointments: ["appointments"] as const,
   notifications: ["notifications"] as const,
+  healthRecords: (personId: ID) => ["health-records", personId] as const,
+  shared: (token: string) => ["shared", token] as const,
 };
 
 const MIN = 60_000;
@@ -316,3 +319,32 @@ export function useMarkRead() {
     onSettled: () => qc.invalidateQueries({ queryKey: qk.notifications }),
   });
 }
+
+// ---------------------------------------------------------------------------------------- health records
+
+export const useHealthRecords = (personId: ID | undefined) =>
+  useQuery({
+    queryKey: qk.healthRecords(personId ?? ""),
+    queryFn: () => api.healthRecords(personId!),
+    enabled: !!personId,
+    staleTime: 5 * MIN,
+  });
+
+/** Fetches one record's file (with the session token) for the viewer, a download or sending on WhatsApp. */
+export const useRecordFile = () =>
+  useMutation({ mutationFn: (recordId: ID) => api.recordFile(recordId) });
+
+export const useCreateRecordsShare = () =>
+  useMutation({ mutationFn: (input: RecordsShareInput) => api.createRecordsShare(input) });
+
+export const useRevokeRecordsShare = () =>
+  useMutation({ mutationFn: (token: string) => api.revokeRecordsShare(token) });
+
+/** Public shared-records page: a 404 means expired or stopped, so never retry. */
+export const useSharedRecords = (token: string) =>
+  useQuery({
+    queryKey: qk.shared(token),
+    queryFn: () => api.sharedRecords(token),
+    retry: false,
+    refetchOnWindowFocus: false,
+  });

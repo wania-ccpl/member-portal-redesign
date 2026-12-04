@@ -46,6 +46,14 @@ export function dmy(iso: string): string {
   return `${String(d).padStart(2, "0")}/${String(m).padStart(2, "0")}/${y}`;
 }
 
+/** "4 Dec, 3:30 pm" in the viewer's time zone, for a moment rather than a calendar date (link expiry) */
+export function dateTime(iso: string): string {
+  const t = new Date(iso);
+  const h = t.getHours();
+  const time = `${h % 12 || 12}:${String(t.getMinutes()).padStart(2, "0")} ${h < 12 ? "am" : "pm"}`;
+  return `${t.getDate()} ${MONTHS[t.getMonth()]}, ${time}`;
+}
+
 /** "16 Nov" (notifications) */
 export function dayMonth(iso: string): string {
   const [, m, d] = ymd(iso);

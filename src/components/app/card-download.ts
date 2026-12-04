@@ -6,6 +6,7 @@ import type { Me, Policy } from '@/api/types'
 import { cardBenefits, cardNo } from '@/components/health-card'
 import { LOGO } from '@/lib/assets'
 import { dmy } from '@/lib/format'
+import { downloadBlob } from '@/lib/share-files'
 
 const W = 1012
 const H = 638
@@ -92,12 +93,5 @@ export async function downloadCard(me: Me, p: Policy, insurerLogo?: string | nul
 
   const blob = await new Promise<Blob | null>((r) => c.toBlob(r, 'image/png'))
   if (!blob) throw new Error('The card image could not be made')
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = `Crescent-Care-card-${cardNo(me, p.id) || p.policyNo}.png`.replace(/[^\w.-]+/g, '-')
-  document.body.appendChild(a)
-  a.click()
-  a.remove()
-  setTimeout(() => URL.revokeObjectURL(url), 2000)
+  downloadBlob(blob, `Crescent-Care-card-${cardNo(me, p.id) || p.policyNo}.png`)
 }

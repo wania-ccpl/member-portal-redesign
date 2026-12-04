@@ -15,6 +15,9 @@ export default defineConfig(({ mode }) => {
     resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
     server: {
       port: 5177,
+      // HTTPS tunnel for testing on a phone (npx cloudflared tunnel --url http://localhost:5177): Web Share with
+      // files and the clipboard only work over https or on localhost.
+      allowedHosts: ['.trycloudflare.com'],
       // ccpl-api (member module) for `npm run dev:live`; local ccpl-api runs on PORT=3011. MEMBER_API_TARGET overrides.
       proxy: { '/api': { target: process.env.MEMBER_API_TARGET || 'http://localhost:3011', changeOrigin: true } },
     },

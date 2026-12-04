@@ -342,3 +342,52 @@ export interface BmiResult {
   tips: BmiTip[]
   note: { text: string; source: BmiSource }
 }
+
+// --------------------------------------------------------------------------------------------- health records
+
+export type RecordTag = 'Lab report' | 'Prescription' | 'Discharge summary' | 'Medical report' | 'Invoice'
+
+/**
+ * One medical document in a family member's folder (My health): gathered over time from the documents sent
+ * with claims, lab reports from Lab at Doorstep and (later) the member's own uploads.
+ */
+export interface HealthRecord {
+  id: ID
+  personId: ID
+  title: string
+  tag: RecordTag
+  /** the treatment or report date */
+  date: ISODate
+  source: 'claim' | 'lab' | 'upload'
+  /** where it came from in plain words, e.g. "Claim CC-CLM-26-10482 · Aga Khan" or "Lab at Doorstep" */
+  origin: string
+  fileName: string
+  mime: string
+}
+
+/**
+ * A link that lets anyone who has it (sent on WhatsApp or scanned from the QR) open and download the chosen
+ * records, without signing in, until it expires or the member stops it.
+ */
+export interface RecordsShare {
+  token: string
+  url: string
+  /** ISO date-time */
+  expiresAt: string
+  recordIds: ID[]
+}
+
+export interface RecordsShareInput {
+  personId: ID
+  recordIds: ID[]
+  /** how long the link stays open */
+  hours: number
+}
+
+/** What the public shared-records page shows: first names only, and only the chosen records. */
+export interface SharedRecords {
+  sharedBy: string
+  personName: string
+  expiresAt: string
+  records: HealthRecord[]
+}
