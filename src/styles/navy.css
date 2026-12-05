@@ -301,3 +301,16 @@ a.nv-help:hover { color: #fff; }
   .hd-welcome, .nv-desk2 > *, .nv-row3 > *, .nv-desk2 .nv-gauge, .nv-desk2 .nv-rings i, .nv-desk2 .nv-steps i, .sidebar .s-nav a.active, #main.enter > .container > * { animation: none !important; }
   .nv-desk2 a.nv-tile:hover, .nv-desk2 .nv-svc:hover { transform: none; }
 }
+/* laptop home: OPD meter in the cover panel, claim totals at the foot of Claims */
+.nv-meter { display: grid; gap: 7px; }
+.nv-meter b { color: #fff; font-weight: 600; }
+.nv-meter-bar { display: block; height: 8px; border-radius: 8px; background: rgba(255, 255, 255, .14); overflow: hidden; }
+.nv-meter-bar i { display: block; height: 100%; border-radius: 8px; background: linear-gradient(90deg, #5edb8a, #22b04f); transform-origin: left center; transition: transform 600ms var(--ease); }
+.nv-enter .nv-meter-bar i { animation: mpFill 900ms var(--ease) both; animation-delay: calc(var(--d) + 380ms); }
+.nv-claimsum { margin-top: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-top: 10px; }
+.nv-claimsum a { display: block; padding: 10px 12px; border-radius: 14px; background: var(--surface-2); color: var(--mute); font-size: 12.5px; text-decoration: none !important; transition: background-color 150ms ease; }
+.nv-claimsum a:hover { background: var(--brand-soft); color: var(--ink); }
+.nv-claimsum b { display: block; font-size: 20px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.nv-claimsum { padding-top: 6px; }
+.nv-claimsum a { padding: 7px 12px; }
+.nv-claimsum b { font-size: 17px; }

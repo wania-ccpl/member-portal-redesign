@@ -73,3 +73,73 @@
   .nv-enter .nv-rings i { animation-name: mpFadeRing !important; }
   .nv-tile:active, .nv-chip:active, .nv-svc:active, .nv-glass:active, .nv-sos:active { transform: none; }
 }
+
+/* ---------- sign-in intro: tricolour arcs draw in turn, the greeting rises word by word ---------- */
+.m-intro { background: radial-gradient(120% 90% at 50% 40%, #1d3196 0%, #0e1a52 70%); gap: 14px; }
+.m-intro-track { fill: none; stroke: rgba(255, 255, 255, .1); stroke-width: 4; }
+.m-intro-arc { fill: none; stroke-width: 4.5; stroke-linecap: round; stroke-dasharray: 96 300; stroke-dashoffset: 96; transform-origin: 75px 75px; animation: mpArc 520ms var(--ease) both; }
+.m-intro-arc.a1 { stroke: #e0382b; transform: rotate(-90deg); animation-delay: 150ms; }
+.m-intro-arc.a2 { stroke: #22b04f; transform: rotate(30deg); animation-delay: 380ms; }
+.m-intro-arc.a3 { stroke: #6f8dff; transform: rotate(150deg); animation-delay: 610ms; }
+@keyframes mpArc { to { stroke-dashoffset: 0; } }
+.m-intro-mk img { animation: mpLogo 700ms 60ms cubic-bezier(0.34, 1.4, 0.64, 1) both; box-shadow: 0 10px 30px -8px rgba(0, 0, 0, .45); }
+@keyframes mpLogo { from { transform: scale(.7) rotate(-25deg); opacity: 0; } }
+.m-intro-hello { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; text-align: center; padding: 0 24px; min-height: 34px; }
+.m-intro-hello span { display: inline-block; animation: mpWord 560ms var(--ease) both; }
+.m-intro-hello .w1 { animation-delay: 900ms; }
+.m-intro-hello .w2 { animation-delay: 1000ms; color: #cdd7ff; }
+@keyframes mpWord { from { opacity: 0; transform: translateY(14px); filter: blur(4px); } }
+.m-intro-sub { font-size: 14px; color: #a9b6ea; animation: mpFade 500ms 1200ms var(--ease) both; }
+.m-intro.is-leaving { animation: m-open 650ms cubic-bezier(.65, 0, .35, 1) forwards; }
+@media (prefers-reduced-motion: reduce) {
+  .m-intro-arc { animation: mpFade 300ms both; stroke-dashoffset: 0; }
+  .m-intro-mk img, .m-intro-hello span, .m-intro-sub { animation: mpFade 300ms both !important; }
+  .m-intro.is-leaving { animation: mpFadeOut 200ms forwards; }
+}
+@keyframes mpFadeOut { to { opacity: 0; } }
+
+/* ---------- coverage gauge: three brand arcs (SVG); they draw in during Home's entrance ---------- */
+.nv-gauge { position: relative; background: none !important; }
+.nv-gauge > svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+.nv-gauge > span { position: relative; background: transparent !important; }
+.g-arc { fill: none; stroke-width: 9; stroke-linecap: round; stroke-dasharray: 28 72; }
+.g1 { stroke: var(--cc-red); stroke-dashoffset: 0; }
+.g2 { stroke: var(--cc-green); stroke-dashoffset: -33.3; }
+.g3 { stroke: #5b7bff; stroke-dashoffset: -66.6; }
+.nv-enter .nv-gauge { animation: mpFade 300ms var(--ease) both !important; animation-delay: var(--d) !important; }
+.nv-enter .g-arc { animation: mpGArc 700ms var(--ease) both; }
+.nv-enter .g1 { animation-delay: calc(var(--d) + 80ms); }
+.nv-enter .g2 { animation-delay: calc(var(--d) + 200ms); --off: -33.3; }
+.nv-enter .g3 { animation-delay: calc(var(--d) + 320ms); --off: -66.6; }
+@keyframes mpGArc { from { stroke-dasharray: 0 100; } }
+.nv-gauge b { display: inline-block; }
+.nv-enter .nv-gauge b { animation: mpPopNum 520ms cubic-bezier(0.34, 1.4, 0.64, 1) both; animation-delay: calc(var(--d) + 420ms); }
+@keyframes mpPopNum { from { opacity: 0; transform: scale(.6); } }
+@media (prefers-reduced-motion: reduce) { .nv-enter .g-arc, .nv-enter .nv-gauge b { animation: mpFade 300ms both !important; } }
+
+/* ---------- sliding highlight: side menu and phone tab bar (motion layoutId spring) ---------- */
+.sidebar .s-nav a { position: relative; isolation: isolate; }
+.sidebar .s-nav a.active { background: transparent !important; }
+.s-active-bg { position: absolute; inset: 0; border-radius: 12px; background: #fff; z-index: -1; box-shadow: 0 6px 16px -10px rgba(0, 0, 0, .5); }
+.m-tabbar .tab-item { position: relative; isolation: isolate; }
+.tab-pill { position: absolute; top: 6px; left: calc(50% - 27px); width: 54px; height: 30px; border-radius: 15px; background: var(--brand-soft); z-index: -1; }
+.m-tabbar .tab-item.active svg { color: var(--brand); }
+
+/* ---------- attention: the bell rings once when something is unread; the alert breathes now and then ---------- */
+.bell-btn:has(.badge-num) svg, .nv-glass:has(.nv-dot) svg { transform-origin: 50% 10%; animation: mpBell 900ms 1.4s ease-in-out both; }
+.nv-enter .nv-glass:has(.nv-dot) svg { animation-delay: calc(var(--d) + 900ms); }
+@keyframes mpBell { 0%, 100% { transform: rotate(0); } 15% { transform: rotate(14deg); } 30% { transform: rotate(-12deg); } 45% { transform: rotate(8deg); } 60% { transform: rotate(-5deg); } 75% { transform: rotate(2deg); } }
+.nv-alert .nv-ico { position: relative; }
+.nv-alert .nv-ico::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 0 var(--alert-coral); animation: mpBreath 6s 2.5s var(--ease) infinite; pointer-events: none; }
+@keyframes mpBreath { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--alert-coral) 55%, transparent); } 14% { box-shadow: 0 0 0 12px transparent; } 100% { box-shadow: 0 0 0 12px transparent; } }
+
+/* ---------- laptop: the health card catches the light once, and leans toward the mouse ---------- */
+@media (min-width: 1024px) {
+  .nv-cardlink { position: relative; display: block; transition: transform 220ms var(--ease); transform-style: preserve-3d; will-change: transform; }
+  .nv-cardlink .ccard { position: relative; overflow: hidden; }
+  .nv-enter .nv-cardlink .ccard::after { content: ""; position: absolute; inset: -20% -40%; background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, .55) 50%, transparent 60%); transform: translateX(-70%); animation: mpShine 1100ms var(--ease) both; animation-delay: calc(var(--d) + 450ms); pointer-events: none; }
+  @keyframes mpShine { to { transform: translateX(70%); } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bell-btn:has(.badge-num) svg, .nv-glass:has(.nv-dot) svg, .nv-alert .nv-ico::after, .nv-enter .nv-cardlink .ccard::after { animation: none !important; }
+}

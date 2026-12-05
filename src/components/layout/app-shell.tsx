@@ -409,9 +409,21 @@ function SideItem({
       activeOptions={{ exact: to === "/" }}
       onClick={onClick}
     >
-      <Icon name={icon} />
-      <span>{label}</span>
-      {count > 0 && <span className="s-cnt alert">{count}</span>}
+      {({ isActive }) => (
+        <>
+          {isActive && (
+            <motion.span
+              layoutId="side-active"
+              className="s-active-bg"
+              transition={{ type: "spring", duration: 0.45, bounce: 0.15 }}
+              aria-hidden="true"
+            />
+          )}
+          <Icon name={icon} />
+          <span>{label}</span>
+          {count > 0 && <span className="s-cnt alert">{count}</span>}
+        </>
+      )}
     </Link>
   );
 }
@@ -473,8 +485,20 @@ function SideFoot({ onSignOut }: { onSignOut: () => void }) {
 function Tabbar() {
   const tab = (to: "/" | "/claims" | "/hospitals" | "/health", icon: GlyphName, label: string) => (
     <Link to={to} className="tab-item" activeProps={ACTIVE} activeOptions={{ exact: to === "/" }}>
-      <Glyph name={icon} />
-      <span>{label}</span>
+      {({ isActive }) => (
+        <>
+          {isActive && (
+            <motion.span
+              layoutId="tab-active"
+              className="tab-pill"
+              transition={{ type: "spring", duration: 0.4, bounce: 0.2 }}
+              aria-hidden="true"
+            />
+          )}
+          <Glyph name={icon} />
+          <span>{label}</span>
+        </>
+      )}
     </Link>
   );
   return (

@@ -4,7 +4,7 @@
   the screens they replace, so nothing a member can do has changed.
 */
 import { Link } from '@tanstack/react-router'
-import { type CSSProperties, useEffect, useState } from 'react'
+import { type CSSProperties, type PointerEvent as ReactPointerEvent, useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { useAllClaims, useClaims, useCurrentPolicy, useLogoSrc, useUtilization } from '@/api/queries'
 import type { Claim, Me, Policy } from '@/api/types'
@@ -30,7 +30,7 @@ function useEntrance(): { enter: boolean; base: number; style: CSSProperties } {
       const first = !sessionStorage.getItem('mp-home-entered')
       const afterIntro = sessionStorage.getItem('mp-intro') === '1'
       sessionStorage.setItem('mp-home-entered', '1')
-      return { enter: first, base: afterIntro ? 2000 : 0 }
+      return { enter: first, base: afterIntro ? 2300 : 0 }
     } catch {
       return { enter: false, base: 0 }
     }
@@ -63,6 +63,8 @@ function useCover(me: Me, policy: Policy) {
   return {
     hospital: hosp ? hosp.balance : limit('ipd'),
     opd: opd ? opd.balance : limit('opd'),
+    opdUsed: opd && opd.limit ? Math.round((opd.used / opd.limit) * 100) : null,
+    opdLimit: opd ? opd.limit : limit('opd'),
     maternity: limit('mat'),
     people,
     pending: util.isPending,
@@ -80,6 +82,11 @@ const Rings = () => (
 function Gauge({ people }: { people: number }) {
   return (
     <span className="nv-gauge" role="img" aria-label={`${people} ${people === 1 ? 'person' : 'people'} covered`}>
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <circle className="g-arc g1" cx="50" cy="50" r="44" pathLength="100" />
+        <circle className="g-arc g2" cx="50" cy="50" r="44" pathLength="100" />
+        <circle className="g-arc g3" cx="50" cy="50" r="44" pathLength="100" />
+      </svg>
       <span>
         <span>
           <small>Covered</small>
@@ -378,6 +385,17 @@ export function NavyDeskHome() {
   const idx = policies.findIndex((p) => p.id === policy.id)
   const go = (d: number) => setPolicyId(policies[(idx + d + policies.length) % policies.length]!.id)
 
+  // the card leans a little toward the mouse (laptops with a mouse only; off for reduced motion)
+  const tilt = (e: ReactPointerEvent<HTMLAnchorElement>) => {
+    if (e.pointerType !== 'mouse' || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const r = e.currentTarget.getBoundingClientRect()
+    const x = (e.clientX - r.left) / r.width - 0.5
+    const y = (e.clientY - r.top) / r.height - 0.5
+    e.currentTarget.style.transform = `perspective(900px) rotateX(${(-y * 4).toFixed(2)}deg) rotateY(${(x * 5).toFixed(2)}deg)`
+  }
+  const untilt = (e: ReactPointerEvent<HTMLAnchorElement>) => {
+    e.currentTarget.style.transform = ''
+  }
   const download = () =>
     downloadCard(me, policy, logo).then(() => toast.success('Card saved to your downloads'), () => toast.error('Could not save the card. Please try again.'))
 
@@ -414,6 +432,19 @@ export function NavyDeskHome() {
             </div>
           )}
         </div>
+        {cover.opdUsed != null && (
+          <div className="nv-meter">
+            <div className="row between small">
+              <span className="nv-soft">OPD used this year</span>
+              <b>
+                {cover.opdUsed}% of {money(cover.opdLimit)}
+              </b>
+            </div>
+            <span className="nv-meter-bar" aria-hidden="true">
+              <i style={{ transform: `scaleX(${Math.min(1, cover.opdUsed / 100)})` }} />
+            </span>
+          </div>
+        )}
         <div className="nv-links">
           <Link to="/utilization">Full utilization</Link>
           <Link to="/salient">Salient features</Link>
@@ -450,7 +481,7 @@ export function NavyDeskHome() {
             </Link>
           </div>
         </div>
-        <Link to="/card" className="nv-cardlink" aria-label="Open my health card">
+        <Link to="/card" className="nv-cardlink" aria-label="Open my health card" onPointerMove={tilt} onPointerLeave={untilt}>
           <HealthCard me={me} policy={policy} />
         </Link>
       </section>
@@ -526,6 +557,16 @@ export function NavyDeskHome() {
             </div>
           ) : (
             <p className="small muted">No claims in progress. Paid a bill? You can claim it back anytime.</p>
+          )}
+          {claims.data && (
+            <div className="nv-claimsum">
+              <Link to="/claims">
+                <b>{open.length}</b> in progress
+              </Link>
+              <Link to="/claims">
+                <b>{claims.data.length - open.length}</b> completed
+              </Link>
+            </div>
           )}
         </section>
       </div>
