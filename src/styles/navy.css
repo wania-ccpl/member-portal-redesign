@@ -314,3 +314,26 @@ a.nv-help:hover { color: #fff; }
 .nv-claimsum { padding-top: 6px; }
 .nv-claimsum a { padding: 7px 12px; }
 .nv-claimsum b { font-size: 17px; }
+
+/* ================= laptop: partner logo, no repeats in the side menu, account menu settings ================= */
+.s-divider, .s-partner { display: none; }
+@media (min-width: 1024px) {
+  .sidebar .s-head { padding: 18px 18px 16px; }
+  .s-brand .s-title { display: none; }
+  .s-brand > img { height: 38px !important; background: #fff; border-radius: 50%; padding: 4px; }
+  .s-divider { display: block; width: 1px; align-self: stretch; margin: 2px 4px; background: rgba(255, 255, 255, .28); }
+  .s-partner { display: grid; place-items: center; height: 46px; min-width: 46px; max-width: 120px; padding: 4px 10px; border-radius: 12px; background: #fff; }
+  .s-partner img { max-height: 38px; max-width: 100px; object-fit: contain; }
+  .s-partner span { font-size: 12px; font-weight: 700; color: var(--nv-navy); line-height: 1.2; text-align: center; }
+  /* already in the profile button / account menu */
+  .sidebar .s-me { display: none; }
+  .sidebar .s-foot .row.between, .sidebar .s-foot .btn { display: none; }
+  .sidebar .s-foot { padding-top: 12px; }
+  /* account menu: settings rows */
+  .user-menu { width: 280px; }
+  .menu-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; font-size: 13.5px; font-weight: 500; color: var(--ink); }
+  .menu-row .seg button { height: 30px; padding: 0 10px; font-size: 12.5px; display: inline-flex; align-items: center; gap: 5px; }
+  .user-menu .menu-row button { width: auto; height: 30px; }
+  /* Home second row without Services: actions and claims side by side */
+  .nv-row3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) !important; }
+}

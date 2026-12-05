@@ -351,21 +351,6 @@ export function NavyPhoneHome() {
 
 
 
-/** A service on the laptop home: icon tile and label, like the phone's chips but roomier. */
-function Service({ icon, tone, label, sub, to, search }: { icon: GlyphName; tone: string; label: string; sub: string; to: string; search?: object }) {
-  return (
-    <Link className="nv-svc" to={to as never} search={search as never}>
-      <span className={`nv-svc-ico t-${tone}`}>
-        <Glyph name={icon} size={22} />
-      </span>
-      <span>
-        <b>{label}</b>
-        <small>{sub}</small>
-      </span>
-    </Link>
-  )
-}
-
 export function NavyDeskHome() {
   const { me, policy, policies, setPolicyId, isPending, error, refetch } = useCurrentPolicy()
   const claims = useClaims(policy?.id)
@@ -515,19 +500,6 @@ export function NavyDeskHome() {
           </Link>
         </div>
 
-        <section className="nv-tile" aria-label="Services" data-tour="services">
-          <span className="nv-t">Services</span>
-          <div className="nv-svcs">
-            <Service icon="hosp" tone="red" label="Hospitals" sub="Cashless network" to="/hospitals" />
-            <Service icon="video" tone="teal" label="Doctor online" sub="Video call a GP" to="/doctor" />
-            <Service icon="clock" tone="violet" label="Pre-approval" sub="Before admission" to="/claims/new" search={{ kind: 'preauth' }} />
-            <Service icon="chart" tone="amber" label="Utilization" sub="Limits used" to="/utilization" />
-            <Service icon="folder" tone="pink" label="Records" sub="Reports & files" to="/health" />
-            <Service icon="tag" tone="green" label="Discounts" sub="Partner savings" to="/discounts" />
-            <Service icon="cal" tone="blue" label="Bookings" sub="Your appointments" to="/appointments" />
-            <Service icon="scale" tone="ink" label="BMI" sub="Height & weight" to="/bmi" />
-          </div>
-        </section>
 
         <section className="nv-tile" aria-label="Claims in progress" data-tour="claims">
           <div className="row between">

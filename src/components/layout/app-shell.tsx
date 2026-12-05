@@ -12,6 +12,7 @@ import type { AppNotification } from "@/api/types";
 import {
   useClaims,
   useCurrentPolicy,
+  useLogoSrc,
   useMarkRead,
   useNotifications,
   useSignOut,
@@ -60,6 +61,8 @@ const ACTIVE = { className: "active" };
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { me, policy } = useCurrentPolicy();
+  // the partner (insurer) of the selected policy, beside Crescent Care in the side menu on laptops
+  const partnerLogo = useLogoSrc(policy?.insurerLogoUrl);
   const claims = useClaims(policy?.id);
   const openClaims = claims.data?.filter(isOpen).length ?? 0;
   const { mutate: signOut } = useSignOut();
@@ -219,6 +222,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <HeaderTools
             name={name}
             company={company}
+            laptop={laptop}
             onSignOut={() => signOut()}
           />
         </div>
@@ -234,10 +238,18 @@ export function AppShell({ children }: { children: ReactNode }) {
         inert={phone && !drawer}
       >
         <div className="s-head">
-          <div className="row" style={{ gap: 10 }}>
-            {/* the portal is Crescent Care's: its logo in the menu (insurer logos are on the card and salient features) */}
-            <img src={LOGO} alt="" style={{ height: 32 }} />
-            <b style={{ fontSize: 16 }}>Member Portal</b>
+          <div className="row s-brand" style={{ gap: 10 }}>
+            {/* Crescent Care's logo; on laptops the selected policy's partner (insurer) logo follows a divider */}
+            <img src={LOGO} alt="Crescent Care" style={{ height: 32 }} />
+            <b className="s-title" style={{ fontSize: 16 }}>Member Portal</b>
+            {policy && (
+              <>
+                <span className="s-divider" aria-hidden="true" />
+                <span className="s-partner" title={policy.insurer}>
+                  {partnerLogo ? <img src={partnerLogo} alt={policy.insurer} /> : <span>{policy.insurer}</span>}
+                </span>
+              </>
+            )}
           </div>
           <button
             className="btn btn-icon"
@@ -357,10 +369,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             onClick={closeDrawer}
           />
           <InstallItem onDone={closeDrawer} />
-          <button type="button" className="s-tour" onClick={startTour}>
-            <Icon name="help" />
-            <span>Take a tour</span>
-          </button>
+
         </nav>
 
         <SideFoot
@@ -522,13 +531,17 @@ function Tabbar() {
 function HeaderTools({
   name,
   company,
+  laptop,
   onSignOut,
 }: {
   name: string;
   company: string;
+  /** laptops: language and appearance live in the account menu, whose links are already in the side menu */
+  laptop: boolean;
   onSignOut: () => void;
 }) {
   const { theme, toggle } = useTheme();
+  const urdu = () => toast("Urdu: Urdu translations available in the production build.");
   const [open, setOpen] = useState<"bell" | "menu" | null>(null);
   const bellRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -560,26 +573,20 @@ function HeaderTools({
 
   return (
     <div className="header-tools" data-tour="tools">
-      <div className="seg no-print" role="group" aria-label="Language">
-        <button aria-pressed="true">EN</button>
-        <button
-          aria-pressed="false"
-          lang="ur"
-          onClick={() =>
-            toast("Urdu: Urdu translations available in the production build.")
-          }
-        >
-          اردو
-        </button>
-      </div>
+      {!laptop && (
+        <>
+          <div className="seg no-print" role="group" aria-label="Language">
+            <button aria-pressed="true">EN</button>
+            <button aria-pressed="false" lang="ur" onClick={urdu}>
+              اردو
+            </button>
+          </div>
 
-      <button
-        className="btn btn-icon"
-        aria-label="Toggle theme"
-        onClick={toggle}
-      >
-        <Icon name={theme === "dark" ? "sun" : "moon"} />
-      </button>
+          <button className="btn btn-icon" aria-label="Toggle theme" onClick={toggle}>
+            <Icon name={theme === "dark" ? "sun" : "moon"} />
+          </button>
+        </>
+      )}
 
       <div ref={bellRef} style={{ position: "relative" }} data-tour="bell">
         <button
@@ -667,15 +674,50 @@ function HeaderTools({
                 <div style={{ fontWeight: 700, fontSize: 13.5 }}>{name}</div>
                 <div className="small muted">{company}</div>
               </div>
-              <Link to="/profile" onClick={close}>
-                <Icon name="user" /> Profile &amp; Family
-              </Link>
-              <Link to="/salient" onClick={close}>
-                <Icon name="scroll" /> Salient Features
-              </Link>
-              <Link to="/help" onClick={close}>
-                <Icon name="help" /> Help &amp; Support
-              </Link>
+              {laptop ? (
+                <>
+                  <div className="menu-row">
+                    <span>Language</span>
+                    <div className="seg" role="group" aria-label="Language">
+                      <button aria-pressed="true">EN</button>
+                      <button aria-pressed="false" lang="ur" onClick={urdu}>
+                        اردو
+                      </button>
+                    </div>
+                  </div>
+                  <div className="menu-row">
+                    <span>Appearance</span>
+                    <div className="seg" role="group" aria-label="Appearance">
+                      <button aria-pressed={theme !== "dark"} onClick={() => setTheme("light")}>
+                        <Icon name="sun" size={14} /> Light
+                      </button>
+                      <button aria-pressed={theme === "dark"} onClick={() => setTheme("dark")}>
+                        <Icon name="moon" size={14} /> Dark
+                      </button>
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => {
+                      close();
+                      startTour();
+                    }}
+                  >
+                    <Icon name="help" /> Take a tour
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Link to="/profile" onClick={close}>
+                    <Icon name="user" /> Profile &amp; Family
+                  </Link>
+                  <Link to="/salient" onClick={close}>
+                    <Icon name="scroll" /> Salient Features
+                  </Link>
+                  <Link to="/help" onClick={close}>
+                    <Icon name="help" /> Help &amp; Support
+                  </Link>
+                </>
+              )}
               <div
                 style={{
                   height: 1,
