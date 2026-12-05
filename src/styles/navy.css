@@ -337,3 +337,42 @@ a.nv-help:hover { color: #fff; }
   /* Home second row without Services: actions and claims side by side */
   .nv-row3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) !important; }
 }
+
+/* ================= phone and laptop: partner logo + "Member Portal", profile menu, no repeats ================= */
+.nv-rings-clip { position: absolute !important; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; z-index: 0 !important; }
+.nv-hero { overflow: visible !important; }
+.s-brand { flex-wrap: wrap; row-gap: 6px; }
+.s-brand > img { height: 36px !important; background: #fff; border-radius: 50%; padding: 4px; }
+.s-brand .s-title { display: block !important; order: 3; flex-basis: 100%; font-size: 13px !important; font-weight: 700; letter-spacing: .02em; color: #fff; opacity: .92; }
+.s-divider { display: block; width: 1px; align-self: stretch; margin: 2px 4px; background: rgba(255, 255, 255, .28); }
+.s-partner { display: grid; place-items: center; height: 44px; min-width: 44px; max-width: 120px; padding: 4px 10px; border-radius: 12px; background: #fff; }
+.s-partner img { max-height: 36px; max-width: 100px; object-fit: contain; }
+.s-partner span { font-size: 12px; font-weight: 700; color: var(--nv-navy); line-height: 1.2; text-align: center; }
+.sidebar .s-me { display: none; }
+.sidebar .s-foot .row.between, .sidebar .s-foot .btn { display: none; }
+.sidebar .s-head { align-items: flex-start; }
+
+/* page header: the portal's name beside the logo (phones show the name, not the company) */
+.site-header .brand-text { display: flex !important; }
+@media (max-width: 1023px) { .site-header .brand-org { display: none; } .site-header .brand-title { font-size: 15px; } }
+
+/* profile menu */
+.acct { position: relative; }
+.acct-menu { width: 280px; max-width: calc(100vw - 24px); }
+.menu-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; font-size: 13.5px; font-weight: 500; color: var(--ink); }
+.menu-row .seg button { height: 30px; padding: 0 10px; font-size: 12.5px; display: inline-flex; align-items: center; gap: 5px; }
+.user-menu .menu-row button { width: auto; height: 30px; }
+.acct-avatar { width: 44px; height: 44px; border-radius: 14px; border: 0; background: #fff; color: var(--nv-navy); font-weight: 700; font-size: 13.5px; display: grid; place-items: center; transition: transform 120ms var(--ease); }
+.acct-avatar:active { transform: scale(.95); }
+.acct-avatar:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.acct-band .acct-menu { right: 0; top: calc(100% + 10px); z-index: 120; color: var(--ink); }
+
+/* phone Home header: portal name in the bar, greeting on its own line */
+.nv-hi b { font-size: 15.5px; }
+.nv-hi span { display: block; font-size: 12px; }
+.nv-greet { position: relative; z-index: 1; margin-top: 14px; font-size: 15px; color: var(--nv-soft); }
+.nv-greet b { color: #fff; font-weight: 700; }
+.nv-hero > .nv-bar { z-index: 5; }
+.nv-phone .nv-bar { gap: 6px; }
+.nv-phone .nv-sos { padding: 0 10px; }
+.nv-hi b { font-size: 14px; letter-spacing: -0.01em; }

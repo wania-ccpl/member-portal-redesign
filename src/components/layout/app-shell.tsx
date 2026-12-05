@@ -18,6 +18,7 @@ import {
   useSignOut,
 } from "@/api/queries";
 import { BackLink } from "@/components/back-link";
+import { AccountMenu } from "@/components/layout/account-menu";
 import { Glyph, type GlyphName } from "@/components/app/glyph";
 import { Icon, type IconName } from "@/components/icon";
 import { dropdownMotion } from "@/components/motion";
@@ -29,7 +30,7 @@ import { setTheme, useTheme } from "@/lib/theme";
 import { useDialog } from "@/lib/use-dialog";
 import { useMediaQuery } from "@/lib/use-media-query";
 import { todayLine, welcomeFor } from "@/lib/welcome";
-import { Tour, startTour, tourDone } from "@/components/tour/tour";
+import { HOME_TOUR, PHONE_TOUR, Tour, startTour, tourDone } from "@/components/tour/tour";
 import { IDLE_TIMEOUT_MS } from "@/store/session";
 
 type NavTo =
@@ -146,7 +147,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   // laptops: the guided tour starts by itself the first time a member reaches Home (after the sign-in intro)
   useEffect(() => {
-    if (!laptop || !me || pathname !== "/" || tourDone()) return;
+    if (!me || pathname !== "/" || tourDone()) return;
     const t = setTimeout(startTour, welcome === "first" ? 2900 : 1200);
     return () => clearTimeout(t);
   }, [laptop, me, pathname, welcome]);
@@ -219,12 +220,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </div>
           )}
 
-          <HeaderTools
-            name={name}
-            company={company}
-            laptop={laptop}
-            onSignOut={() => signOut()}
-          />
+          <HeaderTools />
         </div>
       </header>
 
@@ -393,7 +389,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </main>
 
       {sd.tabbar && <Tabbar />}
-      {laptop && <Tour />}
+      <Tour steps={laptop ? HOME_TOUR : PHONE_TOUR} />
     </>
   );
 }
@@ -511,7 +507,7 @@ function Tabbar() {
     </Link>
   );
   return (
-    <nav className="bottom-tabbar m-tabbar no-print" aria-label="Mobile Navigation">
+    <nav className="bottom-tabbar m-tabbar no-print" aria-label="Mobile Navigation" data-tour="tabbar">
       {tab("/", "home", "Home")}
       {tab("/claims", "receipt", "Claims")}
       <Link to="/card" className="tab-item m-tab-card" activeProps={ACTIVE}>
@@ -528,38 +524,24 @@ function Tabbar() {
 
 // ------------------------------------------------------------------------------------------ header tools
 
-function HeaderTools({
-  name,
-  company,
-  laptop,
-  onSignOut,
-}: {
-  name: string;
-  company: string;
-  /** laptops: language and appearance live in the account menu, whose links are already in the side menu */
-  laptop: boolean;
-  onSignOut: () => void;
-}) {
-  const { theme, toggle } = useTheme();
-  const urdu = () => toast("Urdu: Urdu translations available in the production build.");
-  const [open, setOpen] = useState<"bell" | "menu" | null>(null);
+/** The bell and the profile button (language, appearance, tour and sign out live in the profile menu). */
+function HeaderTools() {
+  const [open, setOpen] = useState(false);
   const bellRef = useRef<HTMLDivElement>(null);
-  const menuRef = useRef<HTMLDivElement>(null);
   const notes = useNotifications();
   const markRead = useMarkRead();
   const unread: AppNotification[] = notes.data?.filter((n) => !n.read) ?? [];
 
-  // close on a click outside the open menu, or Esc (focus back to its button)
+  // close on a click outside the bell menu, or Esc (focus back to its button)
   useEffect(() => {
     if (!open) return;
-    const box = open === "bell" ? bellRef.current : menuRef.current;
     const onDown = (e: PointerEvent) => {
-      if (!box?.contains(e.target as Node)) setOpen(null);
+      if (!bellRef.current?.contains(e.target as Node)) setOpen(false);
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
-      setOpen(null);
-      box?.querySelector("button")?.focus();
+      setOpen(false);
+      bellRef.current?.querySelector("button")?.focus();
     };
     document.addEventListener("pointerdown", onDown);
     document.addEventListener("keydown", onKey);
@@ -569,25 +551,10 @@ function HeaderTools({
     };
   }, [open]);
 
-  const close = () => setOpen(null);
+  const close = () => setOpen(false);
 
   return (
-    <div className="header-tools" data-tour="tools">
-      {!laptop && (
-        <>
-          <div className="seg no-print" role="group" aria-label="Language">
-            <button aria-pressed="true">EN</button>
-            <button aria-pressed="false" lang="ur" onClick={urdu}>
-              اردو
-            </button>
-          </div>
-
-          <button className="btn btn-icon" aria-label="Toggle theme" onClick={toggle}>
-            <Icon name={theme === "dark" ? "sun" : "moon"} />
-          </button>
-        </>
-      )}
-
+    <div className="header-tools">
       <div ref={bellRef} style={{ position: "relative" }} data-tour="bell">
         <button
           className="btn btn-icon bell-btn"
@@ -596,8 +563,8 @@ function HeaderTools({
               ? `Notifications, ${unread.length} unread`
               : "Notifications"
           }
-          aria-expanded={open === "bell"}
-          onClick={() => setOpen(open === "bell" ? null : "bell")}
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
         >
           <Icon name="bell" />
           {unread.length > 0 && (
@@ -605,7 +572,7 @@ function HeaderTools({
           )}
         </button>
         <AnimatePresence>
-          {open === "bell" && (
+          {open && (
             <motion.div className="user-menu bell-menu" {...dropdownMotion}>
               <div className="menu-head row between">
                 <b style={{ fontSize: 13.5 }}>Notifications</b>
@@ -647,97 +614,7 @@ function HeaderTools({
         </AnimatePresence>
       </div>
 
-      <div ref={menuRef} style={{ position: "relative" }}>
-        <button
-          className="user-chip"
-          aria-label={`Account menu, ${name}`}
-          aria-expanded={open === "menu"}
-          onClick={() => setOpen(open === "menu" ? null : "menu")}
-        >
-          <span className="user-avatar">{initials(name)}</span>
-          <span className="user-info">
-            <span className="user-name">{name}</span>
-            <span className="user-role">
-              {company ? "Policyholder" : "Member"}
-            </span>
-          </span>
-          <Icon
-            name="chevd"
-            size={15}
-            style={{ color: "var(--mute)", marginLeft: 2 }}
-          />
-        </button>
-        <AnimatePresence>
-          {open === "menu" && (
-            <motion.div className="user-menu" {...dropdownMotion}>
-              <div className="menu-head">
-                <div style={{ fontWeight: 700, fontSize: 13.5 }}>{name}</div>
-                <div className="small muted">{company}</div>
-              </div>
-              {laptop ? (
-                <>
-                  <div className="menu-row">
-                    <span>Language</span>
-                    <div className="seg" role="group" aria-label="Language">
-                      <button aria-pressed="true">EN</button>
-                      <button aria-pressed="false" lang="ur" onClick={urdu}>
-                        اردو
-                      </button>
-                    </div>
-                  </div>
-                  <div className="menu-row">
-                    <span>Appearance</span>
-                    <div className="seg" role="group" aria-label="Appearance">
-                      <button aria-pressed={theme !== "dark"} onClick={() => setTheme("light")}>
-                        <Icon name="sun" size={14} /> Light
-                      </button>
-                      <button aria-pressed={theme === "dark"} onClick={() => setTheme("dark")}>
-                        <Icon name="moon" size={14} /> Dark
-                      </button>
-                    </div>
-                  </div>
-                  <button
-                    onClick={() => {
-                      close();
-                      startTour();
-                    }}
-                  >
-                    <Icon name="help" /> Take a tour
-                  </button>
-                </>
-              ) : (
-                <>
-                  <Link to="/profile" onClick={close}>
-                    <Icon name="user" /> Profile &amp; Family
-                  </Link>
-                  <Link to="/salient" onClick={close}>
-                    <Icon name="scroll" /> Salient Features
-                  </Link>
-                  <Link to="/help" onClick={close}>
-                    <Icon name="help" /> Help &amp; Support
-                  </Link>
-                </>
-              )}
-              <div
-                style={{
-                  height: 1,
-                  background: "var(--hair)",
-                  margin: "4px 0",
-                }}
-              />
-              <button
-                style={{ color: "var(--danger)" }}
-                onClick={() => {
-                  close();
-                  onSignOut();
-                }}
-              >
-                <Icon name="out" /> Sign out
-              </button>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
+      <AccountMenu />
     </div>
   );
 }

@@ -27,6 +27,20 @@ export const HOME_TOUR: TourStep[] = [
   { target: 'tools', title: 'Your profile menu', text: 'Click your name to switch between English and Urdu, choose light or dark mode, replay this tour, or sign out.' },
 ]
 
+/** The same tour for phone Home, in the order a thumb meets things. */
+export const PHONE_TOUR: TourStep[] = [
+  { target: 'cover', title: 'Welcome to your Member Portal', text: 'Up top: how much hospital cover is left this year, your OPD balance and how many family members are covered. Replay this tour any time from your profile menu.' },
+  { target: 'attention', title: 'Things that need you', text: 'When a claim needs more documents it shows here in red. Tap Send to upload them so your claim can continue.' },
+  { target: 'new-claim', title: 'Make a claim', text: 'Paid a bill yourself? Claim the money back. Planning a hospital stay? Ask for pre-approval first.' },
+  { target: 'claims', title: 'Track your claims', text: 'How many claims are in progress. Tap to see each one with its timeline and documents.' },
+  { target: 'card', title: 'Your health card', text: 'Show this card at any panel hospital for cashless treatment. Open it to flip, download or share it.' },
+  { target: 'services', title: 'More services', text: 'Pre-approval, utilization, discounts, health records, BMI, salient features, your family and appointments.' },
+  { target: 'menu', title: 'Your menu', text: 'Every part of the portal, with Crescent Care and your policy partner at the top.' },
+  { target: 'sos', title: 'In an emergency', text: 'SOS shows the helpline and the nearest panel hospitals to you.' },
+  { target: 'tools', title: 'Your profile menu', text: 'Switch between English and Urdu, choose light or dark mode, replay this tour, or sign out.' },
+  { target: 'tabbar', title: 'Quick tabs', text: 'Home, Claims, your card in the middle, Hospitals and Health are always one tap away.' },
+]
+
 const DONE = 'mp-tour-done'
 export const tourDone = () => {
   try {
@@ -47,6 +61,13 @@ const markDone = () => {
 export const startTour = () => window.dispatchEvent(new Event('mp:tour'))
 
 type Box = { top: number; left: number; width: number; height: number }
+
+/** The first element for a step that is actually on screen (a hidden header can hold a copy of the same control). */
+const findTarget = (target: string) =>
+  Array.from(document.querySelectorAll<HTMLElement>(`[data-tour="${target}"]`)).find((el) => {
+    const r = el.getBoundingClientRect()
+    return r.width > 0 && r.height > 0
+  }) ?? null
 const PAD = 8
 
 export function Tour({ steps = HOME_TOUR }: { steps?: TourStep[] }) {
@@ -57,7 +78,7 @@ export function Tour({ steps = HOME_TOUR }: { steps?: TourStep[] }) {
   const navigate = useNavigate()
   const pathname = useLocation({ select: (l) => l.pathname })
 
-  const visible = useCallback((s: TourStep) => !!document.querySelector(`[data-tour="${s.target}"]`), [])
+  const visible = useCallback((s: TourStep) => !!findTarget(s.target), [])
 
   const close = useCallback(() => {
     setOpen(false)
@@ -91,7 +112,7 @@ export function Tour({ steps = HOME_TOUR }: { steps?: TourStep[] }) {
   // measure the current target, and keep measuring while the page scrolls or resizes
   useLayoutEffect(() => {
     if (!open) return
-    const el = document.querySelector<HTMLElement>(`[data-tour="${steps[i]!.target}"]`)
+    const el = findTarget(steps[i]!.target)
     if (!el) return void go(1, i)
     el.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
     const measure = () => {
@@ -132,8 +153,8 @@ export function Tour({ steps = HOME_TOUR }: { steps?: TourStep[] }) {
   const pos = shown.indexOf(step)
 
   // place the card beside the target: right if there is room, else left, else below
-  const W = 340
   const vw = window.innerWidth
+  const W = Math.min(340, vw - 32)
   const vh = window.innerHeight
   let left = box.left + box.width + 16
   let top = box.top

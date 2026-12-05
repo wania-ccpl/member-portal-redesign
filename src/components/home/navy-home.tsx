@@ -13,6 +13,7 @@ import { Glyph, type GlyphName } from '@/components/app/glyph'
 import { HELPLINE, HELPLINE_TEL, SoonSheet, SosSheet } from '@/components/app/sheets'
 import { flowSteps } from '@/components/claims/claim-logic'
 import { HealthCard, cardNo } from '@/components/health-card'
+import { AccountMenu } from '@/components/layout/account-menu'
 import { ErrorState, LoadingCards } from '@/components/states'
 import { ST, isOpen } from '@/lib/claim-status'
 import { dmy, firstName, money } from '@/lib/format'
@@ -30,7 +31,8 @@ function useEntrance(): { enter: boolean; base: number; style: CSSProperties } {
       const first = !sessionStorage.getItem('mp-home-entered')
       const afterIntro = sessionStorage.getItem('mp-intro') === '1'
       sessionStorage.setItem('mp-home-entered', '1')
-      return { enter: first, base: afterIntro ? 2300 : 0 }
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+      return { enter: first, base: afterIntro ? (reduce ? 900 : 2300) : 0 }
     } catch {
       return { enter: false, base: 0 }
     }
@@ -38,7 +40,6 @@ function useEntrance(): { enter: boolean; base: number; style: CSSProperties } {
   return { enter: state.enter, base: state.base, style: { ['--nv-base' as string]: `${state.base}ms` } }
 }
 
-const urduSoon = () => toast('Urdu: Urdu translations available in the production build.')
 
 const SOON = {
   Pharmacy: { title: 'Temporarily unavailable', text: 'Medicine at your doorstep is not available right now. We will let you know as soon as it is.' },
@@ -72,10 +73,12 @@ function useCover(me: Me, policy: Policy) {
 }
 
 const Rings = () => (
-  <span className="nv-rings" aria-hidden="true">
-    <i />
-    <i />
-    <i />
+  <span className="nv-rings-clip" aria-hidden="true">
+    <span className="nv-rings">
+      <i />
+      <i />
+      <i />
+    </span>
   </span>
 )
 
@@ -182,27 +185,28 @@ export function NavyPhoneHome() {
       <section className="nv-hero">
         <Rings />
         <div className="nv-bar">
-          <button className="nv-glass" onClick={openDrawer} aria-label="Open menu">
+          <button className="nv-glass" onClick={openDrawer} aria-label="Open menu" data-tour="menu">
             <Glyph name="menu" />
           </button>
-          <div className="nv-hi nv-soft">
-            Assalam o Alaikum
-            <b>{firstName(me.name)}</b>
+          <div className="nv-hi">
+            <b>Member Portal</b>
+            <span className="nv-soft">Crescent Care</span>
           </div>
-          <button className="nv-glass" lang="ur" onClick={urduSoon} aria-label="Urdu">
-            اردو
-          </button>
-          <Link className="nv-glass" to="/claims" aria-label="Claim updates">
+          <Link className="nv-glass" to="/claims" aria-label="Claim updates" data-tour="bell">
             <Glyph name="bell" />
             {waiting && <span className="nv-dot">1</span>}
           </Link>
-          <button className="nv-sos" onClick={openSos}>
+          <button className="nv-sos" onClick={openSos} data-tour="sos">
             <Glyph name="alert" size={18} />
             SOS
           </button>
+          <AccountMenu band />
+        </div>
+        <div className="nv-greet">
+          Assalam o Alaikum, <b>{firstName(me.name)}</b>
         </div>
 
-        <div className="nv-cover">
+        <div className="nv-cover" data-tour="cover">
           <Gauge people={cover.people} />
           <div style={{ minWidth: 0 }}>
             <div className="small nv-soft">Hospital cover available</div>
@@ -234,7 +238,7 @@ export function NavyPhoneHome() {
 
       <div className="nv-body">
         {waiting && (
-          <Link className="nv-tile nv-row nv-alert" to="/claims/$claimNo" params={{ claimNo: waiting.claimNo }}>
+          <Link className="nv-tile nv-row nv-alert" to="/claims/$claimNo" params={{ claimNo: waiting.claimNo }} data-tour="attention">
             <span className="nv-ico">
               <Glyph name="alert" size={20} />
             </span>
@@ -252,7 +256,7 @@ export function NavyPhoneHome() {
         )}
 
         <div className="nv-grid">
-          <Link className="nv-tile nv-blue" to="/claims/new" style={{ justifyContent: 'space-between', gap: 20 }}>
+          <Link className="nv-tile nv-blue" to="/claims/new" style={{ justifyContent: 'space-between', gap: 20 }} data-tour="new-claim">
             <span className="nv-ico">
               <Glyph name="plus" />
             </span>
@@ -261,7 +265,7 @@ export function NavyPhoneHome() {
               <span className="nv-s">Money back or pre-approval</span>
             </span>
           </Link>
-          <Link className="nv-tile" to="/claims">
+          <Link className="nv-tile" to="/claims" data-tour="claims">
             <span className="nv-s" style={{ fontWeight: 600 }}>
               Claims
             </span>
@@ -269,7 +273,7 @@ export function NavyPhoneHome() {
             <span className="nv-s">in progress · track all</span>
           </Link>
 
-          <Link className="nv-tile nv-row nv-wide" to="/card">
+          <Link className="nv-tile nv-row nv-wide" to="/card" data-tour="card">
             <span className="nv-minicard" aria-hidden="true">
               <span>{cardNo(me, policy.id)}</span>
             </span>
@@ -315,7 +319,7 @@ export function NavyPhoneHome() {
         </div>
 
         <p className="nv-sec">More services</p>
-        <div className="nv-chips">
+        <div className="nv-chips" data-tour="services">
           <Chip icon="clock" label="Pre-approval" to="/claims/new" search={{ kind: 'preauth' }} />
           <Chip icon="chart" label="Utilization" to="/utilization" />
           <Chip icon="tag" label="Discounts" to="/discounts" />
