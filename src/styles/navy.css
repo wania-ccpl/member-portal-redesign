@@ -177,3 +177,107 @@ a.nv-help:hover { color: #fff; }
   .sidebar .s-nav a, .sidebar .s-install { min-height: 38px; }
   .sidebar .s-me { padding: 8px 12px; }
 }
+
+/* ================= laptop density: calmer, smaller sizes from 1024px ================= */
+@media (min-width: 1024px) {
+  :root { --side-w: 240px; --fs-cap: 12px; --fs-meta: 13px; --fs-body: 14px; --fs-h3: 16px; --fs-h2: 19px; --fs-h1: 26px; }
+  body { letter-spacing: -0.005em; }
+  .btn { min-height: 40px; font-size: 14px; padding: 0 16px; }
+  .btn-icon { width: 40px; height: 40px; min-height: 40px; }
+  .input, select.input { height: 42px; font-size: 14.5px; }
+  .card { padding: 20px; }
+  .site-header .header-inner { height: 60px; }
+  .user-chip { height: 40px; }
+  .seg button { height: 32px; padding: 0 14px; font-size: 13px; }
+  #main > .container { padding-bottom: 28px; }
+  .back-link { margin-bottom: 6px; }
+  /* the coloured page headers: no menu button (the side menu is open), less height */
+  .m-ph .m-glass[aria-label="Open menu"], .m-band .m-glass[aria-label="Open menu"] { display: none; }
+  .m-ph { border-radius: 24px; padding: 22px 26px; }
+  .m-ph h1 { margin-top: 0; font-size: 26px; }
+  .m-ph .m-bar:empty, .m-ph .m-bar:has(> .m-glass:only-child) { display: none; }
+}
+
+/* My card on laptops: header across, the card on the left at a natural size, actions and family on the right */
+@media (min-width: 1024px) {
+  .m-page:has(.m-ph-card) { display: grid; grid-template-columns: minmax(0, 560px) minmax(0, 1fr); column-gap: 28px; align-items: start; }
+  .m-page:has(.m-ph-card) > .m-ph-card { grid-column: 1 / -1; padding-bottom: 22px; }
+  .m-page:has(.m-ph-card) > .m-cardwrap { grid-column: 1; grid-row: 2 / span 3; margin: 20px 0 0; }
+  .m-page:has(.m-ph-card) > .m-actions { grid-column: 2; margin: 20px 0 0; }
+  .m-page:has(.m-ph-card) > .m-h2 { grid-column: 2; margin-left: 0; margin-right: 0; }
+  .m-page:has(.m-ph-card) > .m-list { grid-column: 2; margin-left: 0; margin-right: 0; }
+}
+
+/* Doctor online on laptops: two columns instead of one narrow strip */
+@media (min-width: 1024px) {
+  .dr { display: grid !important; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 18px; max-width: none !important; align-items: start; }
+  .dr > * { margin-top: 0 !important; }
+  .dr > .dr-hero { grid-column: 1; grid-row: 1; }
+  .dr > .dr-facts { grid-column: 1; grid-row: 2; }
+  .dr > section.card { grid-column: 2; grid-row: 1; }
+  .dr > .dr-help { grid-column: 2; grid-row: 2; }
+}
+
+/* ================= laptop home: fits one screen ================= */
+@media (min-width: 1024px) {
+  .nv-desk2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); grid-template-rows: auto auto; gap: 16px; }
+  .nv-desk2 .nv-hero { border-radius: 22px; padding: 20px 22px; display: flex; flex-direction: column; gap: 14px; }
+  .nv-desk2 .nv-gauge { width: 112px; height: 112px; }
+  .nv-desk2 .nv-gauge > span { width: 92px; height: 92px; }
+  .nv-desk2 .nv-gauge b { font-size: 24px; }
+  .nv-desk2 .nv-amount { font-size: 32px; }
+  .nv-desk2 .nv-rings { right: -130px; top: -130px; opacity: .65; }
+  .nv-desk2 .nv-tile { padding: 16px 18px; border-radius: 20px; gap: 8px; }
+  .nv-desk2 .nv-t { font-size: 14.5px; }
+  .nv-desk2 .nv-cardbox { gap: 10px; }
+  .nv-desk2 .nv-cardbox .ccard { font-size: 12px; }
+  .nv-row3 { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
+  .nv-stack { display: flex; flex-direction: column; gap: 12px; }
+  .nv-stack > .nv-tile { flex: 1; }
+  .nv-desk2 .nv-svcs { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+  .nv-desk2 .nv-svc { flex-direction: column; text-align: center; gap: 6px; padding: 8px 4px; }
+  .nv-desk2 .nv-svc small { display: none; }
+  .nv-desk2 .nv-svc b { font-size: 12.5px; }
+  .nv-desk2 .nv-svc-ico { width: 40px; height: 40px; border-radius: 12px; }
+  .nv-desk2 .nv-claim { padding: 8px 0; }
+}
+@media (min-width: 1024px) {
+  .btn-icon { padding: 0 !important; }
+  .btn-icon svg { width: 18px; height: 18px; }
+  .sidebar { scrollbar-width: none; }
+  .sidebar::-webkit-scrollbar { display: none; }
+  .nv-desk2 .nv-cardbox .ccard { font-size: 11.5px; line-height: 1.35; }
+  .nv-desk2 .nv-svc { flex-direction: row; text-align: left; padding: 8px; gap: 10px; }
+  .nv-desk2 .nv-svcs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 8px; }
+  .nv-desk2 .nv-svc-ico { width: 34px; height: 34px; border-radius: 10px; }
+  .nv-desk2 .nv-svc-ico svg { width: 18px; height: 18px; }
+  .nv-desk2 .nv-svc b { font-size: 13px; white-space: nowrap; }
+  .nv-row3 { grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.25fr) minmax(0, 1fr); }
+  .nv-desk2 .nv-svcs .nv-svc:nth-child(n+7) { display: none; }
+}
+@media (min-width: 1024px) and (min-height: 820px) { .nv-desk2 .nv-svcs .nv-svc:nth-child(n+7) { display: flex; } }
+@media (min-width: 1024px) and (max-height: 800px) {
+  .site-header .header-inner { height: 52px; }
+  .nv-desk2 { gap: 12px; }
+  .nv-row3 { gap: 12px; }
+  .nv-desk2 .nv-hero { padding: 16px 20px; gap: 10px; }
+  .nv-desk2 .nv-gauge { width: 96px; height: 96px; }
+  .nv-desk2 .nv-gauge > span { width: 78px; height: 78px; }
+  .nv-desk2 .nv-amount { font-size: 28px; }
+}
+@media (min-width: 1024px) {
+  .nv-desk2 .nv-cardbox .oc .ccard-main { padding: 8px 14px 10px; }
+  .nv-desk2 .nv-cardbox .oc-head { padding-bottom: 5px; }
+  .nv-desk2 .nv-cardbox .oc-who { margin: 6px 0 4px; }
+  .nv-desk2 .nv-cardbox .oc-ben-tag { margin-top: 5px; }
+  .nv-row3 { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1.15fr) minmax(0, 1fr); }
+}
+.dr-hero { background: var(--nv-navy) !important; position: relative; overflow: hidden; }
+/* claims table on laptops: tighter cells so the Action column always fits */
+@media (min-width: 1024px) {
+  .mc-table { font-size: 13px; }
+  .mc-table th { padding: 11px 10px; font-size: 12px; }
+  .mc-table td { padding: 11px 10px; }
+  .mc-table td .btn { min-height: 34px; padding: 0 12px; font-size: 13px; }
+  .mc-table .mono { font-size: 12px; }
+}
