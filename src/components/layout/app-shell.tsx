@@ -26,6 +26,7 @@ import { dayMonth, initials } from "@/lib/format";
 import { install, useInstall } from "@/lib/install";
 import { setTheme, useTheme } from "@/lib/theme";
 import { useDialog } from "@/lib/use-dialog";
+import { useMediaQuery } from "@/lib/use-media-query";
 import { IDLE_TIMEOUT_MS } from "@/store/session";
 
 type NavTo =
@@ -71,8 +72,8 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   // phone / tablet drawer
   const [drawer, setDrawer] = useState(false);
-  // the side menu is a drawer at every width (laptops use the top tabs plus "More")
-  const phone = true;
+  // phones and tablets: the side menu is a drawer; laptops (>= 1024px) keep it open beside the page
+  const phone = useMediaQuery("(max-width: 1023px)");
   const asideRef = useRef<HTMLElement>(null);
   useDialog(drawer && phone, asideRef, () => setDrawer(false), {
     lockScroll: false,
@@ -277,7 +278,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <SideItem
             to="/doctor"
             icon="video"
-            label="Doctor Online (Teleconsult)"
+            label="Doctor Online"
             onClick={closeDrawer}
           />
         </nav>

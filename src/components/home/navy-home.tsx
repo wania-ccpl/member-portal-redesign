@@ -12,7 +12,7 @@ import { downloadCard } from '@/components/app/card-download'
 import { Glyph, type GlyphName } from '@/components/app/glyph'
 import { HELPLINE, HELPLINE_TEL, SoonSheet, SosSheet } from '@/components/app/sheets'
 import { flowSteps } from '@/components/claims/claim-logic'
-import { cardNo } from '@/components/health-card'
+import { HealthCard, cardNo } from '@/components/health-card'
 import { ErrorState, LoadingCards } from '@/components/states'
 import { ST, isOpen } from '@/lib/claim-status'
 import { dmy, firstName, money } from '@/lib/format'
@@ -305,6 +305,21 @@ export function NavyPhoneHome() {
 
 // ------------------------------------------------------------------------------------------------ laptop
 
+/** A service on the laptop home: icon tile and label, like the phone's chips but roomier. */
+function Service({ icon, tone, label, sub, to, search }: { icon: GlyphName; tone: string; label: string; sub: string; to: string; search?: object }) {
+  return (
+    <Link className="nv-svc" to={to as never} search={search as never}>
+      <span className={`nv-svc-ico t-${tone}`}>
+        <Glyph name={icon} size={22} />
+      </span>
+      <span>
+        <b>{label}</b>
+        <small>{sub}</small>
+      </span>
+    </Link>
+  )
+}
+
 export function NavyDeskHome() {
   const { me, policy, policies, setPolicyId, isPending, error, refetch } = useCurrentPolicy()
   const claims = useClaims(policy?.id)
@@ -319,174 +334,169 @@ export function NavyDeskHome() {
   const attention = all.data.find((c) => c.status === 'action_needed')
   const who = attention && personOf(attention.patientId)
   const open = (claims.data ?? []).filter(isOpen)
+  const idx = policies.findIndex((p) => p.id === policy.id)
+  const go = (d: number) => setPolicyId(policies[(idx + d + policies.length) % policies.length]!.id)
 
   return (
     <div className="nv-desk">
-      <section className="nv-hero" aria-label="Your cover">
-        <Rings />
-        <div className="row between" style={{ gap: 12 }}>
-          <span className="small nv-soft">
-            Assalam o Alaikum, <b style={{ color: '#fff' }}>{me.name}</b> · {policy.company ?? 'Personal policy'}
-          </span>
-          <PolicyDots policies={policies} policy={policy} setPolicyId={setPolicyId} />
-        </div>
-        <div className="row" style={{ gap: 26, alignItems: 'center' }}>
-          <Gauge people={cover.people} />
-          <div style={{ minWidth: 0 }}>
-            <div className="small nv-soft">Hospital cover available · {policy.name}</div>
-            <div className="nv-amount">{cover.pending ? '…' : money(cover.hospital)}</div>
-            <div className="nv-stats" style={{ marginTop: 10 }}>
-              <div className="nv-stat">
-                <small>OPD left</small>
-                <b>{cover.pending ? '…' : money(cover.opd)}</b>
-              </div>
-              <div className="nv-stat">
-                <small>Room</small>
-                <b>{policy.room}</b>
-              </div>
-              {cover.maternity != null && (
-                <div className="nv-stat">
-                  <small>Maternity</small>
-                  <b>{money(cover.maternity)}</b>
-                </div>
-              )}
-              <div className="nv-stat">
-                <small>Valid till</small>
-                <b>{dmy(policy.endDate)}</b>
-              </div>
+      <div className="nv-col">
+        <section className="nv-hero" aria-label="Your cover">
+          <Rings />
+          <div className="small nv-soft">
+            Assalam o Alaikum, <b style={{ color: '#fff' }}>{me.name}</b>
+          </div>
+          <div className="row" style={{ gap: 22, alignItems: 'center' }}>
+            <Gauge people={cover.people} />
+            <div style={{ minWidth: 0 }}>
+              <div className="small nv-soft">Hospital cover available · {policy.name}</div>
+              <div className="nv-amount">{cover.pending ? '…' : money(cover.hospital)}</div>
+              <div className="small nv-soft">Valid till {dmy(policy.endDate)}</div>
             </div>
           </div>
-        </div>
-        <div className="nv-links">
-          <Link to="/utilization">Full utilization</Link>
-          <Link to="/salient">Salient features</Link>
-          <Link to="/profile">Profile &amp; family</Link>
-        </div>
-      </section>
+          <div className="nv-stats">
+            <div className="nv-stat">
+              <small>OPD left</small>
+              <b>{cover.pending ? '…' : money(cover.opd)}</b>
+            </div>
+            <div className="nv-stat">
+              <small>Room</small>
+              <b>{policy.room}</b>
+            </div>
+            {cover.maternity != null && (
+              <div className="nv-stat">
+                <small>Maternity</small>
+                <b>{money(cover.maternity)}</b>
+              </div>
+            )}
+          </div>
+          <div className="nv-links">
+            <Link to="/utilization">Full utilization</Link>
+            <Link to="/salient">Salient features</Link>
+          </div>
+        </section>
 
-      {attention ? (
-        <Link className="nv-tile nv-wide nv-row nv-alert" to="/claims/$claimNo" params={{ claimNo: attention.claimNo }} role="alert">
+        <section className="nv-tile nv-cardbox" aria-label="Health card">
+          <div className="row between" style={{ gap: 12 }}>
+            <div>
+              <span className="nv-t">My health card</span>
+              <span className="nv-s">
+                {policy.name}
+                {policies.length > 1 && ` · ${idx + 1} of ${policies.length}`}
+              </span>
+            </div>
+            <div className="row" style={{ gap: 8 }}>
+              {policies.length > 1 && (
+                <>
+                  <button className="btn btn-icon" aria-label="Previous policy" onClick={() => go(-1)}>
+                    <Glyph name="back" size={18} />
+                  </button>
+                  <button className="btn btn-icon" aria-label="Next policy" onClick={() => go(1)}>
+                    <Glyph name="chev" size={18} />
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+          <Link to="/card" className="nv-cardlink" aria-label="Open my health card">
+            <HealthCard me={me} policy={policy} />
+          </Link>
+          <div className="row" style={{ gap: 10 }}>
+            <button
+              className="btn btn-primary grow"
+              onClick={() => downloadCard(me, policy, logo).then(() => toast.success('Card saved to your downloads'), () => toast.error('Could not save the card. Please try again.'))}
+            >
+              <Glyph name="download" size={17} /> Download card
+            </button>
+            <Link className="btn btn-secondary grow" to="/card">
+              <Glyph name="card" size={17} /> Open card
+            </Link>
+          </div>
+        </section>
+      </div>
+
+      <div className="nv-col">
+        {attention ? (
+          <Link className="nv-tile nv-row nv-alert" to="/claims/$claimNo" params={{ claimNo: attention.claimNo }} role="alert">
+            <span className="nv-ico">
+              <Glyph name="alert" size={20} />
+            </span>
+            <span className="grow">
+              <span className="nv-t">
+                {who ? `${firstName(who.name)}'s` : 'A'} claim needs {attention.missingDocuments.length > 1 ? `${attention.missingDocuments.length} documents` : 'a document'}
+              </span>
+              <span className="nv-s">
+                {attention.claimType} at {attention.place} · {money(attention.claimed)}
+              </span>
+            </span>
+            <span className="nv-act">Send</span>
+          </Link>
+        ) : null}
+
+        <Link className="nv-tile nv-row nv-blue" to="/claims/new">
           <span className="nv-ico">
-            <Glyph name="alert" size={20} />
+            <Glyph name="plus" />
           </span>
           <span className="grow">
-            <span className="small" style={{ color: 'var(--alert-coral-ink)', fontWeight: 700 }}>
-              Needs your attention
-            </span>
-            <span className="nv-t">
-              {who ? `${firstName(who.name)}'s` : 'A'} claim needs {attention.missingDocuments.length > 1 ? `${attention.missingDocuments.length} documents` : 'a document'}
-            </span>
-            <span className="nv-s">
-              {attention.claimType} at {attention.place} · Claimed {money(attention.claimed)}
-            </span>
+            <span className="nv-t">New claim</span>
+            <span className="nv-s">Claim back a bill or request hospital pre-approval</span>
           </span>
-          <span className="btn btn-coral">Send documents</span>
+          <Glyph name="chev" size={18} />
         </Link>
-      ) : (
-        <a className="nv-tile nv-wide nv-row nv-help" href={`tel:${HELPLINE_TEL}`}>
+
+        <section className="nv-tile" aria-label="Services">
+          <span className="nv-t">Services</span>
+          <div className="nv-svcs">
+            <Service icon="hosp" tone="red" label="Hospitals" sub="Cashless network" to="/hospitals" />
+            <Service icon="video" tone="teal" label="Doctor online" sub="Video call a GP" to="/doctor" />
+            <Service icon="clock" tone="violet" label="Pre-approval" sub="Before admission" to="/claims/new" search={{ kind: 'preauth' }} />
+            <Service icon="chart" tone="amber" label="Utilization" sub="Limits used" to="/utilization" />
+            <Service icon="folder" tone="pink" label="Health records" sub="Reports & files" to="/health" />
+            <Service icon="tag" tone="green" label="Discounts" sub="Partner savings" to="/discounts" />
+            <Service icon="cal" tone="blue" label="Appointments" sub="Your bookings" to="/appointments" />
+            <Service icon="users" tone="ink" label="My family" sub="Profile & family" to="/profile" />
+          </div>
+        </section>
+
+        <section className="nv-tile" aria-label="Claims in progress">
+          <div className="row between">
+            <span className="nv-t">Claims in progress</span>
+            <Link className="small" to="/claims" style={{ fontWeight: 700 }}>
+              All claims
+            </Link>
+          </div>
+          {claims.isPending ? (
+            <div className="skel" style={{ height: 88 }} aria-busy="true" />
+          ) : claims.error ? (
+            <ErrorState error={claims.error} onRetry={() => void claims.refetch()} />
+          ) : open.length ? (
+            <div>
+              {open.slice(0, 3).map((c) => (
+                <Link key={c.id} className="nv-claim" to="/claims/$claimNo" params={{ claimNo: c.claimNo }}>
+                  <span className="row between" style={{ gap: 10 }}>
+                    <b>
+                      {firstName(personOf(c.patientId)?.name ?? '')} · {c.claimType}
+                    </b>
+                    <b className="amount">{money(c.claimed)}</b>
+                  </span>
+                  <span className="small muted">
+                    {c.place} · {ST[c.status].label}
+                  </span>
+                  <Steps claim={c} />
+                </Link>
+              ))}
+            </div>
+          ) : (
+            <p className="small muted">No claims in progress. Paid a hospital or doctor bill? You can claim it back anytime.</p>
+          )}
+        </section>
+
+        <a className="nv-tile nv-row nv-help" href={`tel:${HELPLINE_TEL}`}>
           <span className="nv-ico">
             <Glyph name="head" />
           </span>
           <span className="grow">
-            <span className="nv-t">Nothing needs you right now</span>
-            <span className="nv-s">24/7 helpline {HELPLINE} for emergency admissions</span>
-          </span>
-        </a>
-      )}
-
-      <Link className="nv-tile nv-blue" to="/claims/new" style={{ justifyContent: 'space-between' }}>
-        <span className="nv-ico">
-          <Glyph name="plus" />
-        </span>
-        <span>
-          <span className="nv-t" style={{ fontSize: 19 }}>
-            New claim
-          </span>
-          <span className="nv-s">Claim back a bill or request hospital pre-approval</span>
-        </span>
-      </Link>
-
-      <div className="nv-tile" style={{ justifyContent: 'space-between' }}>
-        <Link to="/card" style={{ color: 'inherit', display: 'grid', gap: 10 }}>
-          <span className="nv-t">My health card</span>
-          <span className="nv-minicard" style={{ width: '100%', height: 70 }} aria-hidden="true">
-            <span style={{ fontSize: 12 }}>{cardNo(me, policy.id)}</span>
-          </span>
-        </Link>
-        <button
-          className="btn btn-soft"
-          style={{ minHeight: 40 }}
-          onClick={() => downloadCard(me, policy, logo).then(() => toast.success('Card saved to your downloads'), () => toast.error('Could not save the card. Please try again.'))}
-        >
-          <Glyph name="download" size={17} /> Download card
-        </button>
-      </div>
-
-      <section className="nv-tile nv-wide" aria-label="Claims in progress">
-        <div className="row between">
-          <span className="nv-t">Claims in progress</span>
-          <Link className="small" to="/claims" style={{ fontWeight: 700 }}>
-            All claims
-          </Link>
-        </div>
-        {claims.isPending ? (
-          <div className="skel" style={{ height: 88 }} aria-busy="true" />
-        ) : claims.error ? (
-          <ErrorState error={claims.error} onRetry={() => void claims.refetch()} />
-        ) : open.length ? (
-          <div>
-            {open.slice(0, 3).map((c) => (
-              <Link key={c.id} className="nv-claim-row" to="/claims/$claimNo" params={{ claimNo: c.claimNo }}>
-                <span style={{ minWidth: 0 }}>
-                  <b style={{ fontSize: 14, display: 'block' }}>
-                    {personOf(c.patientId)?.name} · {c.claimType}
-                  </b>
-                  <span className="small muted">
-                    {c.place} · {ST[c.status].label}
-                  </span>
-                </span>
-                <Steps claim={c} />
-                <b className="amount">{money(c.claimed)}</b>
-              </Link>
-            ))}
-          </div>
-        ) : (
-          <p className="small muted">No claims in progress. Paid a hospital or doctor bill? You can claim it back anytime.</p>
-        )}
-      </section>
-
-      <Link className="nv-tile" to="/hospitals" style={{ justifyContent: 'space-between' }}>
-        <span className="nv-ico" style={{ background: 'var(--brand-soft)', color: 'var(--brand)' }}>
-          <Glyph name="hosp" />
-        </span>
-        <span>
-          <span className="nv-t">Panel hospitals</span>
-          <span className="nv-s">Cashless network &amp; appointments</span>
-        </span>
-      </Link>
-
-      <div className="nv-quad">
-        <Link className="nv-tile nv-green" to="/doctor">
-          <span className="nv-t" style={{ fontSize: 13.5 }}>
-            Doctor online
-          </span>
-        </Link>
-        <Link className="nv-tile" to="/health">
-          <span className="nv-t" style={{ fontSize: 13.5 }}>
-            Health records
-          </span>
-        </Link>
-        <Link className="nv-tile" to="/discounts">
-          <span className="nv-t" style={{ fontSize: 13.5 }}>
-            Discounts
-          </span>
-        </Link>
-        <a className="nv-tile nv-help" href={`tel:${HELPLINE_TEL}`}>
-          <span className="nv-t" style={{ fontSize: 13.5 }}>
-            Helpline
-          </span>
-          <span className="nv-s" style={{ fontSize: 11.5 }}>
-            {HELPLINE}
+            <span className="nv-t">24/7 helpline</span>
+            <span className="nv-s">Call {HELPLINE} for emergency admissions</span>
           </span>
         </a>
       </div>
