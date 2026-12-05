@@ -281,3 +281,48 @@ a.nv-help:hover { color: #fff; }
   .mc-table td .btn { min-height: 34px; padding: 0 12px; font-size: 13px; }
   .mc-table .mono { font-size: 12px; }
 }
+
+/* ================= laptop: welcome, motion ================= */
+.hd-welcome { display: none; }
+@media (min-width: 1024px) {
+  .site-header .header-inner { justify-content: space-between; }
+  .hd-welcome { display: flex; flex-direction: column; line-height: 1.25; animation: nvRise .5s var(--ease) both; }
+  .hd-welcome b { font-size: 18px; font-weight: 700; color: var(--ink); letter-spacing: -0.01em; }
+  .hd-welcome span { font-size: 12.5px; color: var(--mute); }
+
+  /* Home: tiles arrive one after another */
+  .nv-desk2 > *, .nv-row3 > * { animation: nvRise .55s var(--ease) both; }
+  .nv-desk2 > :nth-child(2) { animation-delay: .07s; }
+  .nv-row3 > :nth-child(1) { animation-delay: .14s; }
+  .nv-row3 > :nth-child(2) { animation-delay: .2s; }
+  .nv-row3 > :nth-child(3) { animation-delay: .26s; }
+  .nv-desk2 .nv-gauge { animation: nvGauge .9s .15s var(--ease) both; }
+  .nv-desk2 .nv-rings i { animation: nvRing 1.1s var(--ease) both; }
+  .nv-desk2 .nv-rings i:nth-child(2) { animation-delay: .1s; }
+  .nv-desk2 .nv-rings i:nth-child(3) { animation-delay: .2s; }
+  .nv-desk2 .nv-steps i.on, .nv-desk2 .nv-steps i.warn { transform-origin: left; animation: nvBar .6s .35s var(--ease) both; }
+
+  /* gentle lift on anything clickable */
+  .nv-desk2 a.nv-tile:hover, .nv-desk2 .nv-svc:hover { transform: translateY(-2px); }
+  .nv-desk2 .nv-svc { transition: background-color .15s ease, transform .15s ease; }
+  .nv-desk2 .nv-svc:hover .nv-svc-ico { transform: scale(1.06); }
+  .nv-svc-ico { transition: transform .15s ease; }
+
+  /* side menu: items slide a little on hover; the active one settles in */
+  .sidebar .s-nav a { transition: background-color .15s ease, color .15s ease, padding-left .15s ease; }
+  .sidebar .s-nav a:hover:not(.active) { padding-left: 16px; }
+  .sidebar .s-nav a.active { animation: nvPop .3s var(--ease) both; }
+
+  /* moving between screens: the page glides in */
+  #main.enter > .container > * { animation: nvPage .4s var(--ease) both; }
+}
+@keyframes nvRise { from { opacity: 0; transform: translateY(12px); } }
+@keyframes nvPage { from { opacity: 0; transform: translateX(10px); } }
+@keyframes nvGauge { from { opacity: 0; transform: rotate(-120deg) scale(.8); } }
+@keyframes nvRing { from { opacity: 0; transform: scale(.6); } }
+@keyframes nvBar { from { transform: scaleX(0); } }
+@keyframes nvPop { from { transform: scale(.96); opacity: .6; } }
+@media (prefers-reduced-motion: reduce) {
+  .hd-welcome, .nv-desk2 > *, .nv-row3 > *, .nv-desk2 .nv-gauge, .nv-desk2 .nv-rings i, .nv-desk2 .nv-steps i, .sidebar .s-nav a.active, #main.enter > .container > * { animation: none !important; }
+  .nv-desk2 a.nv-tile:hover, .nv-desk2 .nv-svc:hover { transform: none; }
+}

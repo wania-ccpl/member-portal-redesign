@@ -27,6 +27,8 @@ import { install, useInstall } from "@/lib/install";
 import { setTheme, useTheme } from "@/lib/theme";
 import { useDialog } from "@/lib/use-dialog";
 import { useMediaQuery } from "@/lib/use-media-query";
+import { todayLine, welcomeFor } from "@/lib/welcome";
+import { Tour, startTour, tourDone } from "@/components/tour/tour";
 import { IDLE_TIMEOUT_MS } from "@/store/session";
 
 type NavTo =
@@ -136,6 +138,15 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   const name = me?.name ?? "";
   const company = me?.company ?? "";
+  const laptop = !phone;
+  const welcome = welcomeFor(me?.id);
+
+  // laptops: the guided tour starts by itself the first time a member reaches Home (after the sign-in intro)
+  useEffect(() => {
+    if (!laptop || !me || pathname !== "/" || tourDone()) return;
+    const t = setTimeout(startTour, welcome === "first" ? 2900 : 1200);
+    return () => clearTimeout(t);
+  }, [laptop, me, pathname, welcome]);
 
   return (
     <>
@@ -196,6 +207,15 @@ export function AppShell({ children }: { children: ReactNode }) {
             </button>
           </nav>
 
+          {laptop && me && (
+            <div className="hd-welcome" data-tour="welcome">
+              <b>
+                {welcome === "first" ? "Welcome" : "Welcome back"}, {name.split(" ")[0]}
+              </b>
+              <span>{todayLine()}</span>
+            </div>
+          )}
+
           <HeaderTools
             name={name}
             company={company}
@@ -209,6 +229,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         ref={asideRef}
         className="sidebar no-print"
         id="sidebar"
+        data-tour="sidebar"
         aria-label="Menu Drawer"
         inert={phone && !drawer}
       >
@@ -336,6 +357,10 @@ export function AppShell({ children }: { children: ReactNode }) {
             onClick={closeDrawer}
           />
           <InstallItem onDone={closeDrawer} />
+          <button type="button" className="s-tour" onClick={startTour}>
+            <Icon name="help" />
+            <span>Take a tour</span>
+          </button>
         </nav>
 
         <SideFoot
@@ -359,6 +384,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </main>
 
       {sd.tabbar && <Tabbar />}
+      {laptop && <Tour />}
     </>
   );
 }
@@ -509,7 +535,7 @@ function HeaderTools({
   const close = () => setOpen(null);
 
   return (
-    <div className="header-tools">
+    <div className="header-tools" data-tour="tools">
       <div className="seg no-print" role="group" aria-label="Language">
         <button aria-pressed="true">EN</button>
         <button
@@ -531,7 +557,7 @@ function HeaderTools({
         <Icon name={theme === "dark" ? "sun" : "moon"} />
       </button>
 
-      <div ref={bellRef} style={{ position: "relative" }}>
+      <div ref={bellRef} style={{ position: "relative" }} data-tour="bell">
         <button
           className="btn btn-icon bell-btn"
           aria-label={

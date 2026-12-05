@@ -4,7 +4,7 @@
   the screens they replace, so nothing a member can do has changed.
 */
 import { Link } from '@tanstack/react-router'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { useAllClaims, useClaims, useCurrentPolicy, useLogoSrc, useUtilization } from '@/api/queries'
 import type { Claim, Me, Policy } from '@/api/types'
@@ -305,6 +305,24 @@ export function NavyPhoneHome() {
 
 // ------------------------------------------------------------------------------------------------ laptop
 
+/** An amount that counts up when it first appears (laptop home); shown at once for reduced motion. */
+function CountUp({ value }: { value: number | null }) {
+  const [shown, setShown] = useState(value ?? 0)
+  useEffect(() => {
+    if (value == null || matchMedia('(prefers-reduced-motion: reduce)').matches) return setShown(value ?? 0)
+    let raf = 0
+    const start = performance.now()
+    const tick = (t: number) => {
+      const k = Math.min(1, (t - start) / 900)
+      setShown(Math.round(value * (1 - Math.pow(1 - k, 3))))
+      if (k < 1) raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [value])
+  return <>{value == null ? money(null) : money(shown)}</>
+}
+
 /** A service on the laptop home: icon tile and label, like the phone's chips but roomier. */
 function Service({ icon, tone, label, sub, to, search }: { icon: GlyphName; tone: string; label: string; sub: string; to: string; search?: object }) {
   return (
@@ -342,16 +360,16 @@ export function NavyDeskHome() {
 
   return (
     <div className="nv-desk2">
-      <section className="nv-hero" aria-label="Your cover">
+      <section className="nv-hero" aria-label="Your cover" data-tour="cover">
         <Rings />
         <div className="small nv-soft">
-          Assalam o Alaikum, <b style={{ color: '#fff' }}>{me.name}</b>
+          {policy.company ?? 'Personal policy'} · <b style={{ color: '#fff' }}>{policy.type}</b>
         </div>
         <div className="row" style={{ gap: 18, alignItems: 'center' }}>
           <Gauge people={cover.people} />
           <div style={{ minWidth: 0 }}>
             <div className="small nv-soft">Hospital cover available</div>
-            <div className="nv-amount">{cover.pending ? '…' : money(cover.hospital)}</div>
+            <div className="nv-amount">{cover.pending ? '…' : <CountUp value={cover.hospital} />}</div>
             <div className="small nv-soft">
               {policy.name} · till {dmy(policy.endDate)}
             </div>
@@ -360,7 +378,7 @@ export function NavyDeskHome() {
         <div className="nv-stats">
           <div className="nv-stat">
             <small>OPD left</small>
-            <b>{cover.pending ? '…' : money(cover.opd)}</b>
+            <b>{cover.pending ? '…' : <CountUp value={cover.opd} />}</b>
           </div>
           <div className="nv-stat">
             <small>Room</small>
@@ -380,7 +398,7 @@ export function NavyDeskHome() {
         </div>
       </section>
 
-      <section className="nv-tile nv-cardbox" aria-label="Health card">
+      <section className="nv-tile nv-cardbox" aria-label="Health card" data-tour="card">
         <div className="row between" style={{ gap: 8 }}>
           <span className="nv-t">
             My health card
@@ -417,7 +435,7 @@ export function NavyDeskHome() {
       <div className="nv-row3">
         <div className="nv-stack">
           {attention && (
-            <Link className="nv-tile nv-row nv-alert" to="/claims/$claimNo" params={{ claimNo: attention.claimNo }} role="alert">
+            <Link className="nv-tile nv-row nv-alert" to="/claims/$claimNo" params={{ claimNo: attention.claimNo }} role="alert" data-tour="attention">
               <span className="nv-ico">
                 <Glyph name="alert" size={20} />
               </span>
@@ -432,7 +450,7 @@ export function NavyDeskHome() {
               <span className="nv-act">Send</span>
             </Link>
           )}
-          <Link className="nv-tile nv-row nv-blue" to="/claims/new">
+          <Link className="nv-tile nv-row nv-blue" to="/claims/new" data-tour="new-claim">
             <span className="nv-ico">
               <Glyph name="plus" />
             </span>
@@ -443,7 +461,7 @@ export function NavyDeskHome() {
           </Link>
         </div>
 
-        <section className="nv-tile" aria-label="Services">
+        <section className="nv-tile" aria-label="Services" data-tour="services">
           <span className="nv-t">Services</span>
           <div className="nv-svcs">
             <Service icon="hosp" tone="red" label="Hospitals" sub="Cashless network" to="/hospitals" />
@@ -457,7 +475,7 @@ export function NavyDeskHome() {
           </div>
         </section>
 
-        <section className="nv-tile" aria-label="Claims in progress">
+        <section className="nv-tile" aria-label="Claims in progress" data-tour="claims">
           <div className="row between">
             <span className="nv-t">Claims in progress</span>
             <Link className="small" to="/claims" style={{ fontWeight: 700 }}>
