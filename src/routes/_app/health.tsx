@@ -8,7 +8,7 @@ import { useOpenItem } from '@/components/claims/use-open-item'
 import { FamilyAvatar } from '@/components/family-avatar'
 import { RecordList, RecordViewer } from '@/components/health/record-list'
 import { ShareRecordsSheet } from '@/components/health/share-records-sheet'
-import { openDrawer } from '@/components/home/mobile-home'
+import { openDrawer } from '@/components/home/navy-home'
 import { ErrorState, LoadingCards } from '@/components/states'
 import { RELATION_LABEL, age, firstName } from '@/lib/format'
 

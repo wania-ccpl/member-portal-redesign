@@ -4,7 +4,11 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import { RouterProvider } from '@tanstack/react-router'
 import { MotionConfig } from 'motion/react'
 
-// The prototype's type: IBM Plex Sans for text, IBM Plex Mono for codes and numbers (portal.css names both).
+// Type: Sora for text (2026-12 redesign), IBM Plex Mono for codes; IBM Plex Sans stays as the fallback.
+import '@fontsource/sora/400.css'
+import '@fontsource/sora/500.css'
+import '@fontsource/sora/600.css'
+import '@fontsource/sora/700.css'
 import '@fontsource/ibm-plex-sans/400.css'
 import '@fontsource/ibm-plex-sans/500.css'
 import '@fontsource/ibm-plex-sans/600.css'
@@ -18,6 +22,7 @@ import { queryClient } from '@/lib/query-client'
 import { router } from './router'
 import './index.css'
 import './styles/app.css'
+import './styles/navy.css'
 
 setUpPwa()
 

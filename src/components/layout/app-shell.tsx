@@ -26,7 +26,6 @@ import { dayMonth, initials } from "@/lib/format";
 import { install, useInstall } from "@/lib/install";
 import { setTheme, useTheme } from "@/lib/theme";
 import { useDialog } from "@/lib/use-dialog";
-import { useMediaQuery } from "@/lib/use-media-query";
 import { IDLE_TIMEOUT_MS } from "@/store/session";
 
 type NavTo =
@@ -47,11 +46,11 @@ type NavTo =
 
 const TABS: [NavTo, string, IconName][] = [
   ["/", "Home", "home"],
+  ["/claims", "Claims", "file"],
+  ["/card", "My card", "card"],
   ["/utilization", "Utilization", "wallet"],
-  ["/claims", "My Claims", "file"],
   ["/hospitals", "Hospitals", "hosp"],
-  ["/doctor", "Doctor online", "video"],
-  ["/help", "Help", "help"],
+  ["/health", "Health", "heart"],
 ];
 
 const ACTIVE = { className: "active" };
@@ -72,7 +71,8 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   // phone / tablet drawer
   const [drawer, setDrawer] = useState(false);
-  const phone = useMediaQuery("(max-width: 1179px)");
+  // the side menu is a drawer at every width (laptops use the top tabs plus "More")
+  const phone = true;
   const asideRef = useRef<HTMLElement>(null);
   useDialog(drawer && phone, asideRef, () => setDrawer(false), {
     lockScroll: false,
@@ -183,6 +183,16 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <span>{label}</span>
               </Link>
             ))}
+            <button
+              type="button"
+              className="nav-link nav-more"
+              aria-controls="sidebar"
+              aria-expanded={drawer}
+              onClick={() => setDrawer(true)}
+            >
+              <Icon name="menu" size={16} />
+              <span>More</span>
+            </button>
           </nav>
 
           <HeaderTools

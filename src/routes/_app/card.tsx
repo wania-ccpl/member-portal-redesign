@@ -7,7 +7,7 @@ import { Glyph, Tile } from '@/components/app/glyph'
 import { FamilyAvatar } from '@/components/family-avatar'
 import { ErrorState, LoadingCards } from '@/components/states'
 import { RELATION_LABEL, age } from '@/lib/format'
-import { openDrawer } from '@/components/home/mobile-home'
+import { openDrawer } from '@/components/home/navy-home'
 
 export const Route = createFileRoute('/_app/card')({
   staticData: { title: 'My Health Card', back: false, tabbar: true, band: true },

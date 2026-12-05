@@ -258,6 +258,3 @@
   .claim-flow-desktop .cf-step:not(:first-child)::before { top: -16px; left: 7px; right: auto; width: 2px; height: 20px; }
   .claim-flow-desktop .cf-step.todo .cf-label { color: var(--mute); font-weight: 600; }
 }
-
-/* the side menu is always open on laptops: the blue band's menu button has nothing to open there */
-@media (min-width: 1180px) { .m-ph .m-glass[aria-label="Open menu"], .m-band .m-glass[aria-label="Open menu"] { display: none; } }
