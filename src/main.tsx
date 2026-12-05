@@ -23,6 +23,7 @@ import { router } from './router'
 import './index.css'
 import './styles/app.css'
 import './styles/navy.css'
+import './styles/motion.css'
 
 setUpPwa()
 

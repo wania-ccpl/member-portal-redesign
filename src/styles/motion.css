@@ -1,0 +1,75 @@
+/*
+  Screen motion (phone and laptop), built to the animate / choreograph skills:
+  - Home's entrance plays on the first Home view of a visit only (.nv-enter); later visits appear at once.
+    Lead = the cover amount, Support = gauge, figures, tiles; Decoration (rings) fades only. Shrinking gaps.
+    --nv-base delays it until the sign-in intro has opened onto the app.
+  - Moving between screens is a quick 180ms fade + 4px rise of the page as one piece (no per-child stagger:
+    navigation happens many times a day).
+  - Press feedback on tiles; hover motion only for a mouse. transform / opacity only, var(--ease) curve.
+  - Reduced motion: the same moments as opacity-only fades, no movement, no stagger.
+*/
+
+/* ---------- moving between screens ---------- */
+#main.enter .container > * { animation: none !important; }
+#main.enter > .container { animation: mpPage 180ms var(--ease) both; }
+@keyframes mpPage { from { opacity: 0; transform: translateY(4px); } }
+
+/* ---------- Home entrance, phone ---------- */
+.nv-enter { --d: var(--nv-base, 0ms); }
+.nv-phone.nv-enter .nv-rings i { animation: mpFadeRing 600ms var(--ease) both; animation-delay: var(--d); }
+.nv-phone.nv-enter .nv-cover > div { animation: mpRise12 520ms var(--ease) both; animation-delay: var(--d); }
+.nv-phone.nv-enter .nv-gauge { animation: mpGauge 640ms var(--ease) both; animation-delay: calc(var(--d) + 60ms); }
+.nv-phone.nv-enter .nv-stats { animation: mpRise8 460ms var(--ease) both; animation-delay: calc(var(--d) + 110ms); }
+.nv-phone.nv-enter .nv-body > .nv-alert { animation: mpRise10 460ms var(--ease) both; animation-delay: calc(var(--d) + 150ms); }
+.nv-phone.nv-enter .nv-grid > * { animation: mpRise10 440ms var(--ease) both; }
+.nv-phone.nv-enter .nv-grid > :nth-child(1) { animation-delay: calc(var(--d) + 180ms); }
+.nv-phone.nv-enter .nv-grid > :nth-child(2) { animation-delay: calc(var(--d) + 205ms); }
+.nv-phone.nv-enter .nv-grid > :nth-child(3) { animation-delay: calc(var(--d) + 225ms); }
+.nv-phone.nv-enter .nv-grid > :nth-child(4) { animation-delay: calc(var(--d) + 240ms); }
+.nv-phone.nv-enter .nv-grid > :nth-child(5) { animation-delay: calc(var(--d) + 252ms); }
+.nv-phone.nv-enter .nv-grid > :nth-child(n+6) { animation-delay: calc(var(--d) + 262ms); }
+.nv-phone.nv-enter .nv-sec, .nv-phone.nv-enter .nv-chips { animation: mpRise6 420ms var(--ease) both; animation-delay: calc(var(--d) + 275ms); }
+.nv-phone.nv-enter .nv-help { animation: mpFade 420ms var(--ease) both; animation-delay: calc(var(--d) + 290ms); }
+
+/* ---------- Home entrance, laptop ---------- */
+.nv-desk2.nv-enter > .nv-hero { animation: mpRise12 600ms var(--ease) both; animation-delay: var(--d); }
+.nv-desk2.nv-enter > .nv-cardbox { animation: mpRise10 560ms var(--ease) both; animation-delay: calc(var(--d) + 60ms); }
+.nv-desk2.nv-enter .nv-gauge { animation: mpGauge 700ms var(--ease) both; animation-delay: calc(var(--d) + 90ms); }
+.nv-desk2.nv-enter .nv-rings i { animation: mpFadeRing 700ms var(--ease) both; animation-delay: var(--d); }
+.nv-desk2.nv-enter .nv-row3 > * { animation: mpRise8 480ms var(--ease) both; }
+.nv-desk2.nv-enter .nv-row3 > :nth-child(1) { animation-delay: calc(var(--d) + 120ms); }
+.nv-desk2.nv-enter .nv-row3 > :nth-child(2) { animation-delay: calc(var(--d) + 155ms); }
+.nv-desk2.nv-enter .nv-row3 > :nth-child(3) { animation-delay: calc(var(--d) + 180ms); }
+
+/* claim progress fills in with the entrance (state indication), both layouts */
+.nv-enter .nv-steps i.on, .nv-enter .nv-steps i.warn { transform-origin: left center; animation: mpFill 520ms var(--ease) both; animation-delay: calc(var(--d) + 320ms); }
+[dir="rtl"] .nv-enter .nv-steps i { transform-origin: right center; }
+
+/* ---------- press and hover feedback ---------- */
+.nv-tile, .nv-chip, .nv-svc, .nv-glass, .nv-sos { transition: transform 120ms var(--ease), box-shadow 200ms ease, background-color 150ms ease; }
+.nv-tile:active, .nv-chip:active, .nv-svc:active, .nv-glass:active, .nv-sos:active { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) {
+  .nv-desk2 a.nv-tile:hover, .nv-desk2 .nv-svc:hover { transform: translateY(-2px); }
+  .nv-desk2 .nv-svc:hover .nv-svc-ico { transform: scale(1.06); }
+  .nv-svc-ico { transition: transform 150ms var(--ease); }
+}
+.m-tabbar .tab-item { transition: color 150ms ease; }
+.m-tabbar .tab-item:active svg { transform: scale(0.92); transition: transform 120ms var(--ease); }
+
+@keyframes mpRise12 { from { opacity: 0; transform: translateY(12px); } }
+@keyframes mpRise10 { from { opacity: 0; transform: translateY(10px); } }
+@keyframes mpRise8 { from { opacity: 0; transform: translateY(8px); } }
+@keyframes mpRise6 { from { opacity: 0; transform: translateY(6px); } }
+@keyframes mpFade { from { opacity: 0; } }
+@keyframes mpFadeRing { from { opacity: 0; } to { opacity: .8; } }
+@keyframes mpGauge { from { opacity: 0; transform: rotate(-40deg) scale(0.94); } }
+@keyframes mpFill { from { transform: scaleX(0); } }
+
+/* ---------- reduced motion: same moments, opacity only, together ---------- */
+@media (prefers-reduced-motion: reduce) {
+  #main.enter > .container { animation-name: mpFade; }
+  .nv-enter *, .nv-enter > * { animation-name: mpFade !important; animation-delay: var(--d) !important; }
+  .nv-enter .nv-steps i { animation: none !important; }
+  .nv-enter .nv-rings i { animation-name: mpFadeRing !important; }
+  .nv-tile:active, .nv-chip:active, .nv-svc:active, .nv-glass:active, .nv-sos:active { transform: none; }
+}

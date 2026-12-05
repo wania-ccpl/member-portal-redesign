@@ -4,7 +4,7 @@
   the screens they replace, so nothing a member can do has changed.
 */
 import { Link } from '@tanstack/react-router'
-import { useEffect, useState } from 'react'
+import { type CSSProperties, useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { useAllClaims, useClaims, useCurrentPolicy, useLogoSrc, useUtilization } from '@/api/queries'
 import type { Claim, Me, Policy } from '@/api/types'
@@ -19,6 +19,24 @@ import { dmy, firstName, money } from '@/lib/format'
 
 /** Asks the app shell to open the side menu (the shell owns the drawer). */
 export const openDrawer = () => window.dispatchEvent(new Event('mp:drawer'))
+
+/**
+ * Home's entrance plays on the first Home view of a visit only (Home is opened many times a day; after that it
+ * appears at once). Right after sign-in it waits for the intro to open onto the app.
+ */
+function useEntrance(): { enter: boolean; base: number; style: CSSProperties } {
+  const [state] = useState(() => {
+    try {
+      const first = !sessionStorage.getItem('mp-home-entered')
+      const afterIntro = sessionStorage.getItem('mp-intro') === '1'
+      sessionStorage.setItem('mp-home-entered', '1')
+      return { enter: first, base: afterIntro ? 2000 : 0 }
+    } catch {
+      return { enter: false, base: 0 }
+    }
+  })
+  return { enter: state.enter, base: state.base, style: { ['--nv-base' as string]: `${state.base}ms` } }
+}
 
 const urduSoon = () => toast('Urdu: Urdu translations available in the production build.')
 
@@ -110,6 +128,24 @@ const Chip = ({ icon, label, to, search, soon, onSoon }: { icon: GlyphName; labe
     </Link>
   )
 
+/** An amount that counts up when it first appears (laptop home); shown at once for reduced motion. */
+function CountUp({ value, animate = true, delay = 0 }: { value: number | null; animate?: boolean; delay?: number }) {
+  const [shown, setShown] = useState(animate ? 0 : (value ?? 0))
+  useEffect(() => {
+    if (value == null || !animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return setShown(value ?? 0)
+    let raf = 0
+    const start = performance.now() + delay
+    const tick = (t: number) => {
+      const k = Math.max(0, Math.min(1, (t - start) / 900))
+      setShown(Math.round(value * (1 - Math.pow(1 - k, 3))))
+      if (k < 1) raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [value, animate, delay])
+  return <>{value == null ? money(null) : money(shown)}</>
+}
+
 // ------------------------------------------------------------------------------------------------ phone
 
 export function NavyPhoneHome() {
@@ -120,6 +156,7 @@ export function NavyPhoneHome() {
   const [sos, setSos] = useState(false)
   const [here, setHere] = useState<{ lat: number; lng: number } | null>(null)
   const cover = useCover(me ?? ({ people: [] } as unknown as Me), policy ?? ({ id: undefined, benefits: [] } as unknown as Policy))
+  const entrance = useEntrance()
 
   if (!me || !policy) return <LoadingCards count={3} />
 
@@ -134,7 +171,7 @@ export function NavyPhoneHome() {
   }
 
   return (
-    <div className="nv-phone">
+    <div className={`nv-phone${entrance.enter ? ' nv-enter' : ''}`} style={entrance.style}>
       <section className="nv-hero">
         <Rings />
         <div className="nv-bar">
@@ -162,7 +199,7 @@ export function NavyPhoneHome() {
           <Gauge people={cover.people} />
           <div style={{ minWidth: 0 }}>
             <div className="small nv-soft">Hospital cover available</div>
-            <div className="nv-amount">{cover.pending ? '…' : money(cover.hospital)}</div>
+            <div className="nv-amount">{cover.pending ? '…' : <CountUp value={cover.hospital} animate={entrance.enter} delay={entrance.base} />}</div>
             <div className="small nv-soft">
               {policy.name} · till {dmy(policy.endDate)}
             </div>
@@ -305,23 +342,7 @@ export function NavyPhoneHome() {
 
 // ------------------------------------------------------------------------------------------------ laptop
 
-/** An amount that counts up when it first appears (laptop home); shown at once for reduced motion. */
-function CountUp({ value }: { value: number | null }) {
-  const [shown, setShown] = useState(value ?? 0)
-  useEffect(() => {
-    if (value == null || matchMedia('(prefers-reduced-motion: reduce)').matches) return setShown(value ?? 0)
-    let raf = 0
-    const start = performance.now()
-    const tick = (t: number) => {
-      const k = Math.min(1, (t - start) / 900)
-      setShown(Math.round(value * (1 - Math.pow(1 - k, 3))))
-      if (k < 1) raf = requestAnimationFrame(tick)
-    }
-    raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
-  }, [value])
-  return <>{value == null ? money(null) : money(shown)}</>
-}
+
 
 /** A service on the laptop home: icon tile and label, like the phone's chips but roomier. */
 function Service({ icon, tone, label, sub, to, search }: { icon: GlyphName; tone: string; label: string; sub: string; to: string; search?: object }) {
@@ -344,6 +365,8 @@ export function NavyDeskHome() {
   const all = useAllClaims(policies)
   const logo = useLogoSrc(policy?.insurerLogoUrl)
   const cover = useCover(me ?? ({ people: [] } as unknown as Me), policy ?? ({ id: undefined, benefits: [] } as unknown as Policy))
+  const entrance = useEntrance()
+  const base = entrance.base
 
   if (error) return <ErrorState error={error} onRetry={() => void refetch()} />
   if (isPending || !me || !policy) return <LoadingCards count={4} />
@@ -359,7 +382,7 @@ export function NavyDeskHome() {
     downloadCard(me, policy, logo).then(() => toast.success('Card saved to your downloads'), () => toast.error('Could not save the card. Please try again.'))
 
   return (
-    <div className="nv-desk2">
+    <div className={`nv-desk2${entrance.enter ? ' nv-enter' : ''}`} style={entrance.style}>
       <section className="nv-hero" aria-label="Your cover" data-tour="cover">
         <Rings />
         <div className="small nv-soft">
@@ -369,7 +392,7 @@ export function NavyDeskHome() {
           <Gauge people={cover.people} />
           <div style={{ minWidth: 0 }}>
             <div className="small nv-soft">Hospital cover available</div>
-            <div className="nv-amount">{cover.pending ? '…' : <CountUp value={cover.hospital} />}</div>
+            <div className="nv-amount">{cover.pending ? '…' : <CountUp value={cover.hospital} animate={entrance.enter} delay={base} />}</div>
             <div className="small nv-soft">
               {policy.name} · till {dmy(policy.endDate)}
             </div>
@@ -378,7 +401,7 @@ export function NavyDeskHome() {
         <div className="nv-stats">
           <div className="nv-stat">
             <small>OPD left</small>
-            <b>{cover.pending ? '…' : <CountUp value={cover.opd} />}</b>
+            <b>{cover.pending ? '…' : <CountUp value={cover.opd} animate={entrance.enter} delay={base} />}</b>
           </div>
           <div className="nv-stat">
             <small>Room</small>
