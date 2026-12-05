@@ -40,7 +40,10 @@ type NavTo =
   | "/claims/new"
   | "/salient"
   | "/bmi"
-  | "/profile";
+  | "/profile"
+  | "/card"
+  | "/health"
+  | "/discounts";
 
 const TABS: [NavTo, string, IconName][] = [
   ["/", "Home", "home"],
@@ -250,6 +253,12 @@ export function AppShell({ children }: { children: ReactNode }) {
             onClick={closeDrawer}
           />
           <SideItem
+            to="/card"
+            icon="card"
+            label="My Health Card"
+            onClick={closeDrawer}
+          />
+          <SideItem
             to="/appointments"
             icon="cal"
             label="Appointment History"
@@ -275,6 +284,22 @@ export function AppShell({ children }: { children: ReactNode }) {
             to="/salient"
             icon="scroll"
             label="Salient Features"
+            onClick={closeDrawer}
+          />
+          <SideItem
+            to="/discounts"
+            icon="tag"
+            label="Discounts"
+            onClick={closeDrawer}
+          />
+        </nav>
+
+        <p className="s-sec-title">My Health</p>
+        <nav className="s-nav" aria-label="My Health">
+          <SideItem
+            to="/health"
+            icon="heart"
+            label="Health Records"
             onClick={closeDrawer}
           />
           <SideItem

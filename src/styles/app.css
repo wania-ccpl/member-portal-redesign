@@ -246,3 +246,18 @@
 .m-auth-sheet { border-top: 4px solid transparent; background: linear-gradient(var(--surface), var(--surface)) padding-box, var(--tricolour) border-box; }
 .m-tabbar .tab-item.active { color: var(--brand); }
 .m-tab-mid { background: var(--brand) !important; }
+
+/* Claim timeline on phones: vertical steps so long labels never collide (horizontal from 641px up) */
+@media (max-width: 640px) {
+  .claim-flow-desktop { flex-direction: column; align-items: stretch; margin: 18px 0 4px; padding: 0; gap: 0; }
+  .claim-flow-desktop .cf-step { flex-direction: row; align-items: flex-start; text-align: left; gap: 12px; padding: 0 0 16px; flex: none; display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; }
+  .claim-flow-desktop .cf-step:last-child { padding-bottom: 0; }
+  .claim-flow-desktop .cf-node { margin: 2px 0 0; }
+  .claim-flow-desktop .cf-label { font-size: 14px; line-height: 1.35; }
+  .claim-flow-desktop .cf-date { font-size: 12.5px; margin-top: 1px; white-space: nowrap; }
+  .claim-flow-desktop .cf-step:not(:first-child)::before { top: -16px; left: 7px; right: auto; width: 2px; height: 20px; }
+  .claim-flow-desktop .cf-step.todo .cf-label { color: var(--mute); font-weight: 600; }
+}
+
+/* the side menu is always open on laptops: the blue band's menu button has nothing to open there */
+@media (min-width: 1180px) { .m-ph .m-glass[aria-label="Open menu"], .m-band .m-glass[aria-label="Open menu"] { display: none; } }
