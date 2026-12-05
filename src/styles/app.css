@@ -9,7 +9,7 @@
 :root[data-theme="dark"] .t-ink { color: #c9d1ff; }
 
 /* ---------- sign in ---------- */
-.m-auth { min-height: 100dvh; display: flex; flex-direction: column; background: radial-gradient(120% 80% at 50% 0%, #2a3fa6 0%, #132a8f 55%, #0e1a52 100%); }
+.m-auth { min-height: 100dvh; display: flex; flex-direction: column; background: linear-gradient(180deg, #1d3bb8 0%, #162e92 60%, #0e1a52 100%); }
 .m-auth-top { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: calc(env(safe-area-inset-top) + 28px) 24px 22px; text-align: center; color: #fff; }
 .m-logo-disc { width: 88px; height: 88px; border-radius: 50%; background: #fff; display: grid; place-items: center; box-shadow: 0 0 0 12px rgba(255,255,255,.08), 0 0 0 26px rgba(255,255,255,.04); }
 .m-logo-disc img { width: 60px; }
@@ -29,7 +29,7 @@
 }
 
 /* ---------- intro after sign-in ---------- */
-.m-intro { position: fixed; inset: 0; z-index: 200; background: #132a8f; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; clip-path: circle(150% at 50% 45%); }
+.m-intro { position: fixed; inset: 0; z-index: 200; background: #1d3bb8; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; clip-path: circle(150% at 50% 45%); }
 .m-intro.is-leaving { animation: m-open .65s cubic-bezier(.65,0,.35,1) forwards; }
 @keyframes m-open { to { clip-path: circle(0% at 50% 45%); } }
 .m-intro-mk { position: relative; width: 150px; height: 150px; }
@@ -47,7 +47,7 @@
   body.has-band #main > .container { padding-left: 0; padding-right: 0; padding-top: 0; max-width: none; }
 }
 .m-home, .m-page { padding-bottom: 24px; }
-.m-band, .m-ph { position: relative; overflow: hidden; color: #fff; background: linear-gradient(165deg, #3557d8 0%, #1d3bb8 45%, #132a8f 100%); }
+.m-band, .m-ph { position: relative; overflow: hidden; color: #fff; background: var(--brand-band, linear-gradient(160deg, #2443c4 0%, #1d3bb8 50%, #172f96 100%)); }
 .m-band { padding: calc(env(safe-area-inset-top) + 12px) 18px 128px; border-radius: 0 0 30px 30px; }
 .m-band::after, .m-ph::after { content: ""; position: absolute; right: -80px; top: -60px; width: 260px; height: 260px; border-radius: 50%; border: 38px solid rgba(255,255,255,.06); pointer-events: none; }
 .m-ph { padding: calc(env(safe-area-inset-top) + 12px) 18px 22px; border-radius: 0 0 26px 26px; }
@@ -238,3 +238,11 @@
 .dr-help b { display: block; font-size: 14px; color: var(--ink); }
 .dr-help span span { display: block; font-size: 12.5px; color: var(--mute); }
 @media (min-width: 861px) { .dr { max-width: 640px; } }
+
+/* Crescent redesign: tricolour edge under the phone header bands and the sign-in sheet */
+.m-band::before, .m-ph::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--tricolour); opacity: .9; }
+.m-band, .m-ph { box-shadow: 0 10px 24px -18px rgba(14, 26, 82, .8); }
+:root[data-theme="dark"] .m-band, :root[data-theme="dark"] .m-ph { --brand-band: linear-gradient(160deg, #1d3196 0%, #152672 60%, #0e1a52 100%); }
+.m-auth-sheet { border-top: 4px solid transparent; background: linear-gradient(var(--surface), var(--surface)) padding-box, var(--tricolour) border-box; }
+.m-tabbar .tab-item.active { color: var(--brand); }
+.m-tab-mid { background: var(--brand) !important; }
