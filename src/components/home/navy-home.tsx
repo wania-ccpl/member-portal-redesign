@@ -4,15 +4,15 @@
   the screens they replace, so nothing a member can do has changed.
 */
 import { Link } from '@tanstack/react-router'
-import { type CSSProperties, type PointerEvent as ReactPointerEvent, useEffect, useState } from 'react'
+import { type CSSProperties, useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { useAllClaims, useClaims, useCurrentPolicy, useLogoSrc, useUtilization } from '@/api/queries'
 import type { Claim, Me, Policy } from '@/api/types'
 import { downloadCard } from '@/components/app/card-download'
 import { Glyph, type GlyphName } from '@/components/app/glyph'
-import { HELPLINE, HELPLINE_TEL, SoonSheet, SosSheet } from '@/components/app/sheets'
+import { HELPLINE, HELPLINE_TEL, SoonSheet, SosButton } from '@/components/app/sheets'
 import { flowSteps } from '@/components/claims/claim-logic'
-import { HealthCard, cardNo } from '@/components/health-card'
+import { cardNo } from '@/components/health-card'
 import { AccountMenu } from '@/components/layout/account-menu'
 import { ErrorState, LoadingCards } from '@/components/states'
 import { ST, isOpen } from '@/lib/claim-status'
@@ -124,6 +124,110 @@ function Steps({ claim }: { claim: Claim }) {
   )
 }
 
+const typeOf = (c: Claim) => (c.kind === 'reimbursement' ? c.claimType : 'Hospital pre-approval')
+
+/**
+ * The red banner for claims waiting on the member's documents: its own block at the top, never mixed into a list.
+ * One claim opens that claim; several open My Claims filtered to them.
+ */
+function NeedsAlert({ me, waiting }: { me: Me; waiting: Claim[] }) {
+  const first = waiting[0]
+  if (!first) return null
+  const many = waiting.length > 1
+  const who = me.people.find((p) => p.id === first.patientId)
+  const n = first.missingDocuments.length
+  const body = (
+    <>
+      <span className="nv-ico">
+        <Glyph name="alert" size={20} />
+      </span>
+      <span className="grow">
+        <span className="nv-t">
+          {many
+            ? `${waiting.length} claims need documents`
+            : `${who ? `${firstName(who.name)}'s` : 'A'} claim needs ${n > 1 ? `${n} documents` : 'a document'}`}
+        </span>
+        <span className="nv-s">{many ? 'Send them so your claims can continue' : `${first.place} · ${money(first.claimed)}`}</span>
+      </span>
+      <span className="nv-act">Send documents</span>
+    </>
+  )
+  return many ? (
+    <Link className="nv-tile nv-row nv-alert" to="/claims" search={{ tab: 'open', status: 'action_needed' }} role="alert" data-tour="attention">
+      {body}
+    </Link>
+  ) : (
+    <Link className="nv-tile nv-row nv-alert" to="/claims/$claimNo" params={{ claimNo: first.claimNo }} role="alert" data-tour="attention">
+      {body}
+    </Link>
+  )
+}
+
+/**
+ * Home's claims in progress (phone and laptop), each with its status and progress bar. It replaces the count tile
+ * and the tracking bar, which showed the same claims twice. Claims waiting on documents are in the red banner above
+ * (NeedsAlert), so they are left out here. `empty` decides what shows when nothing else is in progress.
+ */
+function YourClaims({ me, policy, policies, max, empty, summary }: { me: Me; policy: Policy; policies: Policy[]; max: number; empty: 'hide' | 'note'; summary?: boolean }) {
+  const all = useAllClaims(policies)
+  const claims = useClaims(policy.id)
+  const waiting = all.data.filter((c) => c.status === 'action_needed')
+  const open = (claims.data ?? []).filter(isOpen)
+  const rows = open.filter((c) => c.status !== 'action_needed').slice(0, max)
+  if (empty === 'hide' && !rows.length) return null
+  return (
+    <section className="nv-tile yc" aria-label="Your claims" data-tour="claims">
+      <div className="sec-head">
+        <h2>Your claims</h2>
+        <Link className="sec-link" to="/claims">
+          View all <Glyph name="chev" size={14} />
+        </Link>
+      </div>
+      {claims.isPending && !rows.length ? (
+        <div className="skel" style={{ height: 72 }} aria-busy="true" />
+      ) : claims.error && !rows.length ? (
+        <ErrorState error={claims.error} onRetry={() => void claims.refetch()} />
+      ) : rows.length ? (
+        <ul className="yc-list">
+          {rows.map((c) => {
+            const who = me.people.find((p) => p.id === c.patientId)
+            return (
+              <li key={c.claimNo}>
+                <Link className="yc-row" to="/claims/$claimNo" params={{ claimNo: c.claimNo }}>
+                  <span className="yc-top">
+                    <b>
+                      {who ? `${firstName(who.name)}'s` : 'Your'} {typeOf(c)}
+                    </b>
+                    <b className="yc-amt">{money(c.claimed)}</b>
+                  </span>
+                  <span className="yc-mid">
+                    <span className="yc-st">
+                      {ST[c.status].label} · {c.place}
+                    </span>
+                  </span>
+                  <Steps claim={c} />
+                </Link>
+              </li>
+            )
+          })}
+        </ul>
+      ) : (
+        <p className="small muted">{waiting.length ? 'Nothing else in progress.' : 'No claims in progress. Paid a bill? You can claim it back anytime.'}</p>
+      )}
+      {summary && claims.data && (
+        <div className="nv-claimsum">
+          <Link to="/claims">
+            <b>{open.length}</b> in progress
+          </Link>
+          <Link to="/claims" search={{ tab: 'done' }}>
+            <b>{claims.data.length - open.length}</b> completed
+          </Link>
+        </div>
+      )}
+    </section>
+  )
+}
+
 const Chip = ({ icon, label, to, search, soon, onSoon }: { icon: GlyphName; label: string; to?: string; search?: object; soon?: Soon; onSoon?: (s: Soon) => void }) =>
   soon ? (
     <button type="button" className="nv-chip" onClick={() => onSoon?.(soon)}>
@@ -161,24 +265,13 @@ function CountUp({ value, animate = true, delay = 0 }: { value: number | null; a
 export function NavyPhoneHome() {
   const { me, policy, policies, setPolicyId } = useCurrentPolicy()
   const all = useAllClaims(policies)
-  const claims = useClaims(policy?.id)
   const [soon, setSoon] = useState<Soon | null>(null)
-  const [sos, setSos] = useState(false)
-  const [here, setHere] = useState<{ lat: number; lng: number } | null>(null)
   const cover = useCover(me ?? ({ people: [] } as unknown as Me), policy ?? ({ id: undefined, benefits: [] } as unknown as Policy))
   const entrance = useEntrance()
 
   if (!me || !policy) return <LoadingCards count={3} />
 
   const waiting = all.data.find((c) => c.status === 'action_needed')
-  const patient = waiting && me.people.find((p) => p.id === waiting.patientId)
-  const open = (claims.data ?? []).filter(isOpen)
-  const tracking = open.find((c) => c.claimNo !== waiting?.claimNo) ?? open[0]
-  const trackingWho = tracking && me.people.find((p) => p.id === tracking.patientId)
-  const openSos = () => {
-    setSos(true)
-    navigator.geolocation?.getCurrentPosition((pos) => setHere({ lat: pos.coords.latitude, lng: pos.coords.longitude }), () => undefined, { timeout: 6000 })
-  }
 
   return (
     <div className={`nv-phone${entrance.enter ? ' nv-enter' : ''}`} style={entrance.style}>
@@ -196,10 +289,7 @@ export function NavyPhoneHome() {
             <Glyph name="bell" />
             {waiting && <span className="nv-dot">1</span>}
           </Link>
-          <button className="nv-sos" onClick={openSos} data-tour="sos">
-            <Glyph name="alert" size={18} />
-            SOS
-          </button>
+          <SosButton tour="sos" />
           <AccountMenu band />
         </div>
         <div className="nv-greet">
@@ -237,40 +327,19 @@ export function NavyPhoneHome() {
       </section>
 
       <div className="nv-body">
-        {waiting && (
-          <Link className="nv-tile nv-row nv-alert" to="/claims/$claimNo" params={{ claimNo: waiting.claimNo }} data-tour="attention">
-            <span className="nv-ico">
-              <Glyph name="alert" size={20} />
-            </span>
-            <span className="grow">
-              <span className="nv-t">
-                {patient ? `${firstName(patient.name)}'s claim` : 'A claim'} needs{' '}
-                {waiting.missingDocuments.length > 1 ? `${waiting.missingDocuments.length} documents` : 'a document'}
-              </span>
-              <span className="nv-s">
-                {waiting.claimType} · {waiting.place} · {money(waiting.claimed)}
-              </span>
-            </span>
-            <span className="nv-act">Send</span>
-          </Link>
-        )}
+        <NeedsAlert me={me} waiting={all.data.filter((c) => c.status === 'action_needed')} />
+        <YourClaims me={me} policy={policy} policies={policies} max={3} empty="hide" />
 
         <div className="nv-grid">
-          <Link className="nv-tile nv-blue" to="/claims/new" style={{ justifyContent: 'space-between', gap: 20 }} data-tour="new-claim">
+          <Link className="nv-tile nv-row nv-wide nv-blue" to="/claims/new" data-tour="new-claim">
             <span className="nv-ico">
               <Glyph name="plus" />
             </span>
-            <span>
+            <span className="grow">
               <span className="nv-t">New claim</span>
               <span className="nv-s">Money back or pre-approval</span>
             </span>
-          </Link>
-          <Link className="nv-tile" to="/claims" data-tour="claims">
-            <span className="nv-s" style={{ fontWeight: 600 }}>
-              Claims
-            </span>
-            <span className="nv-big">{claims.isPending ? '…' : open.length}</span>
-            <span className="nv-s">in progress · track all</span>
+            <Glyph name="chev" size={18} />
           </Link>
 
           <Link className="nv-tile nv-row nv-wide" to="/card" data-tour="card">
@@ -302,20 +371,6 @@ export function NavyPhoneHome() {
               <span className="nv-s">Video call a GP</span>
             </span>
           </Link>
-
-          {tracking && (
-            <Link className="nv-tile nv-wide" to="/claims/$claimNo" params={{ claimNo: tracking.claimNo }}>
-              <span className="row between" style={{ gap: 8 }}>
-                <span className="nv-t" style={{ fontSize: 14 }}>
-                  {trackingWho ? `${firstName(trackingWho.name)}'s` : 'Your'} {tracking.claimType} claim · {money(tracking.claimed)}
-                </span>
-                <span className="small" style={{ color: 'var(--brand)', fontWeight: 700, whiteSpace: 'nowrap' }}>
-                  {ST[tracking.status].label}
-                </span>
-              </span>
-              <Steps claim={tracking} />
-            </Link>
-          )}
         </div>
 
         <p className="nv-sec">More services</p>
@@ -346,7 +401,6 @@ export function NavyPhoneHome() {
       </div>
 
       <SoonSheet open={!!soon} title={soon ? SOON[soon].title : ''} text={soon ? SOON[soon].text : ''} onClose={() => setSoon(null)} />
-      <SosSheet open={sos} onClose={() => setSos(false)} here={here} />
     </div>
   )
 }
@@ -357,7 +411,6 @@ export function NavyPhoneHome() {
 
 export function NavyDeskHome() {
   const { me, policy, policies, setPolicyId, isPending, error, refetch } = useCurrentPolicy()
-  const claims = useClaims(policy?.id)
   const all = useAllClaims(policies)
   const logo = useLogoSrc(policy?.insurerLogoUrl)
   const cover = useCover(me ?? ({ people: [] } as unknown as Me), policy ?? ({ id: undefined, benefits: [] } as unknown as Policy))
@@ -367,24 +420,10 @@ export function NavyDeskHome() {
   if (error) return <ErrorState error={error} onRetry={() => void refetch()} />
   if (isPending || !me || !policy) return <LoadingCards count={4} />
 
-  const personOf = (id: string) => me.people.find((p) => p.id === id)
-  const attention = all.data.find((c) => c.status === 'action_needed')
-  const who = attention && personOf(attention.patientId)
-  const open = (claims.data ?? []).filter(isOpen)
+  const waiting = all.data.filter((c) => c.status === 'action_needed')
   const idx = policies.findIndex((p) => p.id === policy.id)
   const go = (d: number) => setPolicyId(policies[(idx + d + policies.length) % policies.length]!.id)
 
-  // the card leans a little toward the mouse (laptops with a mouse only; off for reduced motion)
-  const tilt = (e: ReactPointerEvent<HTMLAnchorElement>) => {
-    if (e.pointerType !== 'mouse' || matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const r = e.currentTarget.getBoundingClientRect()
-    const x = (e.clientX - r.left) / r.width - 0.5
-    const y = (e.clientY - r.top) / r.height - 0.5
-    e.currentTarget.style.transform = `perspective(900px) rotateX(${(-y * 4).toFixed(2)}deg) rotateY(${(x * 5).toFixed(2)}deg)`
-  }
-  const untilt = (e: ReactPointerEvent<HTMLAnchorElement>) => {
-    e.currentTarget.style.transform = ''
-  }
   const download = () =>
     downloadCard(me, policy, logo).then(() => toast.success('Card saved to your downloads'), () => toast.error('Could not save the card. Please try again.'))
 
@@ -443,7 +482,7 @@ export function NavyDeskHome() {
 
       <section className="nv-tile nv-cardbox" aria-label="Health card" data-tour="card">
         <div className="row between" style={{ gap: 8 }}>
-          <span className="nv-t">
+          <span className="nv-t sec-t">
             My health card
             {policies.length > 1 && (
               <span className="nv-s" style={{ display: 'inline', marginLeft: 6 }}>
@@ -470,29 +509,46 @@ export function NavyDeskHome() {
             </Link>
           </div>
         </div>
-        <Link to="/card" className="nv-cardlink" aria-label="Open my health card" onPointerMove={tilt} onPointerLeave={untilt}>
-          <HealthCard me={me} policy={policy} />
+        {/* the facts a hospital desk asks for, large enough to read across the counter; the full card is one tap away */}
+        <Link to="/card" className="hc-facts" aria-label="Open my health card">
+          <span className="hc-who">
+            <small>Member</small>
+            <b>{me.name}</b>
+          </span>
+          <span className="hc-no">
+            <small>Card number</small>
+            <b>{cardNo(me, policy.id)}</b>
+          </span>
+          <span className="hc-kv">
+            <span>
+              <small>Policy</small>
+              <b>{policy.name}</b>
+              <em>{policy.policyNo}</em>
+            </span>
+            <span>
+              <small>Valid till</small>
+              <b>{dmy(policy.endDate)}</b>
+            </span>
+            <span>
+              <small>Room</small>
+              <b>{policy.room}</b>
+            </span>
+            <span>
+              <small>Covered</small>
+              <b>
+                {cover.people} {cover.people === 1 ? 'person' : 'people'}
+              </b>
+            </span>
+          </span>
+          <span className="hc-view">
+            Show this at the hospital desk · <u>View full card</u> <Glyph name="chev" size={14} />
+          </span>
         </Link>
       </section>
 
       <div className="nv-row3">
         <div className="nv-stack">
-          {attention && (
-            <Link className="nv-tile nv-row nv-alert" to="/claims/$claimNo" params={{ claimNo: attention.claimNo }} role="alert" data-tour="attention">
-              <span className="nv-ico">
-                <Glyph name="alert" size={20} />
-              </span>
-              <span className="grow">
-                <span className="nv-t">
-                  {who ? `${firstName(who.name)}'s` : 'A'} claim needs {attention.missingDocuments.length > 1 ? `${attention.missingDocuments.length} documents` : 'a document'}
-                </span>
-                <span className="nv-s">
-                  {attention.place} · {money(attention.claimed)}
-                </span>
-              </span>
-              <span className="nv-act">Send</span>
-            </Link>
-          )}
+          <NeedsAlert me={me} waiting={waiting} />
           <Link className="nv-tile nv-row nv-blue" to="/claims/new" data-tour="new-claim">
             <span className="nv-ico">
               <Glyph name="plus" />
@@ -505,46 +561,7 @@ export function NavyDeskHome() {
         </div>
 
 
-        <section className="nv-tile" aria-label="Claims in progress" data-tour="claims">
-          <div className="row between">
-            <span className="nv-t">Claims in progress</span>
-            <Link className="small" to="/claims" style={{ fontWeight: 700 }}>
-              All claims
-            </Link>
-          </div>
-          {claims.isPending ? (
-            <div className="skel" style={{ height: 88 }} aria-busy="true" />
-          ) : claims.error ? (
-            <ErrorState error={claims.error} onRetry={() => void claims.refetch()} />
-          ) : open.length ? (
-            <div>
-              {open.slice(0, 2).map((c) => (
-                <Link key={c.id} className="nv-claim" to="/claims/$claimNo" params={{ claimNo: c.claimNo }}>
-                  <span className="row between" style={{ gap: 10 }}>
-                    <b>
-                      {firstName(personOf(c.patientId)?.name ?? '')} · {c.claimType}
-                    </b>
-                    <b className="amount">{money(c.claimed)}</b>
-                  </span>
-                  <span className="small muted">{ST[c.status].label}</span>
-                  <Steps claim={c} />
-                </Link>
-              ))}
-            </div>
-          ) : (
-            <p className="small muted">No claims in progress. Paid a bill? You can claim it back anytime.</p>
-          )}
-          {claims.data && (
-            <div className="nv-claimsum">
-              <Link to="/claims">
-                <b>{open.length}</b> in progress
-              </Link>
-              <Link to="/claims">
-                <b>{claims.data.length - open.length}</b> completed
-              </Link>
-            </div>
-          )}
-        </section>
+        <YourClaims me={me} policy={policy} policies={policies} max={3} empty="note" summary />
       </div>
     </div>
   )

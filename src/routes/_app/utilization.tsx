@@ -1,15 +1,17 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { Link, createFileRoute } from '@tanstack/react-router'
 import { motion } from 'motion/react'
 import { useRef, useState } from 'react'
-import { useCurrentPolicy, useUtilization } from '@/api/queries'
-import type { Gender, UtilizationPerson, UtilizationPool } from '@/api/types'
+import { useClaims, useCurrentPolicy, useUtilization } from '@/api/queries'
+import type { Gender, Policy, UtilizationPerson, UtilizationPool } from '@/api/types'
 import { FamilyAvatar } from '@/components/family-avatar'
 import { UtilBar, percent } from '@/components/home/util-bar'
 import { UtilDetails } from '@/components/home/util-details'
 import { Icon } from '@/components/icon'
 import { AnimatedNumber, EASE, Stagger, StaggerItem } from '@/components/motion'
 import { PageHero } from '@/components/page-hero'
+import { PolicyPicker } from '@/components/policy-picker'
 import { EmptyState, ErrorState, LoadingCards } from '@/components/states'
+import { isOpen } from '@/lib/claim-status'
 import { RELATION_LABEL, age, date, displayName, money } from '@/lib/format'
 import { useMediaQuery } from '@/lib/use-media-query'
 
@@ -25,7 +27,7 @@ export const Route = createFileRoute('/_app/utilization')({
  */
 function Screen() {
   const current = useCurrentPolicy()
-  const { me, policy, policies, setPolicyId } = current
+  const { me, policy } = current
   const util = useUtilization(policy?.id)
   // kept after closing so the sheet / pop-up can animate out with its content
   const [details, setDetails] = useState<{ personId: string; code: string; open: boolean } | null>(null)
@@ -49,26 +51,7 @@ function Screen() {
       <PageHero title="Utilization" />
 
       <div className="stack">
-        <div className="card uz-policy">
-          <label className="field">
-            Policy
-            <select
-              className="input"
-              value={policy?.id ?? ''}
-              onChange={(e) => {
-                setPolicyId(e.target.value)
-                setPicked(null)
-              }}
-              disabled={!policy}
-            >
-              {policies.map((x) => (
-                <option key={x.id} value={x.id}>
-                  {x.name} · {x.policyNo}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
+        <PolicyPicker onChange={() => setPicked(null)} />
 
         {error ? (
           <ErrorState error={error} onRetry={() => void (current.error ? current.refetch() : util.refetch())} />
@@ -76,6 +59,8 @@ function Screen() {
           <LoadingCards count={2} />
         ) : pools.length ? (
           <>
+            <Summary policy={policy} pools={pools} />
+            <CoverSplit policy={policy} pools={pools} />
             <Stagger key={`${policy.id}-${phone ? active?.code : 'all'}`} className="stack">
               {shown.map((pool) => (
                 <StaggerItem key={pool.code} as="section">
@@ -110,6 +95,117 @@ function Screen() {
         />
       )}
     </>
+  )
+}
+
+/** A main benefit (not a sub-limit inside another one), so totals never count the same money twice. */
+const isMain = (policy: Policy, pool: UtilizationPool) => !policy.benefits.find((b) => b.code === pool.code)?.sublimitOf
+
+/** The pool for a kind of cover: its usual code first, else the first main benefit of that category. */
+const poolOf = (policy: Policy, pools: UtilizationPool[], code: string, category: string) =>
+  pools.find((p) => p.code === code) ??
+  pools.find((p) => isMain(policy, p) && policy.benefits.find((b) => b.code === p.code)?.category === category)
+
+/**
+ * The four figures a member looks for first, as small boxes (laptop: one row; phone: two by two): hospital and OPD
+ * cover left, claims in progress, and claims waiting on the member's documents (red when there are any).
+ */
+function Summary({ policy, pools }: { policy: Policy; pools: UtilizationPool[] }) {
+  const claims = useClaims(policy.id)
+  const hosp = poolOf(policy, pools, 'HOSP', 'ipd')
+  const opd = poolOf(policy, pools, 'OPD', 'opd')
+  const list = claims.data ?? []
+  const inProgress = list.filter(isOpen).length
+  const waiting = list.filter((c) => c.status === 'action_needed').length
+  const count = (n: number) => (claims.isPending ? '…' : String(n))
+  return (
+    <div className="uz-kpis">
+      {hosp && (
+        <div className="uz-kpi">
+          <span className="uz-kpi-ico t-blue" aria-hidden="true">
+            <Icon name="bed" size={18} />
+          </span>
+          <span className="uz-kpi-l">Hospital cover left</span>
+          <b className="uz-kpi-v">{money(hosp.balance)}</b>
+          <span className="uz-kpi-s">of {money(hosp.limit)}</span>
+        </div>
+      )}
+      {opd && (
+        <div className="uz-kpi">
+          <span className="uz-kpi-ico t-teal" aria-hidden="true">
+            <Icon name="steth" size={18} />
+          </span>
+          <span className="uz-kpi-l">OPD left</span>
+          <b className="uz-kpi-v">{money(opd.balance)}</b>
+          <span className="uz-kpi-s">of {money(opd.limit)}</span>
+        </div>
+      )}
+      <Link className="uz-kpi" to="/claims" search={{ tab: 'open' }}>
+        <span className="uz-kpi-ico t-violet" aria-hidden="true">
+          <Icon name="file" size={18} />
+        </span>
+        <span className="uz-kpi-l">Claims in progress</span>
+        <b className="uz-kpi-v">{count(inProgress)}</b>
+        <span className="uz-kpi-s">
+          View claims <Icon name="chev" size={14} />
+        </span>
+      </Link>
+      <Link
+        className={`uz-kpi${waiting ? ' uz-kpi-alert' : ''}`}
+        to="/claims"
+        search={waiting ? { tab: 'open', status: 'action_needed' } : { tab: 'open' }}
+      >
+        <span className="uz-kpi-ico t-red" aria-hidden="true">
+          <Icon name="upload" size={18} />
+        </span>
+        <span className="uz-kpi-l">Documents needed</span>
+        <b className="uz-kpi-v">{count(waiting)}</b>
+        <span className="uz-kpi-s">{waiting ? 'Send them to continue' : 'Nothing needed'}</span>
+      </Link>
+    </div>
+  )
+}
+
+/** Colours for the cover split, in order (the app's own accent family). */
+const SPLIT = ['var(--cc-teal)', 'var(--info)', 'var(--warn)', '#8b7ae6', 'var(--success)', '#e2719f']
+
+/**
+ * Where the year's cover went: one thin bar split by benefit (main benefits only, so nothing is counted twice) and a
+ * short list with each benefit's amount. Plain CSS, no chart library.
+ */
+function CoverSplit({ policy, pools }: { policy: Policy; pools: UtilizationPool[] }) {
+  const used = pools.filter((p) => isMain(policy, p) && p.used > 0).sort((a, b) => b.used - a.used)
+  const total = used.reduce((sum, p) => sum + p.used, 0)
+  const untouched = pools.filter((p) => isMain(policy, p) && p.used === 0).map((p) => p.name)
+  return (
+    <section className="card uz-split" aria-label="Where your cover went">
+      <div className="sec-head">
+        <h2>Where your cover went</h2>
+        <span className="sec-meta">{total ? `${money(total)} used this year` : 'Nothing used yet'}</span>
+      </div>
+      {total ? (
+        <>
+          <div className="uz-split-bar" aria-hidden="true">
+            {used.map((p, i) => (
+              <i key={p.code} style={{ flexGrow: p.used, background: SPLIT[i % SPLIT.length] }} />
+            ))}
+          </div>
+          <ul className="uz-split-list">
+            {used.map((p, i) => (
+              <li key={p.code}>
+                <span className="uz-split-dot" style={{ background: SPLIT[i % SPLIT.length] }} aria-hidden="true" />
+                <span className="uz-split-name">{p.name}</span>
+                <b>{money(p.used)}</b>
+                <span className="uz-split-pct">{Math.round((p.used / total) * 100)}%</span>
+              </li>
+            ))}
+          </ul>
+          {untouched.length > 0 && <p className="uz-split-rest">Not used yet: {untouched.join(', ')}</p>}
+        </>
+      ) : (
+        <p className="uz-split-rest">Your full cover is available for this year.</p>
+      )}
+    </section>
   )
 }
 

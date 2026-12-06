@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { useHealthRecords, useMe, useRecordFile } from '@/api/queries'
 import type { HealthRecord, Person } from '@/api/types'
 import { Glyph, Tile } from '@/components/app/glyph'
-import { SoonSheet } from '@/components/app/sheets'
+import { SoonSheet, SosButton } from '@/components/app/sheets'
 import { useOpenItem } from '@/components/claims/use-open-item'
 import { FamilyAvatar } from '@/components/family-avatar'
 import { RecordList, RecordViewer } from '@/components/health/record-list'
@@ -35,6 +35,7 @@ function Screen() {
           <button className="m-glass" onClick={openDrawer} aria-label="Open menu">
             <Glyph name="menu" />
           </button>
+          <SosButton className="nv-sos m-bar-sos" />
         </div>
         <h1>My health</h1>
         <p>A folder for each family member: reports, prescriptions, discharge summaries</p>

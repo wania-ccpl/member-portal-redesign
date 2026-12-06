@@ -19,20 +19,24 @@ export const Route = createFileRoute('/_app/claims/new')({
   component: Screen,
 })
 
-const CHOICES: { kind: ClaimKind; icon: 'wallet' | 'steth'; title: string; points: string[]; button: string }[] = [
-  {
-    kind: 'reimbursement',
-    icon: 'wallet',
-    title: 'Reimbursement',
-    points: ['Fill intimation details', 'Upload invoices & prescriptions', 'Track your claim live in My Claims'],
-    button: 'Continue with Reimbursement',
-  },
+/**
+ * One question instead of two cards to compare: a member in a hurry answers "Are you at the hospital now?" and lands
+ * on the right form. The tag keeps the official name, so members and staff still recognise it.
+ */
+const ANSWERS: { kind: ClaimKind; icon: 'wallet' | 'steth'; title: string; text: string; tag: string }[] = [
   {
     kind: 'preauth',
     icon: 'steth',
-    title: 'Request for Pre-Approval',
-    points: ['Request approval in advance', 'Receive official Credit Letter', 'Cashless admission at hospital'],
-    button: 'Continue with Pre-Approval',
+    title: 'Yes, at the hospital or going soon',
+    text: 'Get cashless approval. The hospital sends the bill to us, not you.',
+    tag: 'Pre-approval',
+  },
+  {
+    kind: 'reimbursement',
+    icon: 'wallet',
+    title: 'No, I already paid the bill',
+    text: 'Get your money back. Upload the bill, receipts and prescription.',
+    tag: 'Reimbursement',
   },
 ]
 
@@ -54,32 +58,30 @@ function Screen() {
   if (!kind) {
     return (
       <>
-        <PageHero eyebrow="New Claim" title="Select Claim Type" />
-        <Stagger className="grid g2" style={{ gap: 16 }}>
-          {CHOICES.map((ch) => (
-            <StaggerItem key={ch.kind} className="card hover-lift choice" style={{ cursor: 'pointer', padding: 0 }}>
-              {/* the whole card picks the type for a mouse or touch; the button is the keyboard way in */}
-              <div className="choice" style={{ flex: 1, padding: 28 }} onClick={() => setKind(ch.kind)}>
-                <span className="service-icon-box" style={{ width: 50, height: 50 }}>
-                  <Icon name={ch.icon} size={24} />
+        <PageHero eyebrow="New Claim" title="Are you at the hospital now?" />
+        <Stagger className="nc-ask" role="group" aria-label="Are you at the hospital now?">
+          {ANSWERS.map((a) => (
+            <StaggerItem key={a.kind}>
+              <button type="button" className="nc-opt" onClick={() => setKind(a.kind)}>
+                <span className="nc-ico">
+                  <Icon name={a.icon} size={24} />
                 </span>
-                <h2 className="h2" style={{ marginTop: 16 }}>
-                  {ch.title}
-                </h2>
-                <ul className="stack" style={{ gap: 8, marginTop: 18, fontSize: 13.5, color: 'var(--body)' }}>
-                  {ch.points.map((pt) => (
-                    <li key={pt} className="row">
-                      <Icon name="check" size={16} style={{ color: 'var(--success)' }} /> {pt}
-                    </li>
-                  ))}
-                </ul>
-                <button type="button" className="btn btn-primary btn-block" style={{ marginTop: 24 }}>
-                  {ch.button}
-                </button>
-              </div>
+                <span className="nc-txt">
+                  <b>{a.title}</b>
+                  <span>{a.text}</span>
+                  <small>{a.tag}</small>
+                </span>
+                <Icon name="chev" size={20} className="nc-go" />
+              </button>
             </StaggerItem>
           ))}
         </Stagger>
+        <p className="nc-note">
+          <Icon name="card" size={16} />
+          <span>
+            Emergency? Show your health card at any panel hospital desk. <Link to="/card">Open my card</Link>
+          </span>
+        </p>
       </>
     )
   }

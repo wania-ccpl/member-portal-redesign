@@ -42,22 +42,32 @@ function Screen() {
   const hero = (
     <PageHero
       title="My Claims"
-      actions={
-        <>
-          <PolicyPicker />
-          <Link className="btn btn-primary" to="/claims/new">
-            <Icon name="plus" /> New Claim
-          </Link>
-        </>
-      }
+      actions={<PolicyPicker />}
     />
+  )
+
+  // on a slow connection New Claim is there at once, before the list has loaded
+  const newClaim = (
+    <Link className="btn btn-primary mc-new" to="/claims/new" aria-label="New Claim">
+      <Icon name="plus" /> New<span className="mc-new-w"> Claim</span>
+    </Link>
   )
 
   let body
   if (error || claims.error) {
-    body = <ErrorState error={error ?? claims.error} onRetry={() => void (error ? refetch() : claims.refetch())} />
+    body = (
+      <div className="stack">
+        <div className="mc-bar">{newClaim}</div>
+        <ErrorState error={error ?? claims.error} onRetry={() => void (error ? refetch() : claims.refetch())} />
+      </div>
+    )
   } else if (isPending || !me || (policy && claims.isPending)) {
-    body = <LoadingCards />
+    body = (
+      <div className="stack">
+        <div className="mc-bar">{newClaim}</div>
+        <LoadingCards />
+      </div>
+    )
   } else {
     const mine = claims.data ?? []
     const list = mine.filter((c) => (tab === 'open' ? isOpen(c) : !isOpen(c)) && (!status || c.status === status))
@@ -66,7 +76,8 @@ function Screen() {
 
     body = (
       <div className="stack">
-        <div className="row between wrap" style={{ gap: 12 }}>
+        {/* tabs and New Claim share one row, so the first claim starts higher */}
+        <div className="mc-bar">
           <div className="seg" role="tablist">
             <button role="tab" aria-selected={tab === 'open'} aria-pressed={tab === 'open'} onClick={() => setTab('open')}>
               In Progress ({openCount})
@@ -75,8 +86,9 @@ function Screen() {
               Completed ({mine.length - openCount})
             </button>
           </div>
+          {newClaim}
           {status && (
-            <button className="btn btn-ghost" onClick={() => void navigate({ search: { tab }, replace: true })}>
+            <button className="btn btn-ghost mc-filter" onClick={() => void navigate({ search: { tab }, replace: true })}>
               Filter: {ST[status].label} ×
             </button>
           )}

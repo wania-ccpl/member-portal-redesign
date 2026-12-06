@@ -10,11 +10,8 @@
 
 /* ---------- sign in ---------- */
 .m-auth { min-height: 100dvh; display: flex; flex-direction: column; background: linear-gradient(180deg, #1d3bb8 0%, #162e92 60%, #0e1a52 100%); }
-.m-auth-top { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: calc(env(safe-area-inset-top) + 28px) 24px 22px; text-align: center; color: #fff; }
 .m-logo-disc { width: 88px; height: 88px; border-radius: 50%; background: #fff; display: grid; place-items: center; box-shadow: 0 0 0 12px rgba(255,255,255,.08), 0 0 0 26px rgba(255,255,255,.04); }
 .m-logo-disc img { width: 60px; }
-.m-auth-name { margin: 16px 0 0; font-size: 28px; font-weight: 600; letter-spacing: -0.01em; color: #fff; }
-.m-auth-sub { margin: 0; font-size: 15px; color: #c8d0f5; }
 .m-auth-sheet { background: var(--surface); color: var(--ink); border-radius: 28px 28px 0 0; padding: 26px 22px calc(env(safe-area-inset-bottom) + 20px); animation: m-rise .7s .35s cubic-bezier(.22,1,.36,1) both; width: 100%; }
 @keyframes m-rise { from { transform: translateY(100%); } }
 .m-auth-sheet h1 { margin: 0; font-size: 22px; font-weight: 600; }
@@ -24,7 +21,6 @@
 .m-auth-help b { color: var(--ink); }
 @media (min-width: 768px) {
   .m-auth { align-items: center; justify-content: center; padding: 32px; }
-  .m-auth-top { flex: none; }
   .m-auth-sheet { max-width: 440px; border-radius: 28px; animation: none; box-shadow: 0 30px 60px -30px rgba(0,0,0,.5); }
 }
 

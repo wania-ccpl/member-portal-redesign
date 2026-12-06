@@ -1,8 +1,8 @@
 /*
-  Guided tour (laptop): a spotlight on one part of the screen at a time with a short explanation, Back / Next,
-  step dots and Skip. Starts on its own the first time a member reaches Home on a laptop; "Take a tour" in the
-  side menu replays it. Keyboard: Esc closes, arrow keys move. Each step finds its target by [data-tour]; a step
-  whose target is not on screen (e.g. no claim needs documents) is skipped.
+  Guided tour (phone and laptop): a spotlight on one part of the screen at a time with a short explanation,
+  Back / Next, step dots and Skip. It NEVER opens by itself: it starts only when the member chooses "Take a tour"
+  in the profile menu (startTour). Keyboard: Esc closes, arrow keys move. Each step finds its target by
+  [data-tour]; a step whose target is not on screen (e.g. no claim needs documents) is skipped.
 */
 import { useNavigate, useLocation } from '@tanstack/react-router'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
@@ -41,23 +41,7 @@ export const PHONE_TOUR: TourStep[] = [
   { target: 'tabbar', title: 'Quick tabs', text: 'Home, Claims, your card in the middle, Hospitals and Health are always one tap away.' },
 ]
 
-const DONE = 'mp-tour-done'
-export const tourDone = () => {
-  try {
-    return localStorage.getItem(DONE) === '1'
-  } catch {
-    return true
-  }
-}
-const markDone = () => {
-  try {
-    localStorage.setItem(DONE, '1')
-  } catch {
-    // storage blocked: the tour may show again next visit
-  }
-}
-
-/** Starts the tour from anywhere (the side menu button, Help). */
+/** Starts the tour. Called only from the profile menu's "Take a tour" button; nothing starts it automatically. */
 export const startTour = () => window.dispatchEvent(new Event('mp:tour'))
 
 type Box = { top: number; left: number; width: number; height: number }
@@ -80,10 +64,7 @@ export function Tour({ steps = HOME_TOUR }: { steps?: TourStep[] }) {
 
   const visible = useCallback((s: TourStep) => !!findTarget(s.target), [])
 
-  const close = useCallback(() => {
-    setOpen(false)
-    markDone()
-  }, [])
+  const close = useCallback(() => setOpen(false), [])
 
   const go = useCallback(
     (dir: 1 | -1, from: number) => {

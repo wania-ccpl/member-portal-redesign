@@ -5,6 +5,7 @@ import { useCurrentPolicy } from '@/api/queries'
 import { ProfileCard } from '@/components/account/profile-card'
 import { Icon } from '@/components/icon'
 import { PageHero } from '@/components/page-hero'
+import { PolicyPicker } from '@/components/policy-picker'
 import { Stagger, StaggerItem } from '@/components/motion'
 import { EmptyState, ErrorState, LoadingCards } from '@/components/states'
 import { GENDER_LABEL, RELATION_LABEL, age, date, firstName, initials } from '@/lib/format'
@@ -42,7 +43,7 @@ function openDependent(personId: string) {
 
 /** Prototype V.profile (old-portal layout: details and dependents left, member card right; card first on phone). */
 function Screen() {
-  const { policy: p, policies, setPolicyId, me, isPending, error, refetch } = useCurrentPolicy()
+  const { policy: p, me, isPending, error, refetch } = useCurrentPolicy()
 
   let body: ReactNode
   if (error) body = <ErrorState error={error} onRetry={() => void refetch()} />
@@ -57,16 +58,7 @@ function Screen() {
         <ProfileCard me={me} policy={p} />
 
         <div className="stack pf-main">
-          <label className="field pf-pol">
-            Select policy
-            <select className="input" value={p.id} onChange={(e) => setPolicyId(e.target.value)}>
-              {policies.map((x) => (
-                <option key={x.id} value={x.id}>
-                  {x.policyNo} · {x.name}
-                </option>
-              ))}
-            </select>
-          </label>
+          <PolicyPicker />
 
           <section className="card">
             <h2 className="h3">Policy details</h2>

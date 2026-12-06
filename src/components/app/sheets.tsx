@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useHospitals } from '@/api/queries'
 import type { Hospital } from '@/api/types'
 import { Glyph, Tile } from '@/components/app/glyph'
@@ -24,6 +25,33 @@ export function SoonSheet({ open, title, text, onClose }: { open: boolean; title
         </button>
       </div>
     </Sheet>
+  )
+}
+
+/**
+ * The red SOS button, on every page (phone Home's cover panel, the top bar everywhere else, the band headers).
+ * It opens Emergency help and asks for the member's location for the nearest hospitals. The sheet, and with it the
+ * panel-hospital list, loads only once SOS is first tapped, so the button adds nothing to a page's download.
+ */
+export function SosButton({ className = 'nv-sos', tour }: { className?: string; tour?: string }) {
+  const [open, setOpen] = useState(false)
+  const [opened, setOpened] = useState(false)
+  const [here, setHere] = useState<{ lat: number; lng: number } | null>(null)
+  const start = () => {
+    setOpened(true)
+    setOpen(true)
+    navigator.geolocation?.getCurrentPosition((pos) => setHere({ lat: pos.coords.latitude, lng: pos.coords.longitude }), () => undefined, {
+      timeout: 6000,
+    })
+  }
+  return (
+    <>
+      <button type="button" className={className} onClick={start} aria-haspopup="dialog" aria-label="SOS: emergency help" data-tour={tour}>
+        <Glyph name="alert" size={18} />
+        <span aria-hidden="true">SOS</span>
+      </button>
+      {opened && <SosSheet open={open} onClose={() => setOpen(false)} here={here} />}
+    </>
   )
 }
 

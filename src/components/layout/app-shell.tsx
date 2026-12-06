@@ -6,7 +6,7 @@
 */
 import { Link, useLocation, useMatches } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "motion/react";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, type SyntheticEvent, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import type { AppNotification } from "@/api/types";
 import {
@@ -18,6 +18,7 @@ import {
   useSignOut,
 } from "@/api/queries";
 import { BackLink } from "@/components/back-link";
+import { HELPLINE, HELPLINE_TEL, SosButton } from "@/components/app/sheets";
 import { AccountMenu } from "@/components/layout/account-menu";
 import { Glyph, type GlyphName } from "@/components/app/glyph";
 import { Icon, type IconName } from "@/components/icon";
@@ -30,7 +31,7 @@ import { setTheme, useTheme } from "@/lib/theme";
 import { useDialog } from "@/lib/use-dialog";
 import { useMediaQuery } from "@/lib/use-media-query";
 import { todayLine, welcomeFor } from "@/lib/welcome";
-import { HOME_TOUR, PHONE_TOUR, Tour, startTour, tourDone } from "@/components/tour/tour";
+import { HOME_TOUR, PHONE_TOUR, Tour } from "@/components/tour/tour";
 import { IDLE_TIMEOUT_MS } from "@/store/session";
 
 type NavTo =
@@ -48,6 +49,19 @@ type NavTo =
   | "/card"
   | "/health"
   | "/discounts";
+
+/**
+ * Sizes a logo shown in a circle (the partner logo in the side menu) to the biggest box of its own shape that fits
+ * inside the circle, so round, square and wide logos all fill it cleanly and no corner is cut off. A w × h box fits a
+ * circle of diameter d when w² + h² = d²; 0.9 keeps a little white space between the logo and the edge.
+ */
+const fitInCircle = (e: SyntheticEvent<HTMLImageElement>) => {
+  const img = e.currentTarget;
+  const ratio = img.naturalWidth / img.naturalHeight || 1;
+  const diag = Math.sqrt(ratio * ratio + 1);
+  img.style.setProperty("--fit-w", `${((0.9 * ratio) / diag) * 100}%`);
+  img.style.setProperty("--fit-h", `${(0.9 / diag) * 100}%`);
+};
 
 const TABS: [NavTo, string, IconName][] = [
   ["/", "Home", "home"],
@@ -145,13 +159,6 @@ export function AppShell({ children }: { children: ReactNode }) {
   const laptop = !phone;
   const welcome = welcomeFor(me?.id);
 
-  // laptops: the guided tour starts by itself the first time a member reaches Home (after the sign-in intro)
-  useEffect(() => {
-    if (!me || pathname !== "/" || tourDone()) return;
-    const t = setTimeout(startTour, welcome === "first" ? 2900 : 1200);
-    return () => clearTimeout(t);
-  }, [laptop, me, pathname, welcome]);
-
   return (
     <>
       <a
@@ -242,7 +249,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <>
                 <span className="s-divider" aria-hidden="true" />
                 <span className="s-partner" title={policy.insurer}>
-                  {partnerLogo ? <img src={partnerLogo} alt={policy.insurer} /> : <span>{policy.insurer}</span>}
+                  {partnerLogo ? <img src={partnerLogo} alt={policy.insurer} onLoad={fitInCircle} /> : <span>{policy.insurer}</span>}
                 </span>
               </>
             )}
@@ -479,8 +486,20 @@ function SideFoot({ onSignOut }: { onSignOut: () => void }) {
       >
         <Icon name="out" /> Sign out
       </button>
-      <div className="small muted" style={{ textAlign: "center" }}>
-        Helpline: 0800-00000 · Mon–Sat, 9am–6pm
+      {/* pinned at the bottom of the side menu: help is always one tap away, whatever page is open */}
+      <div className="s-help" role="group" aria-label="Help and emergency">
+        <span className="s-help-h">Need help now?</span>
+        <a className="s-help-call" href={`tel:${HELPLINE_TEL}`}>
+          <Icon name="phone" size={16} />
+          <span>
+            <b>{HELPLINE}</b>
+            <small>Crescent Care helpline · 24/7</small>
+          </span>
+        </a>
+        <a className="s-help-sos" href="tel:1122">
+          <Icon name="alert" size={16} />
+          <span>Emergency? Call <b>1122</b></span>
+        </a>
       </div>
     </div>
   );
@@ -555,6 +574,7 @@ function HeaderTools() {
 
   return (
     <div className="header-tools">
+      <SosButton className="nv-sos hd-sos" />
       <div ref={bellRef} style={{ position: "relative" }} data-tour="bell">
         <button
           className="btn btn-icon bell-btn"

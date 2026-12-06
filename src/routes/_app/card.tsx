@@ -1,9 +1,10 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { Link, createFileRoute } from '@tanstack/react-router'
 import { useCurrentPolicy, useLogoSrc } from '@/api/queries'
 import { downloadCard } from '@/components/app/card-download'
 import { toast } from 'sonner'
 import { CardFlip } from '@/components/app/card-flip'
 import { Glyph, Tile } from '@/components/app/glyph'
+import { SosButton } from '@/components/app/sheets'
 import { FamilyAvatar } from '@/components/family-avatar'
 import { ErrorState, LoadingCards } from '@/components/states'
 import { RELATION_LABEL, age } from '@/lib/format'
@@ -37,6 +38,7 @@ function Screen() {
           <button className="m-glass" onClick={openDrawer} aria-label="Open menu">
             <Glyph name="menu" />
           </button>
+          <SosButton className="nv-sos m-bar-sos" />
         </div>
         <h1>My health card</h1>
         <p>Show it at the hospital desk for cashless care</p>
@@ -66,7 +68,12 @@ function Screen() {
           Share
         </button>
       </div>
-      <h2 className="m-h2">Covered on this card</h2>
+      <div className="m-h2 sec-head">
+        <h2>Covered on this card</h2>
+        <Link className="sec-link" to="/profile">
+          View all <Glyph name="chev" size={14} />
+        </Link>
+      </div>
       <div className="m-list">
         {covered.map((p) => (
           <div key={p.id} className="m-fam">
