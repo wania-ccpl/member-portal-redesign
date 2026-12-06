@@ -16,6 +16,15 @@
    sideways. Phones use overlay scrollbars, so nothing changes there. */
 html:has(.sidebar) { scrollbar-gutter: stable; }
 
+/* laptop header (welcome, SOS, bell, profile): real breathing room above it instead of sitting 6px from the top
+   edge. 18px at the top lines it up with the logo row in the side menu; short screens used to squeeze it to 52px. */
+@media (min-width: 1024px) {
+  .site-header .header-inner, .site-header .container.header-inner { height: auto !important; min-height: 72px; padding-top: 18px; padding-bottom: 10px; align-items: center; }
+}
+@media (min-width: 1024px) and (max-height: 800px) {
+  .site-header .header-inner, .site-header .container.header-inner { min-height: 66px; padding-top: 16px; padding-bottom: 8px; }
+}
+
 /* ---------- 1. tokens ---------- */
 :root {
   --cc-teal: #2db5a9;
@@ -708,7 +717,7 @@ a.uz-kpi .uz-kpi-s { color: var(--brand); font-weight: 600; }
 .mc-table .mc-sub { font-size: 12px; }
 /* smaller laptops: tighter cells so the whole table fits without a sideways scroll */
 @media (max-width: 1439px) {
-  .mc-table th, .mc-table td { padding-left: 10px; padding-right: 10px; }
+  .mc-table th, .mc-table td { padding-left: 8px; padding-right: 8px; }
   .mc-table th { white-space: normal; }
   .mc-table .mc-btn { padding-left: 12px; padding-right: 12px; }
 }
@@ -854,3 +863,93 @@ a.uz-kpi .uz-kpi-s { color: var(--brand); font-weight: 600; }
 
 /* laptops: no SOS button (the side menu already pins the helpline and 1122); phones keep it */
 @media (min-width: 1024px) { .hd-sos, .m-bar-sos { display: none !important; } }
+
+/* ---------- 18. a little glass, everywhere ----------
+   Soft light behind the signed-in pages, and see-through surfaces with a bright top edge on top of it.
+   Kept light for slow phones: cards are translucent with a sheen but NOT blurred (dozens of blurred cards make old
+   phones stutter while scrolling); real blur is only on the few floating layers (bars, menus, sheets, side menu).
+   Colours are unchanged; the red banner, teal "New claim" and the green and help tiles stay solid on purpose. */
+/* light glass is tinted with the cream card colour (--surface), so it matches the cream light mode above */
+:root {
+  --glass: linear-gradient(180deg, color-mix(in srgb, var(--surface) 90%, transparent), color-mix(in srgb, var(--surface) 72%, transparent));
+  --glass-line: rgba(74, 56, 24, .1);
+  --glass-hi: inset 0 1px 0 rgba(255, 255, 255, .95);
+  --glass-drop: 0 10px 28px -18px rgba(74, 56, 24, .26);
+  --glass-float: color-mix(in srgb, var(--surface) 76%, transparent);
+  --glass-blur: blur(18px) saturate(150%);
+}
+:root[data-theme="dark"] {
+  --glass: linear-gradient(180deg, rgba(255, 255, 255, .055), rgba(255, 255, 255, .02) 60%), rgba(19, 21, 25, .66);
+  --glass-line: rgba(255, 255, 255, .075);
+  --glass-hi: inset 0 1px 0 rgba(255, 255, 255, .07);
+  --glass-drop: 0 14px 34px -20px rgba(0, 0, 0, .85);
+  --glass-float: rgba(22, 25, 30, .72);
+}
+
+/* the light behind the glass: teal top left, blue bottom right, a little violet low in the middle. The body goes
+   see-through so the light shows; the page colour itself comes from <html>. */
+body:has(.sidebar), :root[data-theme="dark"] body:has(.sidebar), :root:not([data-theme="dark"]) body:has(.sidebar) { background: transparent; }
+body:has(.sidebar)::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(circle min(720px, 95vw) at 8% 0%, rgba(45, 181, 169, .16), transparent 70%),
+    radial-gradient(circle min(620px, 90vw) at 100% 100%, rgba(59, 111, 182, .12), transparent 70%),
+    radial-gradient(circle min(420px, 70vw) at 55% 70%, rgba(110, 90, 200, .06), transparent 70%);
+}
+:root[data-theme="dark"] body:has(.sidebar)::before {
+  background:
+    radial-gradient(circle min(720px, 95vw) at 8% 0%, rgba(45, 181, 169, .14), transparent 70%),
+    radial-gradient(circle min(620px, 90vw) at 100% 100%, rgba(27, 79, 140, .16), transparent 70%),
+    radial-gradient(circle min(420px, 70vw) at 55% 70%, rgba(58, 46, 143, .1), transparent 70%);
+}
+
+/* cards and tiles: see-through, a bright top edge, a soft shadow */
+:root :is(.card, .nv-tile, .nv-chip, .m-grp, .m-actions button, .m-fam, .m-folder, .m-tool, .m-rec, .m-empty, .dr-fact,
+  .service-list-card, .helpline-card, .uz-kpi):not(.nv-blue, .nv-alert, .nv-green, .nv-help, .attn-card, .new-claim-card) {
+  background: var(--glass);
+  border-color: var(--glass-line);
+  box-shadow: var(--glass-hi), var(--glass-drop);
+}
+:root a.nv-tile:not(.nv-blue, .nv-alert, .nv-green, .nv-help):hover, :root a.card:hover, :root a.uz-kpi:hover { border-color: var(--brand-soft-line); }
+/* the solid tiles get the same bright top edge, so they belong to the same family */
+.nv-blue, .nv-alert, .nv-green, .nv-help, .new-claim-card, .attn-card { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), var(--glass-drop) !important; }
+.nv-hero, .dr-hero { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), inset 0 0 0 1px rgba(255, 255, 255, .06), var(--glass-drop) !important; }
+
+/* things inside cards stay see-through too, so a card does not show solid blocks */
+.mc-table th { background: color-mix(in srgb, var(--surface-2) 55%, transparent); }
+.hc-facts { background: color-mix(in srgb, var(--surface-2) 55%, transparent); border-color: var(--glass-line); box-shadow: var(--glass-hi); }
+.seg, .pol-pills { background: color-mix(in srgb, var(--surface-2) 60%, transparent); border-color: var(--glass-line); box-shadow: var(--glass-hi); }
+.m-srow, .m-qr, .m-pick, :root[data-theme="dark"] :is(.m-srow, .m-qr, .m-pick) { background: color-mix(in srgb, var(--surface-2) 60%, transparent); }
+.btn-secondary { background: color-mix(in srgb, var(--surface) 55%, transparent); box-shadow: var(--glass-hi); }
+.btn-primary, .btn-coral { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22); }
+
+/* floating layers: real frosted glass */
+.sheet, .modal, .user-menu, .acct-menu, :root[data-theme="dark"] .sheet {
+  background: var(--glass-float); border-color: var(--glass-line);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-hi), var(--shadow-popover);
+}
+@media (max-width: 1023px) {
+  .site-header { background: color-mix(in srgb, var(--bg) 68%, transparent); border-bottom-color: var(--glass-line); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+  .m-tabbar { background: var(--glass-float) !important; border-color: var(--glass-line) !important; -webkit-backdrop-filter: var(--glass-blur) !important; backdrop-filter: var(--glass-blur) !important; }
+  .m-tabbar { box-shadow: var(--glass-hi), 0 16px 34px -16px rgba(0, 0, 0, .55) !important; }
+  :root:not([data-theme="dark"]) .m-tabbar { box-shadow: var(--glass-hi), 0 14px 30px -16px rgba(12, 26, 28, .35) !important; }
+  .m-tab-mid { border-color: transparent !important; }
+}
+/* the side menu: the same deep teal, a little see-through over the light behind it */
+.sidebar {
+  background:
+    radial-gradient(120% 40% at 0% 0%, rgba(45, 181, 169, .22), transparent 70%),
+    linear-gradient(180deg, rgba(21, 48, 47, .9), rgba(15, 34, 36, .94)) !important;
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  box-shadow: inset -1px 0 0 rgba(255, 255, 255, .07);
+}
+:root[data-theme="dark"] .sidebar {
+  background:
+    radial-gradient(120% 40% at 0% 0%, rgba(45, 181, 169, .16), transparent 70%),
+    linear-gradient(180deg, rgba(20, 28, 30, .84), rgba(16, 23, 25, .9)) !important;
+}
+/* the side menu's pinned bottom keeps its own glass instead of a flat block */
+.sidebar .s-foot { background: linear-gradient(180deg, rgba(16, 23, 25, .2), rgba(16, 23, 25, .85) 30%) !important; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+:root:not([data-theme="dark"]) .sidebar .s-foot { background: linear-gradient(180deg, rgba(15, 34, 36, .2), rgba(15, 34, 36, .9) 30%) !important; }
+.s-help { background: rgba(255, 255, 255, .05); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07); }
