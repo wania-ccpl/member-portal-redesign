@@ -815,3 +815,39 @@ a.uz-kpi .uz-kpi-s { color: var(--brand); font-weight: 600; }
 .hc-view { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: auto; font-size: 13px; color: var(--mute); }
 .hc-view u { text-decoration: none; color: var(--brand); font-weight: 600; }
 .hc-facts:hover .hc-view u { text-decoration: underline; text-underline-offset: 3px; }
+
+/* ==========================================================================
+   Cream light mode (2026-12-06): warm cream page and cream-white cards instead of cool white; dark is unchanged.
+   Text contrast checked on both creams (mute #61685f: 4.9:1 on the page, 5.3:1 on cards).
+   ========================================================================== */
+:root:not([data-theme="dark"]) {
+  --bg: #f4eee2; --surface: #fffaf0; --surface-2: #f9f3e7; --surface-3: #eee5d4;
+  --line: #e5dac6; --hair: #efe6d6; --field: #fffcf5; --field-line: #d3c6ae;
+  --ink: #15201f; --body: #3a4441; --mute: #61685f; --subtle: #959585;
+  --brand-soft: #e2eee6; --brand-soft-hover: #d4e7dc; --brand-soft-line: #b9d8c9;
+  --shadow-card: 0 1px 2px rgba(74, 56, 24, .05), 0 6px 18px -14px rgba(74, 56, 24, .18);
+  --shadow-card-hover: 0 10px 24px -14px rgba(74, 56, 24, .28);
+  --shadow-popover: 0 18px 40px -14px rgba(74, 56, 24, .3), 0 4px 10px -4px rgba(74, 56, 24, .1);
+}
+:root:not([data-theme="dark"]) body { background: radial-gradient(90% 40% at 50% -10%, rgba(15, 127, 118, .07), transparent 70%), var(--bg); background-repeat: no-repeat; }
+:root:not([data-theme="dark"]) .m-seg button[aria-pressed="true"] { background: #fffaf0; }
+
+/* ---------- phone Home: the health card right under the cover panel ---------- */
+.nv-cardsec { margin: 14px 14px 0; }
+.nv-cardsec .m-flip-in { height: 218px; }
+.nv-cardmeta { display: flex; justify-content: space-between; align-items: center; margin: 8px 4px 0; font-size: 12.5px; color: var(--mute); }
+.nv-cardmeta a { display: inline-flex; align-items: center; gap: 2px; font-weight: 700; color: var(--brand); text-decoration: none; min-height: 32px; }
+.nv-phone.nv-enter .nv-cardsec { animation: mpRise10 480ms var(--ease) both; animation-delay: calc(var(--d) + 140ms); }
+
+/* ---------- phone Home: swipe the cover panel to switch policy ---------- */
+.nv-swipe { touch-action: pan-y; transition: transform 260ms var(--ease); will-change: transform; }
+.nv-swipe-in.from-right { animation: mpSlideR 320ms var(--ease) both; }
+.nv-swipe-in.from-left { animation: mpSlideL 320ms var(--ease) both; }
+@keyframes mpSlideR { from { opacity: 0; transform: translateX(28px); } }
+@keyframes mpSlideL { from { opacity: 0; transform: translateX(-28px); } }
+@media (prefers-reduced-motion: reduce) {
+  .nv-swipe { transition: none; }
+  .nv-swipe-in.from-right, .nv-swipe-in.from-left { animation: mpFade 200ms both; }
+}
+/* partner without a logo: its initials in the circle (full name in the title / label) */
+.s-partner > span { font-size: 14px; font-weight: 800; letter-spacing: .02em; color: #0f2224; }

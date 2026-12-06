@@ -4,11 +4,12 @@
   the screens they replace, so nothing a member can do has changed.
 */
 import { Link } from '@tanstack/react-router'
-import { type CSSProperties, useEffect, useState } from 'react'
+import { type CSSProperties, type PointerEvent as ReactPointerEvent, useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { useAllClaims, useClaims, useCurrentPolicy, useLogoSrc, useUtilization } from '@/api/queries'
 import type { Claim, Me, Policy } from '@/api/types'
 import { downloadCard } from '@/components/app/card-download'
+import { CardFlip } from '@/components/app/card-flip'
 import { Glyph, type GlyphName } from '@/components/app/glyph'
 import { HELPLINE, HELPLINE_TEL, SoonSheet, SosButton } from '@/components/app/sheets'
 import { flowSteps } from '@/components/claims/claim-logic'
@@ -260,6 +261,56 @@ function CountUp({ value, animate = true, delay = 0 }: { value: number | null; a
   return <>{value == null ? money(null) : money(shown)}</>
 }
 
+/**
+ * Swipe sideways to switch policy (phones): the panel follows the finger, and past 60px it moves to the next or
+ * previous policy, whose figures slide in from that side. Vertical scrolling is untouched: the gesture only takes
+ * over once the finger has clearly moved sideways (touch-action: pan-y does the rest).
+ */
+function useSwipe(onPrev: () => void, onNext: () => void, enabled: boolean) {
+  const start = useRef<{ x: number; y: number; axis?: 'x' | 'y' } | null>(null)
+  const [dx, setDx] = useState(0)
+  const [from, setFrom] = useState<'left' | 'right' | null>(null)
+  const end = (e: ReactPointerEvent<HTMLElement>) => {
+    const s = start.current
+    start.current = null
+    setDx(0)
+    if (!s || s.axis !== 'x') return
+    const d = e.clientX - s.x
+    if (d < -60) {
+      setFrom('right')
+      onNext()
+    } else if (d > 60) {
+      setFrom('left')
+      onPrev()
+    }
+  }
+  return {
+    from,
+    handlers: enabled
+      ? {
+          onPointerDown: (e: ReactPointerEvent<HTMLElement>) => {
+            if (e.pointerType !== 'mouse') start.current = { x: e.clientX, y: e.clientY }
+          },
+          onPointerMove: (e: ReactPointerEvent<HTMLElement>) => {
+            const s = start.current
+            if (!s) return
+            const ddx = e.clientX - s.x
+            const ddy = e.clientY - s.y
+            if (!s.axis) {
+              if (Math.abs(ddx) < 8 && Math.abs(ddy) < 8) return
+              s.axis = Math.abs(ddx) > Math.abs(ddy) ? 'x' : 'y'
+              if (s.axis === 'x') e.currentTarget.setPointerCapture(e.pointerId)
+            }
+            if (s.axis === 'x') setDx(ddx)
+          },
+          onPointerUp: end,
+          onPointerCancel: end,
+        }
+      : {},
+    style: { transform: dx ? `translateX(${dx}px)` : undefined, transition: dx ? 'none' : undefined } as CSSProperties,
+  }
+}
+
 // ------------------------------------------------------------------------------------------------ phone
 
 export function NavyPhoneHome() {
@@ -268,10 +319,14 @@ export function NavyPhoneHome() {
   const [soon, setSoon] = useState<Soon | null>(null)
   const cover = useCover(me ?? ({ people: [] } as unknown as Me), policy ?? ({ id: undefined, benefits: [] } as unknown as Policy))
   const entrance = useEntrance()
+  const stepRef = useRef<(d: number) => void>(() => undefined)
+  const swipe = useSwipe(() => stepRef.current(-1), () => stepRef.current(1), policies.length > 1)
 
   if (!me || !policy) return <LoadingCards count={3} />
 
   const waiting = all.data.find((c) => c.status === 'action_needed')
+  const idx = policies.findIndex((p) => p.id === policy.id)
+  stepRef.current = (d: number) => setPolicyId(policies[(idx + d + policies.length) % policies.length]!.id)
 
   return (
     <div className={`nv-phone${entrance.enter ? ' nv-enter' : ''}`} style={entrance.style}>
@@ -296,6 +351,8 @@ export function NavyPhoneHome() {
           Assalam o Alaikum, <b>{firstName(me.name)}</b>
         </div>
 
+        <div className="nv-swipe" {...swipe.handlers} style={swipe.style}>
+        <div key={policy.id} className={`nv-swipe-in${swipe.from ? ` from-${swipe.from}` : ''}`}>
         <div className="nv-cover" data-tour="cover">
           <Gauge people={cover.people} />
           <div style={{ minWidth: 0 }}>
@@ -316,14 +373,26 @@ export function NavyPhoneHome() {
             <b>{policy.room}</b>
           </div>
         </div>
+        </div>
+        </div>
         {policies.length > 1 && (
           <div className="row between" style={{ marginTop: 14 }}>
             <span className="small nv-soft">
-              Policy {policies.findIndex((p) => p.id === policy.id) + 1} of {policies.length}
+              Policy {idx + 1} of {policies.length} · swipe to switch
             </span>
             <PolicyDots policies={policies} policy={policy} setPolicyId={setPolicyId} />
           </div>
         )}
+      </section>
+
+      <section className="nv-cardsec" aria-label="Health card" data-tour="card">
+        <CardFlip key={policy.id} me={me} policy={policy} />
+        <div className="nv-cardmeta">
+          <span>Tap the card to see your family</span>
+          <Link to="/card">
+            Open card <Glyph name="chev" size={15} />
+          </Link>
+        </div>
       </section>
 
       <div className="nv-body">
@@ -342,16 +411,6 @@ export function NavyPhoneHome() {
             <Glyph name="chev" size={18} />
           </Link>
 
-          <Link className="nv-tile nv-row nv-wide" to="/card" data-tour="card">
-            <span className="nv-minicard" aria-hidden="true">
-              <span>{cardNo(me, policy.id)}</span>
-            </span>
-            <span className="grow">
-              <span className="nv-t">My health card</span>
-              <span className="nv-s">Valid till {dmy(policy.endDate)} · show at the hospital</span>
-            </span>
-            <Glyph name="chev" size={18} />
-          </Link>
 
           <Link className="nv-tile" to="/hospitals">
             <span className="nv-ico" style={{ background: 'var(--brand-soft)', color: 'var(--brand)' }}>

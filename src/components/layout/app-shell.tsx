@@ -249,7 +249,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <>
                 <span className="s-divider" aria-hidden="true" />
                 <span className="s-partner" title={policy.insurer}>
-                  {partnerLogo ? <img src={partnerLogo} alt={policy.insurer} onLoad={fitInCircle} /> : <span>{policy.insurer}</span>}
+                  {partnerLogo ? <img src={partnerLogo} alt={policy.insurer} onLoad={fitInCircle} /> : <span aria-label={policy.insurer}>{initials(policy.insurer)}</span>}
                 </span>
               </>
             )}

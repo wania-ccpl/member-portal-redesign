@@ -4,6 +4,7 @@ import { messageOf } from '@/api/errors'
 import { useHospitals, useMe, useSubmitClaim } from '@/api/queries'
 import type { ClaimKind, Me, NewClaimInput } from '@/api/types'
 import { type ClaimForm, type ClaimFormErrors, claimFormErrors, todayIso } from '@/components/claims/claim-logic'
+import { BackLink } from '@/components/back-link'
 import { FileDrop } from '@/components/claims/file-drop'
 import { Field } from '@/components/fields'
 import { Icon } from '@/components/icon'
@@ -13,7 +14,8 @@ import { ErrorState, LoadingCards } from '@/components/states'
 import { RELATION_LABEL } from '@/lib/format'
 
 export const Route = createFileRoute('/_app/claims/new')({
-  staticData: { title: 'New Claim', back: { to: '/claims', label: 'My Claims' } },
+  // the screen draws its own back link: from a form it goes back to the question, not to My Claims
+  staticData: { title: 'New Claim', back: false },
   validateSearch: (s: Record<string, unknown>): { kind?: ClaimKind } =>
     s.kind === 'reimbursement' || s.kind === 'preauth' ? { kind: s.kind } : {},
   component: Screen,
@@ -42,9 +44,11 @@ const ANSWERS: { kind: ClaimKind; icon: 'wallet' | 'steth'; title: string; text:
 
 function Screen() {
   const me = useMe()
-  // the type stays chosen while the member goes back and forth (prototype S.nc.started); the form keeps its values
-  // Home's Reimbursement / Pre-approval tiles open the form directly (?kind=)
-  const [kind, setKind] = useState<ClaimKind | null>(Route.useSearch().kind ?? null)
+  // the chosen type is in the address (?kind=), so Back (the link or the browser's) returns to the question;
+  // the form keeps its values meanwhile. Home's Reimbursement / Pre-approval tiles open a form directly.
+  const navigate = useNavigate()
+  const kind: ClaimKind | null = Route.useSearch().kind ?? null
+  const setKind = (k: ClaimKind | null) => void navigate({ to: '/claims/new', search: k ? { kind: k } : {} })
   const [form, setForm] = useState<ClaimForm>(() => ({
     policyId: '',
     patientId: '',
@@ -58,6 +62,7 @@ function Screen() {
   if (!kind) {
     return (
       <>
+        <BackLink to="/claims">Back to My Claims</BackLink>
         <PageHero eyebrow="New Claim" title="Are you at the hospital now?" />
         <Stagger className="nc-ask" role="group" aria-label="Are you at the hospital now?">
           {ANSWERS.map((a) => (
@@ -89,6 +94,9 @@ function Screen() {
   const pre = kind === 'preauth'
   return (
     <>
+      <BackLink to="/claims/new" search={{}}>
+        Back to claim type
+      </BackLink>
       <PageHero eyebrow={pre ? 'Pre-Approval' : 'Reimbursement'} title={pre ? 'Request for Pre-Approval' : 'Claim Intimation Form'} />
       {me.error ? (
         <ErrorState error={me.error} onRetry={() => void me.refetch()} />
