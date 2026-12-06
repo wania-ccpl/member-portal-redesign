@@ -1,6 +1,8 @@
 import { type ReactNode, useEffect } from 'react'
 import { API_MODE } from '@/api'
+import { Icon } from '@/components/icon'
 import { LOGO } from '@/lib/assets'
+import { useTheme } from '@/lib/theme'
 
 /**
  * Sign-in, activation and reset (after the "Login – Desktop / Mobile" reference). Laptops: a brand panel on the left
@@ -8,13 +10,20 @@ import { LOGO } from '@/lib/assets'
  * The form itself (fields, links and buttons) comes from each page and is unchanged.
  */
 export function AuthLayout({ title, sub, children }: { title: string; sub?: ReactNode; children: ReactNode }) {
+  const { theme, toggle } = useTheme()
+  const dark = theme === 'dark'
   useEffect(() => {
     document.title = `${title} · Crescent Care Member Portal`
   }, [title])
 
   return (
     <main id="main" className="m-auth">
-      <div className="m-auth-bg" aria-hidden="true" />
+      {/* the room: soft lights and a faint grid; on laptops the lights drift and the grid slides (refresh.css) */}
+      <div className="m-auth-bg" aria-hidden="true">
+        <span className="m-auth-blob b1" />
+        <span className="m-auth-blob b2" />
+        <span className="m-auth-blob b3" />
+      </div>
 
       {/* laptops only: what the portal does, in a sentence */}
       <section className="m-auth-show" aria-label="About Crescent Care Member Portal">
@@ -52,6 +61,16 @@ export function AuthLayout({ title, sub, children }: { title: string; sub?: Reac
 
       <div className="m-auth-main">
         <div className="m-auth-sheet">
+          {/* Light / Dark: the portal's own setting, so the choice carries on after signing in */}
+          <button
+            type="button"
+            className="m-auth-mode"
+            onClick={toggle}
+            aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+            title={dark ? 'Light mode' : 'Dark mode'}
+          >
+            <Icon name={dark ? 'sun' : 'moon'} size={18} />
+          </button>
           <div className="m-auth-head">
             <div className="m-logo-disc">
               <img src={LOGO} alt="Crescent Care" />

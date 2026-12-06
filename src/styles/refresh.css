@@ -137,7 +137,8 @@ body, :root[data-theme="dark"] body { background: var(--bg); }
   --a-bg: #070c0d; --a-card: #0e1617; --a-ink: #eaf2f0; --a-mute: #a9c2bd; --a-dim: #8fa8a3; --a-soft: #b6cdc9;
   --a-acc: #3fd1b5; --a-acc-2: #6fe6ce; --a-hl: #4fdcc1; --a-line: rgba(255, 255, 255, .14); --a-field: rgba(255, 255, 255, .05);
   --a-glass: rgba(255, 255, 255, .07); --a-grid: rgba(255, 255, 255, .05);
-  position: relative; isolation: isolate;
+  /* the dark room of the design; light mode (the switch on the card) has its own colours further down */
+  color-scheme: dark; position: relative; isolation: isolate;
   min-height: 100dvh; display: flex; flex-direction: row; align-items: stretch; padding: 0;
   color: var(--a-ink); background: var(--a-bg);
 }
@@ -154,6 +155,20 @@ body, :root[data-theme="dark"] body { background: var(--bg); }
   background-image: linear-gradient(var(--a-grid) 1px, transparent 1px), linear-gradient(90deg, var(--a-grid) 1px, transparent 1px);
   background-size: 48px 48px;
   -webkit-mask-image: radial-gradient(ellipse at 40% 45%, #000, transparent 72%); mask-image: radial-gradient(ellipse at 40% 45%, #000, transparent 72%);
+}
+/* laptops: the lights drift and the grid slides, as in the design. The lights are soft gradients moved with
+   transform (no blur filter), so the motion stays smooth and cheap. Phones keep the still room above. */
+.m-auth-blob { display: none; }
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .m-auth-bg { background: none; }
+  .m-auth-blob {
+    display: block; position: absolute; border-radius: 50%; will-change: transform;
+    animation: m-auth-drift 22s ease-in-out infinite alternate;
+  }
+  .m-auth-blob.b1 { width: 820px; height: 820px; left: -260px; top: -260px; background: radial-gradient(closest-side, rgba(18, 133, 113, .55), rgba(18, 133, 113, .2) 55%, transparent); }
+  .m-auth-blob.b2 { width: 680px; height: 680px; right: -200px; bottom: -240px; background: radial-gradient(closest-side, rgba(27, 79, 140, .55), rgba(27, 79, 140, .2) 55%, transparent); animation-delay: -8s; }
+  .m-auth-blob.b3 { width: 480px; height: 480px; left: 34%; top: 50%; background: radial-gradient(closest-side, rgba(58, 46, 143, .35), rgba(58, 46, 143, .12) 55%, transparent); animation-delay: -14s; }
+  .m-auth-bg::before { inset: -48px; will-change: transform; animation: m-auth-grid 28s linear infinite; }
 }
 
 /* brand panel (laptops) */
@@ -175,15 +190,22 @@ body, :root[data-theme="dark"] body { background: var(--bg); }
 .m-auth-chips li { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 99px; background: var(--a-glass); border: 1px solid var(--a-line); font-size: 14px; font-weight: 600; }
 .m-auth-chips li::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--a-acc); }
 /* two small glass cards floating above the headline; they step aside on short screens */
-.m-auth-float { position: absolute; right: 0; bottom: calc(100% + 24px); width: 100%; max-width: 560px; height: 170px; }
+.m-auth-float { position: absolute; right: 0; bottom: calc(100% + 24px); width: 100%; max-width: 560px; height: 190px; }
 .m-auth-glass { position: absolute; padding: 14px 18px; border-radius: 18px; background: var(--a-glass); border: 1px solid var(--a-line); animation: m-auth-fly 7s ease-in-out infinite; }
 .m-auth-glass small { display: block; margin-bottom: 4px; font-size: 12px; color: var(--a-mute); }
 .m-auth-glass b { font-size: 22px; }
-.m-auth-glass.f1 { right: 20px; top: 0; }
+.m-auth-glass.f1 { right: 20px; top: 0; white-space: nowrap; }
 .m-auth-glass.f2 { right: 120px; bottom: 0; width: 250px; animation-delay: -3s; }
 .m-auth-glass svg { display: block; width: 100%; height: auto; fill: none; stroke: var(--a-acc); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 .m-auth-glass path { stroke-dasharray: 320; stroke-dashoffset: 320; animation: m-auth-ecg 2.2s ease-out .4s forwards; }
-@media (max-height: 820px) { .m-auth-float { display: none; } }
+/* normal laptop heights (1366×768, 1280×800…): the two cards sit side by side in one low row, so they stay clear of
+   the brand above; only really short windows drop them */
+@media (max-height: 960px) {
+  .m-auth-float { height: 92px; bottom: calc(100% + 18px); }
+  .m-auth-glass.f1 { right: 248px; top: 8px; }
+  .m-auth-glass.f2 { right: 0; bottom: auto; top: 0; width: 230px; }
+}
+@media (max-height: 680px) { .m-auth-float { display: none; } }
 .m-auth-foot { margin: 0; font-size: 13px; color: var(--a-dim); }
 
 /* the form column */
@@ -282,6 +304,10 @@ body, :root[data-theme="dark"] body { background: var(--bg); }
 @keyframes m-auth-fly { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
 @keyframes m-auth-ecg { to { stroke-dashoffset: 0; } }
 @keyframes m-auth-sweep { to { transform: translateX(260%); } }
+@keyframes m-auth-drift { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(90px, -60px, 0) scale(1.15); } }
+@keyframes m-auth-grid { to { transform: translate3d(48px, 48px, 0); } }
+/* laptops: the light keeps sweeping across Sign in, as in the design (phones: three times, then it rests) */
+@media (min-width: 1024px) { .m-auth-sheet .btn-primary::after { animation-iteration-count: infinite; } }
 
 /* small phones: the reference's tighter card */
 @media (max-width: 480px) {
@@ -308,7 +334,6 @@ body, :root[data-theme="dark"] body { background: var(--bg); }
   .m-auth-sheet, .m-logo-disc::after, .m-auth-glass, .m-auth-sheet .btn-primary::after { animation: none; }
   .m-auth-glass path { animation: none; stroke-dashoffset: 0; }
 }
-
 /* light mode: the same layout on a pale room with a white card */
 :root:not([data-theme="dark"]) .m-auth {
   --a-bg: #eef3f2; --a-card: #ffffff; --a-ink: #0c1a1c; --a-mute: #5b6e72; --a-dim: #6b7f83; --a-soft: #44585c;
@@ -339,6 +364,27 @@ body, :root[data-theme="dark"] body { background: var(--bg); }
 /* a field with a mistake stays red while it is hovered or being fixed */
 :root:not([data-theme="dark"]) .m-auth-sheet .input[aria-invalid="true"] { border-color: #d64545; }
 :root:not([data-theme="dark"]) .m-auth-sheet .input[aria-invalid="true"]:focus { box-shadow: 0 0 0 3px rgba(214, 69, 69, .16); }
+/* light on laptops: the same drifting lights and sliding grid, just paler */
+:root:not([data-theme="dark"]) .m-auth { color-scheme: light; }
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  :root:not([data-theme="dark"]) .m-auth-bg { background: none; }
+  :root:not([data-theme="dark"]) .m-auth-blob.b1 { background: radial-gradient(closest-side, rgba(45, 181, 169, .3), rgba(45, 181, 169, .1) 55%, transparent); }
+  :root:not([data-theme="dark"]) .m-auth-blob.b2 { background: radial-gradient(closest-side, rgba(27, 79, 140, .18), rgba(27, 79, 140, .06) 55%, transparent); }
+  :root:not([data-theme="dark"]) .m-auth-blob.b3 { background: radial-gradient(closest-side, rgba(58, 46, 143, .1), rgba(58, 46, 143, .03) 55%, transparent); }
+}
+
+/* Light / Dark switch in the card's top right corner: the same setting as Appearance in the account menu */
+.m-auth-mode {
+  position: absolute; top: 14px; right: 14px; z-index: 2;
+  width: 40px; height: 40px; display: grid; place-items: center; padding: 0;
+  border-radius: 50%; border: 1px solid var(--a-line); background: var(--a-field); color: var(--a-acc-2);
+  cursor: pointer; transition: background .15s, border-color .15s, transform .15s;
+}
+.m-auth-mode::before { content: ""; position: absolute; inset: -4px; } /* 48px to tap */
+.m-auth-mode:hover { border-color: var(--a-acc); background: color-mix(in srgb, var(--a-acc) 14%, transparent); }
+.m-auth-mode:active { transform: scale(.94); }
+.m-auth-mode:focus-visible { outline: 2px solid var(--a-acc); outline-offset: 2px; }
+
 
 /* ---------- 3. boxes: one card language everywhere ---------- */
 .card, .attn-card, .nv-tile, .nv-chip, .m-grp, .m-actions button, .m-fam, .m-folder, .m-tool, .m-rec, .m-empty, .dr-fact,
