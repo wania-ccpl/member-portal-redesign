@@ -128,20 +128,33 @@ function NeedsAlert({ me, waiting }: { me: Me; waiting: Claim[] }) {
   const many = waiting.length > 1
   const who = me.people.find((p) => p.id === first.patientId)
   const n = first.missingDocuments.length
+  // a notice slip: the count on a torn-off stub, a small "Action needed" label, then what and where
   const body = (
     <>
-      <span className="nv-ico">
-        <Glyph name="alert" size={20} />
+      <span className="nv-stub" aria-hidden="true">
+        <b>{many ? waiting.length : n}</b>
+        <small>{many ? 'claims' : n > 1 ? 'docs' : 'doc'}</small>
       </span>
       <span className="grow">
+        <span className="nv-eyebrow">Action needed</span>
         <span className="nv-t">
           {many
             ? `${waiting.length} claims need documents`
             : `${who ? `${firstName(who.name)}'s` : 'A'} claim needs ${n > 1 ? `${n} documents` : 'a document'}`}
         </span>
-        <span className="nv-s">{many ? 'Send them so your claims can continue' : `${first.place} · ${money(first.claimed)}`}</span>
+        <span className="nv-s">
+          {many ? (
+            'Send them so your claims can continue'
+          ) : (
+            <>
+              {first.place} · <span className="nv-nw">{money(first.claimed)}</span>
+            </>
+          )}
+        </span>
       </span>
-      <span className="nv-act">Send documents</span>
+      <span className="nv-act">
+        Send documents <Glyph name="chev" size={16} />
+      </span>
     </>
   )
   return many ? (
@@ -383,15 +396,15 @@ export function NavyPhoneHome() {
         <YourClaims me={me} policy={policy} policies={policies} max={3} empty="hide" />
 
         <div className="nv-grid">
-          <Link className="nv-tile nv-row nv-wide nv-blue" to="/claims/new" data-tour="new-claim">
-            <span className="nv-ico">
-              <Glyph name="plus" />
-            </span>
+          {/* a claim ticket: a perforated stub on the right holds the + */}
+          <Link className="nv-tile nv-row nv-wide nv-blue nv-ticket" to="/claims/new" data-tour="new-claim">
             <span className="grow">
               <span className="nv-t">New claim</span>
               <span className="nv-s">Money back or pre-approval</span>
             </span>
-            <Glyph name="chev" size={18} />
+            <span className="nv-ticket-go" aria-hidden="true">
+              <Glyph name="plus" />
+            </span>
           </Link>
 
 
@@ -586,13 +599,13 @@ export function NavyDeskHome() {
       <div className="nv-row3">
         <div className="nv-stack">
           <NeedsAlert me={me} waiting={waiting} />
-          <Link className="nv-tile nv-row nv-blue" to="/claims/new" data-tour="new-claim">
-            <span className="nv-ico">
-              <Glyph name="plus" />
-            </span>
+          <Link className="nv-tile nv-row nv-blue nv-ticket" to="/claims/new" data-tour="new-claim">
             <span className="grow">
               <span className="nv-t">New claim</span>
               <span className="nv-s">Money back or pre-approval</span>
+            </span>
+            <span className="nv-ticket-go" aria-hidden="true">
+              <Glyph name="plus" />
             </span>
           </Link>
         </div>

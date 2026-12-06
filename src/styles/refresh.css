@@ -28,11 +28,12 @@ html:has(.sidebar) { scrollbar-gutter: stable; }
 /* ---------- 1. tokens ---------- */
 :root {
   --cc-teal: #2db5a9;
-  --brand: #0f7f76; --brand-hover: #0c6d65; --brand-active: #0a5c55;
+  /* light teal one shade deeper than before (#0f7f76): 5.3:1 on the cream page, so small teal text and links read clearly */
+  --brand: #0c6e66; --brand-hover: #0a5c55; --brand-active: #084c46;
   --brand-soft: #e4f3f1; --brand-soft-hover: #d4ece9; --brand-soft-line: #b6dcd7; --brand-ink: #0a5c55;
   --brand-deep: #0f2224;
   --on-brand: #ffffff;
-  --field-focus: #0f7f76;
+  --field-focus: #0c6e66;
 
   --bg: #f1f4f5; --surface: #ffffff; --surface-2: #f6f8f9; --surface-3: #e8eced;
   --line: #e0e6e8; --hair: #eaeff0; --field: #ffffff; --field-line: #c9d2d5;
@@ -336,8 +337,8 @@ body, :root[data-theme="dark"] body { background: var(--bg); }
 }
 /* light mode: the same layout on a pale room with a white card */
 :root:not([data-theme="dark"]) .m-auth {
-  --a-bg: #eef3f2; --a-card: #ffffff; --a-ink: #0c1a1c; --a-mute: #5b6e72; --a-dim: #6b7f83; --a-soft: #44585c;
-  --a-acc: #0f7f76; --a-acc-2: #0f7f76; --a-hl: #0f7f76; --a-line: rgba(15, 34, 36, .14); --a-field: rgba(15, 34, 36, .03);
+  --a-bg: #eef3f2; --a-card: #ffffff; --a-ink: #0c1a1c; --a-mute: #5b6e72; --a-dim: #56696d; --a-soft: #44585c;
+  --a-acc: #0c6e66; --a-acc-2: #0c6e66; --a-hl: #0c6e66; --a-line: rgba(15, 34, 36, .14); --a-field: rgba(15, 34, 36, .03);
   --a-glass: rgba(255, 255, 255, .7); --a-grid: rgba(15, 34, 36, .05);
 }
 :root:not([data-theme="dark"]) .m-auth-bg {
@@ -356,9 +357,9 @@ body, :root[data-theme="dark"] body { background: var(--bg); }
 :root:not([data-theme="dark"]) .m-auth-sheet .pw-toggle { background: rgba(15, 127, 118, .1); }
 :root:not([data-theme="dark"]) .m-auth-sheet .pw-toggle:hover { background: rgba(15, 127, 118, .17); }
 :root:not([data-theme="dark"]) .m-auth-sheet .row.between a { color: #44585c; }
-:root:not([data-theme="dark"]) .m-auth-sheet .row.between a:first-child { color: #0f7f76; }
+:root:not([data-theme="dark"]) .m-auth-sheet .row.between a:first-child { color: #0c6e66; }
 :root:not([data-theme="dark"]) .m-auth-sheet .btn-primary {
-  background: linear-gradient(#17978c, #0c6d65); color: #fff; box-shadow: 0 10px 28px -10px rgba(15, 127, 118, .65);
+  background: linear-gradient(#0f7d74, #0a5c55); color: #fff; box-shadow: 0 10px 28px -10px rgba(15, 127, 118, .65);
 }
 :root:not([data-theme="dark"]) .m-auth-demo { background: rgba(15, 34, 36, .035); border-color: rgba(15, 34, 36, .08); }
 /* a field with a mistake stays red while it is hovered or being fixed */
@@ -434,7 +435,7 @@ a.nv-tile:hover, button.nv-tile:hover, a.card:hover, .m-folder:hover, .m-tool:ho
 .nv-claimsum a { background: var(--surface-2); border: 1px solid var(--hair); }
 
 /* category icon tiles: calmer, one family of tints (teal leads) */
-.t-blue { background: #e0f2ef; color: #0f7f76; } .t-teal { background: #e1eefb; color: #2f6bb0; }
+.t-blue { background: #e0f2ef; color: #0c6e66; } .t-teal { background: #e1eefb; color: #2f6bb0; }
 .t-green { background: #e3f4ea; color: #1c8a52; } .t-amber { background: #fcefd9; color: #a8650a; }
 .t-red { background: #fde8e6; color: #c4362b; } .t-violet { background: #ece8fb; color: #5b45c4; }
 .t-pink { background: #fde7f0; color: #b4245e; } .t-ink { background: #e6ecec; color: #20383a; }
@@ -480,7 +481,7 @@ a { color: var(--brand); }
 .sidebar .s-nav a.active { background: transparent !important; }
 .sidebar .s-nav a.active svg { color: #5eead4; }
 .sidebar .s-nav a:hover, .sidebar .s-install:hover { background: rgba(255, 255, 255, .06); }
-.sidebar .s-nav .s-cnt, .sidebar .s-nav .s-cnt.alert { background: #ef5b5b; }
+.sidebar .s-nav .s-cnt, .sidebar .s-nav .s-cnt.alert { background: #d0302a; }
 .sidebar .s-head img, .s-brand > img { background: #fff; }
 .s-tour { background: linear-gradient(90deg, rgba(45, 181, 169, .32), rgba(45, 181, 169, .1)); }
 .s-tour:hover { background: rgba(45, 181, 169, .42); }
@@ -490,7 +491,7 @@ a { color: var(--brand); }
   .m-tabbar { background: color-mix(in srgb, var(--surface) 94%, transparent) !important; border: 1px solid var(--line) !important; box-shadow: 0 16px 34px -16px rgba(0, 0, 0, .55) !important; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
   :root:not([data-theme="dark"]) .m-tabbar { box-shadow: 0 14px 30px -16px rgba(12, 26, 28, .35) !important; }
   .m-tab-mid { background: linear-gradient(150deg, #34c2b5, #1f9a8f) !important; color: #04211f !important; border: 4px solid var(--bg) !important; box-shadow: 0 10px 22px -10px rgba(45, 181, 169, .75) !important; }
-  :root:not([data-theme="dark"]) .m-tab-mid { background: linear-gradient(150deg, #12918a, #0c6d65) !important; color: #fff !important; box-shadow: 0 10px 22px -10px rgba(15, 127, 118, .7) !important; }
+  :root:not([data-theme="dark"]) .m-tab-mid { background: linear-gradient(150deg, #0f7d74, #0a5c55) !important; color: #fff !important; box-shadow: 0 10px 22px -10px rgba(15, 127, 118, .7) !important; }
   .m-tabbar .tab-item.active { color: var(--brand-ink); }
   :root[data-theme="dark"] .m-tabbar .tab-item.active { color: #8fe6dc; }
 }
@@ -824,18 +825,89 @@ a.uz-kpi .uz-kpi-s { color: var(--brand); font-weight: 600; }
 /* ---------- 16. Home: the red documents banner, then "Your claims" ----------
    A claim waiting on documents gets its own red banner with a real button; the other claims in progress share one
    card with their status and progress bar. */
-.nv-alert .nv-act {
-  flex: none; display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 12px;
-  background: var(--alert-coral); color: #fff !important; font-size: 13.5px !important; font-weight: 700; white-space: nowrap;
-  transition: filter .15s;
+/* the documents notice reads like a slip, not a template card: a solid red edge, the count big on a torn-off stub,
+   a small "Action needed" label with a live dot, then a squarer button with an arrow */
+:root .nv-tile.nv-alert {
+  position: relative; overflow: hidden; gap: 14px; padding-left: 20px;
+  background: var(--surface); border: 1px solid var(--alert-coral-line);
 }
-.nv-alert:hover .nv-act { filter: brightness(1.06); }
-/* phones: the words on one line beside the icon, the button full width underneath (a big, easy target) */
-@media (max-width: 560px) {
+.nv-alert::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--alert-coral); }
+.nv-stub {
+  flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; align-self: stretch;
+  min-width: 50px; padding-right: 14px; border-right: 2px dashed var(--alert-coral-line); line-height: 1; color: var(--alert-coral);
+}
+.nv-stub b { font-size: 30px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.nv-stub small { margin-top: 5px; font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; }
+.nv-eyebrow {
+  display: inline-flex; align-items: center; gap: 7px; margin-bottom: 3px;
+  font-size: 11px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: var(--alert-coral);
+}
+.nv-eyebrow::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--alert-coral); animation: nv-ping 2.2s ease-out infinite; }
+@keyframes nv-ping { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--alert-coral) 55%, transparent); } 70%, 100% { box-shadow: 0 0 0 7px transparent; } }
+.nv-alert .nv-act {
+  flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 42px; padding: 0 12px 0 16px; border-radius: 10px;
+  background: var(--alert-coral); color: #fff !important; font-size: 13.5px !important; font-weight: 700; white-space: nowrap;
+  transition: background .15s;
+}
+.nv-alert .nv-act svg { transition: transform .2s var(--ease); }
+.nv-alert:hover .nv-act { background: var(--alert-coral-hover); }
+.nv-alert:hover .nv-act svg { transform: translateX(3px); }
+/* dark: white on the bright coral is too faint for the button, so the button is one red deeper */
+:root[data-theme="dark"] .nv-alert .nv-act { background: #c93a33; }
+:root[data-theme="dark"] .nv-alert:hover .nv-act { background: #b8322c; }
+.nv-alert .nv-t { text-wrap: balance; }
+.nv-alert .nv-nw { white-space: nowrap; }
+/* wherever the notice is narrow (phones, and the half-width column on laptops): stub and words on one line, the
+   button full width underneath (a big, easy target) */
+.nv-body, .nv-stack { container-type: inline-size; }
+@container (max-width: 520px) {
   .nv-alert { flex-wrap: wrap; }
   .nv-alert .grow { flex: 1 1 0; min-width: 0; }
-  .nv-alert .nv-act { flex: 1 1 100%; justify-content: center; min-height: 44px; }
+  .nv-alert .nv-act { flex: 1 1 100%; justify-content: center; min-height: 46px; }
 }
+
+/* New claim: a claim ticket. Flat deep teal, a perforated tear line with a notch top and bottom, the + on the stub */
+:root[data-theme] .nv-tile.nv-ticket {
+  --stub: 76px;
+  position: relative; gap: 14px; min-height: 84px; padding-right: calc(var(--stub) + 16px);
+  background: var(--brand); color: #fff; border: 0;
+  -webkit-mask:
+    radial-gradient(circle 9px at calc(100% - var(--stub)) 0, #0000 98%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle 9px at calc(100% - var(--stub)) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+  mask:
+    radial-gradient(circle 9px at calc(100% - var(--stub)) 0, #0000 98%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle 9px at calc(100% - var(--stub)) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+  transition: background .15s;
+}
+:root[data-theme] a.nv-tile.nv-ticket:hover { background: var(--brand-hover); color: #fff; }
+.nv-ticket::after { content: ""; position: absolute; top: 14px; bottom: 14px; right: var(--stub); border-left: 2px dashed rgba(255, 255, 255, .38); }
+:root[data-theme] .nv-ticket .nv-t { font-size: 17px; font-weight: 800; letter-spacing: -.01em; }
+:root[data-theme] .nv-ticket .nv-s { color: rgba(255, 255, 255, .86); }
+.nv-ticket-go { position: absolute; top: 0; right: 0; bottom: 0; width: var(--stub); display: grid; place-items: center; }
+.nv-ticket-go svg {
+  box-sizing: border-box; width: 40px; height: 40px; padding: 10px; border-radius: 50%;
+  background: #fff; color: var(--brand); transition: transform .3s var(--ease);
+}
+.nv-ticket:hover .nv-ticket-go svg { transform: rotate(90deg); }
+/* dark: the bright teal ticket with dark ink, as before */
+:root[data-theme="dark"] .nv-tile.nv-ticket, :root[data-theme="dark"] a.nv-tile.nv-ticket:hover { color: #04211f; }
+:root[data-theme="dark"] a.nv-tile.nv-ticket:hover { background: var(--brand-hover); }
+:root[data-theme="dark"] .nv-ticket::after { border-left-color: rgba(4, 33, 31, .3); }
+:root[data-theme="dark"] .nv-ticket-go svg { background: #04211f; color: var(--brand); }
+@media (prefers-reduced-motion: reduce) {
+  .nv-eyebrow::before { animation: none; }
+  .nv-ticket-go svg, .nv-alert .nv-act svg { transition: none; }
+}
+
+/* small red counts (bell, side menu) and the card's red tag: one red deep enough for white or small text */
+.badge-num { background: #d0302a; }
+.m-oc-tag { color: #c62f22; }
+/* dark: red buttons one shade deeper so their white words read; the keyboard "Skip to content" link uses the
+   dark ink that sits on the bright teal everywhere else */
+:root[data-theme="dark"] .btn-coral { background: #c93a33; }
+:root[data-theme="dark"] .btn-coral:hover { background: #b8322c; }
+.skip-link { color: var(--on-brand); }
+:root[data-theme="dark"] .nv-ticket .nv-s { color: rgba(4, 33, 31, .88); }
 .yc { gap: 0 !important; }
 .yc > .sec-head { margin-bottom: 2px; }
 .yc-list { list-style: none; margin: 0; padding: 0; display: grid; }
