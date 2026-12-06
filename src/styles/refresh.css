@@ -851,3 +851,6 @@ a.uz-kpi .uz-kpi-s { color: var(--brand); font-weight: 600; }
 }
 /* partner without a logo: its initials in the circle (full name in the title / label) */
 .s-partner > span { font-size: 14px; font-weight: 800; letter-spacing: .02em; color: #0f2224; }
+
+/* laptops: no SOS button (the side menu already pins the helpline and 1122); phones keep it */
+@media (min-width: 1024px) { .hd-sos, .m-bar-sos { display: none !important; } }
