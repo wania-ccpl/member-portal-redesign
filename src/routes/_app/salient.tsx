@@ -47,16 +47,15 @@ function Screen() {
 
   return (
     <div className="stack" style={{ maxWidth: 860, margin: "20px auto" }}>
-      <div className="row between wrap no-print">
+      {/* Back on the left; the policy switch and Download on the right, in line with the document's edge */}
+      <div className="row no-print sal-bar">
         <Link className="btn btn-ghost" to="/">
           <Icon name="back" /> Back
         </Link>
-        <div className="row wrap" style={{ gap: 8, minWidth: 0, maxWidth: "100%" }}>
-          <PolicyPicker />
-          <button className="btn btn-primary" onClick={download} disabled={!salient.data || pdf.isPending}>
-            <Icon name="down" /> {pdf.isPending ? "Preparing PDF…" : "Download PDF"}
-          </button>
-        </div>
+        <PolicyPicker />
+        <button className="btn btn-primary" onClick={download} disabled={!salient.data || pdf.isPending}>
+          <Icon name="down" /> {pdf.isPending ? "Preparing PDF…" : "Download PDF"}
+        </button>
       </div>
 
       {failed ? (

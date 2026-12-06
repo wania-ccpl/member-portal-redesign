@@ -118,6 +118,12 @@ body, :root[data-theme="dark"] body { background: var(--bg); }
 .acct-avatar { background: var(--cc-teal); color: #04211f; border-radius: 50%; } /* the profile initials: a circle, like every other avatar */
 :root .user-avatar, :root[data-theme="dark"] .user-avatar { background: var(--brand); color: var(--on-brand); }
 .sidebar .s-me .user-avatar, :root[data-theme="dark"] .sidebar .s-me .user-avatar { background: var(--cc-teal); color: #04211f; }
+/* laptop header: the account pill has room round the avatar and name; the bell beside it is the same height */
+@media (min-width: 1024px) {
+  .site-header .user-chip { height: 50px; padding: 6px 16px 6px 6px; gap: 11px; }
+  .site-header .user-chip .user-avatar { width: 36px; height: 36px; }
+  .site-header .bell-btn { width: 50px; height: 50px; min-height: 50px; }
+}
 
 /* sign-in: the page, card and fields are in "sign-in glass card" below; intro here */
 .m-intro { background: var(--hero-glow), radial-gradient(120% 90% at 50% 40%, #16282a 0%, #0b1011 72%); }
@@ -705,6 +711,22 @@ a { color: var(--brand); }
   .row > .pol-pills { flex: 1 1 100%; }
   .pf-main > .pol-pills { max-width: none; }
   .pol-pills button { padding: 6px 12px; }
+}
+/* Salient features toolbar: Back left; policy switch and Download right, one row, centred on each other */
+.sal-bar { gap: 10px; align-items: center; flex-wrap: nowrap; }
+.sal-bar > .btn-ghost { margin-right: auto; flex: none; }
+.sal-bar > .pol-pills { flex: 0 1 440px; }
+.sal-bar > .btn-primary { flex: none; min-height: 48px; padding-inline: 22px; }
+/* round-ended pills, like the policy switch beside them */
+.sal-bar > .btn { border-radius: 999px; }
+/* the policy switch: a round-ended track with a round-ended chip for the chosen policy (every page that has it) */
+.pol-pills { border-radius: 999px; }
+.pol-pills button { border-radius: 999px; padding-inline: 18px; text-align: center; }
+@media (max-width: 767px) { .pol-pills button { padding-inline: 12px; } }
+@media (max-width: 767px) {
+  /* phones: the switch takes the full width on top; Back and Download share the row under it */
+  .sal-bar { flex-wrap: wrap; }
+  .sal-bar > .pol-pills { order: -1; flex: 1 1 100%; }
 }
 
 /* ---------- 11. one card header everywhere: title left, a short note or "View all" right ---------- */
