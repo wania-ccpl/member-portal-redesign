@@ -11,6 +11,11 @@
    Dark is the reference; light uses the same system on cool white cards with a deep-teal hero.
    ========================================================================== */
 
+/* Signed-in pages keep the scrollbar's space even when a page is too short to scroll. Without it, switching to a
+   shorter page or policy (Profile: a plan with no dependents) made the scrollbar disappear and the whole page jump
+   sideways. Phones use overlay scrollbars, so nothing changes there. */
+html:has(.sidebar) { scrollbar-gutter: stable; }
+
 /* ---------- 1. tokens ---------- */
 :root {
   --cc-teal: #2db5a9;
