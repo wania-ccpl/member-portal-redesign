@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useMe } from '@/api/queries'
 import { LOGO } from '@/lib/assets'
 import { firstName } from '@/lib/format'
@@ -51,7 +52,9 @@ export function Intro() {
   if (!show) return null
   const name = me.data ? firstName(me.data.name) : ''
   const hello = me.data ? (welcomeFor(me.data.id) === 'first' ? 'Welcome' : 'Welcome back') : ''
-  return (
+  // Straight onto <body>, like the sheets and dialogs: inside the page it was boxed in by the page's own rise-in
+  // animation (a moving parent traps a full-screen layer), so it showed as a dark panel under the header.
+  return createPortal(
     <div className={`m-intro${leaving ? ' is-leaving' : ''}`} onClick={() => setShow(false)} role="status" aria-live="polite">
       <div className="m-intro-mk" aria-hidden="true">
         <svg viewBox="0 0 150 150">
@@ -72,6 +75,7 @@ export function Intro() {
         )}
       </div>
       <div className="m-intro-sub">Your health cover, in one place</div>
-    </div>
+    </div>,
+    document.body,
   )
 }

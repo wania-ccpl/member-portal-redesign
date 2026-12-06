@@ -121,6 +121,8 @@ body, :root[data-theme="dark"] body { background: var(--bg); }
 
 /* sign-in: the page, card and fields are in "sign-in glass card" below; intro here */
 .m-intro { background: var(--hero-glow), radial-gradient(120% 90% at 50% 40%, #16282a 0%, #0b1011 72%); }
+/* while the welcome is up, the strip kept for the scrollbar (right edge) is dark too, not a cream line */
+html:has(body > .m-intro:not(.is-leaving)) { background-color: #0b1011; }
 .m-intro-arc.a1 { stroke: #2db5a9; } .m-intro-arc.a2 { stroke: #5eead4; } .m-intro-arc.a3 { stroke: #1b8f86; }
 .m-intro-ring { stroke: #5eead4; }
 .m-intro-hello .w2 { color: #8fe6dc; }
@@ -335,33 +337,33 @@ body, :root[data-theme="dark"] body { background: var(--bg); }
   .m-auth-sheet, .m-logo-disc::after, .m-auth-glass, .m-auth-sheet .btn-primary::after { animation: none; }
   .m-auth-glass path { animation: none; stroke-dashoffset: 0; }
 }
-/* light mode: the same layout on a pale room with a white card */
+/* light mode: the same layout in the portal's cream (page, card and fields match the app after sign-in) */
 :root:not([data-theme="dark"]) .m-auth {
-  --a-bg: #eef3f2; --a-card: #ffffff; --a-ink: #0c1a1c; --a-mute: #5b6e72; --a-dim: #56696d; --a-soft: #44585c;
-  --a-acc: #0c6e66; --a-acc-2: #0c6e66; --a-hl: #0c6e66; --a-line: rgba(15, 34, 36, .14); --a-field: rgba(15, 34, 36, .03);
-  --a-glass: rgba(255, 255, 255, .7); --a-grid: rgba(15, 34, 36, .05);
+  --a-bg: #f4eee2; --a-card: #fffaf0; --a-ink: #15201f; --a-mute: #5f665d; --a-dim: #5f665d; --a-soft: #3a4441;
+  --a-acc: #0c6e66; --a-acc-2: #0c6e66; --a-hl: #0c6e66; --a-line: rgba(74, 56, 24, .16); --a-field: #fffcf5;
+  --a-glass: rgba(255, 250, 240, .72); --a-grid: rgba(74, 56, 24, .05);
 }
 :root:not([data-theme="dark"]) .m-auth-bg {
   background:
-    radial-gradient(circle min(620px, 90vw) at 6% 4%, rgba(45, 181, 169, .22), transparent 70%),
-    radial-gradient(circle min(480px, 80vw) at 98% 100%, rgba(27, 79, 140, .14), transparent 70%),
-    radial-gradient(circle min(300px, 60vw) at 46% 72%, rgba(58, 46, 143, .07), transparent 70%);
+    radial-gradient(circle min(620px, 90vw) at 6% 4%, rgba(45, 181, 169, .16), transparent 70%),
+    radial-gradient(circle min(480px, 80vw) at 98% 100%, rgba(214, 160, 72, .16), transparent 70%),
+    radial-gradient(circle min(300px, 60vw) at 46% 72%, rgba(45, 181, 169, .06), transparent 70%);
 }
-:root:not([data-theme="dark"]) .m-auth-mark { box-shadow: 0 4px 14px -4px rgba(15, 34, 36, .25); }
-:root:not([data-theme="dark"]) .m-auth-sheet { box-shadow: 0 40px 80px -40px rgba(15, 34, 36, .4), 0 2px 6px rgba(15, 34, 36, .04); }
-:root:not([data-theme="dark"]) .m-auth-sheet::after { background: linear-gradient(145deg, rgba(15, 127, 118, .6), rgba(15, 34, 36, .1) 40%, rgba(15, 34, 36, .08)); }
-:root:not([data-theme="dark"]) .m-logo-disc { box-shadow: 0 0 0 1px rgba(15, 34, 36, .08), 0 10px 28px -8px rgba(15, 127, 118, .35); }
-:root:not([data-theme="dark"]) .m-auth-sheet .input::placeholder { color: #8a9a9e; }
-:root:not([data-theme="dark"]) .m-auth-sheet .input:hover { border-color: rgba(15, 34, 36, .28); }
-:root:not([data-theme="dark"]) .m-auth-sheet .input:focus { background: #fff; box-shadow: 0 0 0 3px rgba(15, 127, 118, .16); }
+:root:not([data-theme="dark"]) .m-auth-mark { box-shadow: 0 4px 14px -4px rgba(74, 56, 24, .25); }
+:root:not([data-theme="dark"]) .m-auth-sheet { box-shadow: 0 40px 80px -40px rgba(74, 56, 24, .38), 0 2px 6px rgba(74, 56, 24, .05); }
+:root:not([data-theme="dark"]) .m-auth-sheet::after { background: linear-gradient(145deg, rgba(15, 127, 118, .5), rgba(74, 56, 24, .1) 40%, rgba(74, 56, 24, .08)); }
+:root:not([data-theme="dark"]) .m-logo-disc { box-shadow: 0 0 0 1px rgba(74, 56, 24, .1), 0 10px 28px -8px rgba(15, 127, 118, .3); }
+:root:not([data-theme="dark"]) .m-auth-sheet .input::placeholder { color: #8f8a7c; }
+:root:not([data-theme="dark"]) .m-auth-sheet .input:hover { border-color: rgba(74, 56, 24, .3); }
+:root:not([data-theme="dark"]) .m-auth-sheet .input:focus { background: #fffdf8; box-shadow: 0 0 0 3px rgba(15, 127, 118, .16); }
 :root:not([data-theme="dark"]) .m-auth-sheet .pw-toggle { background: rgba(15, 127, 118, .1); }
 :root:not([data-theme="dark"]) .m-auth-sheet .pw-toggle:hover { background: rgba(15, 127, 118, .17); }
-:root:not([data-theme="dark"]) .m-auth-sheet .row.between a { color: #44585c; }
+:root:not([data-theme="dark"]) .m-auth-sheet .row.between a { color: #3a4441; }
 :root:not([data-theme="dark"]) .m-auth-sheet .row.between a:first-child { color: #0c6e66; }
 :root:not([data-theme="dark"]) .m-auth-sheet .btn-primary {
   background: linear-gradient(#0f7d74, #0a5c55); color: #fff; box-shadow: 0 10px 28px -10px rgba(15, 127, 118, .65);
 }
-:root:not([data-theme="dark"]) .m-auth-demo { background: rgba(15, 34, 36, .035); border-color: rgba(15, 34, 36, .08); }
+:root:not([data-theme="dark"]) .m-auth-demo { background: rgba(74, 56, 24, .04); border-color: rgba(74, 56, 24, .1); }
 /* a field with a mistake stays red while it is hovered or being fixed */
 :root:not([data-theme="dark"]) .m-auth-sheet .input[aria-invalid="true"] { border-color: #d64545; }
 :root:not([data-theme="dark"]) .m-auth-sheet .input[aria-invalid="true"]:focus { box-shadow: 0 0 0 3px rgba(214, 69, 69, .16); }
@@ -370,8 +372,8 @@ body, :root[data-theme="dark"] body { background: var(--bg); }
 @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
   :root:not([data-theme="dark"]) .m-auth-bg { background: none; }
   :root:not([data-theme="dark"]) .m-auth-blob.b1 { background: radial-gradient(closest-side, rgba(45, 181, 169, .3), rgba(45, 181, 169, .1) 55%, transparent); }
-  :root:not([data-theme="dark"]) .m-auth-blob.b2 { background: radial-gradient(closest-side, rgba(27, 79, 140, .18), rgba(27, 79, 140, .06) 55%, transparent); }
-  :root:not([data-theme="dark"]) .m-auth-blob.b3 { background: radial-gradient(closest-side, rgba(58, 46, 143, .1), rgba(58, 46, 143, .03) 55%, transparent); }
+  :root:not([data-theme="dark"]) .m-auth-blob.b2 { background: radial-gradient(closest-side, rgba(214, 160, 72, .2), rgba(214, 160, 72, .07) 55%, transparent); }
+  :root:not([data-theme="dark"]) .m-auth-blob.b3 { background: radial-gradient(closest-side, rgba(45, 181, 169, .1), rgba(45, 181, 169, .03) 55%, transparent); }
 }
 
 /* Light / Dark switch in the card's top right corner: the same setting as Appearance in the account menu */
