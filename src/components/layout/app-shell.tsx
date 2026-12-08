@@ -6,7 +6,7 @@
 */
 import { Link, useLocation, useMatches } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "motion/react";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, createContext, useContext, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import type { AppNotification } from "@/api/types";
 import {
@@ -31,7 +31,8 @@ import { dayMonth, initials } from "@/lib/format";
 import { install, useInstall } from "@/lib/install";
 import { setTheme, useTheme } from "@/lib/theme";
 import { useMediaQuery } from "@/lib/use-media-query";
-import { GuestHeaderTools, HeaderSearch, SidePromo, useGoSignIn } from "@/components/layout/guest";
+import { GuestHeaderTools, HeaderSearch, HeaderWho, SidePromo, useLockedNotice } from "@/components/layout/guest";
+import { type Access, allows, needFor, useAccess } from "@/lib/access";
 import { LockIcon } from "@/components/home/guest-home";
 import { HOME_TOUR, PHONE_TOUR, Tour } from "@/components/tour/tour";
 import { IDLE_TIMEOUT_MS } from "@/store/session";
@@ -62,6 +63,9 @@ const TABS: [NavTo, string, IconName][] = [
 ];
 
 const ACTIVE = { className: "active" };
+
+/** The side menu's locks: who is looking. */
+const SideAccess = createContext<Access>("corporate");
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { me, policy } = useCurrentPolicy();
@@ -138,8 +142,10 @@ export function AppShell({ children }: { children: ReactNode }) {
   const name = me?.name ?? "";
   const company = me?.company ?? "";
   const laptop = !phone;
-  // laptops, Home: the visitor's view of the new flow (sign in / sign up, locked services). Phones are untouched.
-  const guest = laptop && pathname === "/";
+  // three-user flow (lib/access.ts): a visitor gets Sign in / Sign up and locks on everything that needs an
+  // account; a free account gets locks on the corporate services only. Visitors only reach this on laptops.
+  const { access } = useAccess();
+  const guest = access === "guest";
 
   return (
     <>
@@ -202,13 +208,15 @@ export function AppShell({ children }: { children: ReactNode }) {
             </button>
           </nav>
 
-          {laptop && <HeaderSearch />}
+          {/* laptops: a visitor searches panel hospitals here; signed in, it says who covers you (or hello) */}
+          {laptop && (guest ? <HeaderSearch /> : <HeaderWho me={me} />)}
 
           {guest ? <GuestHeaderTools /> : <HeaderTools />}
         </div>
       </header>
 
       {laptop && (
+      <SideAccess.Provider value={access}>
       <aside
         className="sidebar no-print"
         id="sidebar"
@@ -250,14 +258,12 @@ export function AppShell({ children }: { children: ReactNode }) {
           <SideItem
             to="/utilization"
             icon="wallet"
-            locked={guest}
             label="Utilization"
            
           />
           <SideItem
             to="/claims"
             icon="file"
-            locked={guest}
             label="My Claims"
            
             count={openClaims}
@@ -271,21 +277,18 @@ export function AppShell({ children }: { children: ReactNode }) {
           <SideItem
             to="/card"
             icon="card"
-            locked={guest}
             label="My Health Card"
            
           />
           <SideItem
             to="/appointments"
             icon="cal"
-            locked={guest}
             label="Appointments"
            
           />
           <SideItem
             to="/doctor"
             icon="video"
-            locked={guest}
             label="Doctor Online"
            
           />
@@ -296,21 +299,18 @@ export function AppShell({ children }: { children: ReactNode }) {
           <SideItem
             to="/claims/new"
             icon="plus"
-            locked={guest}
             label="New Claim"
            
           />
           <SideItem
             to="/salient"
             icon="scroll"
-            locked={guest}
             label="Salient Features"
            
           />
           <SideItem
             to="/discounts"
             icon="tag"
-            locked={guest}
             label="Discounts"
            
           />
@@ -321,7 +321,6 @@ export function AppShell({ children }: { children: ReactNode }) {
           <SideItem
             to="/health"
             icon="heart"
-            locked={guest}
             label="Health Records"
            
           />
@@ -338,7 +337,6 @@ export function AppShell({ children }: { children: ReactNode }) {
           <SideItem
             to="/profile"
             icon="user"
-            locked={guest}
             label="Profile & Family"
            
           />
@@ -354,6 +352,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         {guest ? <div className="s-foot s-foot-guest"><SidePromo /></div> : <SideFoot onSignOut={() => signOut()} />}
       </aside>
+      </SideAccess.Provider>
       )}
 
       <main
@@ -380,16 +379,17 @@ function SideItem({
   icon,
   label,
   count = 0,
-  locked = false,
 }: {
   to: NavTo;
   icon: IconName;
   label: string;
   count?: number;
-  /** a visitor sees the item with a lock; it opens sign in, then this page */
-  locked?: boolean;
 }) {
-  const goSignIn = useGoSignIn();
+  const notice = useLockedNotice();
+  // an item the viewer cannot use has a lock; clicking it stays on this page and a notice says what it takes
+  const access = useContext(SideAccess);
+  const need = needFor(to);
+  const locked = !allows(access, need);
   return (
     <Link
       to={to}
@@ -400,7 +400,7 @@ function SideItem({
         locked
           ? (e) => {
               e.preventDefault();
-              goSignIn(to);
+              notice({ to, label, corporate: need === "corporate" });
             }
           : undefined
       }
@@ -418,7 +418,7 @@ function SideItem({
           <Icon name={icon} />
           <span>{label}</span>
           {locked ? (
-            <span className="s-lock" aria-label="Needs sign in">
+            <span className="s-lock" aria-label={access === "guest" ? "Needs sign in" : "For corporate members"}>
               <LockIcon />
             </span>
           ) : (

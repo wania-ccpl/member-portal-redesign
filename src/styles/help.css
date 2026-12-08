@@ -1,0 +1,60 @@
+/*
+  Help Center. Phones and tablets keep the look they had: only the wrappers below exist there, and the laptop-only
+  pieces (hp-desk: the header icons, sub-lines and the questions' arrows) are hidden. Laptops (>= 1024px) get:
+  questions as one list with dividers and a turning arrow, a roomier form, contact rows with an icon circle.
+*/
+.hp-desk { display: none; }
+.hp-cico { display: inline-flex; flex: none; }
+
+@media (min-width: 1024px) {
+  .hp-desk { display: revert; }
+
+  /* layout: the contact card stays in view beside the longer column */
+  .dash-layout.hp { grid-template-columns: minmax(0, 1.5fr) minmax(340px, 1fr); gap: 24px; align-items: start; }
+  .hp-side .hp-card { padding: 24px 22px !important; }
+  .hp .dash-main { gap: 24px; }
+  .hp-side { position: sticky; top: 96px; }
+  .hp-card { padding: 28px !important; border-radius: 24px; }
+
+  /* card heading: icon circle, title, one line under it */
+  .hp-head { display: flex; align-items: center; gap: 14px; }
+  .hp-ico { flex: none; width: 48px; height: 48px; border-radius: 16px; display: grid !important; place-items: center; background: var(--p, var(--brand)); color: #fff; }
+  .hp-mark { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .hp-mark .hp-dot { stroke-width: 2.8; }
+  .hp-head .h2 { font-size: 19px; line-height: 1.25; margin: 0; }
+  .hp-sub { margin: 3px 0 0; font-size: 13.5px; color: var(--text-2, var(--mute)); }
+
+  /* questions: one list, a divider between, no boxes */
+  .hp-faq { gap: 0 !important; margin-top: 18px !important; border-top: 1px solid var(--border, var(--line)); }
+  .hp-q { background: none !important; border: 0 !important; border-bottom: 1px solid var(--border, var(--line)) !important; border-radius: 0 !important; padding: 0 !important; }
+  .hp-q > summary {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px; list-style: none;
+    min-height: 60px; padding: 14px 4px; font-size: 15px !important; font-weight: 600 !important; line-height: 1.4;
+  }
+  .hp-q > summary::-webkit-details-marker { display: none; }
+  .hp-chev {
+    flex: none; width: 30px; height: 30px; border-radius: 999px; display: grid !important; place-items: center;
+    background: var(--surface-2, var(--page)); color: var(--text-2, var(--mute)); transition: transform .2s ease, background-color .15s ease, color .15s ease;
+  }
+  .hp-q > summary:hover .hp-chev { background: var(--p-tint, var(--brand-soft)); color: var(--p-ink, var(--brand)); }
+  .hp-q[open] .hp-chev { transform: rotate(180deg); background: var(--p-tint, var(--brand-soft)); color: var(--p-ink, var(--brand)); }
+  .hp-q[open] > summary { color: var(--p-ink, var(--brand)) !important; }
+  .hp-q > p { margin: -4px 0 0 !important; padding: 0 50px 18px 4px; font-size: 14px !important; line-height: 1.65 !important; color: var(--text-2, var(--body)) !important; }
+
+  /* form: labels above full-width fields, a proper button */
+  .hp-form { gap: 18px !important; margin-top: 22px !important; }
+  .hp-form .field { display: flex; flex-direction: column; gap: 8px; font-size: 13.5px; font-weight: 600; color: var(--text, var(--ink)); }
+  .hp-form .input { height: 50px; padding: 0 16px; border-radius: 14px; font-size: 15px; font-weight: 500; }
+  .hp-form textarea.input { height: auto; min-height: 140px; padding: 14px 16px; line-height: 1.55; resize: vertical; }
+  .hp-form .btn { height: 48px; min-width: 170px; border-radius: 999px; font-size: 15px; }
+
+  /* contact rows: icon circle and the detail */
+  .hp-side .h3 { font-size: 19px; margin: 0; }
+  .hp-contacts { gap: 10px !important; margin-top: 18px !important; }
+  .hp-contacts .acc-contact { gap: 12px; padding: 12px 14px; border-radius: 16px; background: var(--card, var(--surface)) !important; border: 1px solid var(--border, var(--line)); }
+  .hp-contacts .acc-contact:hover { border-color: var(--p, var(--brand)); }
+  .hp-contacts .acc-contact > div { flex: 1; min-width: 0; }
+  .hp-contacts .acc-contact b { display: block; font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hp-cico { width: 40px; height: 40px; border-radius: 999px; align-items: center; justify-content: center; background: var(--p-tint, var(--brand-soft)); }
+  .hp-cico svg { color: var(--p-ink, var(--brand)) !important; }
+}

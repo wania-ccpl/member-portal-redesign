@@ -52,7 +52,14 @@ export function AccountMenu({ band = false }: { band?: boolean }) {
         </button>
       ) : (
         <button className="user-chip" aria-label={`Account menu, ${name}`} aria-expanded={open} onClick={() => setOpen(!open)}>
-          <span className="user-avatar">{initials(name)}</span>
+          {/* phones and tablets: initials; laptops (desk.css): a plain person picture instead */}
+          <span className="user-avatar">
+            <span className="ua-initials">{initials(name)}</span>
+            <svg className="ua-person" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+              <circle cx="20" cy="15.5" r="7" />
+              <path d="M5.5 39c0-8.6 6.5-14 14.5-14s14.5 5.4 14.5 14z" />
+            </svg>
+          </span>
           <span className="user-info">
             <span className="user-name">{name}</span>
             <span className="user-role">{company ? 'Policyholder' : 'Member'}</span>

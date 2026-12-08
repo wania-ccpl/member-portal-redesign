@@ -20,6 +20,12 @@ export const Route = createFileRoute('/login')({
 
 const schema = z.object({ cnic: cnicSchema, password: z.string().min(1, 'Enter your password.') })
 const demo = API_MODE === 'mock'
+// demo accounts (mock API only): one tap signs in as each kind of user
+const DEMO_PASSWORD = 'Member@123'
+const DEMO_ACCOUNTS = [
+  { cnic: '35202-1234567-1', who: 'Ahmed Raza', kind: 'Corporate member' },
+  { cnic: '37405-2468135-7', who: 'Bilal Hussain', kind: 'Free account' },
+]
 
 function Login() {
   const { next } = Route.useSearch()
@@ -29,12 +35,20 @@ function Login() {
   const [password, setPassword] = useState(demo ? 'Member@123' : '')
   const [errors, setErrors] = useState<ReturnType<typeof errorsOf<typeof schema>>>(null)
 
-  const submit = (e: FormEvent) => {
-    e.preventDefault()
-    const found = errorsOf(schema, { cnic, password })
+  const go = (values: { cnic: string; password: string }) => {
+    const found = errorsOf(schema, values)
     setErrors(found)
     if (found || signIn.isPending) return
-    signIn.mutate({ cnic, password }, { onSuccess: () => { queueIntro(); void navigate({ href: safeNext(next), replace: true }) } })
+    signIn.mutate(values, { onSuccess: () => { queueIntro(); void navigate({ href: safeNext(next), replace: true }) } })
+  }
+  const submit = (e: FormEvent) => {
+    e.preventDefault()
+    go({ cnic, password })
+  }
+  const pick = (account: string) => {
+    setCnic(account)
+    setPassword(DEMO_PASSWORD)
+    go({ cnic: account, password: DEMO_PASSWORD })
   }
 
   return (
@@ -72,6 +86,17 @@ function Login() {
         <button className="btn btn-primary btn-block" style={{ marginTop: 8 }} disabled={signIn.isPending}>
           {signIn.isPending ? 'Signing in…' : 'Sign in'}
         </button>
+        {demo && (
+          <div className="m-auth-pick" role="group" aria-label="Sign in as a demo account">
+            <small>Try a demo account</small>
+            {DEMO_ACCOUNTS.map((a) => (
+              <button key={a.cnic} type="button" className="m-auth-acct" onClick={() => pick(a.cnic)} disabled={signIn.isPending}>
+                <b>{a.who}</b>
+                <span>{a.kind}</span>
+              </button>
+            ))}
+          </div>
+        )}
       </form>
     </AuthLayout>
   )

@@ -10,6 +10,30 @@ import panel from './panel-hospitals.json'
 export const DEMO_CNIC = '35202-1234567-1'
 export const DEMO_PASSWORD = 'Member@123'
 
+/**
+ * Demo free account (mock API only): Bilal Hussain signed up on his own and has no company policy. He gets the
+ * services that come with a free account (appointments, doctor online, discounts, health records) and none of the
+ * corporate ones (card, claims, utilization, salient features, family). He has one appointment requested and one
+ * lab report in his folder. Same password as the demo member.
+ */
+const bilal: Me = {
+  id: 'm-bilal-hussain',
+  name: 'Bilal Hussain',
+  cnicMasked: '37405-•••••••-7',
+  email: 'bilal.hussain@example.com',
+  phoneMasked: '0333 •••• 135',
+  dob: '1990-11-02',
+  gender: 'M',
+  company: null,
+  employeeNo: null,
+  people: [{ id: 'p-bilal-self', name: 'Bilal Hussain', relation: 'self', gender: 'M', dob: '1990-11-02', cards: [] }],
+  policies: [],
+}
+
+export const FREE_ACCOUNTS: { key: string; cnic: string; me: Me }[] = [
+  { key: 'bilal', cnic: '37405-2468135-7', me: bilal },
+]
+
 export const me: Me = {
   id: 'm-ahmed-raza',
   name: 'Ahmed Raza',
@@ -957,6 +981,20 @@ export const appointments: Appointment[] = [
     doctorTimes: 'Mon, Wed, Fri · 5:00 pm – 9:00 pm',
     reason: 'Follow-up consultation',
     sentAt: '2026-11-22'
+  },
+  // the free account Bilal Hussain's own booking
+  {
+    id: 'ap-bilal-1',
+    ref: 'AP-26-1191',
+    hospitalId: 'ea66b83b-f9c1-49c8-ac0e-3dea5c94f2e0',
+    hospitalName: 'Shifa International Hospital',
+    hospitalEmail: '',
+    patientId: 'p-bilal-self',
+    specialty: 'General Medicine',
+    doctorName: 'Dr Bilal Ahmed',
+    doctorTimes: 'Mon to Fri · 10:00 am – 2:00 pm',
+    reason: 'Fever and sore throat',
+    sentAt: '2026-12-02'
   }
 ]
 
@@ -965,6 +1003,7 @@ export const appointments: Appointment[] = [
  * documents sent with that person's claims (mock-api healthRecordsOf).
  */
 export const labReports: HealthRecord[] = [
+  { id: 'lab-b1', personId: 'p-bilal-self', title: 'Complete blood count', tag: 'Lab report', date: '2026-10-30', source: 'lab', origin: 'Lab at Doorstep', fileName: 'cbc.pdf', mime: 'application/pdf' },
   { id: 'lab-1', personId: 'p-self', title: 'Lipid profile', tag: 'Lab report', date: '2026-11-18', source: 'lab', origin: 'Lab at Doorstep', fileName: 'lipid-profile.pdf', mime: 'application/pdf' },
   { id: 'lab-2', personId: 'p-self', title: 'HbA1c (3-month sugar)', tag: 'Lab report', date: '2026-05-09', source: 'lab', origin: 'Lab at Doorstep', fileName: 'hba1c.pdf', mime: 'application/pdf' },
   { id: 'lab-3', personId: 'p-spouse', title: 'Complete blood count', tag: 'Lab report', date: '2026-10-12', source: 'lab', origin: 'Lab at Doorstep', fileName: 'cbc.pdf', mime: 'application/pdf' },

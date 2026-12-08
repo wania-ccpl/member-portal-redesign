@@ -42,7 +42,7 @@ function Screen() {
   const hero = (
     <PageHero
       title="My Claims"
-      actions={<PolicyPicker />}
+      actions={<PolicyPicker menu />}
     />
   )
 

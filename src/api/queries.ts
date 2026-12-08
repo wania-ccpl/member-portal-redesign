@@ -45,8 +45,11 @@ const MIN = 60_000;
 
 // ------------------------------------------------------------------------------------------------- reads
 
-export const useMe = () =>
-  useQuery({ queryKey: qk.me, queryFn: api.me, staleTime: 5 * MIN });
+/** The signed-in member; nothing is asked for a visitor (no session), who gets no data. */
+export function useMe() {
+  const signedIn = useSession((s) => !!s.token);
+  return useQuery({ queryKey: qk.me, queryFn: api.me, staleTime: 5 * MIN, enabled: signedIn });
+}
 
 const NO_POLICIES: Policy[] = [];
 

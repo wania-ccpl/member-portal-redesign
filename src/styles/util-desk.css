@@ -1,0 +1,203 @@
+/*
+  Utilization on laptops (>= 1024px), see components/home/util-desk.tsx. Only laptops render these classes.
+  Palette only: the hero is the brand's deep indigo (#3D3F96 in both themes, white text), everything else is cards
+  with thin borders. No shadows, no gradients. Red (#c93a33; #ff8a80 as text in dark) only for "nearly used up" and
+  documents needed.
+*/
+@media (min-width: 1024px) {
+  .uzd {
+    --uzd-p: var(--p, var(--brand));
+    --uzd-deep: #3d3f96;
+    --uzd-tint: var(--p-tint, var(--brand-soft));
+    --uzd-ink: var(--p-ink, var(--brand));
+    --uzd-text: var(--text, var(--ink));
+    --uzd-mute: var(--text-2, var(--mute));
+    --uzd-line: var(--border, var(--line));
+    --uzd-card: var(--card, var(--surface));
+    --uzd-red: #c93a33;
+    --uzd-red-text: #c93a33;
+    --uzd-red-fill: var(--sos-fill, #feecea);
+    display: flex; flex-direction: column; gap: 28px; color: var(--uzd-text);
+  }
+  :root[data-theme="dark"] .uzd { --uzd-red-text: #ff8a80; }
+
+  .uzd-card { padding: 26px 28px !important; border-radius: 24px; border-color: var(--uzd-line); }
+  .uzd-eyebrow { display: block; font-size: 13px; font-weight: 600; color: var(--uzd-mute); }
+  .uzd-h { font-size: 18px; margin: 0 0 14px; }
+  .uzd-h-row { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+  .uzd-hint { font-size: 13px; color: var(--uzd-mute); }
+  .uzd-say { margin: 0; font-size: 15px; line-height: 1.5; color: var(--uzd-mute); }
+  #app .uzd-say b { color: var(--uzd-text); font-weight: 700; }
+
+  /* buttons */
+  .uzd-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 42px; padding: 0 18px;
+    border-radius: 99px; border: 1px solid var(--uzd-p); background: var(--uzd-p); color: #fff !important;
+    font-size: 14px; font-weight: 600; text-decoration: none !important; white-space: nowrap;
+    transition: background-color 0.15s, border-color 0.15s;
+  }
+  .uzd-btn:hover { background: var(--p-dark, var(--uzd-p)); border-color: var(--p-dark, var(--uzd-p)); }
+  .uzd-btn.is-ghost { background: none; color: var(--uzd-ink) !important; border-color: var(--uzd-line); }
+  .uzd-btn.is-ghost:hover { border-color: var(--uzd-p); background: var(--uzd-tint); }
+  .uzd-btn.is-red { background: var(--uzd-red); border-color: var(--uzd-red); }
+  .uzd-btn.is-red:hover { background: #9c2e29; border-color: #9c2e29; }
+  .uzd-btn:focus-visible, .uzd-link:focus-visible, .uzd-chip:focus-visible, .uzd-tile:focus-visible, .uzd-attn-row:focus-visible, .uzd-tl-item:focus-visible {
+    outline: 2px solid var(--uzd-p); outline-offset: 2px;
+  }
+  .uzd-link {
+    border: 1px solid var(--uzd-line); background: none; color: var(--uzd-ink); font: inherit; font-size: 13px; font-weight: 600;
+    padding: 7px 14px; border-radius: 99px; cursor: pointer; white-space: nowrap; flex: none;
+  }
+  .uzd-link:hover { border-color: var(--uzd-p); background: var(--uzd-tint); }
+
+  /* row 1: the hero (deep indigo) | your claims */
+  .uzd-top { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr); gap: 24px; }
+  .uzd-hero {
+    display: flex; align-items: center; justify-content: space-between; gap: 28px;
+    background: var(--uzd-deep) !important; border-color: var(--uzd-deep) !important; color: #fff;
+    padding: 30px 32px !important;
+  }
+  .uzd-hero-text { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .uzd-hero .uzd-eyebrow { color: #e9e8fa; }
+  #app .uzd-big { font-size: 38px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; color: #fff; }
+  .uzd-big span:last-child { display: block; font-size: 16px; font-weight: 500; letter-spacing: 0; color: #e9e8fa; margin-top: 4px; }
+  .uzd-hero .uzd-say { color: #e9e8fa; max-width: 46ch; }
+  #app .uzd-hero .uzd-say b { color: #fff; }
+  .uzd-renew {
+    display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; margin-top: 4px;
+    padding: 6px 12px; border-radius: 99px; background: #4b4db1; color: #fff; font-size: 13px; font-weight: 600;
+  }
+  .uzd-renew span { font-weight: 500; color: #e9e8fa; }
+  .uzd-ring { flex: none; width: 220px; height: auto; overflow: visible; }
+  /* the ring: one rounded bar per step; lit bars fill in from the left, one after another */
+  .uzd-ring rect { fill: #4b4db1; transition: fill 0.3s ease; }
+  .uzd-ring rect.is-lit { fill: #e9e8fa; }
+  .uzd-ring rect.is-lit.is-low { fill: #ff8a80; }
+  .uzd-ring-pct { font-size: 36px; font-weight: 800; fill: #fff; letter-spacing: -0.02em; }
+  .uzd-ring-sub { font-size: 13px; fill: #e9e8fa; }
+
+  .uzd-attn { display: flex; flex-direction: column; gap: 14px; }
+  .uzd-alert, .uzd-ok { display: grid; grid-template-columns: auto 1fr; gap: 10px 12px; align-items: start; padding: 16px; border-radius: 18px; }
+  .uzd-alert { background: var(--uzd-red-fill); color: var(--uzd-red-text); }
+  .uzd-ok { background: var(--uzd-tint); color: var(--uzd-ink); }
+  .uzd-alert p, .uzd-ok p { margin: 0; font-size: 14.5px; line-height: 1.45; color: var(--uzd-text); }
+  #app .uzd-alert p b { color: var(--uzd-red-text); font-weight: 700; }
+  #app .uzd-ok p b { color: var(--uzd-ink); font-weight: 700; }
+  .uzd-alert svg, .uzd-ok svg { margin-top: 1px; }
+  .uzd-alert .uzd-btn { grid-column: 2; justify-self: start; height: 38px; }
+  .uzd-attn-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto;
+    padding: 14px 16px; border: 1px solid var(--uzd-line); border-radius: 16px;
+    color: var(--uzd-text) !important; text-decoration: none !important; font-size: 14.5px;
+    transition: border-color 0.15s, background-color 0.15s;
+  }
+  .uzd-attn-row:hover { border-color: var(--uzd-p); background: var(--uzd-tint); }
+  #app .uzd-attn-row b { font-weight: 800; }
+  .uzd-go { display: inline-flex; align-items: center; gap: 2px; flex: none; font-size: 13.5px; font-weight: 600; color: var(--uzd-ink); }
+
+  /* whose cover: the family as avatar pills */
+  .uzd-chips { display: flex; flex-wrap: wrap; gap: 10px; }
+  .uzd-chip {
+    display: inline-flex; align-items: center; gap: 10px; padding: 6px 18px 6px 6px; border-radius: 99px;
+    border: 1px solid var(--uzd-line); background: var(--uzd-card); color: var(--uzd-text); font: inherit; cursor: pointer;
+    transition: border-color 0.15s, background-color 0.15s;
+  }
+  .uzd-chip:hover { border-color: var(--uzd-p); }
+  .uzd-chip.is-on { border-color: var(--uzd-p); background: var(--uzd-tint); box-shadow: inset 0 0 0 1px var(--uzd-p); }
+  .uzd-chip .fam-avatar { flex: none; border-radius: 50%; }
+  .uzd-chip-fam { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--uzd-p); color: #fff; flex: none; }
+  .uzd-chip-text { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.2; }
+  #app .uzd-chip-text b { font-size: 14px; font-weight: 700; }
+  .uzd-chip-text small { font-size: 12px; color: var(--uzd-mute); }
+
+  /* benefit tiles */
+  .uzd-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); gap: 14px; }
+  .uzd-tile {
+    position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 4px; text-align: left;
+    padding: 18px; border-radius: 20px; border: 1px solid var(--uzd-line); background: var(--uzd-card);
+    color: var(--uzd-text); font: inherit; cursor: pointer; transition: border-color 0.15s, background-color 0.15s, transform 0.15s;
+  }
+  .uzd-tile:hover { border-color: var(--uzd-p); transform: translateY(-2px); }
+  .uzd-tile.is-on { border-color: var(--uzd-p); box-shadow: inset 0 0 0 1px var(--uzd-p); background: var(--uzd-tint); }
+  .uzd-tile-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  /* the benefit illustrations: on a picked tile (tint) the round backdrop turns white so it still shows */
+  .uzd-tile .art { transition: transform 0.25s ease; }
+  .uzd-tile:hover .art { transform: scale(1.06) rotate(-3deg); }
+  :root:not([data-no-palette]) .uzd-tile.is-on .art { --il-bg: var(--card); }
+  .uzd-about .art { margin: -4px 0 2px -4px; }
+  .uzd-tag { font-size: 11.5px; font-weight: 600; padding: 4px 10px; border-radius: 99px; background: var(--uzd-tint); color: var(--uzd-ink); white-space: nowrap; }
+  .uzd-tile.is-on .uzd-tag { background: var(--uzd-card); }
+  .uzd-tag.is-new { background: none; border: 1px solid var(--uzd-line); color: var(--uzd-mute); padding: 3px 9px; }
+  .uzd-tag.is-high, .uzd-tile.is-on .uzd-tag.is-high { background: var(--uzd-red-fill); color: var(--uzd-red-text); }
+  #app .uzd-tile-name { font-size: 15px; font-weight: 700; line-height: 1.3; }
+  .uzd-tile-sub { font-size: 12.5px; color: var(--uzd-mute); }
+  .uzd-tile-left { margin-top: 12px; font-size: 13px; color: var(--uzd-mute); }
+  #app .uzd-tile-left b { font-size: 20px; font-weight: 800; color: var(--uzd-text); letter-spacing: -0.01em; margin-right: 2px; }
+  .uzd-tile-of { font-size: 12px; color: var(--uzd-mute); }
+
+  /* thin bar, shared by tiles and people */
+  .uzd-bar { display: block; height: 6px; margin: 6px 0 2px; border-radius: 99px; background: var(--uzd-tint); overflow: hidden; }
+  .uzd-tile.is-on .uzd-bar { background: var(--uzd-card); }
+  .uzd-bar i { display: block; height: 100%; border-radius: inherit; background: var(--uzd-p); transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+  .uzd-tile.is-high .uzd-bar i, .uzd-bar.is-high i { background: var(--uzd-red); }
+
+  /* the picked benefit: about | who is covered | claims */
+  .uzd-panel { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.25fr) minmax(0, 1fr); gap: 0; padding: 0 !important; border-color: var(--uzd-p) !important; }
+  .uzd-pcol { padding: 26px 26px 28px; min-width: 0; }
+  .uzd-pcol + .uzd-pcol { border-left: 1px solid var(--uzd-line); }
+  .uzd-about { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+  .uzd-ph { font-size: 20px; margin: 6px 0 0; line-height: 1.25; }
+  .uzd-covers { margin: 0; font-size: 15px; line-height: 1.5; color: var(--uzd-text); }
+  .uzd-facts { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .uzd-facts li { display: flex; align-items: flex-start; gap: 8px; font-size: 13.5px; color: var(--uzd-mute); line-height: 1.4; }
+  .uzd-facts svg { flex: none; margin-top: 1px; color: var(--uzd-ink); }
+  .uzd-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 14px; }
+  .uzd-sh { font-size: 15px; margin: 0 0 14px; }
+
+  .uzd-people { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .uzd-prow { display: flex; align-items: center; gap: 12px; padding: 10px 12px; margin: 0 -12px; border-radius: 16px; }
+  .uzd-prow.is-on { background: var(--uzd-tint); }
+  .uzd-prow .fam-avatar { flex: none; border-radius: 50%; }
+  .uzd-prow-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .uzd-prow-name { display: flex; align-items: baseline; gap: 8px; }
+  #app .uzd-prow-name b { font-size: 14.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .uzd-prow-name small { font-size: 12.5px; color: var(--uzd-mute); }
+  .uzd-prow-amt { font-size: 12.5px; color: var(--uzd-mute); }
+  #app .uzd-prow-amt b { color: var(--uzd-text); font-weight: 700; }
+  .uzd-prow.is-on .uzd-bar { background: var(--uzd-card); }
+
+  /* claims: a dot per claim on one line, newest first */
+  .uzd-tl { list-style: none; margin: 0; padding: 0; max-height: 300px; overflow-y: auto; }
+  .uzd-tl li { position: relative; padding-left: 22px; }
+  .uzd-tl li::before { content: ''; position: absolute; left: 4px; top: 0; bottom: 0; width: 2px; background: var(--uzd-tint); }
+  .uzd-tl li:first-child::before { top: 16px; }
+  .uzd-tl li:last-child::before { bottom: calc(100% - 16px); }
+  .uzd-tl li:only-child::before { display: none; }
+  .uzd-tl li::after { content: ''; position: absolute; left: 0; top: 11px; width: 10px; height: 10px; border-radius: 50%; background: var(--uzd-p); box-shadow: 0 0 0 3px var(--uzd-card); }
+  .uzd-tl-item {
+    display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center; padding: 6px 10px 12px; margin-left: -10px; border-radius: 12px;
+    color: var(--uzd-text) !important; text-decoration: none !important;
+  }
+  a.uzd-tl-item:hover { background: var(--uzd-tint); }
+  .uzd-tl-date { font-size: 12.5px; font-weight: 600; color: var(--uzd-ink); }
+  .uzd-tl-what { grid-column: 1; font-size: 14px; }
+  #app .uzd-tl-what b { font-weight: 700; }
+  .uzd-tl-go { grid-column: 2; grid-row: 1 / span 2; color: var(--uzd-mute); }
+  a.uzd-tl-item:hover .uzd-tl-go { color: var(--uzd-ink); }
+  .uzd-none { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 16px; border-radius: 16px; border: 1px dashed var(--uzd-line); color: var(--uzd-ink); }
+  .uzd-none p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--uzd-mute); }
+
+  @media (max-width: 1280px) {
+    .uzd-top { grid-template-columns: minmax(0, 1fr) minmax(300px, 0.9fr); }
+    .uzd-ring { width: 170px; }
+    #app .uzd-big { font-size: 32px; }
+    .uzd-panel { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .uzd-about { grid-column: 1 / -1; border-bottom: 1px solid var(--uzd-line); }
+    .uzd-pcol + .uzd-pcol:nth-child(2) { border-left: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .uzd-tile, .uzd-chip, .uzd-attn-row, .uzd-btn, .uzd-bar i, .uzd-ring rect, .uzd-tile .art { transition: none; }
+    .uzd-tile:hover .art { transform: none; }
+    .uzd-tile:hover { transform: none; }
+  }
+}

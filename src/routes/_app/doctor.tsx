@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { Icon } from '@/components/icon'
 import { HELPLINE, HELPLINE_TEL } from '@/components/app/sheets'
+import { useAccess } from '@/lib/access'
 
 export const Route = createFileRoute('/_app/doctor')({
   staticData: { title: 'Doctor Online' },
@@ -10,10 +11,20 @@ export const Route = createFileRoute('/_app/doctor')({
 /** Crescent Care's video consultation app (prototype CONSULT_APP). */
 const CONSULT_APP = import.meta.env.VITE_CONSULT_APP_URL || 'https://apps.crescentcare.co/consultation/'
 
-const FACTS = [
-  { icon: 'clock', title: 'Mon to Fri', text: '9:00 AM – 6:00 PM' },
+const HOURS = { icon: 'clock', title: 'Mon to Fri', text: '9:00 AM – 6:00 PM' } as const
+
+/** A corporate member's plan covers the whole family at no charge. */
+const CORPORATE_FACTS = [
+  HOURS,
   { icon: 'users', title: 'Whole family', text: 'You and every enrolled member' },
   { icon: 'wallet', title: 'No charge', text: 'Included in your plan' },
+] as const
+
+/** A free account has no plan behind it: no family on a policy, and nothing said about the fee. */
+const FREE_FACTS = [
+  HOURS,
+  { icon: 'user', title: 'For you', text: 'Consultations on your account' },
+  { icon: 'file', title: 'Prescription', text: 'Sent to you after the call' },
 ] as const
 
 const STEPS = [
@@ -24,6 +35,8 @@ const STEPS = [
 
 /** Doctor Online: video call with a general physician through Crescent Care's consultation app. */
 function Screen() {
+  const { access } = useAccess()
+  const facts = access === 'corporate' ? CORPORATE_FACTS : FREE_FACTS
   return (
     <div className="stack dr">
       <section className="dr-hero">
@@ -39,7 +52,7 @@ function Screen() {
       </section>
 
       <div className="dr-facts">
-        {FACTS.map((f) => (
+        {facts.map((f) => (
           <div key={f.title} className="dr-fact">
             <Icon name={f.icon} size={20} />
             <b>{f.title}</b>

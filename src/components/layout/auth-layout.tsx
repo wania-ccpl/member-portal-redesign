@@ -29,8 +29,15 @@ export function AuthLayout({ title, sub, children }: { title: string; sub?: Reac
         <div className="m-auth-pitch">
           <div className="m-auth-float" aria-hidden="true">
             <div className="m-auth-glass f1">
-              <small>Panel hospitals</small>
-              <b>Cashless care</b>
+              <span className="m-auth-ico">
+                <svg viewBox="0 0 24 24" width="20" height="20">
+                  <path d="M12 6v12M6 12h12" />
+                </svg>
+              </span>
+              <span>
+                <small>Panel hospitals</small>
+                <b>Cashless care</b>
+              </span>
             </div>
             <div className="m-auth-glass f2">
               <small>Claim status</small>
@@ -72,7 +79,7 @@ export function AuthLayout({ title, sub, children }: { title: string; sub?: Reac
             {sub && <p className="m-auth-lead">{sub}</p>}
           </div>
           <div className="m-auth-form">{children}</div>
-          {API_MODE === 'mock' && <p className="m-auth-demo">Demo: CNIC 35202-1234567-1, password Member@123. To activate or reset, use name Ahmed Raza.</p>}
+          {API_MODE === 'mock' && <p className="m-auth-demo">Demo: corporate member CNIC 35202-1234567-1; free account CNIC 37405-2468135-7; password Member@123 for both. To activate or reset, use name Ahmed Raza.</p>}
           <p className="m-auth-help">
             <span className="m-auth-secure">
               <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">

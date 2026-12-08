@@ -1,10 +1,10 @@
 /*
   Laptop frame and guest Home (>= 1024px only; phones and tablets never see any of this).
 
-  The frame: the side menu sits on a deep sage frame, and the page is one white panel with round corners. The
-  selected menu item is a white tab that runs into the panel, its corners curving into the frame. The top bar has
+  The side menu is its own deep sage card with round corners, floating with a small gap round it; the page sits
+  beside it on the plain background. The selected item is a soft lighter block inside the card. The top bar has
   a search box on the left and SOS, the bell and the account (or Sign in / Sign up on the guest Home) on the right.
-  Flat colours only; the two corner pieces use a hard-edged circle (no colour blend).
+  Flat colours only.
 */
 
 /* ---------- tile illustrations (guest-art.tsx): colours in variables, so dark mode only swaps them ---------- */
@@ -23,36 +23,33 @@
 .art .dash { stroke: var(--il-a); stroke-dasharray: 3 4; }
 
 @media (min-width: 1024px) {
-  :root { --frame: var(--nv-navy); --frame-2: #416c64; --frame-gap: 14px; --panel-r: 28px; }
+  /* --side-w is the menu card plus the gaps either side of it, so the top bar and page line up after it */
+  :root { --frame: var(--nv-navy); --frame-2: #416c64; --frame-gap: 14px; --side-w: 268px; }
   :root[data-theme="dark"] { --frame: #1f2e2b; --frame-2: #2b3e3a; }
 
-  /* ---------- the frame: everything outside the panel is painted over in the frame colour ---------- */
-  body::after {
-    content: ""; position: fixed; z-index: 30; pointer-events: none;
-    top: var(--frame-gap); right: var(--frame-gap); bottom: var(--frame-gap); left: var(--side-w);
-    border-radius: var(--panel-r); box-shadow: 0 0 0 100vmax var(--frame);
+  /* ---------- side menu: its own deep sage card, floating with a gap round it (no frame round the page) ---------- */
+  .sidebar {
+    top: var(--frame-gap) !important; bottom: var(--frame-gap) !important; left: var(--frame-gap) !important;
+    width: calc(var(--side-w) - 2 * var(--frame-gap)) !important; border-radius: 24px;
+    background: var(--frame) !important; box-shadow: none !important; border: 0 !important;
   }
-  .site-header { position: relative !important; z-index: 2; margin-top: var(--frame-gap); margin-right: var(--frame-gap); }
-  #main { position: relative; z-index: 1; margin-right: var(--frame-gap); padding-bottom: calc(var(--frame-gap) + 16px); }
-
-  /* ---------- side menu ---------- */
-  .sidebar { background: var(--frame) !important; box-shadow: none !important; border: 0 !important; }
-  .sidebar .s-head { border: 0 !important; padding-top: calc(var(--frame-gap) + 10px); }
+  .sidebar .s-head { border: 0 !important; padding-top: 20px; }
   .sidebar .s-me { display: none; }
-  .sidebar .s-nav { padding-right: 0; }
-  .sidebar .s-nav a { gap: 10px; border-radius: 999px 0 0 999px; padding-left: 16px; padding-right: 0; }
-  .sidebar .s-nav a .s-cnt { margin-right: 12px; }
+  .sidebar .s-nav { padding: 0 10px; }
+  .sidebar .s-nav a { gap: 10px; border-radius: 12px; padding-left: 12px; padding-right: 10px; }
+  .sidebar .s-nav a .s-cnt { margin-right: 0; }
   .sidebar .s-nav a > span:not(.s-lock):not(.s-cnt) { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .sidebar .s-nav a:hover { background: transparent !important; color: #fff; }
+  .sidebar .s-nav a:hover { background: rgba(255, 255, 255, .07) !important; color: #fff; }
   .sidebar .s-nav a:hover svg { color: #fff; }
-  .sidebar .s-nav a.active, .sidebar .s-nav a.active svg { color: var(--ink) !important; }
-  :root[data-theme="dark"] .sidebar .s-nav a.active, :root[data-theme="dark"] .sidebar .s-nav a.active svg { color: var(--ink) !important; }
-  .s-active-bg { border-radius: 999px 0 0 999px !important; background: var(--bg) !important; box-shadow: none !important; }
-  .s-active-bg::before, .s-active-bg::after { content: ""; position: absolute; right: 0; width: 22px; height: 22px; pointer-events: none; }
-  .s-active-bg::before { bottom: 100%; background: radial-gradient(circle at 0 0, #0000 21.5px, var(--bg) 22px); }
-  .s-active-bg::after { top: 100%; background: radial-gradient(circle at 0 100%, #0000 21.5px, var(--bg) 22px); }
-  .sidebar .s-lock { flex: none; margin-left: auto; margin-right: 8px; display: grid; place-items: center; color: var(--nv-soft); opacity: .85; }
-  .sidebar .s-foot { background: var(--frame) !important; box-shadow: none !important; }
+  /* the selected item: a soft lighter block inside the card, white text */
+  .sidebar .s-nav a.active, .sidebar .s-nav a.active svg,
+  :root[data-theme="dark"] .sidebar .s-nav a.active, :root[data-theme="dark"] .sidebar .s-nav a.active svg { color: #fff !important; }
+  .sidebar .s-nav a.active { background: transparent !important; }
+  .s-active-bg { border-radius: 12px !important; background: rgba(255, 255, 255, .13) !important; box-shadow: none !important; }
+  .s-active-bg::before, .s-active-bg::after { content: none; }
+  .sidebar .s-lock { flex: none; margin-left: auto; display: grid; place-items: center; color: var(--nv-soft); opacity: .85; }
+  /* the foot stays pinned over the scrolling menu, so it needs the card colour behind it */
+  .sidebar .s-foot { background: var(--frame) !important; box-shadow: none !important; border-top: 1px solid rgba(255, 255, 255, .1) !important; border-radius: 0 0 24px 24px; }
 
   /* the visitor's card at the foot of the side menu */
   .s-foot-guest { padding: 10px 14px 14px; }
@@ -72,6 +69,11 @@
 
   /* ---------- top bar ---------- */
   .site-header .header-inner { justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--line); }
+  /* the top bar stays pinned while the page scrolls under it: a solid page-coloured band, so nothing shows through */
+  body:has(#sidebar) .site-header {
+    position: sticky !important; top: 0; z-index: 30;
+    background: var(--bg) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  }
   .hd-search {
     flex: 0 1 380px; display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 16px;
     border-radius: 999px; background: var(--surface-2); border: 1px solid transparent; color: var(--mute);
@@ -142,7 +144,7 @@
   .ga-t { font-size: 15px; font-weight: 700; line-height: 1.3; color: var(--ink); }
   .ga-s { font-size: 13px; line-height: 1.35; color: var(--mute); }
   .ga-badge { position: absolute; top: 12px; right: 12px; }
-  .ga-lock { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 999px; background: var(--surface-2); color: var(--mute); }
+  .ga-lock { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 999px; background: var(--lock-bg, var(--surface-2)); color: var(--lock-ink, var(--mute)); }
   .ga-soon { padding: 3px 9px; border-radius: 999px; background: #f1e9da; color: #6b5426; font-size: 11.5px; font-weight: 700; }
   :root[data-theme="dark"] .ga-soon { background: rgba(201, 174, 126, .16); color: #e2c898; }
   .ga-more {
@@ -178,4 +180,172 @@
 @media (prefers-reduced-motion: reduce) {
   .ga-slide, .ga-tile, .ga-tile .art { transition: none; }
   .ga-tile:hover, .ga-tile:hover .art { transform: none; }
+}
+
+
+/* ---------- sign in, activate, reset (laptops): the same page, with calmer shapes and a real background ----------
+   The form card now sits on a deep sage block (the same colour as the dashboard frame) with two flat shapes in it:
+   a crescent, after the logo, and two thin rings. The left side gets one pale sage circle behind the text, solid
+   white info cards instead of see-through ones, and squarer chips. No gradients, no images. Phones keep their own. */
+@media (min-width: 1024px) {
+  .m-auth { --a-block: #1f2e2b; --a-shape: #2b3e3a; --a-ring: rgba(255, 255, 255, .09); --a-tint: rgba(143, 176, 171, .06); --a-ico: rgba(143, 176, 171, .16); }
+  :root:not([data-theme="dark"]) .m-auth { --a-block: #2e4c47; --a-shape: #416c64; --a-ring: rgba(255, 255, 255, .16); --a-tint: #f1f6f5; --a-ico: #e6efed; }
+
+  /* left: one pale circle low on the left, behind the words */
+  .m-auth-show { position: relative; z-index: 0; overflow: hidden; }
+  .m-auth-show::before {
+    content: ""; position: absolute; z-index: -1; left: -260px; bottom: -400px;
+    width: 640px; height: 640px; border-radius: 50%; background: var(--a-tint);
+  }
+  .m-auth-glass { display: flex; align-items: center; gap: 12px; border-radius: 16px; background: var(--a-card); }
+  :root:not([data-theme="dark"]) .m-auth-glass { box-shadow: 0 14px 30px -20px rgba(27, 46, 43, .45); }
+  .m-auth-glass.f2 { display: block; }
+  .m-auth-ico { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--a-ico); }
+  .m-auth-ico svg { fill: none; stroke: var(--a-acc); stroke-width: 2.6; stroke-linecap: round; }
+  .m-auth-glass b { font-size: 20px; }
+  .m-auth-chips li { padding: 9px 14px; border-radius: 12px; background: var(--a-card); }
+  .m-auth-chips li::before { width: 7px; height: 7px; border-radius: 2px; }
+
+  /* right: the deep sage block, inset from the window edge like the dashboard panel */
+  .m-auth-main { position: relative; z-index: 0; overflow: hidden; margin: 14px 14px 14px 0; border-radius: 28px; background: var(--a-block); }
+  /* a crescent coming in from the top right corner */
+  .m-auth-main::before {
+    content: ""; position: absolute; z-index: -1; top: -150px; right: -170px;
+    width: 480px; height: 480px; border-radius: 50%; box-shadow: inset 78px -78px 0 var(--a-shape);
+  }
+  /* two thin rings in the bottom left corner */
+  .m-auth-main::after {
+    content: ""; position: absolute; z-index: -1; left: -120px; bottom: -120px;
+    width: 300px; height: 300px; border-radius: 50%;
+    border: 1.5px solid var(--a-ring); outline: 1.5px solid var(--a-ring); outline-offset: 38px;
+  }
+
+  /* the card: a little squarer, a flat edge instead of a glow */
+  .m-auth-sheet { border-radius: 24px; box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .5); }
+  :root:not([data-theme="dark"]) .m-auth-sheet { box-shadow: 0 30px 60px -30px rgba(10, 25, 22, .55); }
+  .m-auth-sheet::after { box-shadow: inset 0 0 0 1px var(--a-line); }
+  .m-logo-disc, :root:not([data-theme="dark"]) .m-logo-disc { box-shadow: 0 0 0 6px var(--a-ico), 0 0 0 7px var(--a-line); }
+  .m-auth-sheet .input { border-radius: 14px; }
+  .m-auth-sheet .pw-toggle { border-radius: 10px; }
+  .m-auth-sheet .btn-primary, :root:not([data-theme="dark"]) .m-auth-sheet .btn-primary { border-radius: 14px; box-shadow: none; }
+  .m-auth-demo { border-radius: 12px; }
+}
+@media (min-width: 1024px) and (max-height: 760px) {
+  .m-logo-disc { width: 56px; height: 56px; }
+}
+
+/* ---------- three-user flow: the corporate card on its own (free account), and the "for corporate members" page ---------- */
+@media (min-width: 1024px) {
+  .ga-join.is-corp-only { grid-template-columns: minmax(0, 1fr); }
+  .ga-join.is-corp-only .ga-join-corp { border-left: 0; align-items: center; }
+  .ga-join.is-corp-only .ga-join-corp p { max-width: 70ch; }
+}
+.corp-only { display: grid; justify-items: center; gap: 12px; max-width: 560px; margin: 48px auto; padding: 40px 32px; text-align: center; border-radius: 24px; background: var(--surface); border: 1px solid var(--line); }
+.corp-only h1 { margin: 8px 0 0; font-size: 24px; font-weight: 700; color: var(--ink); }
+.corp-only p { margin: 0; font-size: 15px; line-height: 1.55; color: var(--body); text-wrap: pretty; }
+.corp-only-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 12px; }
+
+/* ---------- sign-in: demo account buttons (mock API only; laptops only, phones keep the plain form) ---------- */
+.m-auth-pick { display: none; }
+@media (min-width: 1024px) {
+  .m-auth-pick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 4px; }
+  .m-auth-pick small { grid-column: 1 / -1; font-size: 12px; color: var(--text-2, var(--mute)); text-align: center; }
+  .m-auth-acct {
+    display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 6px; min-width: 0;
+    border-radius: 12px; border: 1px solid var(--border, var(--line)); background: var(--card, var(--surface)); cursor: pointer;
+    font: inherit; color: var(--text, var(--ink)); text-align: center;
+  }
+  .m-auth-acct b { font-size: 13px; font-weight: 600; }
+  .m-auth-acct span { font-size: 11px; line-height: 1.3; color: var(--text-2, var(--mute)); }
+  .m-auth-acct:hover:not(:disabled) { border-color: var(--p, var(--accent)); }
+  .m-auth-acct:disabled { opacity: .6; cursor: default; }
+}
+
+/* notices (toasts): rounded like the site's cards */
+@media (min-width: 1024px) {
+  html [data-sonner-toaster][data-sonner-theme] { --border-radius: 18px; }
+  [data-sonner-toast] [data-button] { border-radius: 999px; }
+}
+
+/* SOS in the top bar for every user (visitor, free account, corporate member); refresh.css had hidden it on laptops */
+@media (min-width: 1024px) {
+  .header-tools .hd-sos { display: inline-flex !important; align-items: center; height: 50px; padding: 0 18px; border-radius: 999px; }
+}
+
+/* top bar, visitor: SOS, Sign in and Sign up the same size */
+@media (min-width: 1024px) {
+  .header-tools.hd-guest > .hd-sos,
+  .header-tools.hd-guest > .btn { height: 46px !important; min-height: 46px; width: 108px; padding: 0 !important; justify-content: center; border-radius: 999px; font-size: 14px; font-weight: 700; }
+}
+
+/* top bar, signed in: a greeting with the date and time, where the visitor's search is */
+@media (min-width: 1024px) {
+  .hd-org, .hd-hello { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .hd-org-text, .hd-hello { flex-direction: column; align-items: flex-start; gap: 1px; }
+  .hd-org-text { display: flex; min-width: 0; }
+  .hd-org-text small, .hd-hello small { font-size: 12.5px; color: var(--text-2, var(--mute)); }
+  .hd-hi { font-size: 16px; font-weight: 500; color: var(--text, var(--ink)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  #app .hd-hi b { font-weight: 800; }
+}
+
+/* Home banners as pictures: every one fills the same 3.2 : 1 box (the pictures differ a little in shape) */
+@media (min-width: 1024px) {
+  .ga-slide.ga-slide-img { display: block; min-height: 0; padding: 0; aspect-ratio: 3.2 / 1; background: var(--surface-2, var(--page)); }
+  .ga-slide-img img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; user-select: none; }
+  /* a crisp edge all round, so a pale picture (Jubilee) does not fade into the page */
+  .ga-slide.ga-slide-img { position: relative; }
+  .ga-slide-img::after { content: ""; position: absolute; inset: 0; border: 1px solid var(--border, var(--line)); border-radius: inherit; pointer-events: none; }
+}
+
+/* top bar account chip: a plain person picture instead of the initials (laptops; phones keep the initials) */
+.ua-person { display: none; }
+@media (min-width: 1024px) {
+  .user-chip .user-avatar { overflow: hidden; background: var(--border, var(--line)) !important; padding: 0; }
+  .user-chip .ua-initials { display: none; }
+  .user-chip .ua-person { display: block; width: 100%; height: 100%; fill: var(--text-2, var(--mute)); }
+}
+
+/* ---------- policy dropdown in a page heading (Utilization, Claims; policy-picker.tsx PolicyMenu) ---------- */
+@media (min-width: 1024px) {
+  .page-hero .hero-content { align-items: center; flex-wrap: nowrap; }
+  .page-hero .hero-content > .row:has(.pm) { flex: 0 1 auto; min-width: 0; justify-content: flex-end; }
+  .pm { position: relative; min-width: 0; }
+  .pm-trigger {
+    display: flex; align-items: center; gap: 12px; min-width: 280px; max-width: 380px; height: 60px; padding: 0 16px 0 8px;
+    border-radius: 99px; border: 1px solid var(--border, var(--line)); background: var(--card, var(--surface));
+    color: var(--text, var(--body)); font: inherit; text-align: left; cursor: pointer;
+    transition: border-color 0.15s, background-color 0.15s;
+  }
+  .pm-trigger:hover, .pm-trigger.is-open { border-color: var(--p, var(--brand)); }
+  .pm-trigger:focus-visible, .pm-opt:focus-visible { outline: 2px solid var(--p, var(--brand)); outline-offset: 2px; }
+  .pm-mark {
+    flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; overflow: hidden;
+    background: var(--p-tint, var(--surface-2)); color: var(--p-ink, var(--brand)); border: 1px solid var(--border, var(--line));
+  }
+  .pm-mark img { width: 78%; height: 78%; object-fit: contain; }
+  #app .pm-mark b { font-size: 14px; font-weight: 800; letter-spacing: 0.02em; }
+  .pm-text { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+  #app .pm-text b { font-size: 14.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pm-text small { font-size: 12.5px; color: var(--text-2, var(--mute)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pm-chev { flex: none; color: var(--text-2, var(--mute)); transition: transform 0.2s ease; }
+  .pm-trigger.is-open .pm-chev { transform: rotate(180deg); color: var(--p-ink, var(--brand)); }
+
+  .pm-pop {
+    position: absolute; right: 0; top: calc(100% + 8px); z-index: 40; width: max(100%, 380px); padding: 8px;
+    border-radius: 22px; border: 1px solid var(--border, var(--line)); background: var(--raised, var(--card, var(--surface)));
+    box-shadow: var(--shadow-lift, 0 12px 32px rgba(42, 36, 32, 0.12)); transform-origin: top right;
+  }
+  .pm-head { display: flex; align-items: center; gap: 8px; padding: 8px 12px 10px; font-size: 12.5px; font-weight: 600; color: var(--text-2, var(--mute)); }
+  .pm-head span { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 99px; display: grid; place-items: center; background: var(--p-tint, var(--surface-2)); color: var(--p-ink, var(--brand)); font-size: 11.5px; }
+  .pm-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; max-height: 360px; overflow-y: auto; }
+  .pm-opt {
+    width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 0; border-radius: 16px;
+    background: none; color: var(--text, var(--body)); font: inherit; text-align: left; cursor: pointer; transition: background-color 0.12s;
+  }
+  .pm-opt:hover, .pm-opt:focus-visible { background: var(--p-tint, var(--surface-2)); }
+  .pm-opt.is-on { background: var(--p-tint, var(--surface-2)); }
+  .pm-opt.is-on .pm-mark { border-color: var(--p, var(--brand)); }
+  .pm-dates { margin-top: 1px; }
+  .pm-tick { flex: none; width: 22px; color: var(--p-ink, var(--brand)); }
+  @media (prefers-reduced-motion: reduce) { .pm-chev, .pm-trigger, .pm-opt { transition: none; } }
 }

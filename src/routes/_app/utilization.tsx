@@ -5,6 +5,7 @@ import { useClaims, useCurrentPolicy, useUtilization } from '@/api/queries'
 import type { Gender, Policy, UtilizationPerson, UtilizationPool } from '@/api/types'
 import { FamilyAvatar } from '@/components/family-avatar'
 import { UtilBar, percent } from '@/components/home/util-bar'
+import { DeskUtilization, isMain } from '@/components/home/util-desk'
 import { UtilDetails } from '@/components/home/util-details'
 import { Icon } from '@/components/icon'
 import { AnimatedNumber, EASE, Stagger, StaggerItem } from '@/components/motion'
@@ -33,6 +34,8 @@ function Screen() {
   const [details, setDetails] = useState<{ personId: string; code: string; open: boolean } | null>(null)
   // phones show one benefit at a time with arrows / swipe ("2 of 5"), instead of a long scroll or a chip row
   const phone = useMediaQuery('(max-width: 640px)')
+  // laptops get their own layout (util-desk); phones and tablets keep the cards below
+  const laptop = useMediaQuery('(min-width: 1024px)')
   const [picked, setPicked] = useState<string | null>(null)
 
   const error = current.error ?? util.error
@@ -48,15 +51,24 @@ function Screen() {
 
   return (
     <>
-      <PageHero title="Utilization" />
+      {/* laptops: the policy switch sits beside the title; phones and tablets keep it on its own row below */}
+      <PageHero title="Utilization" actions={laptop ? <PolicyPicker menu onChange={() => setPicked(null)} /> : undefined} />
 
       <div className="stack">
-        <PolicyPicker onChange={() => setPicked(null)} />
+        {!laptop && <PolicyPicker onChange={() => setPicked(null)} />}
 
         {error ? (
           <ErrorState error={error} onRetry={() => void (current.error ? current.refetch() : util.refetch())} />
         ) : !me || !policy || util.isPending ? (
           <LoadingCards count={2} />
+        ) : pools.length && laptop ? (
+          <DeskUtilization
+            key={policy.id}
+            policy={policy}
+            pools={pools}
+            people={me.people}
+            onPerson={(personId, code) => setDetails({ personId, code, open: true })}
+          />
         ) : pools.length ? (
           <>
             <Summary policy={policy} pools={pools} />
@@ -97,9 +109,6 @@ function Screen() {
     </>
   )
 }
-
-/** A main benefit (not a sub-limit inside another one), so totals never count the same money twice. */
-const isMain = (policy: Policy, pool: UtilizationPool) => !policy.benefits.find((b) => b.code === pool.code)?.sublimitOf
 
 /** The pool for a kind of cover: its usual code first, else the first main benefit of that category. */
 const poolOf = (policy: Policy, pools: UtilizationPool[], code: string, category: string) =>

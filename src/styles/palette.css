@@ -1,0 +1,254 @@
+/*
+  Laptop palette (>= 1024px), light and dark. Loaded last, so it only re-colours; phones and tablets keep the sage
+  look until they are moved over too. Every colour comes from these two lists and nothing else:
+
+                   light      dark
+    primary        #4B4DB1    #5B5DC8   main buttons, avatar (fills)
+    primary ink    #4B4DB1    #B4B5F2   links, active menu label, tile icons (text and icons on surfaces)
+    primary dark   #3D3F96    #3D3F96   hero / promotion banners (the same in both)
+    primary tint   #E9E8FA    #2A2B52   icon tiles, info pills, the corporate member card, active tab, Call button
+    SOS fill       #FEECEA    #3A1B19   emergency only
+    SOS ink        #9C2E29    #FF8A80
+    page           #F7F4EF    #151317
+    cards, inputs  #FFFFFF    #211F25
+    raised         #FFFFFF    #2A2830   menus, sheets, notices, the locked-service chip
+    text           #2A2420    #F3EFEA   main
+    text 2         #6B625C    #A8A09A   secondary
+    borders        #E8E2DA    #35323A
+
+  Text on a filled button is always #FFFFFF; the white button on a hero banner stays white with #3D3F96 text.
+  Rules below use :root:not([data-no-palette]), which matches both themes with the same weight as the theme rules
+  they override; only the variables differ by theme.
+
+  Status colours (red for errors and "send documents", amber for pending, green for approved) are left as they were:
+  they carry meaning the palette has no colour for.
+*/
+@media (min-width: 1024px) {
+  :root:not([data-theme="dark"]) {
+    --p: #4b4db1; --p-dark: #3d3f96; --p-tint: #e9e8fa;
+    --p-ink: var(--p); --p-ink-deep: var(--p-dark);
+    --sos-fill: #feecea; --sos-ink: #9c2e29;
+    --page: #f7f4ef; --card: #ffffff; --text: #2a2420; --text-2: #6b625c; --border: #e8e2da;
+    --raised: var(--card); --paper: #ffffff; --lock-bg: var(--page); --lock-ink: var(--text-2); --auth-link-2: var(--text);
+    --seg-ink: var(--p-tint); --seg-on: #ffffff; --seg-on-ink: var(--p-dark);
+    --scrim: rgba(42, 36, 32, .45); --shadow-lift: 0 24px 48px -28px rgba(42, 36, 32, .35);
+
+    --cc-teal: var(--p);
+    --brand: var(--p); --brand-hover: var(--p-dark); --brand-active: var(--p-dark);
+    --brand-soft: var(--p-tint); --brand-soft-hover: var(--p-tint); --brand-soft-line: var(--p-tint); --brand-ink: var(--p-ink);
+    --brand-deep: var(--p-dark);
+    --on-brand: #ffffff;
+    --field-focus: var(--p);
+
+    --bg: var(--page); --surface: var(--card); --surface-2: var(--page); --surface-3: var(--border);
+    --line: var(--border); --hair: var(--border); --field: var(--card); --field-line: var(--border);
+    --ink: var(--text); --body: var(--text); --mute: var(--text-2); --subtle: var(--text-2);
+
+    --info: var(--p); --info-soft: var(--p-tint); --info-line: var(--p-tint); --info-ink: var(--p-dark);
+    --split-2: var(--p-dark); --split-4: var(--p-tint); --split-6: var(--border);
+
+    --nv-navy: var(--p-dark); --nv-navy-2: var(--p); --nv-on: #ffffff; --nv-soft: var(--p-tint);
+    --hero-bg: var(--p-dark); --brand-band: var(--p-dark); --tricolour: var(--p);
+    --frame: var(--card); --frame-2: var(--p-tint);
+
+    --shadow-card: none;
+    --shadow-card-hover: 0 10px 24px -16px rgba(42, 36, 32, .28);
+    --shadow-popover: 0 18px 40px -14px rgba(42, 36, 32, .24), 0 4px 10px -4px rgba(42, 36, 32, .08);
+  }
+  :root[data-theme="dark"] {
+    --p: #5b5dc8; --p-dark: #3d3f96; --p-tint: #2a2b52;
+    --p-ink: #b4b5f2; --p-ink-deep: #b4b5f2;
+    --sos-fill: #3a1b19; --sos-ink: #ff8a80;
+    --page: #151317; --card: #211f25; --text: #f3efea; --text-2: #a8a09a; --border: #35323a;
+    --raised: #2a2830; --paper: #2a2830; --lock-bg: #2a2830; --lock-ink: var(--text-2); --auth-link-2: var(--p-ink);
+    --seg-ink: var(--text-2); --seg-on: var(--p); --seg-on-ink: #ffffff;
+    --scrim: rgba(21, 19, 23, .72); --shadow-lift: 0 24px 48px -28px rgba(21, 19, 23, .9);
+
+    --cc-teal: var(--p);
+    --brand: var(--p); --brand-hover: var(--p-dark); --brand-active: var(--p-dark);
+    --brand-soft: var(--p-tint); --brand-soft-hover: var(--p-tint); --brand-soft-line: var(--p-tint); --brand-ink: var(--p-ink);
+    --brand-deep: var(--p-dark);
+    --on-brand: #ffffff;
+    --field-focus: var(--p);
+
+    --bg: var(--page); --surface: var(--card); --surface-2: var(--raised); --surface-3: var(--border);
+    --line: var(--border); --hair: var(--border); --field: var(--card); --field-line: var(--border);
+    --ink: var(--text); --body: var(--text); --mute: var(--text-2); --subtle: var(--text-2);
+
+    --info: var(--p-ink); --info-soft: var(--p-tint); --info-line: var(--p-tint); --info-ink: var(--p-ink);
+    --split-2: var(--p-dark); --split-4: var(--p-tint); --split-6: var(--border);
+
+    --nv-navy: var(--p-dark); --nv-navy-2: var(--p); --nv-on: #ffffff; --nv-soft: var(--p-tint);
+    --hero-bg: var(--p-dark); --brand-band: var(--p-dark); --tricolour: var(--p);
+    --frame: var(--card); --frame-2: var(--p-tint);
+
+    --shadow-card: none;
+    --shadow-card-hover: 0 10px 24px -16px rgba(21, 19, 23, .8);
+    --shadow-popover: 0 18px 40px -14px rgba(21, 19, 23, .85), 0 4px 10px -4px rgba(21, 19, 23, .5);
+  }
+  :root:not([data-no-palette]) ::selection { background: var(--p-tint); color: var(--text); }
+
+  /* ---------- buttons ---------- */
+  :root:not([data-no-palette]) .btn-primary { background: var(--p); border-color: var(--p); color: #fff; box-shadow: none; }
+  :root:not([data-no-palette]) .btn-primary:hover:not(:disabled) { background: var(--p-dark); border-color: var(--p-dark); color: #fff; }
+  :root:not([data-no-palette]) .btn-secondary,
+  :root:not([data-no-palette]) .btn-ghost { background: var(--card); border: 1px solid var(--border); color: var(--text); }
+  :root:not([data-no-palette]) .btn-secondary:hover:not(:disabled),
+  :root:not([data-no-palette]) .btn-ghost:hover:not(:disabled) { background: var(--page); border-color: var(--border); color: var(--text); }
+  :root:not([data-no-palette]) a:not([class]) { color: var(--p-ink); }
+  :root:not([data-no-palette]) .user-avatar,
+  :root:not([data-no-palette]) .acct-avatar { background: var(--p); color: #fff; }
+
+  /* ---------- side menu: a white card on the page ---------- */
+  :root:not([data-no-palette]) .sidebar { background: var(--card) !important; color: var(--text); box-shadow: inset 0 0 0 1px var(--border) !important; }
+  :root:not([data-no-palette]) .sidebar .s-head b,
+  :root:not([data-no-palette]) .sidebar .s-head small,
+  :root:not([data-no-palette]) .sidebar .s-head span { color: var(--text); }
+  :root:not([data-no-palette]) .sidebar .s-head img { box-shadow: 0 0 0 1px var(--border); }
+  :root:not([data-no-palette]) .sidebar .s-sec-title { color: var(--text-2); }
+  :root:not([data-no-palette]) .sidebar .s-nav a,
+  :root:not([data-no-palette]) .sidebar .s-install { color: var(--text); }
+  :root:not([data-no-palette]) .sidebar .s-nav svg { color: var(--text-2); }
+  :root:not([data-no-palette]) .sidebar .s-nav a:hover { background: var(--page) !important; color: var(--text); }
+  :root:not([data-no-palette]) .sidebar .s-nav a:hover svg { color: var(--text); }
+  :root:not([data-no-palette]) .sidebar .s-nav a.active,
+  :root:not([data-no-palette]) .sidebar .s-nav a.active svg { color: var(--p-ink) !important; }
+  :root:not([data-no-palette]) .s-active-bg { background: var(--p-tint) !important; }
+  :root:not([data-no-palette]) .sidebar .s-lock { color: var(--text-2); opacity: 1; }
+  /* counts (menu and bell): red with white, the status red the site already uses for "send documents" (user's call) */
+  :root:not([data-no-palette]) .sidebar .s-cnt,
+  :root:not([data-no-palette]) .sidebar .s-cnt.alert,
+  :root:not([data-no-palette]) .badge-num { background: #c93a33 !important; color: #fff !important; }
+  :root:not([data-no-palette]) .pol-pills { border-color: var(--border) !important; }
+  :root:not([data-no-palette]) .sidebar .s-foot { background: var(--card) !important; border-top: 1px solid var(--border) !important; }
+  :root:not([data-no-palette]) .sidebar .s-foot,
+  :root:not([data-no-palette]) .sidebar .s-foot .muted { color: var(--text-2) !important; }
+  /* the visitor's card: the corporate-member tint */
+  :root:not([data-no-palette]) .s-promo { background: var(--p-tint); color: var(--text); }
+  :root:not([data-no-palette]) .s-promo b { color: var(--text); }
+  :root:not([data-no-palette]) .s-promo span { color: var(--text-2); }
+  :root:not([data-no-palette]) .s-promo-btn { background: var(--p); color: #fff; }
+  :root:not([data-no-palette]) .s-promo-btn:hover { background: var(--p-dark); }
+  :root:not([data-no-palette]) .s-promo-btn:focus-visible { outline-color: var(--p); }
+  /* help box pinned at the foot for members */
+  :root:not([data-no-palette]) .s-help { background: var(--page) !important; border: 1px solid var(--border) !important; box-shadow: none !important; }
+  :root:not([data-no-palette]) .s-help-h { color: var(--text-2) !important; }
+  :root:not([data-no-palette]) .s-help-call { background: var(--p-tint) !important; border-color: var(--p-tint) !important; color: var(--text) !important; }
+  :root:not([data-no-palette]) .s-help-call b { color: var(--text) !important; }
+  :root:not([data-no-palette]) .s-help-call small { color: var(--text-2) !important; }
+  :root:not([data-no-palette]) .s-help-call svg { color: var(--p-ink) !important; }
+  :root:not([data-no-palette]) .s-help-sos { background: var(--sos-fill) !important; color: var(--sos-ink) !important; }
+  :root:not([data-no-palette]) .s-help-sos b,
+  :root:not([data-no-palette]) .s-help-sos svg { color: var(--sos-ink) !important; }
+  :root:not([data-no-palette]) .s-help-sos:hover { background: var(--sos-fill) !important; }
+
+  /* ---------- top bar ---------- */
+  :root:not([data-no-palette]) .site-header .header-inner { border-bottom-color: var(--border); }
+  :root:not([data-no-palette]) .hd-search { background: var(--card); border-color: var(--border); color: var(--text-2); }
+  :root:not([data-no-palette]) .hd-search:focus-within { border-color: var(--p); }
+  :root:not([data-no-palette]) .bell-btn,
+  :root:not([data-no-palette]) .user-chip { background: var(--card) !important; border-color: var(--border) !important; color: var(--text) !important; }
+  :root:not([data-no-palette]) .nv-sos,
+  :root:not([data-no-palette]) .m-sos-call,
+  :root:not([data-no-palette]) .more-sos { background: var(--sos-fill) !important; border-color: var(--sos-fill) !important; color: var(--sos-ink) !important; }
+  :root:not([data-no-palette]) .m-sos-call span,
+  :root:not([data-no-palette]) .m-sos-call svg { color: var(--sos-ink) !important; }
+
+  /* ---------- hard-coded sage left over in the older sheets ---------- */
+  :root:not([data-no-palette]) { --glass-line: var(--border); }
+  :root:not([data-no-palette]) .sidebar .s-nav .s-cnt.alert { background: #c93a33 !important; }
+  :root:not([data-no-palette]) .m-seg { background: var(--p); border-color: var(--p); }
+  :root:not([data-no-palette]) .m-seg button { color: var(--seg-ink); }
+  :root:not([data-no-palette]) .m-seg button[aria-pressed="true"] { background: var(--seg-on); color: var(--seg-on-ink); }
+  :root:not([data-no-palette]) .bm-dark .bm-div { background: var(--p-tint); }
+  :root:not([data-no-palette]) .dr-ico { background: var(--p); }
+  :root:not([data-no-palette]) .dr-hero p { color: var(--p-tint); }
+  :root:not([data-no-palette]) .dr-cta { color: var(--p-dark); }
+  :root:not([data-no-palette]) .s-partner > span,
+  :root:not([data-no-palette]) .bm-partner > span { color: var(--p-ink-deep) !important; }
+  :root:not([data-no-palette]) .h-chip,
+  :root:not([data-no-palette]) .h-chip.book { background: var(--p-tint); color: var(--p-ink); }
+  :root:not([data-no-palette]) .uz-kpi-ico { background: var(--p-tint) !important; color: var(--p-ink) !important; }
+
+  /* ---------- sheets and icon tiles ---------- */
+  :root:not([data-no-palette]) .sheet { border-color: var(--border) !important; }
+  :root:not([data-no-palette]) .sheet-scrim { background: var(--scrim); }
+  /* every icon tile is the tint with a primary icon, whatever tone the page asked for */
+  :root:not([data-no-palette]) .m-tile,
+  :root:not([data-no-palette]) :is(.t-blue, .t-teal, .t-violet, .t-ink, .t-pink):not(.pill) { background: var(--p-tint) !important; color: var(--p-ink) !important; }
+
+  /* ---------- guest Home ---------- */
+  :root:not([data-no-palette]) .ga-slide.is-deep,
+  :root:not([data-no-palette]) .ga-slide.is-soft,
+  :root:not([data-no-palette]) .ga-slide.is-sand { background: var(--p-dark); color: #fff; }
+  :root:not([data-no-palette]) .ga-slide h2,
+  :root:not([data-no-palette]) .ga-slide p { color: #fff; }
+  :root:not([data-no-palette]) .ga-eyebrow { color: var(--p-tint) !important; }
+  :root:not([data-no-palette]) .ga-slide .btn,
+  :root:not([data-no-palette]) .ga-slide .btn-primary,
+  :root:not([data-no-palette]) .ga-slide .btn-secondary { background: #fff !important; border-color: #fff !important; color: var(--p-dark) !important; }
+  :root:not([data-no-palette]) .ga-tile { background: var(--card); border-color: var(--border); }
+  :root:not([data-no-palette]) .ga-soon { background: var(--p-tint); color: var(--p-ink); }
+  :root:not([data-no-palette]) .ga-more { background: var(--p) !important; color: #fff !important; }
+  :root:not([data-no-palette]) .ga-more:hover { background: var(--p-dark) !important; }
+
+  /* the join card: white for the visitor, the corporate-member side in the tint */
+  :root:not([data-no-palette]) .ga-join { background: var(--card); border-color: var(--border); }
+  :root:not([data-no-palette]) .ga-join-corp { background: var(--p-tint); border-left-color: var(--p-tint); }
+  :root:not([data-no-palette]) .ga-join-corp .art { --il-bg: var(--paper); }
+  :root:not([data-no-palette]) .sidebar .s-divider { background: var(--border) !important; }
+
+  /* drawings: white paper, primary lines and fills on the tint, warm grey for the third tone */
+  :root:not([data-no-palette]) .art { --il-bg: var(--p-tint); --il-p: var(--paper); --il-l: var(--text); --il-a: var(--p); --il-b: var(--border); --il-c: var(--paper); }
+  :root:not([data-no-palette]) .ga-slide .art { --il-bg: var(--p); --il-p: #ffffff; --il-l: var(--p-dark); --il-c: #e9e8fa; }
+
+  /* ---------- sign in, activate, reset ---------- */
+  :root:not([data-no-palette]) .m-auth {
+    --a-bg: var(--page); --a-card: var(--card); --a-ink: var(--text); --a-mute: var(--text-2); --a-dim: var(--text-2); --a-soft: var(--text-2);
+    --a-acc: var(--p); --a-acc-2: var(--p-ink); --a-hl: var(--p-ink); --a-line: var(--border); --a-field: var(--card);
+    --a-glass: var(--card); --a-block: var(--p-dark); --a-shape: var(--p); --a-ring: var(--p);
+    --a-tint: var(--p-tint); --a-ico: var(--p-tint);
+  }
+  :root:not([data-no-palette]) .m-auth-sheet .btn-primary { background: var(--p); color: #fff; }
+  :root:not([data-no-palette]) .m-auth-sheet .btn-primary:hover:not(:disabled) { background: var(--p-dark); }
+  :root:not([data-no-palette]) .m-auth-sheet .pw-toggle,
+  :root:not([data-no-palette]) .m-auth-sheet .pw-toggle:hover { background: var(--p-tint); color: var(--p-ink); }
+  :root:not([data-no-palette]) .m-auth-sheet .row.between a { color: var(--auth-link-2); }
+  :root:not([data-no-palette]) .m-auth-sheet .row.between a:first-child { color: var(--p-ink); }
+  :root:not([data-no-palette]) .m-auth-sheet .input:hover { border-color: var(--text-2); }
+  :root:not([data-no-palette]) .m-auth-sheet .input:focus { box-shadow: 0 0 0 3px var(--p-tint); }
+  :root:not([data-no-palette]) .m-auth-demo { background: var(--page); border-color: var(--border); color: var(--text-2); }
+  :root:not([data-no-palette]) .m-auth-mode { background: var(--card); border-color: var(--border); color: var(--p-ink); }
+  :root:not([data-no-palette]) .m-auth-chips li::before { background: var(--p); }
+  :root:not([data-no-palette]) .m-auth-glass svg { stroke: var(--p-ink); }
+  :root:not([data-no-palette]) .m-auth-sheet,
+  :root:not([data-no-palette]) .m-auth-glass { box-shadow: var(--shadow-lift); }
+  :root:not([data-no-palette]) .m-auth-mark { box-shadow: 0 0 0 1px var(--border); }
+}
+
+/* the notice from a locked side-menu item: its button in the primary colour */
+@media (min-width: 1024px) {
+  :root:not([data-no-palette]) [data-sonner-toast] [data-button] { background: var(--p); color: #fff; border-radius: 999px; padding: 0 12px; }
+  :root:not([data-no-palette]) [data-sonner-toast] [data-button]:hover { background: var(--p-dark, var(--p)); }
+  :root:not([data-no-palette]) [data-sonner-toast] [data-description] { color: var(--text-2); }
+  :root:not([data-no-palette]) [data-sonner-toaster] [data-sonner-toast] { --normal-bg: var(--raised); --normal-border: var(--border); --normal-text: var(--text); }
+}
+
+/* raised surfaces (menus, sheets, pop-ups) sit one step above the cards; in light mode that is still white */
+@media (min-width: 1024px) {
+  :root:not([data-no-palette]) .user-menu,
+  :root:not([data-no-palette]) .sheet,
+  :root:not([data-no-palette]) .modal { background: var(--raised); border-color: var(--border); }
+}
+
+/* dark mode: links and pills the older sheets coloured sage */
+@media (min-width: 1024px) {
+  :root[data-theme="dark"] .sec-link,
+  :root[data-theme="dark"] a.uz-kpi .uz-kpi-s,
+  :root[data-theme="dark"] a:not(.btn):not([class]),
+  :root[data-theme="dark"] :is(.m-link, .m-go, .m-btn-ghost),
+  :root[data-theme="dark"] .nv-care-row > svg:first-child { color: var(--p-ink); }
+  :root[data-theme="dark"] .sidebar .s-me .user-avatar { background: var(--p); color: #fff; }
+  :root[data-theme="dark"] .pill:is(.t-teal, .t-blue, .t-violet, .t-ink, .t-pink) { background: var(--p-tint); color: var(--p-ink); }
+  :root[data-theme="dark"] .ga-eyebrow { color: #e9e8fa !important; }
+}

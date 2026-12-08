@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
 import { Tile } from '@/components/app/glyph'
+import { useAccess } from '@/lib/access'
 
 export const Route = createFileRoute('/_app/discounts')({
   staticData: { title: 'Discount Locator', back: { to: '/', label: 'Home' } },
@@ -16,11 +17,17 @@ const CATEGORIES = ['All', 'Labs', 'Dental', 'Pharmacy', 'Optical', 'Radiology']
  */
 function Screen() {
   const [cat, setCat] = useState<(typeof CATEGORIES)[number]>('All')
+  // a free account has no health card and no OPD limit to run out of
+  const corporate = useAccess().access === 'corporate'
   return (
     <div className="m-page">
       <header className="m-ph is-plain">
         <h1>Discount locator</h1>
-        <p>Show your health card at partner labs, dentists, pharmacies and opticians and save, even when your OPD limit is used up.</p>
+        <p>
+          {corporate
+            ? 'Show your health card at partner labs, dentists, pharmacies and opticians and save, even when your OPD limit is used up.'
+            : 'Discounts at partner labs, dentists, pharmacies and opticians near you.'}
+        </p>
       </header>
       <div className="m-chips" role="group" aria-label="Category">
         {CATEGORIES.map((c) => (

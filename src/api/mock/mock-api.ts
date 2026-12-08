@@ -8,7 +8,7 @@ import type { MemberApi } from '../contract'
 import { assessBmi } from './bmi'
 import { ApiError } from '../errors'
 import type {
-  AppNotification, Appointment, Benefit, BenefitCategory, Claim, ClaimDocument, Doctor, HealthRecord, Hospital, ID,
+  AppNotification, Appointment, Benefit, BenefitCategory, Claim, ClaimDocument, Doctor, HealthRecord, Hospital, ID, Me,
   Person, Policy, RecordTag, UtilizationPool,
 } from '../types'
 import { demoPdf } from './demo-pdf'
@@ -48,7 +48,13 @@ function fresh(): Db {
 function load(): Db {
   try {
     const raw = localStorage.getItem(DB_KEY)
-    if (raw) return JSON.parse(raw) as Db
+    if (raw) {
+      const saved = JSON.parse(raw) as Db
+      // demo data added to the seed after this browser saved its copy (a new demo account's booking) joins it
+      const have = new Set(saved.appointments.map((a) => a.id))
+      saved.appointments.push(...structuredClone(seed.appointments.filter((a) => !have.has(a.id))))
+      return saved
+    }
   } catch {
     // storage blocked or corrupt: start from the seed
   }
@@ -94,13 +100,30 @@ async function authed(): Promise<void> {
   }
 }
 
+/*
+  Demo accounts: the corporate member (seed.me) and the free accounts with no company policy (seed.FREE_ACCOUNTS).
+  The token says which one is signed in (mock.free.<key>.<random> for a free account), so the choice survives a
+  reload like a real session does.
+*/
+const FREE_TOKEN = 'mock.free.'
+function freeAccount() {
+  const token = useSession.getState().token
+  if (!token?.startsWith(FREE_TOKEN)) return null
+  const key = token.slice(FREE_TOKEN.length).split('.')[0]
+  return seed.FREE_ACCOUNTS.find((a) => a.key === key) ?? seed.FREE_ACCOUNTS[0]!
+}
+const isFree = () => freeAccount() !== null
+const meNow = (): Me => freeAccount()?.me ?? seed.me
+/** an appointment belongs to whoever has its patient on their account */
+const ownsAppointment = (a: Appointment) => meNow().people.some((p) => p.id === a.patientId)
+
 const policyOf = (id: ID): Policy => {
-  const p = seed.me.policies.find((x) => x.id === id)
+  const p = meNow().policies.find((x) => x.id === id)
   if (!p) throw notFound('policy')
   return p
 }
 const personOf = (id: ID): Person => {
-  const p = seed.me.people.find((x) => x.id === id)
+  const p = meNow().people.find((x) => x.id === id)
   if (!p) throw notFound('person')
   return p
 }
@@ -231,13 +254,14 @@ function matchCardHolder(cnic: string, name: string) {
 }
 
 // getRandomValues, not randomUUID: randomUUID exists only on https / localhost, and the demo is also opened over the LAN
-const newToken = () => `mock.${Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('')}`
+const newToken = (prefix = 'mock.') => `${prefix}${Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('')}`
 
 // -------------------------------------------------------------------------------------------- the API
 
 export const mockApi: MemberApi = {
+  // open to visitors (no sign-in), like hospitals and doctors: the BMI tool is on the visitor's Home
   async bmi(input) {
-    await authed()
+    await wait()
     return assessBmi(input)
   },
 
@@ -246,12 +270,14 @@ export const mockApi: MemberApi = {
     if (failedSignIns >= 5) {
       throw new ApiError(429, 'TOO_MANY_REQUESTS', 'Too many wrong passwords. Try again in 15 minutes, or use Forgot password.')
     }
-    if (digits(cnic) !== digits(seed.DEMO_CNIC) || pass !== password) {
+    // the free account keeps the demo password (activation and reset only change the corporate member's)
+    const free = seed.FREE_ACCOUNTS.find((a) => digits(a.cnic) === digits(cnic) && pass === seed.DEMO_PASSWORD)
+    if (!free && (digits(cnic) !== digits(seed.DEMO_CNIC) || pass !== password)) {
       failedSignIns++
       throw new ApiError(401, 'AUTH_FAILURE', 'That CNIC and password don’t match. Check them and try again.')
     }
     failedSignIns = 0
-    return { token: newToken() }
+    return { token: newToken(free ? `${FREE_TOKEN}${free.key}.` : undefined) }
   },
 
   // Demo: activation and reset both set the password, so either flow can be tried end to end.
@@ -277,7 +303,7 @@ export const mockApi: MemberApi = {
 
   async me() {
     await authed()
-    return clone(seed.me)
+    return clone(meNow())
   },
 
   async utilization(policyId) {
@@ -389,18 +415,18 @@ export const mockApi: MemberApi = {
   },
 
   async hospitals() {
-    await authed()
+    await wait()
     return clone(seed.hospitals)
   },
 
   async doctors(hospitalId, specialty) {
-    await authed()
+    await wait()
     return doctorsAt(hospitalOf(hospitalId), specialty)
   },
 
   async appointments() {
     await authed()
-    return clone(db.appointments)
+    return clone(db.appointments.filter(ownsAppointment))
   },
 
   async requestAppointment(input) {
@@ -438,7 +464,9 @@ export const mockApi: MemberApi = {
 
   async notifications() {
     await authed()
-    return clone(db.notifications)
+    // an appointment's note goes to its owner; the rest (claims, cover) are the corporate member's
+    const apOwner = new Map(db.appointments.map((a) => [`n-${a.id}`, ownsAppointment(a)]))
+    return clone(db.notifications.filter((n) => apOwner.get(n.id) ?? !isFree()))
   },
 
   async markNotificationsRead(ids) {
@@ -546,7 +574,7 @@ export function healthRecordsOf(personId: ID, claims: Claim[]): HealthRecord[] {
 }
 
 function recordById(recordId: ID): HealthRecord {
-  for (const p of seed.me.people) {
+  for (const p of meNow().people) {
     const r = healthRecordsOf(p.id, db.claims).find((x) => x.id === recordId)
     if (r) return r
   }
@@ -554,7 +582,7 @@ function recordById(recordId: ID): HealthRecord {
 }
 
 function recordPdf(r: HealthRecord): Blob {
-  const person = seed.me.people.find((p) => p.id === r.personId)
+  const person = meNow().people.find((p) => p.id === r.personId)
   return demoPdf([
     `${r.title}`,
     `${r.tag} - ${r.date}`,
