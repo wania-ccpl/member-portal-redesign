@@ -24,7 +24,8 @@ import './index.css'
 import './styles/app.css'
 import './styles/navy.css'
 import './styles/motion.css'
-import './styles/refresh.css' // last: the reference-style colours and boxes sit on top of the sheets above
+import './styles/refresh.css' // the reference-style colours and boxes sit on top of the sheets above
+import './styles/desk.css' // last: the laptop frame and the guest Home (>= 1024px only)
 
 setUpPwa()
 

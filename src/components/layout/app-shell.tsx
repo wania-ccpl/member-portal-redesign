@@ -31,7 +31,8 @@ import { dayMonth, initials } from "@/lib/format";
 import { install, useInstall } from "@/lib/install";
 import { setTheme, useTheme } from "@/lib/theme";
 import { useMediaQuery } from "@/lib/use-media-query";
-import { todayLine, welcomeFor } from "@/lib/welcome";
+import { GuestHeaderTools, HeaderSearch, SidePromo, useGoSignIn } from "@/components/layout/guest";
+import { LockIcon } from "@/components/home/guest-home";
 import { HOME_TOUR, PHONE_TOUR, Tour } from "@/components/tour/tour";
 import { IDLE_TIMEOUT_MS } from "@/store/session";
 
@@ -137,7 +138,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const name = me?.name ?? "";
   const company = me?.company ?? "";
   const laptop = !phone;
-  const welcome = welcomeFor(me?.id);
+  // laptops, Home: the visitor's view of the new flow (sign in / sign up, locked services). Phones are untouched.
+  const guest = laptop && pathname === "/";
 
   return (
     <>
@@ -200,16 +202,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             </button>
           </nav>
 
-          {laptop && me && (
-            <div className="hd-welcome" data-tour="welcome">
-              <b>
-                {welcome === "first" ? "Welcome" : "Welcome back"}, {name.split(" ")[0]}
-              </b>
-              <span>{todayLine()}</span>
-            </div>
-          )}
+          {laptop && <HeaderSearch />}
 
-          <HeaderTools />
+          {guest ? <GuestHeaderTools /> : <HeaderTools />}
         </div>
       </header>
 
@@ -255,12 +250,14 @@ export function AppShell({ children }: { children: ReactNode }) {
           <SideItem
             to="/utilization"
             icon="wallet"
+            locked={guest}
             label="Utilization"
            
           />
           <SideItem
             to="/claims"
             icon="file"
+            locked={guest}
             label="My Claims"
            
             count={openClaims}
@@ -274,18 +271,21 @@ export function AppShell({ children }: { children: ReactNode }) {
           <SideItem
             to="/card"
             icon="card"
+            locked={guest}
             label="My Health Card"
            
           />
           <SideItem
             to="/appointments"
             icon="cal"
-            label="Appointment History"
+            locked={guest}
+            label="Appointments"
            
           />
           <SideItem
             to="/doctor"
             icon="video"
+            locked={guest}
             label="Doctor Online"
            
           />
@@ -296,18 +296,21 @@ export function AppShell({ children }: { children: ReactNode }) {
           <SideItem
             to="/claims/new"
             icon="plus"
+            locked={guest}
             label="New Claim"
            
           />
           <SideItem
             to="/salient"
             icon="scroll"
+            locked={guest}
             label="Salient Features"
            
           />
           <SideItem
             to="/discounts"
             icon="tag"
+            locked={guest}
             label="Discounts"
            
           />
@@ -318,6 +321,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <SideItem
             to="/health"
             icon="heart"
+            locked={guest}
             label="Health Records"
            
           />
@@ -334,6 +338,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <SideItem
             to="/profile"
             icon="user"
+            locked={guest}
             label="Profile & Family"
            
           />
@@ -347,7 +352,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         </nav>
 
-        <SideFoot onSignOut={() => signOut()} />
+        {guest ? <div className="s-foot s-foot-guest"><SidePromo /></div> : <SideFoot onSignOut={() => signOut()} />}
       </aside>
       )}
 
@@ -375,17 +380,30 @@ function SideItem({
   icon,
   label,
   count = 0,
+  locked = false,
 }: {
   to: NavTo;
   icon: IconName;
   label: string;
   count?: number;
+  /** a visitor sees the item with a lock; it opens sign in, then this page */
+  locked?: boolean;
 }) {
+  const goSignIn = useGoSignIn();
   return (
     <Link
       to={to}
       activeProps={ACTIVE}
       activeOptions={{ exact: to === "/" }}
+      className={locked ? "s-locked" : undefined}
+      onClick={
+        locked
+          ? (e) => {
+              e.preventDefault();
+              goSignIn(to);
+            }
+          : undefined
+      }
     >
       {({ isActive }) => (
         <>
@@ -399,7 +417,13 @@ function SideItem({
           )}
           <Icon name={icon} />
           <span>{label}</span>
-          {count > 0 && <span className="s-cnt alert">{count}</span>}
+          {locked ? (
+            <span className="s-lock" aria-label="Needs sign in">
+              <LockIcon />
+            </span>
+          ) : (
+            count > 0 && <span className="s-cnt alert">{count}</span>
+          )}
         </>
       )}
     </Link>
