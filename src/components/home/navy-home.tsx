@@ -11,7 +11,7 @@ import type { Claim, Me, Policy } from '@/api/types'
 import { downloadCard } from '@/components/app/card-download'
 import { CardFlip } from '@/components/app/card-flip'
 import { Glyph, type GlyphName } from '@/components/app/glyph'
-import { HELPLINE, HELPLINE_TEL, SosButton } from '@/components/app/sheets'
+import { HELPLINE, HELPLINE_TEL, SoonSheet, SosButton } from '@/components/app/sheets'
 import { flowSteps } from '@/components/claims/claim-logic'
 import { cardNo } from '@/components/health-card'
 import { AccountMenu } from '@/components/layout/account-menu'
@@ -40,6 +40,17 @@ function useEntrance(): { enter: boolean; base: number; style: CSSProperties } {
 }
 
 
+
+/** Services on the way: a "Soon" tile on phone Home opens a short note instead of a page. */
+const SOON = {
+  Pharmacy: { title: 'Temporarily unavailable', text: 'Medicine at your doorstep is not available right now. We will let you know as soon as it is.' },
+  'Lab tests': { title: 'Temporarily unavailable', text: 'Lab tests at your doorstep are not available right now. We will let you know as soon as they are.' },
+  'AI Vitals': {
+    title: 'AI Vitals is coming soon',
+    text: 'A 30-second face scan with your phone camera will estimate your pulse, breathing and stress. For wellness only, not a medical test. The video stays on your phone.',
+  },
+} as const
+type Soon = keyof typeof SOON
 
 /** The figures on the navy panel: what is left of hospital and OPD cover, from utilization (limits as fallback). */
 function useCover(me: Me, policy: Policy) {
@@ -231,12 +242,19 @@ function YourClaims({ me, policy, policies, max, empty, summary }: { me: Me; pol
   )
 }
 
-const Chip = ({ icon, label, to, search }: { icon: GlyphName; label: string; to: string; search?: object }) => (
-  <Link className="nv-chip" to={to as never} search={search as never}>
-    <Glyph name={icon} size={20} />
-    {label}
-  </Link>
-)
+const Chip = ({ icon, label, to, search, soon, onSoon }: { icon: GlyphName; label: string; to?: string; search?: object; soon?: Soon; onSoon?: (s: Soon) => void }) =>
+  soon ? (
+    <button type="button" className="nv-chip" onClick={() => onSoon?.(soon)} aria-label={`${label}, coming soon`}>
+      <em aria-hidden="true">Soon</em>
+      <Glyph name={icon} size={20} />
+      {label}
+    </button>
+  ) : (
+    <Link className="nv-chip" to={to as never} search={search as never}>
+      <Glyph name={icon} size={20} />
+      {label}
+    </Link>
+  )
 
 /** An amount that counts up when it first appears (laptop home); shown at once for reduced motion. */
 function CountUp({ value, animate = true, delay = 0 }: { value: number | null; animate?: boolean; delay?: number }) {
@@ -311,6 +329,7 @@ function useSwipe(onPrev: () => void, onNext: () => void, enabled: boolean) {
 export function NavyPhoneHome() {
   const { me, policy, policies, setPolicyId } = useCurrentPolicy()
   const all = useAllClaims(policies)
+  const [soon, setSoon] = useState<Soon | null>(null)
   const cover = useCover(me ?? ({ people: [] } as unknown as Me), policy ?? ({ id: undefined, benefits: [] } as unknown as Policy))
   const entrance = useEntrance()
   const stepRef = useRef<(d: number) => void>(() => undefined)
@@ -434,6 +453,9 @@ export function NavyPhoneHome() {
           <Chip icon="users" label="My family" to="/profile" />
           <Chip icon="receipt" label="Reimburse" to="/claims/new" search={{ kind: 'reimbursement' }} />
           <Chip icon="cal" label="Appointments" to="/appointments" />
+          <Chip icon="pill" label="Pharmacy" soon="Pharmacy" onSoon={setSoon} />
+          <Chip icon="flask" label="Lab tests" soon="Lab tests" onSoon={setSoon} />
+          <Chip icon="scan" label="AI Vitals" soon="AI Vitals" onSoon={setSoon} />
         </div>
 
         <a className="nv-tile nv-row nv-help" href={`tel:${HELPLINE_TEL}`}>
@@ -447,6 +469,7 @@ export function NavyPhoneHome() {
         </a>
       </div>
 
+      <SoonSheet open={!!soon} title={soon ? SOON[soon].title : ''} text={soon ? SOON[soon].text : ''} onClose={() => setSoon(null)} />
     </div>
   )
 }

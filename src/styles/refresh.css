@@ -1133,3 +1133,6 @@ body:has(.sidebar)::before {
 .nv-bar .bm { margin-right: auto; }
 @media (max-width: 439px) { .nv-bar .nv-hi { display: none; } }
 @media (min-width: 440px) { .nv-bar .bm { margin-right: 4px; } }
+/* the raised card button keeps its own icon colour when the card page is open (the general active-tab teal made
+   the icon vanish into the teal button) */
+.m-tabbar .m-tab-card .m-tab-mid svg { color: inherit !important; }
