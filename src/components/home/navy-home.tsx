@@ -421,27 +421,27 @@ export function NavyPhoneHome() {
               <Glyph name="plus" />
             </span>
           </Link>
-
-
-          <Link className="nv-tile" to="/hospitals">
-            <span className="nv-ico" style={{ background: 'var(--brand-soft)', color: 'var(--brand)' }}>
-              <Glyph name="hosp" />
-            </span>
-            <span>
-              <span className="nv-t">Hospitals</span>
-              <span className="nv-s">Cashless near you</span>
-            </span>
-          </Link>
-          <Link className="nv-tile nv-green" to="/doctor">
-            <span className="nv-ico">
-              <Glyph name="video" />
-            </span>
-            <span>
-              <span className="nv-t">Doctor online</span>
-              <span className="nv-s">Video call a GP</span>
-            </span>
-          </Link>
         </div>
+
+        {/* plain list rows, like a settings list: icon, name and a line of help, an arrow */}
+        <nav className="nv-care" aria-label="Get care">
+          <Link className="nv-care-row" to="/hospitals">
+            <Glyph name="hosp" size={20} />
+            <span className="grow">
+              <span className="nv-care-t">Hospitals</span>
+              <span className="nv-care-s">Cashless treatment near you</span>
+            </span>
+            <Glyph name="chev" size={18} />
+          </Link>
+          <Link className="nv-care-row" to="/doctor">
+            <Glyph name="video" size={20} />
+            <span className="grow">
+              <span className="nv-care-t">Doctor online</span>
+              <span className="nv-care-s">Video call a GP</span>
+            </span>
+            <Glyph name="chev" size={18} />
+          </Link>
+        </nav>
 
         <p className="nv-sec">More services</p>
         <div className="nv-chips" data-tour="services">

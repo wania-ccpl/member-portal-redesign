@@ -133,13 +133,11 @@
 .nv-alert .nv-ico::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 0 var(--alert-coral); animation: mpBreath 6s 2.5s var(--ease) infinite; pointer-events: none; }
 @keyframes mpBreath { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--alert-coral) 55%, transparent); } 14% { box-shadow: 0 0 0 12px transparent; } 100% { box-shadow: 0 0 0 12px transparent; } }
 
-/* ---------- laptop: the health card catches the light once, and leans toward the mouse ---------- */
+/* ---------- laptop: the health card leans toward the mouse ---------- */
 @media (min-width: 1024px) {
   .nv-cardlink { position: relative; display: block; transition: transform 220ms var(--ease); transform-style: preserve-3d; will-change: transform; }
   .nv-cardlink .ccard { position: relative; overflow: hidden; }
-  .nv-enter .nv-cardlink .ccard::after { content: ""; position: absolute; inset: -20% -40%; background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, .55) 50%, transparent 60%); transform: translateX(-70%); animation: mpShine 1100ms var(--ease) both; animation-delay: calc(var(--d) + 450ms); pointer-events: none; }
-  @keyframes mpShine { to { transform: translateX(70%); } }
 }
 @media (prefers-reduced-motion: reduce) {
-  .bell-btn:has(.badge-num) svg, .nv-glass:has(.nv-dot) svg, .nv-alert .nv-ico::after, .nv-enter .nv-cardlink .ccard::after { animation: none !important; }
+  .bell-btn:has(.badge-num) svg, .nv-glass:has(.nv-dot) svg, .nv-alert .nv-ico::after { animation: none !important; }
 }

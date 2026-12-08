@@ -166,8 +166,8 @@ function Summary({ policy, pools }: { policy: Policy; pools: UtilizationPool[] }
   )
 }
 
-/** Colours for the cover split, in order (the app's own accent family). */
-const SPLIT = ['var(--cc-teal)', 'var(--info)', 'var(--warn)', '#8b7ae6', 'var(--success)', '#e2719f']
+/** Colours for the cover split, in order: the palette's greens first, then amber and sand so neighbours stay apart. */
+const SPLIT = ['var(--cc-teal)', 'var(--split-2)', 'var(--warn)', 'var(--split-4)', 'var(--split-6)', 'var(--subtle)']
 
 /**
  * Where the year's cover went: one thin bar split by benefit (main benefits only, so nothing is counted twice) and a

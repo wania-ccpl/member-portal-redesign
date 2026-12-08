@@ -377,7 +377,7 @@ body.side-open { overflow: hidden; }
 .util-num-label { font-size: 11.5px; font-weight: 600; color: var(--mute); text-transform: uppercase; letter-spacing: 0.04em; }
 .util-num-val { font-size: 15px; font-weight: 700; color: var(--ink); margin-top: 2px; }
 .util-bar-track { height: 8px; border-radius: var(--r-pill); background: var(--surface-3); overflow: hidden; margin-top: 12px; }
-.util-bar-fill { height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--brand) 0%, #3b82f6 100%); }
+.util-bar-fill { height: 100%; border-radius: inherit; background: var(--brand); }
 
 /* Helpline 24/7 card */
 .helpline-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); padding: 18px 20px; display: flex; align-items: center; gap: 14px; box-shadow: var(--shadow-card); }

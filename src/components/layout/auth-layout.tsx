@@ -18,13 +18,6 @@ export function AuthLayout({ title, sub, children }: { title: string; sub?: Reac
 
   return (
     <main id="main" className="m-auth">
-      {/* the room: soft lights and a faint grid; on laptops the lights drift and the grid slides (refresh.css) */}
-      <div className="m-auth-bg" aria-hidden="true">
-        <span className="m-auth-blob b1" />
-        <span className="m-auth-blob b2" />
-        <span className="m-auth-blob b3" />
-      </div>
-
       {/* laptops only: what the portal does, in a sentence */}
       <section className="m-auth-show" aria-label="About Crescent Care Member Portal">
         <div className="m-auth-brand">
