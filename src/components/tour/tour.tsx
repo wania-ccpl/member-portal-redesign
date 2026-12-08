@@ -35,10 +35,10 @@ export const PHONE_TOUR: TourStep[] = [
   { target: 'claims', title: 'Track your claims', text: 'How many claims are in progress. Tap to see each one with its timeline and documents.' },
   { target: 'card', title: 'Your health card', text: 'Show this card at any panel hospital for cashless treatment. Open it to flip, download or share it.' },
   { target: 'services', title: 'More services', text: 'Pre-approval, utilization, discounts, health records, BMI, salient features, your family and appointments.' },
-  { target: 'menu', title: 'Your menu', text: 'Every part of the portal, with Crescent Care and your policy partner at the top.' },
   { target: 'sos', title: 'In an emergency', text: 'SOS shows the helpline and the nearest panel hospitals to you.' },
   { target: 'tools', title: 'Your profile menu', text: 'Switch between English and Urdu, choose light or dark mode, replay this tour, or sign out.' },
-  { target: 'tabbar', title: 'Quick tabs', text: 'Home, Claims, your card in the middle, Hospitals and Health are always one tap away.' },
+  { target: 'tabbar', title: 'Quick tabs', text: 'Home, Claims, your card in the middle and Hospitals are always one tap away.' },
+  { target: 'more', title: 'Everything else', text: 'More opens every other part of the portal: utilization, Doctor online, appointments, health records, discounts, your family, help, and light or dark mode.' },
 ]
 
 /** Starts the tour. Called only from the profile menu's "Take a tour" button; nothing starts it automatically. */

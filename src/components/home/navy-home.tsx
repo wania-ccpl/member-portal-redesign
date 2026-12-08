@@ -15,12 +15,10 @@ import { HELPLINE, HELPLINE_TEL, SosButton } from '@/components/app/sheets'
 import { flowSteps } from '@/components/claims/claim-logic'
 import { cardNo } from '@/components/health-card'
 import { AccountMenu } from '@/components/layout/account-menu'
+import { BrandMarks } from '@/components/app/brand-marks'
 import { ErrorState, LoadingCards } from '@/components/states'
 import { ST, isOpen } from '@/lib/claim-status'
 import { dmy, firstName, money } from '@/lib/format'
-
-/** Asks the app shell to open the side menu (the shell owns the drawer). */
-export const openDrawer = () => window.dispatchEvent(new Event('mp:drawer'))
 
 /**
  * Home's entrance plays on the first Home view of a visit only (Home is opened many times a day; after that it
@@ -329,9 +327,7 @@ export function NavyPhoneHome() {
       <section className="nv-hero">
         <Rings />
         <div className="nv-bar">
-          <button className="nv-glass" onClick={openDrawer} aria-label="Open menu" data-tour="menu">
-            <Glyph name="menu" />
-          </button>
+          <BrandMarks />
           <div className="nv-hi">
             <b>Member Portal</b>
             <span className="nv-soft">Crescent Care</span>

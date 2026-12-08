@@ -1095,3 +1095,41 @@ body:has(.sidebar)::before {
 .sidebar .s-foot { background: linear-gradient(180deg, rgba(16, 23, 25, .2), rgba(16, 23, 25, .85) 30%) !important; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 :root:not([data-theme="dark"]) .sidebar .s-foot { background: linear-gradient(180deg, rgba(15, 34, 36, .2), rgba(15, 34, 36, .9) 30%) !important; }
 .s-help { background: rgba(255, 255, 255, .05); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07); }
+
+/* ---------- 19. phones and tablets: the More tab and its sheet (in place of a side menu) ---------- */
+.m-tabbar .tab-more { background: none; border: 0; padding: 0; font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.m-tabbar .tab-more.is-open { color: var(--brand-ink); }
+:root[data-theme="dark"] .m-tabbar .tab-more.is-open { color: #8fe6dc; }
+.more-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: grid; gap: 18px; padding: 2px 16px calc(18px + env(safe-area-inset-bottom)); }
+.more-h { margin: 0 0 8px 2px; font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--mute); }
+.more-sec .nv-chips { gap: 8px; }
+.more-sec .nv-chip { min-height: 76px; justify-content: center; box-shadow: none; border: 1px solid var(--line); background: var(--surface-2); }
+.more-help { display: grid; grid-template-columns: 1.5fr 1fr; gap: 8px; }
+.more-call { display: flex; align-items: center; gap: 10px; min-height: 54px; padding: 8px 14px; border-radius: 18px; text-decoration: none !important; background: var(--brand-soft); color: var(--brand-ink); border: 1px solid var(--brand-soft-line); }
+.more-call b { display: block; font-size: 14.5px; line-height: 1.2; }
+.more-call small { display: block; font-size: 11.5px; font-weight: 600; }
+.more-sos { background: var(--danger-soft); color: #b3261e; border-color: var(--danger-line); }
+:root[data-theme="dark"] .more-call { color: #8fe6dc; }
+:root[data-theme="dark"] .more-sos { color: #ff9b94; }
+.more-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.more-out { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--danger-line); background: transparent; color: var(--danger); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+:root:not([data-theme="dark"]) .more-out { color: #b3261e; }
+@media (max-width: 768px) { body:has(.m-tabbar) .site-header .mobile-menu-btn { display: none !important; } }
+
+/* ---------- 20. phones and tablets: Crescent Care and the partner logo, top left (as on the laptop side menu) ---------- */
+.bm { display: inline-flex; align-items: center; gap: 7px; flex: none; }
+.bm-disc { box-sizing: border-box; display: grid; place-items: center; overflow: hidden; flex: none; width: 38px; height: 38px; border-radius: 50%; background: #fff; }
+.bm-disc > img { width: 78%; height: 78%; object-fit: contain; }
+.bm-partner > img { width: var(--fit-w, 64%); height: var(--fit-h, 64%); }
+.bm-partner > span { padding: 0 4px; font-size: 10px; font-weight: 800; color: #0f2224; text-align: center; line-height: 1.1; }
+.bm-div { width: 1px; height: 24px; flex: none; }
+.bm-dark .bm-disc { box-shadow: 0 0 0 1px rgba(255, 255, 255, .16), 0 6px 14px -6px rgba(0, 0, 0, .6); }
+.bm-dark .bm-div { background: rgba(255, 255, 255, .24); }
+.bm-light .bm-disc { width: 36px; height: 36px; box-shadow: 0 0 0 1px var(--line), 0 4px 10px -6px rgba(74, 56, 24, .35); }
+.bm-light .bm-div { background: var(--line); }
+:root[data-theme="dark"] .bm-light .bm-disc { box-shadow: 0 0 0 1px rgba(255, 255, 255, .12); }
+.site-header .brand-group { gap: 10px; }
+/* narrow phones: the two logos say who this is; the "Member Portal" words would only be cut off beside them */
+.nv-bar .bm { margin-right: auto; }
+@media (max-width: 439px) { .nv-bar .nv-hi { display: none; } }
+@media (min-width: 440px) { .nv-bar .bm { margin-right: 4px; } }

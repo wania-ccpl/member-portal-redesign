@@ -1,12 +1,12 @@
 /*
   The signed-in frame (prototype frame(), sidebar(), tabbar(), autoBack()): brand bar, glass header with the
-  bell and account menus, the side menu (a drawer on phones and tablets, fixed on laptops >= 1180px), the
-  page with its automatic back link, and the phone tab bar on top-level screens. Screens set their title,
+  bell and account menus, the side menu (laptops >= 1024px only), the page with its automatic back
+  link, the phone tab bar on top-level screens, and on phones and tablets the More sheet in place of a side menu. Screens set their title,
   back link and tab bar through the route's `staticData` (see router.tsx).
 */
 import { Link, useLocation, useMatches } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "motion/react";
-import { type ReactNode, type SyntheticEvent, useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import type { AppNotification } from "@/api/types";
 import {
@@ -20,6 +20,8 @@ import {
 import { BackLink } from "@/components/back-link";
 import { HELPLINE, HELPLINE_TEL, SosButton } from "@/components/app/sheets";
 import { AccountMenu } from "@/components/layout/account-menu";
+import { BrandMarks, fitInCircle } from "@/components/app/brand-marks";
+import { MoreSheet } from "@/components/layout/more-sheet";
 import { Glyph, type GlyphName } from "@/components/app/glyph";
 import { Icon, type IconName } from "@/components/icon";
 import { dropdownMotion } from "@/components/motion";
@@ -28,7 +30,6 @@ import { isOpen } from "@/lib/claim-status";
 import { dayMonth, initials } from "@/lib/format";
 import { install, useInstall } from "@/lib/install";
 import { setTheme, useTheme } from "@/lib/theme";
-import { useDialog } from "@/lib/use-dialog";
 import { useMediaQuery } from "@/lib/use-media-query";
 import { todayLine, welcomeFor } from "@/lib/welcome";
 import { HOME_TOUR, PHONE_TOUR, Tour } from "@/components/tour/tour";
@@ -49,19 +50,6 @@ type NavTo =
   | "/card"
   | "/health"
   | "/discounts";
-
-/**
- * Sizes a logo shown in a circle (the partner logo in the side menu) to the biggest box of its own shape that fits
- * inside the circle, so round, square and wide logos all fill it cleanly and no corner is cut off. A w × h box fits a
- * circle of diameter d when w² + h² = d²; 0.9 keeps a little white space between the logo and the edge.
- */
-const fitInCircle = (e: SyntheticEvent<HTMLImageElement>) => {
-  const img = e.currentTarget;
-  const ratio = img.naturalWidth / img.naturalHeight || 1;
-  const diag = Math.sqrt(ratio * ratio + 1);
-  img.style.setProperty("--fit-w", `${((0.9 * ratio) / diag) * 100}%`);
-  img.style.setProperty("--fit-h", `${(0.9 / diag) * 100}%`);
-};
 
 const TABS: [NavTo, string, IconName][] = [
   ["/", "Home", "home"],
@@ -90,24 +78,16 @@ export function AppShell({ children }: { children: ReactNode }) {
   const back =
     sd.back === false ? null : (sd.back ?? { to: "/" as const, label: "Home" });
 
-  // phone / tablet drawer
-  const [drawer, setDrawer] = useState(false);
-  // phones and tablets: the side menu is a drawer; laptops (>= 1024px) keep it open beside the page
+  // phones and tablets (< 1024px): no side menu; everything off the tab bar is in the More sheet.
+  // Laptops keep the side menu open beside the page.
   const phone = useMediaQuery("(max-width: 1023px)");
-  const asideRef = useRef<HTMLElement>(null);
-  useDialog(drawer && phone, asideRef, () => setDrawer(false), {
-    lockScroll: false,
-  });
+  const [more, setMore] = useState(false);
+  const openMore = () => setMore(true);
   useEffect(() => {
-    document.body.classList.toggle("side-open", drawer);
-    return () => document.body.classList.remove("side-open");
-  }, [drawer]);
-  const closeDrawer = () => setDrawer(false);
-  useEffect(() => {
-    const open = () => setDrawer(true);
-    window.addEventListener("mp:drawer", open);
-    return () => window.removeEventListener("mp:drawer", open);
+    window.addEventListener("mp:more", openMore);
+    return () => window.removeEventListener("mp:more", openMore);
   }, []);
+
   // screens with their own blue header on phones (staticData.band): the shell header and back link step aside
   useEffect(() => {
     document.body.classList.toggle("has-band", !!sd.band);
@@ -175,17 +155,19 @@ export function AppShell({ children }: { children: ReactNode }) {
       <header className="site-header no-print">
         <div className="container header-inner">
           <div className="row" style={{ gap: 10 }}>
+            {/* the More sheet from the top left: tablets, and phone pages without the tab bar (where the tab bar
+                shows, its More tab does this and the button is hidden) */}
             <button
               className="btn btn-icon mobile-menu-btn"
-              aria-label="Open menu"
-              aria-controls="sidebar"
-              aria-expanded={drawer}
-              onClick={() => setDrawer(true)}
+              aria-label="More"
+              aria-haspopup="dialog"
+              aria-expanded={more}
+              onClick={openMore}
             >
               <Icon name="menu" />
             </button>
             <Link className="brand-group" to="/">
-              <img src={LOGO} alt="Crescent Care" className="brand-logo" />
+              <BrandMarks on="light" />
               <div className="brand-text">
                 <span className="brand-title">Member Portal</span>
                 <span className="brand-org">{company}</span>
@@ -209,9 +191,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             <button
               type="button"
               className="nav-link nav-more"
-              aria-controls="sidebar"
-              aria-expanded={drawer}
-              onClick={() => setDrawer(true)}
+              aria-haspopup="dialog"
+              aria-expanded={more}
+              onClick={openMore}
             >
               <Icon name="menu" size={16} />
               <span>More</span>
@@ -231,14 +213,12 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <div className="side-scrim no-print" onClick={closeDrawer} />
+      {laptop && (
       <aside
-        ref={asideRef}
         className="sidebar no-print"
         id="sidebar"
         data-tour="sidebar"
-        aria-label="Menu Drawer"
-        inert={phone && !drawer}
+        aria-label="Menu"
       >
         <div className="s-head">
           <div className="row s-brand" style={{ gap: 10 }}>
@@ -254,14 +234,6 @@ export function AppShell({ children }: { children: ReactNode }) {
               </>
             )}
           </div>
-          <button
-            className="btn btn-icon"
-            style={{ width: 38, height: 38 }}
-            aria-label="Close menu"
-            onClick={closeDrawer}
-          >
-            <Icon name="close" />
-          </button>
         </div>
 
         <div className="s-me">
@@ -279,43 +251,43 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         <p className="s-sec-title">Main Menu</p>
         <nav className="s-nav" aria-label="Main Menu">
-          <SideItem to="/" icon="home" label="Home" onClick={closeDrawer} />
+          <SideItem to="/" icon="home" label="Home" />
           <SideItem
             to="/utilization"
             icon="wallet"
             label="Utilization"
-            onClick={closeDrawer}
+           
           />
           <SideItem
             to="/claims"
             icon="file"
             label="My Claims"
-            onClick={closeDrawer}
+           
             count={openClaims}
           />
           <SideItem
             to="/hospitals"
             icon="hosp"
             label="Panel Hospitals"
-            onClick={closeDrawer}
+           
           />
           <SideItem
             to="/card"
             icon="card"
             label="My Health Card"
-            onClick={closeDrawer}
+           
           />
           <SideItem
             to="/appointments"
             icon="cal"
             label="Appointment History"
-            onClick={closeDrawer}
+           
           />
           <SideItem
             to="/doctor"
             icon="video"
             label="Doctor Online"
-            onClick={closeDrawer}
+           
           />
         </nav>
 
@@ -325,19 +297,19 @@ export function AppShell({ children }: { children: ReactNode }) {
             to="/claims/new"
             icon="plus"
             label="New Claim"
-            onClick={closeDrawer}
+           
           />
           <SideItem
             to="/salient"
             icon="scroll"
             label="Salient Features"
-            onClick={closeDrawer}
+           
           />
           <SideItem
             to="/discounts"
             icon="tag"
             label="Discounts"
-            onClick={closeDrawer}
+           
           />
         </nav>
 
@@ -347,13 +319,13 @@ export function AppShell({ children }: { children: ReactNode }) {
             to="/health"
             icon="heart"
             label="Health Records"
-            onClick={closeDrawer}
+           
           />
           <SideItem
             to="/bmi"
             icon="scale"
             label="BMI Calculator"
-            onClick={closeDrawer}
+           
           />
         </nav>
 
@@ -363,25 +335,21 @@ export function AppShell({ children }: { children: ReactNode }) {
             to="/profile"
             icon="user"
             label="Profile & Family"
-            onClick={closeDrawer}
+           
           />
           <SideItem
             to="/help"
             icon="help"
             label="Help & Helpline"
-            onClick={closeDrawer}
+           
           />
-          <InstallItem onDone={closeDrawer} />
+          <InstallItem />
 
         </nav>
 
-        <SideFoot
-          onSignOut={() => {
-            closeDrawer();
-            signOut();
-          }}
-        />
+        <SideFoot onSignOut={() => signOut()} />
       </aside>
+      )}
 
       <main
         id="main"
@@ -395,7 +363,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </main>
 
-      {sd.tabbar && <Tabbar />}
+      {sd.tabbar && <Tabbar onMore={openMore} moreOpen={more} />}
+      {phone && <MoreSheet open={more} onClose={() => setMore(false)} onSignOut={() => signOut()} />}
       <Tour steps={laptop ? HOME_TOUR : PHONE_TOUR} />
     </>
   );
@@ -406,20 +375,17 @@ function SideItem({
   icon,
   label,
   count = 0,
-  onClick,
 }: {
   to: NavTo;
   icon: IconName;
   label: string;
   count?: number;
-  onClick: () => void;
 }) {
   return (
     <Link
       to={to}
       activeProps={ACTIVE}
       activeOptions={{ exact: to === "/" }}
-      onClick={onClick}
     >
       {({ isActive }) => (
         <>
@@ -441,7 +407,7 @@ function SideItem({
 }
 
 /** Progressive web app: "Install app" while the portal can be installed (lib/install). */
-function InstallItem({ onDone }: { onDone: () => void }) {
+function InstallItem() {
   const offer = useInstall();
   if (!offer) return null;
   return (
@@ -449,7 +415,6 @@ function InstallItem({ onDone }: { onDone: () => void }) {
       type="button"
       className="s-install"
       onClick={() => {
-        onDone();
         if (offer === "ios") {
           toast("To install: tap the Share button in Safari, then Add to Home Screen.", { duration: 8000 });
           return;
@@ -505,9 +470,9 @@ function SideFoot({ onSignOut }: { onSignOut: () => void }) {
   );
 }
 
-/** Phone bottom bar: Home, Claims, the raised card in the middle, Hospitals, Health. */
-function Tabbar() {
-  const tab = (to: "/" | "/claims" | "/hospitals" | "/health", icon: GlyphName, label: string) => (
+/** Phone bottom bar: Home, Claims, the raised card in the middle, Hospitals, and More (everything else, in a sheet). */
+function Tabbar({ onMore, moreOpen }: { onMore: () => void; moreOpen: boolean }) {
+  const tab = (to: "/" | "/claims" | "/hospitals", icon: GlyphName, label: string) => (
     <Link to={to} className="tab-item" activeProps={ACTIVE} activeOptions={{ exact: to === "/" }}>
       {({ isActive }) => (
         <>
@@ -536,7 +501,17 @@ function Tabbar() {
         <span>My card</span>
       </Link>
       {tab("/hospitals", "hosp", "Hospitals")}
-      {tab("/health", "heart", "Health")}
+      <button
+        type="button"
+        className={`tab-item tab-more${moreOpen ? " is-open" : ""}`}
+        onClick={onMore}
+        aria-haspopup="dialog"
+        aria-expanded={moreOpen}
+        data-tour="more"
+      >
+        <Glyph name="grid" />
+        <span>More</span>
+      </button>
     </nav>
   );
 }

@@ -8,7 +8,7 @@ import { SosButton } from '@/components/app/sheets'
 import { FamilyAvatar } from '@/components/family-avatar'
 import { ErrorState, LoadingCards } from '@/components/states'
 import { RELATION_LABEL, age } from '@/lib/format'
-import { openDrawer } from '@/components/home/navy-home'
+import { BrandMarks } from '@/components/app/brand-marks'
 
 export const Route = createFileRoute('/_app/card')({
   staticData: { title: 'My Health Card', back: false, tabbar: true, band: true },
@@ -35,9 +35,7 @@ function Screen() {
     <div className="m-page">
       <header className="m-ph m-ph-card">
         <div className="m-bar">
-          <button className="m-glass" onClick={openDrawer} aria-label="Open menu">
-            <Glyph name="menu" />
-          </button>
+          <BrandMarks />
           <SosButton className="nv-sos m-bar-sos" />
         </div>
         <h1>My health card</h1>
