@@ -84,7 +84,10 @@ function artOf(view: View): ArtName {
   if (/optical|lens|eye/.test(n)) return 'optical'
   if (/critical|major medical/.test(n)) return 'critical'
   if (view.benefit?.category === 'opd' || /\bopd\b|out.?patient/.test(n)) return 'opd'
-  if (view.benefit?.category === 'ipd' || /hospital|room/.test(n)) return 'bed'
+  // hospital cover: the parents' own, the family's, or a bed for the rest (room and board, before and after a stay)
+  if (/parent/.test(n)) return 'ipd-parents'
+  if (/room|board|before|after/.test(n)) return 'bed'
+  if (view.benefit?.category === 'ipd' || /hospital/.test(n)) return view.shared || /family/.test(n) ? 'ipd-family' : 'bed'
   return 'cover'
 }
 

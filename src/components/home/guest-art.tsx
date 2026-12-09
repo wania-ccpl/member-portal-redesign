@@ -22,6 +22,8 @@ export type ArtName =
   | 'corporate'
   // benefits (Utilization)
   | 'bed'
+  | 'ipd-family'
+  | 'ipd-parents'
   | 'opd'
   | 'critical'
   | 'maternity'
@@ -246,6 +248,35 @@ const ART: Record<ArtName, ReactNode> = {
       <path d="M12 58h56" />
       <circle className="a" cx="60" cy="16" r="10" />
       <path className="sp" d="M60 11v10M55 16h10" />
+    </>
+  ),
+  // a family of three (two parents and a child) with the hospital cross: the family's hospital cover
+  'ipd-family': (
+    <>
+      <circle className="c" cx="49" cy="37.5" r="6.5" />
+      <path className="c" d="M37 60c0-9.5 5.5-14.5 12-14.5S61 50.5 61 60z" />
+      <circle className="p" cx="25" cy="36.5" r="7" />
+      <path className="p" d="M12 60c0-10 6-15.5 13-15.5S38 50 38 60z" />
+      <circle className="b" cx="37" cy="48.5" r="5" />
+      <path className="a" d="M28.5 64c0-6.5 3.8-10 8.5-10s8.5 3.5 8.5 10z" />
+      <path d="M8 64h58" />
+      <circle className="a" cx="63" cy="22" r="9.5" />
+      <path className="sp" d="M63 17.5v9M58.5 22h9" />
+    </>
+  ),
+  // an older couple (her hair in a bun, his walking stick) with the hospital cross: cover for the member's parents
+  'ipd-parents': (
+    <>
+      <circle className="b" cx="56.5" cy="34.5" r="3.6" />
+      <circle className="c" cx="52" cy="39.5" r="6.5" />
+      <path className="c" d="M40 62c0-9.5 5.5-14.5 12-14.5S64 52.5 64 62z" />
+      <circle className="p" cx="28" cy="38.5" r="7" />
+      <path className="sa" d="M21.5 37a6.8 6.8 0 0 1 13 0" />
+      <path className="p" d="M15 62c0-10 6-15.5 13-15.5S41 52 41 62z" />
+      <path d="M9 64V45c0-4 7-4 7 0" />
+      <path d="M6 64h62" />
+      <circle className="a" cx="65" cy="22" r="9.5" />
+      <path className="sp" d="M65 17.5v9M60.5 22h9" />
     </>
   ),
   opd: (
