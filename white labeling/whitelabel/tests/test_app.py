@@ -430,6 +430,7 @@ def test_member_colors_stay_readable(color):
         assert ok(L["ink_brand"], L["tint"]) and ok(L["ink_brand"], palette.WHITE) and ok(L["seg_ink"], L["fill"])
         assert ok(L["marks"], palette.WHITE, 3) and ok(L["on_marks"], L["marks"])
         assert ok(L["rail_ink"], L["rail"]) and ok(L["rail_on_hi"], L["rail_hi"]) and ok(L["rail_muted"], L["rail"])
+        assert ok(L["rail_ink"], palette.mix(L["rail"], palette.WHITE, 0.17)) and ok(L["rail_muted"], palette.mix(L["rail"], palette.WHITE, 0.09))   # menu hover and current item
         # dark: light brand with dark text, laptop buttons with white text
         assert ok(D["on"], D["fill"]) and ok(palette.WHITE, D["button"]) and ok(palette.WHITE, D["hero"])
         assert ok(D["hero_soft"], D["hero"]) and ok(D["hero_soft"], D["phone_hero"])

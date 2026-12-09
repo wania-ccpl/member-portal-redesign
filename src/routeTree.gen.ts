@@ -25,6 +25,7 @@ import { Route as AppProfileRouteImport } from './routes/_app/profile'
 import { Route as AppSalientRouteImport } from './routes/_app/salient'
 import { Route as AppUtilizationRouteImport } from './routes/_app/utilization'
 import { Route as SharedTokenRouteImport } from './routes/shared.$token'
+import { Route as AppBookIndexRouteImport } from './routes/_app/book.index'
 import { Route as AppBookHospitalIdRouteImport } from './routes/_app/book.$hospitalId'
 import { Route as AppClaimsIndexRouteImport } from './routes/_app/claims.index'
 import { Route as AppClaimsClaimNoRouteImport } from './routes/_app/claims.$claimNo'
@@ -115,6 +116,11 @@ const SharedTokenRoute = SharedTokenRouteImport.update({
   path: '/shared/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppBookIndexRoute = AppBookIndexRouteImport.update({
+  id: '/book/',
+  path: '/book/',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppBookHospitalIdRoute = AppBookHospitalIdRouteImport.update({
   id: '/book/$hospitalId',
   path: '/book/$hospitalId',
@@ -189,6 +195,7 @@ export interface FileRoutesByFullPath {
   '/claims/sent': typeof AppClaimsSentRoute
   '/hospitals/near': typeof AppHospitalsNearRoute
   '/letter/$claimNo': typeof AppLetterClaimNoRoute
+  '/book/': typeof AppBookIndexRoute
   '/claims/': typeof AppClaimsIndexRoute
   '/hospitals/': typeof AppHospitalsIndexRoute
   '/hospitals/$city/$hospitalId': typeof AppHospitalsCityHospitalIdRoute
@@ -216,6 +223,7 @@ export interface FileRoutesByTo {
   '/claims/sent': typeof AppClaimsSentRoute
   '/hospitals/near': typeof AppHospitalsNearRoute
   '/letter/$claimNo': typeof AppLetterClaimNoRoute
+  '/book': typeof AppBookIndexRoute
   '/claims': typeof AppClaimsIndexRoute
   '/hospitals': typeof AppHospitalsIndexRoute
   '/hospitals/$city/$hospitalId': typeof AppHospitalsCityHospitalIdRoute
@@ -245,6 +253,7 @@ export interface FileRoutesById {
   '/_app/claims/sent': typeof AppClaimsSentRoute
   '/_app/hospitals/near': typeof AppHospitalsNearRoute
   '/_app/letter/$claimNo': typeof AppLetterClaimNoRoute
+  '/_app/book/': typeof AppBookIndexRoute
   '/_app/claims/': typeof AppClaimsIndexRoute
   '/_app/hospitals/': typeof AppHospitalsIndexRoute
   '/_app/hospitals/$city/$hospitalId': typeof AppHospitalsCityHospitalIdRoute
@@ -274,6 +283,7 @@ export interface FileRouteTypes {
     | '/claims/sent'
     | '/hospitals/near'
     | '/letter/$claimNo'
+    | '/book/'
     | '/claims/'
     | '/hospitals/'
     | '/hospitals/$city/$hospitalId'
@@ -301,6 +311,7 @@ export interface FileRouteTypes {
     | '/claims/sent'
     | '/hospitals/near'
     | '/letter/$claimNo'
+    | '/book'
     | '/claims'
     | '/hospitals'
     | '/hospitals/$city/$hospitalId'
@@ -329,6 +340,7 @@ export interface FileRouteTypes {
     | '/_app/claims/sent'
     | '/_app/hospitals/near'
     | '/_app/letter/$claimNo'
+    | '/_app/book/'
     | '/_app/claims/'
     | '/_app/hospitals/'
     | '/_app/hospitals/$city/$hospitalId'
@@ -457,6 +469,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SharedTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_app/book/': {
+      id: '/_app/book/'
+      path: '/book'
+      fullPath: '/book/'
+      preLoaderRoute: typeof AppBookIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/book/$hospitalId': {
       id: '/_app/book/$hospitalId'
       path: '/book/$hospitalId'
@@ -548,6 +567,7 @@ interface AppRouteChildren {
   AppClaimsSentRoute: typeof AppClaimsSentRoute
   AppHospitalsNearRoute: typeof AppHospitalsNearRoute
   AppLetterClaimNoRoute: typeof AppLetterClaimNoRoute
+  AppBookIndexRoute: typeof AppBookIndexRoute
   AppClaimsIndexRoute: typeof AppClaimsIndexRoute
   AppHospitalsIndexRoute: typeof AppHospitalsIndexRoute
   AppHospitalsCityHospitalIdRoute: typeof AppHospitalsCityHospitalIdRoute
@@ -572,6 +592,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppClaimsSentRoute: AppClaimsSentRoute,
   AppHospitalsNearRoute: AppHospitalsNearRoute,
   AppLetterClaimNoRoute: AppLetterClaimNoRoute,
+  AppBookIndexRoute: AppBookIndexRoute,
   AppClaimsIndexRoute: AppClaimsIndexRoute,
   AppHospitalsIndexRoute: AppHospitalsIndexRoute,
   AppHospitalsCityHospitalIdRoute: AppHospitalsCityHospitalIdRoute,

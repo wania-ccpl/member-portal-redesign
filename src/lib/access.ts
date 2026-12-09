@@ -7,7 +7,7 @@
     corporate  signed in with a company (group) policy: everything, including the card, claims, utilization,
                salient features and family
 
-  Visitors only browse on laptops (>= 1024px) for now; phones and tablets still open on the sign-in page.
+  Visitors may browse the open pages at every screen size.
 */
 import { useMe } from '@/api/queries'
 import { useSession } from '@/store/session'
@@ -39,8 +39,8 @@ export function needFor(pathname: string): Access {
 
 export const allows = (have: Access, need: Access) => RANK[have] >= RANK[need]
 
-/** Visitors may browse without signing in only on laptops. */
-export const visitorsWelcome = () => typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches
+/** Visitors may browse the open pages without signing in (every screen size). */
+export const visitorsWelcome = () => true
 
 /**
  * The current user's level. A signed-in user is a corporate member when any of their policies belongs to a

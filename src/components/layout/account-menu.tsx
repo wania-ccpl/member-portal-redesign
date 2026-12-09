@@ -7,10 +7,11 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { useCurrentPolicy, useSignOut } from '@/api/queries'
+import { FamilyAvatar } from '@/components/family-avatar'
 import { Icon } from '@/components/icon'
 import { dropdownMotion } from '@/components/motion'
 import { startTour } from '@/components/tour/tour'
-import { initials } from '@/lib/format'
+import { age, initials } from '@/lib/format'
 import { setTheme, useTheme } from '@/lib/theme'
 import { WL, WL_PAGES, goToServer } from '@/lib/whitelabel'
 
@@ -53,13 +54,10 @@ export function AccountMenu({ band = false }: { band?: boolean }) {
         </button>
       ) : (
         <button className="user-chip" aria-label={`Account menu, ${name}`} aria-expanded={open} onClick={() => setOpen(!open)}>
-          {/* phones and tablets: initials; laptops (desk.css): a plain person picture instead */}
+          {/* the member's drawn portrait, the one on their cover (initials only if the picture cannot show) */}
           <span className="user-avatar">
             <span className="ua-initials">{initials(name)}</span>
-            <svg className="ua-person" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
-              <circle cx="20" cy="15.5" r="7" />
-              <path d="M5.5 39c0-8.6 6.5-14 14.5-14s14.5 5.4 14.5 14z" />
-            </svg>
+            <FamilyAvatar relation="self" gender={me?.gender ?? null} age={me?.dob ? age(me.dob) : null} size={36} className="ua-person" />
           </span>
           <span className="user-info">
             <span className="user-name">{name}</span>

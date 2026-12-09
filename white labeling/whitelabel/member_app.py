@@ -17,7 +17,7 @@ import design
 from colors import BLACK, WHITE, contrast, luminance, mix, readable, rgba
 
 ROOT = 'html[data-wl][data-wl][data-theme="%s"]'
-LAPTOP = "@media (min-width: 1024px)"
+LAPTOP = "@media screen"                     # the app now has one palette for every width, so these apply everywhere
 PHONE = "@media (max-width: 1023px)"
 
 
@@ -106,32 +106,12 @@ def stripe(colors: dict) -> list[str]:
     return [readable(c, WHITE, 1.6, BLACK) for c in found]
 
 
-def phone_vars(theme: str, k: dict) -> str:
-    """refresh.css: phones and tablets, and the names the laptop sheets do not replace."""
-    dark = theme == "dark"
-    soft = k["soft"] if dark else k["tint"]
-    v = {
-        "--cc-teal": k["marks"], "--brand": k["fill"], "--brand-hover": k["hover"], "--brand-active": k["active"],
-        "--brand-soft": soft, "--brand-soft-hover": k["tint_hover"], "--brand-soft-line": k["tint_line"],
-        "--brand-ink": k["ink_brand"], "--brand-deep": k["hero"], "--on-brand": k["on"], "--field-focus": k["fill"],
-        "--bg": k["bg"], "--surface": k["card"], "--surface-2": k["surface2"], "--surface-3": k["surface3"],
-        "--line": k["line"], "--hair": k["hair"], "--field": k.get("field", WHITE), "--field-line": k["field_line"],
-        "--ink": k["ink"], "--body": k["body"], "--mute": k["mute"], "--subtle": k["subtle"], "--scrim": k["scrim"],
-        "--info": k["marks"], "--info-soft": soft, "--info-line": k["tint_line"], "--info-ink": k["ink_brand"],
-        "--split-2": k.get("split2", k["hero"]), "--split-4": k["split4"], "--split-6": k["accent"],
-        "--nv-navy": k.get("phone_hero", k["hero"]), "--nv-navy-2": k["hero2"], "--nv-on": WHITE,
-        "--nv-soft": k["hero_soft"], "--hero-bg": "var(--nv-navy)", "--brand-band": "var(--hero-bg)",
-        "--tricolour": k["accent"], "--glass-line": k["line"],
-    }
-    return "; ".join("%s: %s" % kv for kv in v.items())
-
-
-def laptop_vars(theme: str, k: dict) -> str:
-    """palette.css: laptops (>= 1024px). Its own names first, then the ones it maps onto them, as it does."""
+def palette_vars(theme: str, k: dict) -> str:
+    """palette.css, at every width: its own names first, then the ones it maps onto them, as it does."""
     dark = theme == "dark"
     p = k["button"] if dark else k["fill"]
     v = {
-        "--p": p, "--p-dark": k["hero"], "--p-tint": k["tint"], "--p-ink": k["ink_brand"],
+        "--p": p, "--p-dark": k["hero"], "--hero": k["hero"], "--hero-2": k["hero2"], "--hero-ink": k["hero_soft"], "--p-tint": k["tint"], "--p-ink": k["ink_brand"],
         "--p-ink-deep": k["ink_brand"] if dark else k["hero"],
         "--page": k["page"], "--card": k["card"], "--text": k["ink"], "--text-2": k["mute"], "--border": k["line"],
         "--raised": k.get("raised", "var(--card)"), "--paper": k.get("raised", WHITE),
@@ -150,9 +130,14 @@ def laptop_vars(theme: str, k: dict) -> str:
         "--subtle": "var(--text-2)", "--info": "var(--p-ink)" if dark else "var(--p)", "--info-soft": "var(--p-tint)",
         "--info-line": "var(--p-tint)", "--info-ink": "var(--p-ink)" if dark else "var(--p-dark)",
         "--split-2": "var(--p-dark)", "--split-4": "var(--p-tint)", "--split-6": "var(--border)",
-        "--nv-navy": "var(--p-dark)", "--nv-navy-2": "var(--p)", "--nv-soft": k["hero_soft"],
-        "--hero-bg": "var(--p-dark)", "--brand-band": "var(--p-dark)", "--tricolour": "var(--p)",
+        "--nv-navy": "var(--hero)", "--nv-navy-2": "var(--hero-2)", "--nv-soft": "var(--hero-ink)",
+        "--hero-bg": "var(--hero)", "--brand-band": "var(--hero)", "--tricolour": "var(--p)",
         "--frame": "var(--card)", "--frame-2": "var(--p-tint)", "--glass-line": "var(--border)",
+        # the light theme's flush side menu in the brand's deep color; the map's IPD pins follow the brand in both themes
+        "--nav": k["rail"], "--nav-hover": mix(k["rail"], WHITE, 0.09), "--nav-active": mix(k["rail"], WHITE, 0.17),
+        "--nav-raised": mix(k["rail"], WHITE, 0.06), "--nav-line": mix(k["rail"], WHITE, 0.12),
+        "--nav-ink": k["rail_ink"], "--nav-ink-2": k["rail_muted"],
+        "--map-ipd": "var(--p)", "--map-ipd-deep": "var(--p-dark)", "--all-fill": "var(--nav, var(--text))" if not dark else "var(--text)",
     }
     return "; ".join("%s: %s" % kv for kv in v.items())
 
@@ -173,6 +158,8 @@ def fixed_colors(theme: str, k: dict) -> list[str]:
         "{ background: %s; color: %s; } %s .m-tab-mid { background: %s !important; color: %s !important; box-shadow: 0 10px 22px -10px %s !important; } "
         "%s .m-seg button:not([aria-pressed=\"true\"]) { color: %s; } }"
         % (PHONE, r, k["marks"], k["on_marks"], r, k["marks"], k["on_marks"], rgba(k["marks"], ".75"), r, k["hero_soft"]),
+        # the phone tab bar's current page: the brand ink (--p is the button fill, too dark for text in the dark theme)
+        "%s .tb-item.on { color: %s !important; }" % (r, k["ink_brand"]),
         # the call-to-action tiles on Home (New claim)
         "%s :is(.nv-tile.nv-blue, .new-claim-card) { background: %s; color: %s; }" % (r, k["tiles"], k["on_tiles"]),
         "%s :is(.nv-blue, .new-claim-card) .nv-s { color: %s; }" % (r, rgba(k["on_tiles"], ".86")),
@@ -210,7 +197,7 @@ def fixed_colors(theme: str, k: dict) -> list[str]:
 
 def menu(theme: str, k: dict, style: str) -> list[str]:
     """The laptop side menu: as built (a card in the page colors), deep brand color, or a light brand tint."""
-    if style not in ("brand", "light"):
+    if style not in ("brand", "light") or (style == "brand" and theme == "light"):   # light + deep is the app's own menu now
         return []
     r = ROOT % theme
     s = r + " .sidebar"
@@ -238,6 +225,9 @@ def menu(theme: str, k: dict, style: str) -> list[str]:
         ]
     else:
         rules = [
+            # a light menu in the light theme: the menu colors become the page's, and the current item the brand fill
+            "%s { --nav: %s; --nav-hover: %s; --nav-active: %s; --nav-raised: %s; --nav-line: %s; --nav-ink: %s; --nav-ink-2: %s; }"
+            % (r, k["rail_light"], k["tint"], k["fill"], k["card"], k["line"], k["ink"], k["mute"]) if theme == "light" else "",
             "%s, %s .s-foot { background: %s !important; }" % (s, s, k["rail_light"]),
             "%s .s-nav a:hover { background: var(--card) !important; }" % s,
             "%s .s-nav a.active, %s .s-nav a.active svg { color: %s !important; }"
@@ -245,7 +235,7 @@ def menu(theme: str, k: dict, style: str) -> list[str]:
             "%s .s-active-bg { background: %s !important; }" % (r, k["fill"]),
             "%s .s-help { background: var(--card) !important; }" % s,
         ]
-    return ["%s {" % LAPTOP] + ["  " + x for x in rules] + ["}"]
+    return ["%s {" % LAPTOP] + ["  " + x for x in rules if x] + ["}"]
 
 
 def design_css(settings: dict, k_by_theme: dict) -> list[str]:
@@ -283,8 +273,7 @@ def css(colors: dict | None, settings: dict | None = None) -> str:
     out = []
     for theme in ("light", "dark"):
         r = ROOT % theme
-        out.append("%s { color-scheme: %s; %s; }" % (r, theme, phone_vars(theme, k[theme])))
-        out.append("%s { %s { %s; } }" % (LAPTOP, r, laptop_vars(theme, k[theme])))
+        out.append("%s { color-scheme: %s; %s; }" % (r, theme, palette_vars(theme, k[theme])))
         out += fixed_colors(theme, k[theme])
     out += design_css(settings or {}, k)
     return "\n".join(out) + "\n"

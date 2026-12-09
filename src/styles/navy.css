@@ -172,14 +172,14 @@ a.nv-help:hover { color: #fff; }
 .sidebar .s-nav a, .sidebar .s-install { min-height: 40px; padding-top: 0; padding-bottom: 0; font-size: 14px; }
 .sidebar .s-nav { gap: 1px; }
 .nv-desk .nv-rings { right: -130px; top: -130px; opacity: .7; }
-@media (min-width: 1024px) {
+@media all {
   .sidebar .s-sec-title { margin: 10px 18px 2px; }
   .sidebar .s-nav a, .sidebar .s-install { min-height: 38px; }
   .sidebar .s-me { padding: 8px 12px; }
 }
 
 /* ================= laptop density: calmer, smaller sizes from 1024px ================= */
-@media (min-width: 1024px) {
+@media all {
   :root { --side-w: 240px; --fs-cap: 12px; --fs-meta: 13px; --fs-body: 14px; --fs-h3: 16px; --fs-h2: 19px; --fs-h1: 26px; }
   body { letter-spacing: -0.005em; }
   .btn { min-height: 40px; font-size: 14px; padding: 0 16px; }
@@ -274,7 +274,7 @@ a.nv-help:hover { color: #fff; }
 }
 .dr-hero { background: var(--nv-navy) !important; position: relative; overflow: hidden; }
 /* claims table on laptops: tighter cells so the Action column always fits */
-@media (min-width: 1024px) {
+@media all {
   .mc-table { font-size: 13px; }
   .mc-table th { padding: 11px 10px; font-size: 12px; }
   .mc-table td { padding: 11px 10px; }
@@ -284,7 +284,7 @@ a.nv-help:hover { color: #fff; }
 
 /* ================= laptop: welcome, motion ================= */
 .hd-welcome { display: none; }
-@media (min-width: 1024px) {
+@media all {
   .site-header .header-inner { justify-content: space-between; }
   .hd-welcome { display: flex; flex-direction: column; line-height: 1.25; animation: nvRise .5s var(--ease) both; }
   .hd-welcome b { font-size: 18px; font-weight: 700; color: var(--ink); letter-spacing: -0.01em; }
@@ -317,7 +317,7 @@ a.nv-help:hover { color: #fff; }
 
 /* ================= laptop: partner logo, no repeats in the side menu, account menu settings ================= */
 .s-divider, .s-partner { display: none; }
-@media (min-width: 1024px) {
+@media all {
   .sidebar .s-head { padding: 18px 18px 16px; }
   .s-brand .s-title { display: none; }
   .s-brand > img { height: 38px !important; background: #fff; border-radius: 50%; padding: 4px; }

@@ -6,7 +6,7 @@
 .hp-desk { display: none; }
 .hp-cico { display: inline-flex; flex: none; }
 
-@media (min-width: 1024px) {
+@media all {
   .hp-desk { display: revert; }
 
   /* layout: the contact card stays in view beside the longer column */

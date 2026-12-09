@@ -6,26 +6,24 @@ import { Icon } from "@/components/icon";
 import { InsurerLogo } from "@/components/insurer-logo";
 import { EASE } from "@/components/motion";
 import { date } from "@/lib/format";
-import { useMediaQuery } from "@/lib/use-media-query";
 
 /**
  * The member's policies as pill buttons: one tap switches, and every name is readable (the old dropdown cut long
  * names off on phones). Two policies share the width; more scroll sideways. With a single policy it shows that
  * policy, so the member always sees which one the page is about. `onChange` lets a page reset its own state.
  *
- * `menu`: on laptops (>= 1024px) a dropdown instead (page headings, where a row of pills would not fit however many
- * policies the member has). Phones and tablets always get the pills.
+ * `menu`: a dropdown instead (page headings, where a row of pills would not fit however many policies the member
+ * has), at every screen size.
  */
 export function PolicyPicker({ onChange, menu = false }: { onChange?: (id: string) => void; menu?: boolean }) {
   const { policy, policies, setPolicyId } = useCurrentPolicy();
-  const laptop = useMediaQuery("(min-width: 1024px)");
   if (!policies.length) return null;
   const pick = (id: string) => {
     if (id === policy?.id) return;
     setPolicyId(id);
     onChange?.(id);
   };
-  if (menu && laptop && policy) return <PolicyMenu policy={policy} policies={policies} onPick={pick} />;
+  if (menu && policy) return <PolicyMenu policy={policy} policies={policies} onPick={pick} />;
   return (
     <div className={`pol-pills${policies.length > 2 ? " pol-many" : ""}`} role="group" aria-label="Policy">
       {policies.map((p) => (

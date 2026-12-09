@@ -29,7 +29,7 @@
 :root:not([data-theme="dark"]) .more-out.wl-password { border-color: var(--line); color: var(--ink); }
 
 /* laptop Home: the partner's welcome slide (guest-home.tsx PartnerSlide), on the banner color of the approved look */
-@media (min-width: 1024px) {
+@media screen {
   .ga-slide.wl-slide { background: var(--hero-bg) !important; color: #fff; }
   .wl-slide p { color: var(--nv-soft); }
   .wl-slide-logo { display: grid; place-items: center; width: 168px; height: 168px; border-radius: 50%; background: #fff; box-shadow: 0 18px 40px -20px rgba(0, 0, 0, .5); }

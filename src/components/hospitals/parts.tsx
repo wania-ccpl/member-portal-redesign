@@ -35,7 +35,7 @@ export function HospitalMap(props: HospitalMapProps) {
 
 export function ServiceChips({ hospital }: { hospital: Hospital }) {
   return hospital.services.map((s) => (
-    <span key={s} className="h-chip">
+    <span key={s} className={`h-chip ${s.toLowerCase()}`}>
       {s}
     </span>
   ))

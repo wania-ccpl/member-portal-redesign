@@ -9,11 +9,9 @@ import { BRAND } from '@/lib/whitelabel'
 export const HELPLINE = BRAND.helpline
 export const HELPLINE_TEL = BRAND.helplineTel
 
-/** Google Maps directions to a place (opens the app on phones); no API key needed. */
-export const directionsUrl = (h: Pick<Hospital, 'name' | 'city' | 'lat' | 'lng'>) =>
-  Number.isFinite(h.lat) && Number.isFinite(h.lng) && h.lat !== null
-    ? `https://www.google.com/maps/dir/?api=1&destination=${h.lat},${h.lng}`
-    : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${h.name} ${h.city}`)}`
+/** Google Maps directions to a place (kept in the hospital helpers; re-exported for the screens that use it from here). */
+import { directionsUrl } from '@/components/hospitals/hospitals'
+export { directionsUrl }
 
 /** "Temporarily unavailable" / "coming soon" (Pharmacy, Lab tests, AI Vitals). */
 export function SoonSheet({ open, title, text, onClose }: { open: boolean; title: string; text: string; onClose: () => void }) {

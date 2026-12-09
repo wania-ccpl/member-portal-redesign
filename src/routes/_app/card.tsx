@@ -10,6 +10,7 @@ import { ErrorState, LoadingCards } from '@/components/states'
 import { RELATION_LABEL, age } from '@/lib/format'
 import { BrandMarks } from '@/components/app/brand-marks'
 import { BRAND } from '@/lib/whitelabel'
+import { PolicyPicker } from '@/components/policy-picker'
 
 export const Route = createFileRoute('/_app/card')({
   staticData: { title: 'My Health Card', back: false, tabbar: true, band: true },
@@ -18,7 +19,7 @@ export const Route = createFileRoute('/_app/card')({
 
 /** The centre tab: the card for each policy (flips to the family), and who it covers. */
 function Screen() {
-  const { me, policy, policies, setPolicyId, error, refetch } = useCurrentPolicy()
+  const { me, policy, error, refetch } = useCurrentPolicy()
   const logo = useLogoSrc(policy?.insurerLogoUrl)
   if (error) return <ErrorState error={error} onRetry={() => void refetch()} />
   if (!me || !policy) return <LoadingCards count={2} />
@@ -41,16 +42,10 @@ function Screen() {
         </div>
         <h1>My health card</h1>
         <p>Show it at the hospital desk for cashless care</p>
-        {policies.length > 1 && (
-          <div className="m-seg" role="group" aria-label="Policy">
-            {policies.map((p) => (
-              <button key={p.id} aria-pressed={p.id === policy.id} onClick={() => setPolicyId(p.id)}>
-                {p.insurer}
-              </button>
-            ))}
-          </div>
-        )}
       </header>
+      <div className="m-ph-pol">
+        <PolicyPicker menu />
+      </div>
       <div className="m-cardwrap is-tab">
         <CardFlip key={policy.id} me={me} policy={policy} />
         <div className="m-cardmeta">
