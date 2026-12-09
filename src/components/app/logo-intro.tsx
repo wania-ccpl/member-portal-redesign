@@ -40,32 +40,32 @@ export function LogoIntro({
       <svg className="li-svg" viewBox="0 0 200 200" aria-hidden="true">
         <defs>
           <linearGradient id={`${id}-g`} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#2e9a5a" />
+            <stop offset="0" stopColor="#1f8a4c" />
             <stop offset="1" stopColor="#14502b" />
           </linearGradient>
           {/* the bite out of the right side that turns the disc into a crescent */}
           <mask id={`${id}-m`} maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200">
             <rect width="200" height="200" fill="#fff" />
-            <circle cx="118" cy="100" r="33" fill="#000" />
+            <circle cx="115" cy="100" r="36" fill="#000" />
           </mask>
         </defs>
 
         <g className="li-ring">
-          <circle cx="92" cy="100" r="40" fill="none" strokeWidth="2" />
+          <circle cx="97" cy="100" r="44" fill="none" strokeWidth="2" />
         </g>
         <g className="li-moon">
           <g className="li-moon-beat">
-            <circle cx="92" cy="100" r="40" fill={`url(#${id}-g)`} mask={`url(#${id}-m)`} />
+            <circle cx="97" cy="100" r="44" fill={`url(#${id}-g)`} mask={`url(#${id}-m)`} />
           </g>
         </g>
         <g className="li-red">
           <g className="li-red-hug">
-            <path d="M40 60C55 14 142 -2 172 50C136 27 84 27 40 60Z" />
+            <path d="M20 64C40 30 85 8 120 10C150 12 170 24 178 36C184 46 176 56 166 52C140 37 110 30 85 32C60 36 38 50 20 64Z" />
           </g>
         </g>
         <g className="li-blue">
           <g className="li-blue-hug">
-            <path d="M26 134C46 170 122 198 170 150C130 172 68 170 26 134Z" />
+            <path d="M22 140C30 170 70 192 110 190C135 189 155 172 168 150C150 162 125 170 100 168C75 166 55 152 44 132C38 122 20 126 22 140Z" />
           </g>
         </g>
       </svg>
