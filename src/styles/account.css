@@ -37,3 +37,7 @@ details.pf-dep.card { padding: 0 !important; }
 .pf-dep summary b { color: var(--text, var(--ink)); }
 .pf-dep .pf-kv { padding: 0 16px 14px; }
 .pf-dep[open] { border-color: var(--p, var(--brand)); }
+
+/* the profile picture: the member's avatar fills the ring (same picture as the account chip) */
+.pf-av { overflow: hidden; padding: 0; background: var(--card, var(--surface)) !important; }
+.pf-av .fam-avatar, .pf-av svg { display: block; width: 100%; height: 100%; }

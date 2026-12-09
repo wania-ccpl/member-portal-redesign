@@ -156,3 +156,5 @@
 /* Salient Features header: the policy dropdown and Download PDF; on phones each takes a full row so no name is cut off */
 .sal-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 @media (max-width: 1023px) { .sal-actions { width: 100%; } .sal-actions .pm, .sal-actions .btn { flex: 1 1 100%; } }
+
+.nq-hero .bm { margin-bottom: 4px; }

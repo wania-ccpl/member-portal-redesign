@@ -3,7 +3,8 @@ import type { Me, Policy } from '@/api/types'
 import { HealthCardModal } from '@/components/health-card'
 import { Icon } from '@/components/icon'
 import { BRAND } from '@/lib/whitelabel'
-import { GENDER_LABEL, age, date, initials } from '@/lib/format'
+import { FamilyAvatar } from '@/components/family-avatar'
+import { GENDER_LABEL, age, date } from '@/lib/format'
 
 /** Prototype profile .pf-card: logo box, avatar, the member's details and Download Card (opens the card). */
 export function ProfileCard({ me, policy }: { me: Me; policy: Policy }) {
@@ -13,7 +14,7 @@ export function ProfileCard({ me, policy }: { me: Me; policy: Policy }) {
       <div className="pf-logo">
         <img src={BRAND.logo} alt="" style={{ height: 40 }} />
         <span className="pf-av" aria-hidden="true">
-          {initials(me.name)}
+          <FamilyAvatar relation="self" gender={me.gender} age={age(me.dob)} size={72} />
         </span>
       </div>
       <dl className="pf-info">

@@ -1,60 +1,67 @@
 /*
-  Help Center. Phones and tablets keep the look they had: only the wrappers below exist there, and the laptop-only
-  pieces (hp-desk: the header icons, sub-lines and the questions' arrows) are hidden. Laptops (>= 1024px) get:
-  questions as one list with dividers and a turning arrow, a roomier form, contact rows with an icon circle.
+  Support (Help & Support): a themed header with two big cards over a rounded sheet of rows. Colours come from the
+  portal's own variables (hero, brand, card, border, text), so a white-label partner's look reaches it too.
+  Phones: full width. Laptops: one centred column, so rows stay easy to scan.
 */
-.hp-desk { display: none; }
-.hp-cico { display: inline-flex; flex: none; }
-
-@media all {
-  .hp-desk { display: revert; }
-
-  /* layout: the contact card stays in view beside the longer column */
-  .dash-layout.hp { grid-template-columns: minmax(0, 1.5fr) minmax(340px, 1fr); gap: 24px; align-items: start; }
-  .hp-side .hp-card { padding: 24px 22px !important; }
-  .hp .dash-main { gap: 24px; }
-  .hp-side { position: sticky; top: 96px; }
-  .hp-card { padding: 28px !important; border-radius: 24px; }
-
-  /* card heading: icon circle, title, one line under it */
-  .hp-head { display: flex; align-items: center; gap: 14px; }
-  .hp-ico { flex: none; width: 48px; height: 48px; border-radius: 16px; display: grid !important; place-items: center; background: var(--p, var(--brand)); color: #fff; }
-  .hp-mark { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-  .hp-mark .hp-dot { stroke-width: 2.8; }
-  .hp-head .h2 { font-size: 19px; line-height: 1.25; margin: 0; }
-  .hp-sub { margin: 3px 0 0; font-size: 13.5px; color: var(--text-2, var(--mute)); }
-
-  /* questions: one list, a divider between, no boxes */
-  .hp-faq { gap: 0 !important; margin-top: 18px !important; border-top: 1px solid var(--border, var(--line)); }
-  .hp-q { background: none !important; border: 0 !important; border-bottom: 1px solid var(--border, var(--line)) !important; border-radius: 0 !important; padding: 0 !important; }
-  .hp-q > summary {
-    display: flex; align-items: center; justify-content: space-between; gap: 16px; list-style: none;
-    min-height: 60px; padding: 14px 4px; font-size: 15px !important; font-weight: 600 !important; line-height: 1.4;
-  }
-  .hp-q > summary::-webkit-details-marker { display: none; }
-  .hp-chev {
-    flex: none; width: 30px; height: 30px; border-radius: 999px; display: grid !important; place-items: center;
-    background: var(--surface-2, var(--page)); color: var(--text-2, var(--mute)); transition: transform .2s ease, background-color .15s ease, color .15s ease;
-  }
-  .hp-q > summary:hover .hp-chev { background: var(--p-tint, var(--brand-soft)); color: var(--p-ink, var(--brand)); }
-  .hp-q[open] .hp-chev { transform: rotate(180deg); background: var(--p-tint, var(--brand-soft)); color: var(--p-ink, var(--brand)); }
-  .hp-q[open] > summary { color: var(--p-ink, var(--brand)) !important; }
-  .hp-q > p { margin: -4px 0 0 !important; padding: 0 50px 18px 4px; font-size: 14px !important; line-height: 1.65 !important; color: var(--text-2, var(--body)) !important; }
-
-  /* form: labels above full-width fields, a proper button */
-  .hp-form { gap: 18px !important; margin-top: 22px !important; }
-  .hp-form .field { display: flex; flex-direction: column; gap: 8px; font-size: 13.5px; font-weight: 600; color: var(--text, var(--ink)); }
-  .hp-form .input { height: 50px; padding: 0 16px; border-radius: 14px; font-size: 15px; font-weight: 500; }
-  .hp-form textarea.input { height: auto; min-height: 140px; padding: 14px 16px; line-height: 1.55; resize: vertical; }
-  .hp-form .btn { height: 48px; min-width: 170px; border-radius: 999px; font-size: 15px; }
-
-  /* contact rows: icon circle and the detail */
-  .hp-side .h3 { font-size: 19px; margin: 0; }
-  .hp-contacts { gap: 10px !important; margin-top: 18px !important; }
-  .hp-contacts .acc-contact { gap: 12px; padding: 12px 14px; border-radius: 16px; background: var(--card, var(--surface)) !important; border: 1px solid var(--border, var(--line)); }
-  .hp-contacts .acc-contact:hover { border-color: var(--p, var(--brand)); }
-  .hp-contacts .acc-contact > div { flex: 1; min-width: 0; }
-  .hp-contacts .acc-contact b { display: block; font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .hp-cico { width: 40px; height: 40px; border-radius: 999px; align-items: center; justify-content: center; background: var(--p-tint, var(--brand-soft)); }
-  .hp-cico svg { color: var(--p-ink, var(--brand)) !important; }
+.hs { max-width: 1000px; margin: 0 auto 24px; }
+.hs-head { background: var(--hero-bg); color: var(--nv-on, #fff); border-radius: 0 0 28px 28px; padding: 18px 18px 46px; display: grid; gap: 14px; }
+.hs-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.hs-top h1 { margin: 0; font-size: 28px; font-weight: 700; line-height: 1.1; color: inherit; }
+.hs-top p { margin: 4px 0 0; font-size: 14px; color: var(--nv-soft); }
+.hs-search { width: 46px; height: 46px; border-radius: 14px; border: 0; display: grid; place-items: center; background: #fff; color: var(--hero, #222); cursor: pointer; transition: transform .2s ease; }
+.hs-search:hover { transform: scale(1.06); }
+.hs-search:focus-visible, .hs-find:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.hs-find { height: 48px; box-shadow: 0 6px 16px -10px rgba(0, 0, 0, .5); padding: 0 16px; border: 0; border-radius: 14px; background: #fff; color: #1a1a1a; font: inherit; font-size: 15px; }
+.hs-feat { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.hs-card {
+  position: relative; overflow: hidden; display: grid; align-content: center; gap: 3px; min-height: 128px; padding: 14px; align-content: end; border-radius: 20px; text-decoration: none !important;
+  transition: transform .2s ease, box-shadow .2s ease;
 }
+.hs-card small { font-size: 11.5px; font-weight: 600; }
+.hs-card b { font-size: 16px; font-weight: 700; line-height: 1.2; }
+.hs-card span { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.hs-card:hover { transform: translateY(-3px); box-shadow: 0 14px 26px -16px rgba(0, 0, 0, .55); }
+.hs-card:focus-visible { outline: 3px solid var(--p, var(--brand)); outline-offset: 2px; }
+.hs-card.is-call { background: var(--hero-bg); color: #fff !important; }
+.hs-badge { width: 36px; height: 36px; margin-bottom: 6px; border-radius: 12px; display: grid; place-items: center; background: rgba(255, 255, 255, .22); font-style: normal; }
+.hs-card.is-sos .hs-badge { background: rgba(255, 255, 255, .75); }
+.hs-card.is-call small { color: rgba(255, 255, 255, .92); }
+.hs-card.is-sos { background: var(--sos-fill, #feecea); color: var(--sos-ink, #9c2e29) !important; }
+
+.hs-sheet { position: relative; margin: -28px 12px 0; padding: 14px 16px 18px; background: var(--card, var(--surface)); border: 1px solid var(--border, var(--line)); border-radius: 28px; display: grid; box-shadow: var(--shadow-card); }
+.hs-sheet .hs-feat { margin-bottom: 4px; }
+.hs-sheet h2 { margin: 16px 4px 4px; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--mute); }
+.hs-row { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 10px 6px; border-radius: 16px; text-decoration: none !important; color: var(--text, var(--ink)) !important; cursor: pointer; list-style: none; transition: background-color .2s ease; }
+.hs-row::-webkit-details-marker { display: none; }
+.hs-row:hover { background: var(--surface-2, var(--page)); }
+.hs-col { display: grid; align-content: start; }
+.hs-col + .hs-col { border-top: 1px solid var(--border, var(--line)); margin-top: 8px; }
+.hs-row:focus-visible { outline: 2px solid var(--p, var(--brand)); outline-offset: -2px; }
+.hs-ic { flex: none; width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: var(--p-tint, var(--brand-soft)); color: var(--p-ink, var(--brand)); }
+.hs-tx { flex: 1; min-width: 0; display: grid; gap: 2px; line-height: 1.35; }
+.hs-tx b { font-size: 15px; font-weight: 600; }
+.hs-tx small { font-size: 12.5px; color: var(--mute); }
+.hs-go { flex: none; color: var(--mute); transition: transform .2s ease; }
+.hs-fold[open] > summary .hs-go { transform: rotate(90deg); }
+.hs-fold[open] > summary .hs-ic { background: var(--p, var(--brand)); color: #fff; }
+.hs-body { padding: 2px 6px 14px 64px; }
+.hs-body p { margin: 0; font-size: 14px; line-height: 1.6; color: var(--body, var(--text-2)); }
+.hs-none { margin: 6px 4px; padding: 12px 14px; border-radius: 14px; background: var(--p-tint, var(--brand-soft)); font-size: 14px; color: var(--text, var(--ink)); }
+.hs-form { display: grid; gap: 14px; padding-right: 0; }
+.hs-form label { display: grid; gap: 6px; font-size: 13.5px; font-weight: 600; color: var(--text, var(--ink)); }
+.hs-form .btn { justify-self: start; min-height: 46px; padding: 0 24px; border-radius: 999px; }
+#ticket { scroll-margin-top: 96px; }
+@media (max-width: 767px) {
+  .hs { max-width: none; margin: 0 -16px 24px; }
+  .hs-head { padding: 18px 16px 44px; }
+  .hs-sheet { margin: -28px 12px 0; padding: 14px 12px 18px; }
+}
+@media (max-width: 520px) { .hs-body { padding-left: 6px; } }
+@media (min-width: 1024px) {
+  .hs-sheet { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); column-gap: 32px; }
+  .hs-col + .hs-col { border-top: 0; margin-top: 0; }
+  .hs-feat { grid-column: 1 / -1; margin-bottom: 8px; }
+  .hs-faq { grid-column: 2; grid-row: 2 / span 2; }
+}
+@media (min-width: 1024px) { .hs-head { border-radius: 24px; padding: 24px 24px 46px; } .hs-card { min-height: 120px; } .hs-sheet { padding: 14px 20px 22px; } }
+@media (prefers-reduced-motion: reduce) { .hs-search, .hs-card, .hs-row, .hs-go { transition: none; } .hs-card:hover, .hs-search:hover { transform: none; } }

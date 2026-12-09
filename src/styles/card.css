@@ -1,0 +1,56 @@
+/*
+  My health card: the card itself (card-flip.tsx) is untouched. Around it: a themed header, a tinted stage with a flip
+  hint and two pill actions, the people on the card, and a helpline strip. Colours are the portal's own variables.
+*/
+.hcp { max-width: 1100px; margin: 0 auto 24px; display: grid; gap: 16px; }
+.hcp-head { background: var(--hero-bg); color: var(--nv-on, #fff); border-radius: 24px; padding: 20px 20px 22px; display: grid; gap: 14px; align-items: end; }
+.hcp-eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--nv-soft); }
+.hcp-head h1 { margin: 4px 0 0; font-size: clamp(24px, 3.4vw, 32px); font-weight: 700; line-height: 1.15; color: inherit; }
+.hcp-head p { margin: 4px 0 0; font-size: 14.5px; color: var(--nv-soft); }
+.hcp-pol .pm-trigger { width: 100%; min-width: 0; max-width: none; border-color: transparent; }
+.hcp-grid { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+.hcp-stage { display: grid; gap: 14px; padding: 18px; border-radius: 24px; background: var(--p-tint, var(--brand-soft)); border: 1px solid var(--border, var(--line)); }
+.hcp-flip { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0; font-size: 13px; font-weight: 600; color: var(--p-ink, var(--brand-ink)); }
+.hcp-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.hcp-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border-radius: 999px; cursor: pointer; font: inherit; font-size: 15px; font-weight: 700;
+  background: var(--card, var(--surface)); color: var(--text, var(--ink)); border: 1px solid var(--border, var(--line)); transition: transform .2s ease, border-color .2s ease, background-color .2s ease;
+}
+.hcp-btn:hover { transform: translateY(-2px); border-color: var(--p, var(--brand)); }
+.hcp-btn.is-main { background: var(--p, var(--brand)); color: #fff; border-color: transparent; }
+.hcp-btn.is-main:hover { background: var(--p-dark, var(--brand-hover)); }
+.hcp-btn:focus-visible, .hcp-help:focus-visible { outline: 3px solid var(--p, var(--brand)); outline-offset: 2px; }
+.hcp-side { display: grid; gap: 14px; }
+.hcp-box { background: var(--card, var(--surface)); border: 1px solid var(--border, var(--line)); border-radius: 24px; padding: 18px; }
+.hcp-boxhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+.hcp-boxhead h2 { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 700; color: var(--text, var(--ink)); }
+#app .hcp-boxhead .sec-link { color: var(--p-ink, var(--brand)) !important; font-weight: 600; }
+.hcp-count { min-width: 24px; height: 24px; padding: 0 7px; border-radius: 99px; display: inline-grid; place-items: center; background: var(--p-tint, var(--brand-soft)); color: var(--p-ink, var(--brand-ink)); font-size: 12.5px; font-weight: 700; }
+.hcp-people { list-style: none; margin: 0; padding: 0; display: grid; }
+.hcp-people li { display: flex; align-items: center; gap: 12px; padding: 10px 2px; border-top: 1px solid var(--border, var(--line)); }
+.hcp-people li:first-child { border-top: 0; }
+.hcp-name { flex: 1; min-width: 0; display: grid; line-height: 1.3; }
+.hcp-name b { font-size: 15px; font-weight: 600; color: var(--text, var(--ink)); }
+.hcp-name small { font-size: 12.5px; color: var(--mute); }
+.hcp-rel { padding: 3px 10px; border-radius: 99px; background: var(--p-tint, var(--brand-soft)); color: var(--p-ink, var(--brand-ink)); font-size: 12px; font-weight: 700; }
+.hcp-help {
+  display: flex; align-items: center; gap: 14px; min-height: 68px; padding: 12px 16px; border-radius: 20px; text-decoration: none !important;
+  background: var(--hero-bg); color: #fff !important; transition: transform .2s ease, background-color .2s ease;
+}
+.hcp-help:hover { transform: translateY(-2px); filter: brightness(1.1); }
+.hcp-help > span:nth-child(2) { flex: 1; display: grid; line-height: 1.3; }
+.hcp-help b { font-size: 15px; }
+.hcp-help small { font-size: 13px; color: rgba(255, 255, 255, .92); }
+.hcp-helpic { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .2); }
+/* phones: the stage hugs the card so its labels keep their full width */
+@media (max-width: 520px) { .hcp-stage { padding: 12px 6px; border-radius: 20px; } .hcp-actions { padding: 0 8px; } .hcp-flip { padding: 0 8px; } }
+@media (min-width: 1024px) {
+  .hcp-head { grid-template-columns: minmax(0, 1fr) minmax(280px, 360px); padding: 24px 28px; }
+  .hcp-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 20px; }
+  .hcp-stage { padding: 24px; }
+}
+@media (prefers-reduced-motion: reduce) { .hcp-btn, .hcp-help { transition: none; } .hcp-btn:hover, .hcp-help:hover { transform: none; } }
+
+.hcp-head .bm, .hs-head .bm { margin-bottom: 10px; }
+.hcp-btn:not(.is-main) { border-color: var(--p, var(--brand)); }
+.hcp-eyebrow { display: block; }
