@@ -5,6 +5,7 @@ import { useHospitals, useMe, useSubmitClaim } from '@/api/queries'
 import type { ClaimKind, Me, NewClaimInput } from '@/api/types'
 import { type ClaimForm, type ClaimFormErrors, claimFormErrors, todayIso } from '@/components/claims/claim-logic'
 import { BackLink } from '@/components/back-link'
+import { BrandMarks } from '@/components/app/brand-marks'
 import { ClaimSteps } from '@/components/claims/claim-steps'
 import { FileDrop } from '@/components/claims/file-drop'
 import { HELPLINE_TEL } from '@/components/app/sheets'
@@ -94,6 +95,7 @@ function Screen() {
         <BackLink to="/claims">Back to My Claims</BackLink>
         <ClaimSteps at={1} />
         <section className="nq-hero">
+          <BrandMarks />
           <span className="nq-eyebrow">New Claim</span>
           <h1>Are you at the hospital now?</h1>
           <div className="nq-pills" aria-hidden="true">

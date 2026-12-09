@@ -136,6 +136,17 @@ html.vt-theme::view-transition-new(root) {
 .m-card-dots button[aria-current="true"] { width: 20px; background: var(--p, var(--brand)); }
 #app .m-fam.is-pick { cursor: pointer; width: 100%; text-align: left; font: inherit; color: inherit; }
 #app .m-fam.is-on { box-shadow: inset 0 0 0 2px var(--p, var(--brand)); }
+/* the health card page (card.css): each name in "Covered on this card" shows that person's card */
+.hcp-people li:has(> .hcp-person) { display: block; padding: 4px 0; }
+.hcp-person {
+  display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px; border: 0; border-radius: 12px; background: none;
+  font: inherit; color: inherit; text-align: left; cursor: pointer; transition: background-color .15s ease;
+}
+.hcp-person:hover { background: color-mix(in srgb, var(--p, var(--brand)) 6%, transparent); }
+.hcp-person.is-on { background: var(--p-tint, var(--brand-soft)); }
+.hcp-person:focus-visible { outline: 2px solid var(--p, var(--brand)); outline-offset: 1px; }
+/* the Support page (help.css): the Take a tour row is a button in the rows' look */
+button.hs-row { width: 100%; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
 /* bottom sheets: drag down by the handle or the title to close */
 .sheet .sheet-grab, .sheet .sheet-head { touch-action: none; cursor: grab; }
 

@@ -35,3 +35,8 @@
   .wl-slide-logo { display: grid; place-items: center; width: 168px; height: 168px; border-radius: 50%; background: #fff; box-shadow: 0 18px 40px -20px rgba(0, 0, 0, .5); }
   .wl-slide-logo img { width: 70%; height: 70%; object-fit: contain; }
 }
+
+/* Dark banners and cards: the brand's light colour sliding into its deep colour (one gradient for all of them, so a
+   partner's look gets it too). The start is the brand colour itself (white text is checked on it); the end is a deeper shade of the banner colour. */
+:root { --hero-fade: linear-gradient(135deg, var(--p, var(--brand)) 0%, color-mix(in srgb, var(--hero, var(--hero-bg)) 62%, #000) 78%); }
+#app :is(.nv-hero, .dr-hero, .m-band, .m-ph, .pf-logo, .uzd-hero, .nv-help, .m-helpcard, .hs-head, .hs-card.is-call, .hcp-head, .hcp-help, .nq-hero, .nq-quick a, .ga-slide.wl-slide) { background: var(--hero-fade) !important; }

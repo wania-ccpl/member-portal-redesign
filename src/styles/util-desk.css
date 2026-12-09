@@ -272,3 +272,14 @@
   .uzd-hero { flex-direction: column; align-items: flex-start; }
   .uzd-ring { align-self: center; width: 150px; }
 }
+
+/* polish: the panel's buttons sit side by side, tiles lift on hover, the selected tile reads clearly, the hero amount is larger */
+.uzd-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+.uzd-tile:not(.is-on):hover { box-shadow: 0 12px 24px -18px rgba(0, 0, 0, .45); }
+.uzd-tile.is-on { background: var(--uzd-tint); }
+.uzd-tile:hover .art, .uzd-tile.is-on .art { transform: scale(1.05); transition: transform .25s ease; }
+.uzd-attn-row, .uzd-prow { transition: background-color .2s ease, border-color .2s ease; }
+@media (prefers-reduced-motion: reduce) { .uzd-tile:hover .art, .uzd-tile.is-on .art { transform: none; } }
+#app .uzd-actions .uzd-btn { height: 42px; padding: 0 16px; font-size: 14px; white-space: nowrap; }
+#app .uzd-actions .uzd-btn:not(.is-ghost) { background: var(--uzd-p); border-color: var(--uzd-p); color: #fff !important; }
+#app .uzd-actions .uzd-btn:not(.is-ghost):hover { background: var(--p-dark, var(--uzd-p)); }

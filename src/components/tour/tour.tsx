@@ -68,7 +68,7 @@ const records = on('/health', '.m-folders', 'Health records', 'Lab results, pres
 
 const doctor = on('/doctor', '.do-hero', 'Doctor Online', 'A video call with a general physician from home. Start a consultation; the doctor can advise you and send a prescription.', 'doctor')
 
-const help = on('/help', '.dash-main .hp-card', 'Help Center', 'Quick answers to common questions, and a form to send us a question. The helpline and email are on this page too.', 'tips')
+const help = on('/help', '.hs-feat', 'Support', 'Call the 24/7 helpline or an ambulance in one tap. Below are quick answers you can search, and a form to send us a message.', 'tips')
 
 // ------------------------------------------------------------------------------------------ the three tours
 
@@ -127,8 +127,8 @@ function corporateTour(size: Size, first: string): TourStep[] {
       'Every page is here, grouped: the main menu, quick actions, your health, and account and support.',
       'Home, Claims, your health card in the middle, Hospitals, and More for everything else.',
     ),
-    on('/card', '.m-cardwrap', 'Your health card', 'Show it at any panel hospital desk for cashless treatment. Tap it to flip and see the back. Download it to your phone, or share it.', 'corporate'),
-    on('/card', '.m-list', 'Your family’s cards', 'Everyone your policy covers has their own card. Tap a name to show theirs.', 'join'),
+    on('/card', '.hcp-stage', 'Your health card', 'Show it at any panel hospital desk for cashless treatment. Tap it to flip and see the back. Download it to your phone, or share it.', 'corporate'),
+    on('/card', '.hcp-box', 'Your family’s cards', 'Everyone your policy covers has their own card. Swipe the card, or tap a name here, to show theirs.', 'join'),
     on('/utilization', '.uzd-hero', 'Cover left this year', 'How much of your yearly cover is used and how much is left.', 'cover'),
     on('/utilization', '.uzd-tiles > :first-child', 'Benefit by benefit', 'Hospital stays, OPD, maternity and the rest, each with its limit, what is used and what is left, for you and each family member.', 'opd'),
     on('/claims', '.mc-card', 'Track every claim', 'Each claim shows its status and amount. One marked in red needs documents from you: tap Send documents so it can carry on.', 'rec-invoice'),

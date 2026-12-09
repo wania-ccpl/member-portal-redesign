@@ -1,14 +1,13 @@
-import { createFileRoute } from '@tanstack/react-router'
-import type { FormEvent } from 'react'
+import { Link, createFileRoute } from '@tanstack/react-router'
+import { type FormEvent, type ReactNode, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { Icon } from '@/components/icon'
-import { PageHero } from '@/components/page-hero'
-import { Stagger, StaggerItem } from '@/components/motion'
-import '@/styles/account.css'
+import { HELPLINE, HELPLINE_TEL } from '@/components/app/sheets'
+import { useMe } from '@/api/queries'
+import { BrandMarks } from '@/components/app/brand-marks'
+import { startTour } from '@/components/tour/tour'
 import '@/styles/help.css'
 import { BRAND } from '@/lib/whitelabel'
-import { Art } from '@/components/home/guest-art'
-import { startTour } from '@/components/tour/tour'
 
 export const Route = createFileRoute('/_app/help')({
   staticData: { title: 'Help & Support' },
@@ -41,146 +40,139 @@ const TOPICS = ['Claim Status Inquiry', 'Panel Hospital Coordination', 'Benefit 
 function sendTicket(e: FormEvent<HTMLFormElement>) {
   e.preventDefault()
   toast('Ticket submitted. Reference: CC-HLP-9021. Our team will contact you.')
+  e.currentTarget.closest('details')?.removeAttribute('open')
   e.currentTarget.reset()
 }
 
-/**
- * Prototype V.help. Laptops (help.css): the questions as one list with dividers and a turning arrow, a roomier
- * form, and the contact rows with an icon circle; the extra lines and arrows (hp-desk) are hidden on phones,
- * which keep their look.
- */
-function Screen() {
-  return (
+type IconName = Parameters<typeof Icon>[0]['name']
+
+/** One row of the support list: an icon tile, a title with an optional line under it, and an arrow. */
+function Row({ icon, title, sub, to, href }: { icon: IconName; title: string; sub?: string; to?: '/hospitals' | '/card'; href?: string }) {
+  const inner = (
     <>
-      <PageHero title="Help Center" />
-      <div className="dash-layout hp">
-        <div className="dash-main stack">
-          {/* the tour fits who is looking: visitor, free account or corporate member (components/tour) */}
-          <section className="hp-tour" aria-labelledby="hp-tour-h">
-            <Art name="tips" size={56} />
-            <div>
-              <h2 id="hp-tour-h">New to the portal?</h2>
-              <p>A short tour of every page you can use, and what each one does.</p>
-            </div>
-            <button type="button" className="btn btn-primary" onClick={startTour}>
-              Take a tour
-            </button>
-          </section>
-          <section className="card hp-card">
-            <div className="hp-head">
-              <span className="hp-ico hp-desk" aria-hidden="true">
-                <FaqMark />
-              </span>
-              <div>
-                <h2 className="h2">Frequently Asked Questions</h2>
-                <p className="hp-sub hp-desk">Quick answers to what members ask most</p>
-              </div>
-            </div>
-            <Stagger className="stack hp-faq" style={{ gap: 12, marginTop: 16 }}>
-              {FAQ.map(([q, a]) => (
-                <StaggerItem key={q}>
-                  <details className="tile acc-anim hp-q" style={{ cursor: 'pointer' }}>
-                    <summary style={{ fontWeight: 700, fontSize: 14.5, color: 'var(--ink)' }}>
-                      <span>{q}</span>
-                      <span className="hp-chev hp-desk" aria-hidden="true">
-                        <Icon name="chevd" size={16} />
-                      </span>
-                    </summary>
-                    <p className="small" style={{ marginTop: 8, color: 'var(--body)', lineHeight: 1.5 }}>
-                      {a}
-                    </p>
-                  </details>
-                </StaggerItem>
-              ))}
-            </Stagger>
-          </section>
-
-          <section className="card hp-card">
-            <div className="hp-head">
-              <span className="hp-ico hp-desk" aria-hidden="true">
-                <SendMark />
-              </span>
-              <div>
-                <h2 className="h2">Submit a Support Ticket</h2>
-                <p className="hp-sub hp-desk">Tell us what you need and our team will get back to you</p>
-              </div>
-            </div>
-            <form className="stack hp-form" style={{ marginTop: 14 }} onSubmit={sendTicket}>
-              <label className="field">
-                Inquiry Topic
-                <select className="input" name="topic">
-                  {TOPICS.map((t) => (
-                    <option key={t}>{t}</option>
-                  ))}
-                </select>
-              </label>
-              <label className="field">
-                Your Message
-                <textarea
-                  className="input"
-                  name="message"
-                  rows={4}
-                  placeholder="Describe your question or issue in detail…"
-                  required
-                />
-              </label>
-              <button className="btn btn-primary" style={{ alignSelf: 'flex-start' }}>
-                Send Message
-              </button>
-            </form>
-          </section>
-        </div>
-
-        <div className="dash-sidebar stack hp-side">
-          <div className="card hp-card">
-            <h3 className="h3">Direct Contact</h3>
-            <p className="small muted" style={{ marginTop: 4 }}>
-              {BRAND.name} Member Support Team
-            </p>
-            <div className="stack hp-contacts" style={{ gap: 12, marginTop: 16 }}>
-              <a className="tile row acc-contact" href="tel:080000000">
-                <span className="hp-cico">
-                  <Icon name="phone" size={18} style={{ color: 'var(--brand)' }} />
-                </span>
-                <div>
-                  <b>Toll Free: 0800-00000</b>
-                  <div className="small muted">Mon–Sat, 9am–6pm</div>
-                </div>
-              </a>
-              <a className="tile row acc-contact" href="mailto:support@crescentcare.co">
-                <span className="hp-cico">
-                  <Icon name="mail" size={18} style={{ color: 'var(--brand)' }} />
-                </span>
-                <div>
-                  <b>support@crescentcare.co</b>
-                  <div className="small muted">Official Member Inbox</div>
-                </div>
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
+      <span className="hs-ic"><Icon name={icon} size={20} /></span>
+      <span className="hs-tx"><b>{title}</b>{sub && <small>{sub}</small>}</span>
+      <Icon name="chev" size={18} className="hs-go" />
     </>
   )
+  return to ? <Link className="hs-row" to={to}>{inner}</Link> : <a className="hs-row" href={href}>{inner}</a>
 }
 
-/** Heading mark for the questions (laptops): a speech bubble with a question mark. */
-function FaqMark() {
+/** A row that opens in place (the questions, the message form). */
+function Fold({ icon, title, sub, id, children }: { icon: IconName; title: string; sub?: string; id?: string; children: ReactNode }) {
   return (
-    <svg className="hp-mark" viewBox="0 0 24 24" width="24" height="24" focusable="false">
-      <path d="M6.5 3.5h11A2.5 2.5 0 0 1 20 6v7.5a2.5 2.5 0 0 1-2.5 2.5H11.2L7 19.6V16h-.5A2.5 2.5 0 0 1 4 13.5V6a2.5 2.5 0 0 1 2.5-2.5z" />
-      <path d="M9.9 8.2a2.15 2.15 0 1 1 2.95 2c-.5.2-.85.62-.85 1.15v.3" />
-      <path className="hp-dot" d="M12 13.9h.01" />
-    </svg>
+    <details className="hs-fold" id={id}>
+      <summary className="hs-row">
+        <span className="hs-ic"><Icon name={icon} size={20} /></span>
+        <span className="hs-tx"><b>{title}</b>{sub && <small>{sub}</small>}</span>
+        <Icon name="chev" size={18} className="hs-go" />
+      </summary>
+      <div className="hs-body">{children}</div>
+    </details>
   )
 }
 
-/** Heading mark for the ticket form (laptops): a paper plane. */
-function SendMark() {
+/**
+ * Support: a themed header with two big cards (call, emergency) over a rounded sheet of rows. Contact rows act at once,
+ * the questions and the message form open in place; the search in the header filters the questions.
+ */
+function Screen() {
+  const me = useMe()
+  const [find, setFind] = useState(false)
+  const [q, setQ] = useState('')
+  const input = useRef<HTMLInputElement>(null)
+  const needle = q.trim().toLowerCase()
+  const faq = needle ? FAQ.filter(([question, answer]) => (question + ' ' + answer).toLowerCase().includes(needle)) : FAQ
+  const toggle = () => {
+    setFind((f) => !f)
+    setQ('')
+    setTimeout(() => input.current?.focus(), 0)
+  }
   return (
-    <svg className="hp-mark" viewBox="0 0 24 24" width="24" height="24" focusable="false">
-      <path d="M20.5 3.5 3.8 10.1a.6.6 0 0 0 0 1.12l6.6 2.33 2.33 6.6a.6.6 0 0 0 1.12 0z" />
-      <path d="m20.5 3.5-10.1 10.05" />
-    </svg>
+    <div className="hs">
+      <header className="hs-head">
+        <div className="hs-top">
+          <div>
+            <BrandMarks />
+            <h1>Support</h1>
+            <p>{me.data?.name ?? BRAND.name}</p>
+          </div>
+          <button type="button" className="hs-search" aria-label={find ? 'Close search' : 'Search the questions'} aria-expanded={find} onClick={toggle}>
+            <Icon name={find ? 'x' : 'search'} size={20} />
+          </button>
+        </div>
+        {find && (
+          <input ref={input} className="hs-find" type="search" aria-label="Search the questions" placeholder="Search the questions" value={q} onChange={(e) => setQ(e.target.value)} />
+        )}
+      </header>
+
+      <section className="hs-sheet">
+        <div className="hs-feat">
+          <a className="hs-card is-call" href={`tel:${HELPLINE_TEL}`}>
+            <i className="hs-badge"><Icon name="phone" size={20} /></i>
+            <small>Helpline · 24/7</small>
+            <b>Call us now</b>
+            <span>{HELPLINE}</span>
+          </a>
+          <a className="hs-card is-sos" href="tel:1122">
+            <i className="hs-badge"><Icon name="alert" size={20} /></i>
+            <small>Emergency</small>
+            <b>Ambulance</b>
+            <span>1122</span>
+          </a>
+        </div>
+        <div className="hs-col">
+        <h2>Contact</h2>
+        <Row icon="phone" title="Call the helpline" sub={`${HELPLINE} · cashless admission and pre-approval`} href={`tel:${HELPLINE_TEL}`} />
+        <Row icon="alert" title="Ambulance 1122" sub="Edhi 115 if 1122 is busy" href="tel:1122" />
+        <Row icon="hosp" title="Find a panel hospital" sub="Cashless care near you" to="/hospitals" />
+        <Row icon="card" title="My health card" sub="Show it at the hospital desk" to="/card" />
+
+        </div>
+        {/* the tour fits who is looking: visitor, free account or corporate member (components/tour) */}
+        <div className="hs-col hs-tour">
+        <h2>New to the portal?</h2>
+        <button type="button" className="hs-row" onClick={startTour}>
+          <span className="hs-ic"><Icon name="grid" size={20} /></span>
+          <span className="hs-tx"><b>Take a tour</b><small>A short walk through every page you can use, and what each one does</small></span>
+          <Icon name="chev" size={18} className="hs-go" />
+        </button>
+        </div>
+        <div className="hs-col hs-faq">
+        <h2>Questions</h2>
+        {!faq.length && (
+          <p className="hs-none" role="status">
+            No answer matches “{q.trim()}”. Write to us below and our team will reply.
+          </p>
+        )}
+        {faq.map(([question, answer]) => (
+          <Fold key={question} icon="help" title={question}>
+            <p>{answer}</p>
+          </Fold>
+        ))}
+
+        </div>
+        <div className="hs-col">
+        <h2>Write to us</h2>
+        <Fold icon="mail" title="Send a message" sub={`${BRAND.name} support team replies by phone or email`} id="ticket">
+          <form className="hs-form" onSubmit={sendTicket}>
+            <label>
+              Inquiry topic
+              <select className="input" name="topic">
+                {TOPICS.map((t) => (
+                  <option key={t}>{t}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Your message
+              <textarea className="input" name="message" rows={4} placeholder="Describe your question or issue in detail…" required />
+            </label>
+            <button className="btn btn-primary">Send message</button>
+          </form>
+        </Fold>
+        </div>
+      </section>
+    </div>
   )
 }
