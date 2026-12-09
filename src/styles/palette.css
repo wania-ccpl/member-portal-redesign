@@ -238,6 +238,10 @@
   --a-tint: var(--p-tint); --a-ico: var(--p-tint);
 }
 :root:not([data-no-palette]) .m-auth-sheet .btn-primary { background: var(--soft); color: var(--on-soft); }
+/* light mode: the sign-in backdrop is a light blue, with the blue crescent and soft rings on it (dark mode keeps the deep
+   navy); the card's shadow is lighter to suit */
+:root:not([data-no-palette]):not([data-theme="dark"]) .m-auth { --a-block: var(--sky-2); --a-ring: color-mix(in srgb, var(--accent) 35%, transparent); }
+:root:not([data-no-palette]):not([data-theme="dark"]) .m-auth-sheet { box-shadow: 0 30px 60px -30px rgba(29, 59, 120, .38); }
 :root:not([data-no-palette]) .m-auth-sheet .btn-primary:hover:not(:disabled) { background: color-mix(in srgb, var(--soft) 82%, var(--soft-line)); }
 :root:not([data-no-palette]) .m-auth-sheet .pw-toggle,
 :root:not([data-no-palette]) .m-auth-sheet .pw-toggle:hover { background: var(--p-tint); color: var(--accent-ink); }
