@@ -1,0 +1,46 @@
+/* Dropdown (components/dropdown.tsx): the "Search in" card style, on the portal's own colour variables. */
+.dd { position: relative; min-width: 0; }
+.dd-btn { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; cursor: pointer; font: inherit; }
+.dd-btn.input { justify-content: space-between; }
+.dd-val { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dd-btn.is-empty .dd-val { color: var(--mute); font-weight: 400; }
+.dd-btn:disabled { cursor: not-allowed; opacity: .6; }
+.dd-btn[aria-invalid="true"] { border-color: var(--danger, #dc2626); }
+.dd-chev { flex: none; color: var(--mute); transition: transform .2s ease; }
+.dd-btn.is-open .dd-chev { transform: rotate(180deg); }
+.dd-btn.is-open { border-color: var(--p, var(--brand)); box-shadow: 0 0 0 3px var(--p-tint, var(--brand-soft)); }
+.dd-btn:focus-visible { outline: 2px solid var(--p, var(--brand)); outline-offset: 2px; }
+.dd.is-pill { display: inline-block; }
+.dd.is-pill .dd-btn {
+  width: auto; min-height: 40px; padding: 0 14px; border-radius: 999px; font-size: 14px; font-weight: 600;
+  background: var(--card, var(--surface)); color: var(--text, var(--ink)); border: 1px solid var(--border, var(--line));
+}
+.dd.is-pill .dd-btn:hover, .dd.is-pill .dd-btn.is-open { border-color: var(--p, var(--brand)); }
+.dd-pop {
+  position: absolute; z-index: 60; left: 0; top: calc(100% + 6px); min-width: 100%; width: max-content; max-width: min(92vw, 380px);
+  padding: 6px; border-radius: var(--r-tile, 14px); background: var(--raised, var(--card, var(--surface))); border: 1px solid var(--border, var(--line));
+  box-shadow: var(--shadow-popover, 0 18px 40px -14px rgba(0, 0, 0, .3));
+}
+.dd-pop.is-right { left: auto; right: 0; }
+.dd-pop.is-up { top: auto; bottom: calc(100% + 6px); }
+.dd-h, .dd-g { display: block; padding: 6px 10px; font-size: 11.5px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--text-2, var(--mute)); }
+.dd-pop ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; outline: none; max-height: min(320px, 50vh); overflow-y: auto; }
+.dd-opt { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 12px; cursor: pointer; }
+.dd-opt.is-at { background: var(--page, var(--surface-2)); }
+.dd-pop ul:focus-visible .dd-opt.is-at { box-shadow: inset 0 0 0 2px var(--p, var(--brand)); }
+.dd-ico { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--p-tint, var(--surface-2)); color: var(--p-ink, var(--brand)); }
+.dd-opt[aria-selected="true"] .dd-ico { background: var(--p, var(--brand)); color: #fff; }
+.dd-text { flex: 1; min-width: 0; display: grid; gap: 1px; }
+#app .dd-text b { font-size: 14px; font-weight: 600; color: var(--text, var(--ink)); white-space: normal; }
+.dd-text small { font-size: 12px; color: var(--text-2, var(--mute)); }
+.dd-tick { flex: none; color: var(--p-ink, var(--brand)); }
+@media (prefers-reduced-motion: reduce) { .dd-chev { transition: none; } }
+
+/* inside the hospital filter bar: the pill is the bar's own pill, so its button drops its border and fills it */
+.hk-city .dd { flex: 1; min-width: 0; }
+.hk-city .dd.is-pill .dd-btn { width: 100%; min-height: 46px; padding: 0; border: 0; background: none; box-shadow: none; color: var(--p-ink, var(--brand)); }
+.hk-city .dd.is-pill .dd-btn { padding: 0 !important; }
+.hk-city .dd-val { color: var(--text, var(--ink)); }
+.hk-sort .dd.is-pill .dd-btn { min-height: 34px; padding: 0 10px; border-color: transparent; background: none; }
+.hk-sort .dd-pop, .hk-city .dd-pop { min-width: 260px; }
+.hk-sort .dd-pop { left: auto; right: 0; }

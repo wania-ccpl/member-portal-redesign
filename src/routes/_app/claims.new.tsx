@@ -15,6 +15,7 @@ import { Stagger, StaggerItem } from '@/components/motion'
 import { PageHero } from '@/components/page-hero'
 import { ErrorState, LoadingCards } from '@/components/states'
 import { RELATION_LABEL } from '@/lib/format'
+import { Dropdown } from '@/components/dropdown'
 
 export const Route = createFileRoute('/_app/claims/new')({
   // the screen draws its own back link: from a form it goes back to the question, not to My Claims
@@ -230,33 +231,30 @@ function IntimationForm({ kind, me, form, setForm, onChangeType }: FormProps) {
       <div className="grid g2">
         <Field label="Select Policy *" error={errors?.policyId}>
           {(p) => (
-            <select {...p} className="input" value={form.policyId} onChange={(e) => set({ policyId: e.target.value, patientId: '' })}>
-              <option value="">Select your policy…</option>
-              {me.policies.map((x) => (
-                <option key={x.id} value={x.id}>
-                  {x.name} · {x.policyNo}
-                </option>
-              ))}
-            </select>
+            <Dropdown
+              {...p}
+              icon="card"
+              heading="Select policy"
+              placeholder="Select your policy…"
+              value={form.policyId}
+              onChange={(v) => set({ policyId: v, patientId: '' })}
+              options={me.policies.map((x) => ({ value: x.id, label: x.name, sub: x.policyNo }))}
+            />
           )}
         </Field>
 
         <Field label="Patient *" error={errors?.patientId}>
           {(p) => (
-            <select
+            <Dropdown
               {...p}
-              className="input"
+              icon="user"
+              heading="Patient"
+              placeholder={policy ? 'Select patient…' : 'Select policy first'}
               disabled={!policy}
               value={form.patientId}
-              onChange={(e) => set({ patientId: e.target.value })}
-            >
-              <option value="">{policy ? 'Select patient…' : 'Select policy first'}</option>
-              {people.map((x) => (
-                <option key={x.id} value={x.id}>
-                  {x.name} ({RELATION_LABEL[x.relation]})
-                </option>
-              ))}
-            </select>
+              onChange={(v) => set({ patientId: v })}
+              options={people.map((x) => ({ value: x.id, label: x.name, sub: RELATION_LABEL[x.relation] }))}
+            />
           )}
         </Field>
       </div>
@@ -344,14 +342,15 @@ function HospitalField({ value, error, onChange }: { value: string; error?: stri
   return (
     <Field label="Planned Panel Hospital *" error={error ?? (hospitals.error ? messageOf(hospitals.error) : undefined)}>
       {(p) => (
-        <select {...p} className="input" value={value} onChange={(e) => onChange(e.target.value)}>
-          <option value="">{hospitals.isPending ? 'Loading…' : 'Select hospital…'}</option>
-          {hospitals.data?.map((h) => (
-            <option key={h.id} value={h.id}>
-              {h.name} — {h.city}
-            </option>
-          ))}
-        </select>
+        <Dropdown
+          {...p}
+          icon="hosp"
+          heading="Planned panel hospital"
+          placeholder={hospitals.isPending ? 'Loading…' : 'Select hospital…'}
+          value={value}
+          onChange={onChange}
+          options={(hospitals.data ?? []).map((h) => ({ value: h.id, label: h.name, sub: h.city }))}
+        />
       )}
     </Field>
   )

@@ -13,6 +13,7 @@ import { slug } from '@/lib/format'
 import { SaveHeart } from '@/components/save-heart'
 import { type City, type LatLng, type ServiceFilter, directionsUrl, hasPosition, kmLabel, mainPhone, nameCase } from './hospitals'
 import { HospitalMap } from './parts'
+import { Dropdown } from '@/components/dropdown'
 
 type Sort = 'suggested' | 'az' | 'near'
 type Item = { h: Hospital; km: number | undefined }
@@ -87,19 +88,21 @@ export function DeskHospitals(p: DeskHospitalsProps) {
   return (
     <div className="hk">
       <div className="hk-bar">
-        <label className="hk-city">
-          <Icon name="pin" size={18} />
-          <select aria-label="City" value={city} onChange={(e) => p.onCity(e.target.value)}>
-            {!city && <option value="">Finding your city…</option>}
-            <option value="all">All cities ({p.total})</option>
-            {p.cities.map((c) => (
-              <option key={c.key} value={c.key}>
-                {c.name} ({c.count})
-              </option>
-            ))}
-          </select>
-          <Icon name="chevd" size={16} />
-        </label>
+        <div className="hk-city">
+          <Dropdown
+            pill
+            icon="pin"
+            aria-label="City"
+            heading="City"
+            placeholder="Finding your city…"
+            value={city}
+            onChange={p.onCity}
+            options={[
+              { value: 'all', label: `All cities (${p.total})`, icon: 'hosp' },
+              ...p.cities.map((c) => ({ value: c.key, label: c.name, sub: `${c.count} hospitals` })),
+            ]}
+          />
+        </div>
 
         <label className="hk-search">
           <Icon name="search" size={18} />
@@ -131,23 +134,27 @@ export function DeskHospitals(p: DeskHospitalsProps) {
               <b>{list.length}</b> hospital{list.length === 1 ? '' : 's'}
               {where}
             </span>
-            <label className="hk-sort">
+            <div className="hk-sort">
               <span>Sort</span>
-              <select
+              <Dropdown
+                pill
+                icon="list"
+                aria-label="Sort"
+                heading="Sort hospitals"
                 value={sort}
-                onChange={(e) => {
-                  const next = e.target.value as Sort
+                onChange={(v) => {
+                  const next = v as Sort
                   setSort(next)
                   setLimit(PAGE)
                   if (next === 'near' && !position) p.nearMe()
                 }}
-              >
-                <option value="suggested">Online booking first</option>
-                <option value="az">Name, A to Z</option>
-                <option value="near">Nearest to me</option>
-              </select>
-              <Icon name="chevd" size={14} />
-            </label>
+                options={[
+                  { value: 'suggested', label: 'Online booking first', sub: 'Hospitals you can book online come first', icon: 'cal' },
+                  { value: 'az', label: 'Name, A to Z', icon: 'list' },
+                  { value: 'near', label: 'Nearest to me', sub: 'Uses your location', icon: 'pin' },
+                ]}
+              />
+            </div>
           </div>
 
           {shown.length ? (
