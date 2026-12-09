@@ -8,6 +8,7 @@ import { BrandMarks } from '@/components/app/brand-marks'
 import { startTour } from '@/components/tour/tour'
 import '@/styles/help.css'
 import { BRAND } from '@/lib/whitelabel'
+import { Dropdown } from '@/components/dropdown'
 
 export const Route = createFileRoute('/_app/help')({
   staticData: { title: 'Help & Support' },
@@ -33,7 +34,12 @@ const FAQ: [string, string][] = [
   ],
 ]
 
-const TOPICS = ['Claim Status Inquiry', 'Panel Hospital Coordination', 'Benefit Limit Clarification', 'Family Enrolment Update']
+const TOPICS: [string, 'file' | 'hosp' | 'wallet' | 'users', string][] = [
+  ['Claim Status Inquiry', 'file', 'Where is my claim, and what is next'],
+  ['Panel Hospital Coordination', 'hosp', 'Admission, pre-approval, cashless care'],
+  ['Benefit Limit Clarification', 'wallet', 'What is covered and how much is left'],
+  ['Family Enrolment Update', 'users', 'Add or change who is on the policy'],
+]
 
 // ponytail: the member API has no support-ticket endpoint yet, so this confirms locally as the prototype does;
 // wire a mutation here once one exists.
@@ -80,6 +86,7 @@ function Screen() {
   const me = useMe()
   const [find, setFind] = useState(false)
   const [q, setQ] = useState('')
+  const [topic, setTopic] = useState(TOPICS[0]![0])
   const input = useRef<HTMLInputElement>(null)
   const needle = q.trim().toLowerCase()
   const faq = needle ? FAQ.filter(([question, answer]) => (question + ' ' + answer).toLowerCase().includes(needle)) : FAQ
@@ -156,14 +163,17 @@ function Screen() {
         <h2>Write to us</h2>
         <Fold icon="mail" title="Send a message" sub={`${BRAND.name} support team replies by phone or email`} id="ticket">
           <form className="hs-form" onSubmit={sendTicket}>
-            <label>
-              Inquiry topic
-              <select className="input" name="topic">
-                {TOPICS.map((t) => (
-                  <option key={t}>{t}</option>
-                ))}
-              </select>
-            </label>
+            <div className="hs-fld">
+              <span id="hs-topic">Inquiry topic</span>
+              <Dropdown
+                aria-label="Inquiry topic"
+                name="topic"
+                heading="Inquiry topic"
+                value={topic}
+                onChange={setTopic}
+                options={TOPICS.map(([label, icon, sub]) => ({ value: label, label, icon, sub }))}
+              />
+            </div>
             <label>
               Your message
               <textarea className="input" name="message" rows={4} placeholder="Describe your question or issue in detail…" required />

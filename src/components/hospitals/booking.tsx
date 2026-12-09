@@ -13,6 +13,7 @@ import { SPECS, isPhone, nameCase } from '@/components/hospitals/hospitals'
 import { SpecialtySheet } from '@/components/hospitals/specialty-sheet'
 import { RELATION_LABEL, initials, slug } from '@/lib/format'
 import { useMediaQuery } from '@/lib/use-media-query'
+import { Dropdown } from '@/components/dropdown'
 
 const PHONE_ERROR = 'Please enter a phone number we can reach you on.'
 
@@ -114,30 +115,20 @@ export function Booking({ hospital, choices, people }: BookingProps) {
       }
     >
       {(p) => (
-        <select
+        <Dropdown
           {...p}
-          ref={step === 1 ? (stepTop as Ref<HTMLSelectElement>) : undefined}
-          className="input"
+          ref={step === 1 ? (stepTop as Ref<HTMLButtonElement>) : undefined}
+          icon="hosp"
+          heading="Hospital"
+          placeholder="Choose a hospital"
           value={hid}
-          onChange={(e) => {
+          onChange={(v) => {
             // a doctor belongs to one hospital: a new hospital means a new doctor
-            if (e.target.value !== hid) setDoctorId('')
-            setHid(e.target.value)
+            if (v !== hid) setDoctorId('')
+            setHid(v)
           }}
-        >
-          <option value="" disabled>
-            Choose a hospital
-          </option>
-          {[...byCity].map(([city, list]) => (
-            <optgroup key={city} label={city}>
-              {list.map((x) => (
-                <option key={x.id} value={x.id}>
-                  {nameCase(x.name)}
-                </option>
-              ))}
-            </optgroup>
-          ))}
-        </select>
+          options={[...byCity].flatMap(([city, list]) => list.map((x) => ({ value: x.id, label: nameCase(x.name), sub: city, group: city })))}
+        />
       )}
     </Field>
   )
@@ -147,13 +138,14 @@ export function Booking({ hospital, choices, people }: BookingProps) {
       {hospitalField}
       <Field label="Patient">
         {(p) => (
-          <select {...p} className="input" value={who} onChange={(e) => setWho(e.target.value)}>
-            {people.map((f) => (
-              <option key={f.id} value={f.id}>
-                {f.name} ({RELATION_LABEL[f.relation]})
-              </option>
-            ))}
-          </select>
+          <Dropdown
+            {...p}
+            icon="user"
+            heading="Patient"
+            value={who}
+            onChange={setWho}
+            options={people.map((f) => ({ value: f.id, label: f.name, sub: RELATION_LABEL[f.relation] }))}
+          />
         )}
       </Field>
       <div className="field">

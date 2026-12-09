@@ -7,6 +7,7 @@ import { Icon } from '@/components/icon'
 import { useAccess } from '@/lib/access'
 import { useMediaQuery } from '@/lib/use-media-query'
 import { BRAND } from '@/lib/whitelabel'
+import { Dropdown } from '@/components/dropdown'
 
 export const Route = createFileRoute('/_app/discounts')({
   staticData: { title: 'Discount Locator', back: { to: '/', label: 'Home' } },
@@ -54,18 +55,15 @@ function Screen() {
           <h2 id="dc-h">Partners</h2>
           {/* phones: one dropdown (the chips ran off the screen); larger screens: the chips in a row */}
           {phone && (
-            <label className="dc-pick">
-              <Icon name="tag" size={16} />
-              <span className="sr-only">Category</span>
-              <select value={cat} onChange={(e) => setCat(e.target.value as Category)}>
-                {CATEGORIES.map((c) => (
-                  <option key={c} value={c}>
-                    {c === 'All' ? 'All categories' : c}
-                  </option>
-                ))}
-              </select>
-              <Icon name="chevd" size={16} />
-            </label>
+            <Dropdown
+              pill
+              icon="tag"
+              aria-label="Category"
+              heading="Category"
+              value={cat}
+              onChange={(v) => setCat(v as Category)}
+              options={CATEGORIES.map((c) => ({ value: c, label: c === 'All' ? 'All categories' : c }))}
+            />
           )}
         </div>
         {!phone && (
