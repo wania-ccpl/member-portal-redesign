@@ -101,16 +101,15 @@ function useNow() {
 
 /**
  * Left of the top bar once signed in (a visitor gets the hospital search there instead): a greeting, and under it
- * today's date and the time. The same for every signed-in user.
+ * today's date. The same for every signed-in user.
  */
 export function HeaderWho({ me }: { me: Me | undefined }) {
   const now = useNow()
   if (!me) return <div aria-hidden="true" />
   const hour = now.getHours()
   const part = hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : 'evening'
-  const when = `${now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })} · ${now
-    .toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
-    .toLowerCase()}`
+  // the date only (2026-12-09, user: "remove time")
+  const when = now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
   return (
     <div className="hd-org">
       <span className="hd-org-text">
@@ -118,7 +117,7 @@ export function HeaderWho({ me }: { me: Me | undefined }) {
           Good {part}, <b>{me.name.split(' ')[0]}</b>
         </span>
         <small>
-          <time dateTime={now.toISOString()}>{when}</time>
+          <time dateTime={now.toISOString().slice(0, 10)}>{when}</time>
         </small>
       </span>
     </div>
@@ -131,10 +130,11 @@ export function GuestHeaderTools() {
   return (
     <div className="header-tools hd-guest">
       <SosButton className="nv-sos hd-sos" />
-      <button type="button" className="btn btn-secondary" onClick={() => goSignIn()}>
+      {/* phones: Sign in only, filled (phone.css); Sign up stays in the Create a free account card and the side menu */}
+      <button type="button" className="btn btn-secondary hd-signin" onClick={() => goSignIn()}>
         Sign in
       </button>
-      <button type="button" className="btn btn-primary" onClick={() => goSignIn()}>
+      <button type="button" className="btn btn-primary hd-signup" onClick={() => goSignIn()}>
         Sign up
       </button>
     </div>

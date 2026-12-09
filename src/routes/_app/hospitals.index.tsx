@@ -1,12 +1,11 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { z } from 'zod'
-import type { Hospital } from '@/api/types'
 import { useHospitals } from '@/api/queries'
-import { Icon } from '@/components/icon'
 import { ErrorState, LoadingCards } from '@/components/states'
 import { citiesOf, cityNear, filterHospitals, hasPosition, kmFrom } from '@/components/hospitals/hospitals'
-import { HospitalMap, HospitalRow, SearchBox, Seg, useMyLocation } from '@/components/hospitals/parts'
+import { useMyLocation } from '@/components/hospitals/parts'
+import { DeskHospitals } from '@/components/hospitals/hospitals-desk'
 import { slug } from '@/lib/format'
 
 export const Route = createFileRoute('/_app/hospitals/')({
@@ -20,11 +19,6 @@ export const Route = createFileRoute('/_app/hospitals/')({
   component: Screen,
 })
 
-const FILTERS = [
-  ['all', 'All'],
-  ['IPD', 'IPD'],
-  ['OPD', 'OPD'],
-] as const
 const PAGE = 25
 
 /**
@@ -74,73 +68,34 @@ function Screen() {
       .map((h) => ({ h, km: hasPosition(h) ? kmFrom(position, [h.lat, h.lng]) : undefined }))
       .sort((a, b) => (a.km ?? Infinity) - (b.km ?? Infinity))
   }, [data, city, search.filter, text, position])
-  const pins = useMemo<Hospital[]>(() => (city === 'all' ? [] : list.map((x) => x.h)), [list, city])
 
   if (hospitals.isPending) return <LoadingCards />
   if (hospitals.error) return <ErrorState error={hospitals.error} onRetry={() => void hospitals.refetch()} />
 
-  const shown = list.slice(0, limit)
+  // every screen size: the laptop layout (phones and tablets stack the map above the list, hospitals.css)
   return (
-    <div className="stack hx">
-      <div className="hx-top">
-        <label className="hx-city">
-          <Icon name="pin" size={18} />
-          <select
-            aria-label="City"
-            value={city}
-            onChange={(e) => {
-              setText('')
-              setSearch({ city: e.target.value, q: '' })
-            }}
-          >
-            {!city && <option value="">Finding your city…</option>}
-            <option value="all">All cities ({data?.length ?? 0})</option>
-            {cities.map((c) => (
-              <option key={c.key} value={c.key}>
-                {c.name} ({c.count})
-              </option>
-            ))}
-          </select>
-          <Icon name="chevd" size={16} />
-        </label>
-        <button type="button" className="hx-near" onClick={() => void nearMe()} disabled={pending} aria-pressed={!!position}>
-          <Icon name="pin" size={16} /> {pending ? 'Locating…' : 'Near me'}
-        </button>
-      </div>
-
-      <SearchBox
-        value={text}
-        onChange={(q) => {
-          setText(q)
-          setSearch({ q })
-        }}
-        placeholder={cityName ? `Search in ${cityName}` : 'Search hospitals'}
-        label="Search hospitals"
-        className="h-search"
-      />
-      <Seg label="Filter hospitals" options={FILTERS} value={search.filter} onChange={(filter) => setSearch({ filter })} />
-
-      {city && city !== 'all' && pins.some(hasPosition) && <HospitalMap hospitals={pins} me={position} />}
-
-      <span className="small muted" role="status">
-        {list.length} hospital{list.length === 1 ? '' : 's'}
-        {cityName ? ` in ${cityName}` : city === 'all' ? ' in all cities' : ''}
-        {position ? ', nearest first' : ''}
-      </span>
-      {shown.length ? (
-        <div className="card flush h-list">
-          {shown.map(({ h, km }) => (
-            <HospitalRow key={h.id} hospital={h} km={km} showCity={city === 'all'} />
-          ))}
-        </div>
-      ) : (
-        <p className="small muted card">{text.trim() ? 'No hospital matches that search.' : 'No hospitals for this filter.'}</p>
-      )}
-      {list.length > shown.length && (
-        <button className="btn btn-secondary btn-block" onClick={() => setLimit(limit + PAGE)}>
-          Show more ({list.length - shown.length} left)
-        </button>
-      )}
-    </div>
+    <DeskHospitals
+      total={data?.length ?? 0}
+      cities={cities}
+      city={city}
+      cityName={cityName}
+      onCity={(key) => {
+        setText('')
+        setSearch({ city: key, q: '' })
+      }}
+      text={text}
+      onText={(q) => {
+        setText(q)
+        setSearch({ q })
+      }}
+      filter={search.filter}
+      onFilter={(filter) => setSearch({ filter })}
+      list={list}
+      limit={limit}
+      setLimit={setLimit}
+      position={position}
+      pending={pending}
+      nearMe={() => void nearMe()}
+    />
   )
 }

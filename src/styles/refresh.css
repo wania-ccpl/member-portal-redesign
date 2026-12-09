@@ -5,11 +5,11 @@
 
    The look, taken from the reference dashboard:
    - near-black neutral page, softly lighter charcoal cards, 1px hairline borders, almost no shadow
-   - ONE accent: sage green from the final palette (#50857B family). Dark mode uses the palette's lighter #7CA09B so it
+   - ONE accent: sage green from the final palette (var(--p) family). Dark mode uses the palette's lighter var(--p) so it
      reads on charcoal. Some names still say "teal" or "blue" (--cc-teal, .nv-blue) from earlier looks; they hold green now
    - a deep sage "hero" panel, flat (no gradients anywhere)
    - red stays for SOS / urgent, green for approved / covered, amber for warnings
-   Light: a white page and white cards (edged in #DCE5E6) with a deep sage hero; dark: the same on charcoal.
+   Light: a white page and white cards (edged in var(--p-tint)) with a deep sage hero; dark: the same on charcoal.
    ========================================================================== */
 
 /* Signed-in pages keep the scrollbar's space even when a page is too short to scroll. Without it, switching to a
@@ -28,23 +28,23 @@ html:has(.sidebar) { scrollbar-gutter: stable; }
 
 /* ---------- 1. tokens ---------- */
 :root {
-  /* the palette (2026-12-08): #50857B #7CA09B #BFD5D4 #DCE5E6 #F5F3F3 #FFFFFF. --cc-teal is the palette's main green, for
-     bars, rings, dots and icons. Text and buttons use a deeper step of it (#416c64): #50857B is only 4.2:1 with white
-     text, #416c64 is 5.9:1, so small labels stay readable */
-  --cc-teal: #50857b;
-  --brand: #416c64; --brand-hover: #396058; --brand-active: #2e4c47;
-  --brand-soft: #dce5e6; --brand-soft-hover: #cfdedd; --brand-soft-line: #bfd5d4; --brand-ink: #396058;
-  --brand-deep: #2e4c47;
+  /* the palette (2026-12-08): var(--p) var(--p) var(--p-ink) var(--p-tint) #F5F3F3 #FFFFFF. --cc-teal is the palette's main green, for
+     bars, rings, dots and icons. Text and buttons use a deeper step of it (var(--p)): var(--p) is only 4.2:1 with white
+     text, var(--p) is 5.9:1, so small labels stay readable */
+  --cc-teal: var(--p);
+  --brand: var(--p); --brand-hover: var(--p-dark); --brand-active: var(--p-ink);
+  --brand-soft: var(--p-tint); --brand-soft-hover: var(--p-tint); --brand-soft-line: var(--p-tint); --brand-ink: var(--p-dark);
+  --brand-deep: var(--p-ink);
   --on-brand: #ffffff;
-  --field-focus: #416c64;
+  --field-focus: var(--p);
 
   --bg: #f1f4f5; --surface: #ffffff; --surface-2: #f6f8f9; --surface-3: #e8eced;
   --line: #e0e6e8; --hair: #eaeff0; --field: #ffffff; --field-line: #c9d2d5;
   --ink: #0c1a1c; --body: #33484b; --mute: #5b6e72; --subtle: #8a9a9e;
 
-  --info: #50857b; --info-soft: #e6eded; --info-line: #bfd5d4; --info-ink: #2e4c47;
+  --info: var(--p); --info-soft: var(--p-tint); --info-line: var(--p-tint); --info-ink: var(--p-ink);
   /* chart slices that must stay apart from the main green: deep sage, light sage, and a muted sand that sits with sage */
-  --split-2: #2e4c47; --split-4: #a9c3bf; --split-6: #c2a878;
+  --split-2: var(--p-ink); --split-4: #a9c3bf; --split-6: #c2a878;
 
   --r-card: 20px; --r-tile: 16px; --r-ctl: 14px;
   --shadow-card: 0 1px 2px rgba(12, 26, 28, .04);
@@ -52,18 +52,18 @@ html:has(.sidebar) { scrollbar-gutter: stable; }
   --shadow-popover: 0 18px 40px -14px rgba(12, 26, 28, .28), 0 4px 10px -4px rgba(12, 26, 28, .08);
 
   /* the hero panel (home cover, page headers, side menu) */
-  --nv-navy: #2e4c47; --nv-navy-2: #365952; --nv-on: #ffffff; --nv-soft: #c5d8d5;
+  --nv-navy: var(--p-ink); --nv-navy-2: #365952; --nv-on: #ffffff; --nv-soft: var(--p-ink);
   --hero-bg: var(--nv-navy);
   --brand-band: var(--hero-bg);
-  --tricolour: #7ca09b;
+  --tricolour: var(--p);
 }
 :root[data-theme="dark"] {
-  --cc-teal: #7ca09b;
-  --brand: #7ca09b; --brand-hover: #8fb0ab; --brand-active: #6e928d;
-  --brand-soft: rgba(124, 160, 155, .13); --brand-soft-hover: rgba(124, 160, 155, .2); --brand-soft-line: rgba(124, 160, 155, .34); --brand-ink: #cfe0df;
+  --cc-teal: var(--p);
+  --brand: var(--p); --brand-hover: var(--p-dark); --brand-active: var(--p-dark);
+  --brand-soft: color-mix(in srgb, var(--p) 13%, transparent); --brand-soft-hover: color-mix(in srgb, var(--p) 20%, transparent); --brand-soft-line: color-mix(in srgb, var(--p) 34%, transparent); --brand-ink: var(--p-ink);
   --brand-deep: #0a0e0f;
-  --on-brand: #0f1f1c;
-  --field-focus: #8fb0ab;
+  --on-brand: #fff;
+  --field-focus: var(--p-dark);
 
   --bg: #0b0d0f; --surface: #131519; --surface-2: #181b20; --surface-3: #20242a;
   --line: #23272e; --hair: #1b1e24; --field: #101317; --field-line: #2c323a;
@@ -74,14 +74,14 @@ html:has(.sidebar) { scrollbar-gutter: stable; }
   --warn: #e8a53c; --warn-soft: rgba(232, 165, 60, .13); --warn-line: rgba(232, 165, 60, .3); --warn-ink: #f3c677;
   --alert-coral: #ef5b5b; --alert-coral-hover: #f37373; --alert-coral-soft: rgba(239, 91, 91, .13); --alert-coral-line: rgba(239, 91, 91, .34); --alert-coral-ink: #ffb4b4;
   --danger: #ef5b5b; --danger-soft: rgba(239, 91, 91, .13); --danger-line: rgba(239, 91, 91, .34); --danger-ink: #ffb4b4;
-  --info: #7ca09b; --info-soft: rgba(124, 160, 155, .14); --info-line: rgba(124, 160, 155, .3); --info-ink: #bfd5d4;
-  --split-2: #cfe0df; --split-4: #4f7a73; --split-6: #c9ae7e;
+  --info: var(--p); --info-soft: color-mix(in srgb, var(--p) 14%, transparent); --info-line: color-mix(in srgb, var(--p) 30%, transparent); --info-ink: var(--p-tint);
+  --split-2: var(--p-ink); --split-4: #4f7a73; --split-6: #c9ae7e;
 
   --shadow-card: none;
   --shadow-card-hover: 0 10px 26px -14px rgba(0, 0, 0, .7);
   --shadow-popover: 0 20px 46px -14px rgba(0, 0, 0, .8);
 
-  --nv-navy: #16211f; --nv-navy-2: #1b2826; --nv-soft: #b0c6c3;
+  --nv-navy: #16211f; --nv-navy-2: #1b2826; --nv-soft: var(--p-ink);
 }
 
 /* page: one flat colour */
@@ -93,18 +93,18 @@ body, :root[data-theme="dark"] body { background: var(--bg); }
 .nv-hero, .dr-hero, :root .m-band, :root .m-ph { background: var(--hero-bg) !important; color: #fff; }
 :root[data-theme="dark"] .nv-hero, :root[data-theme="dark"] .dr-hero { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06); }
 :root[data-theme="dark"] .m-band, :root[data-theme="dark"] .m-ph { box-shadow: inset 0 -1px 0 rgba(255, 255, 255, .07); }
-:root:not([data-theme="dark"]) .m-band, :root:not([data-theme="dark"]) .m-ph { box-shadow: 0 12px 26px -20px rgba(46, 76, 71, .9); }
+:root:not([data-theme="dark"]) .m-band, :root:not([data-theme="dark"]) .m-ph { box-shadow: 0 12px 26px -20px rgba(27, 43, 76, .9); }
 .m-band::before, .m-ph::before, .new-claim-card::after, .sidebar::before { display: none !important; }
 .brandbar { display: none; }
-.m-band::after, .m-ph::after { border-color: rgba(124, 160, 155, .13); }
+.m-band::after, .m-ph::after { border-color: color-mix(in srgb, var(--p) 13%, transparent); }
 .m-ph p, .m-hi p, .nv-soft, .nv-greet { color: var(--nv-soft); }
 .m-hi p { color: var(--nv-soft); }
 .m-seg { background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .06); }
-.m-seg button { color: #cddcda; }
-.m-seg button[aria-pressed="true"] { background: var(--brand); color: var(--on-brand, #0f1f1c); }
-:root:not([data-theme="dark"]) .m-seg button[aria-pressed="true"] { background: #fff; color: #2e4c47; }
+.m-seg button { color: var(--hero-ink); }
+.m-seg button[aria-pressed="true"] { background: var(--brand); color: var(--on-brand, #fff); }
+:root:not([data-theme="dark"]) .m-seg button[aria-pressed="true"] { background: #fff; color: var(--p-ink); }
 .m-pill { background: rgba(255, 255, 255, .09); border: 1px solid rgba(255, 255, 255, .07); }
-.m-pill-act { background: var(--cc-teal); color: #0f1f1c; }
+.m-pill-act { background: var(--cc-teal); color: #fff; }
 .m-glass { background: rgba(255, 255, 255, .09); border: 1px solid rgba(255, 255, 255, .07); }
 .nv-glass { background: rgba(255, 255, 255, .09); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07); }
 .nv-glass:hover { background: rgba(255, 255, 255, .16); }
@@ -112,18 +112,18 @@ body, :root[data-theme="dark"] body { background: var(--bg); }
 .nv-links a { border-color: rgba(255, 255, 255, .16); }
 .nv-dots button { background: rgba(255, 255, 255, .28); }
 .nv-dots button.on { background: var(--cc-teal); }
-.nv-rings i:nth-child(1) { border-color: #7ca09b; }
-.nv-rings i:nth-child(2) { border-color: #bfd5d4; }
-.nv-rings i:nth-child(3) { border-color: #396058; }
+.nv-rings i:nth-child(1) { border-color: var(--p); }
+.nv-rings i:nth-child(2) { border-color: var(--hero-ink); }
+.nv-rings i:nth-child(3) { border-color: var(--hero-2); }
 .nv-rings i { opacity: .55; }
-.g1 { stroke: #7ca09b; } .g2 { stroke: #bfd5d4; } .g3 { stroke: #416c64; }
+.g1 { stroke: var(--p); } .g2 { stroke: var(--hero-ink); } .g3 { stroke: var(--hero-2); }
 .nv-meter-bar { background: rgba(255, 255, 255, .1); }
-.nv-meter-bar i { background: #7ca09b; }
-.acct-avatar { background: var(--cc-teal); color: #0f1f1c; border-radius: 50%; } /* the profile initials: a circle, like every other avatar */
+.nv-meter-bar i { background: var(--p); }
+.acct-avatar { background: var(--cc-teal); color: #fff; border-radius: 50%; } /* the profile initials: a circle, like every other avatar */
 :root .user-avatar, :root[data-theme="dark"] .user-avatar { background: var(--brand); color: var(--on-brand); }
-.sidebar .s-me .user-avatar, :root[data-theme="dark"] .sidebar .s-me .user-avatar { background: var(--cc-teal); color: #0f1f1c; }
+.sidebar .s-me .user-avatar, :root[data-theme="dark"] .sidebar .s-me .user-avatar { background: var(--cc-teal); color: #fff; }
 /* laptop header: the account pill has room round the avatar and name; the bell beside it is the same height */
-@media (min-width: 1024px) {
+@media all {
   .site-header .user-chip { height: 50px; padding: 6px 16px 6px 6px; gap: 11px; }
   .site-header .user-chip .user-avatar { width: 36px; height: 36px; }
   .site-header .bell-btn { width: 50px; height: 50px; min-height: 50px; }
@@ -133,9 +133,9 @@ body, :root[data-theme="dark"] body { background: var(--bg); }
 .m-intro { background: #0f1a19; }
 /* while the welcome is up, the strip kept for the scrollbar (right edge) is dark too, not a cream line */
 html:has(body > .m-intro:not(.is-leaving)) { background-color: #0f1a19; }
-.m-intro-arc.a1 { stroke: #7ca09b; } .m-intro-arc.a2 { stroke: #bfd5d4; } .m-intro-arc.a3 { stroke: #416c64; }
-.m-intro-ring { stroke: #bfd5d4; }
-.m-intro-hello .w2 { color: #cfe0df; }
+.m-intro-arc.a1 { stroke: var(--p); } .m-intro-arc.a2 { stroke: var(--hero-ink); } .m-intro-arc.a3 { stroke: var(--hero-2); }
+.m-intro-ring { stroke: var(--hero-ink); }
+.m-intro-hello .w2 { color: var(--p-ink); }
 .m-intro-sub { color: var(--nv-soft); }
 
 /* pages with no side menu (sign-in, activate, reset, shared records): navy.css reserves the menu's width on every
@@ -147,8 +147,8 @@ html:has(body > .m-intro:not(.is-leaving)) { background-color: #0f1a19; }
    logo at its top. The fields, links and buttons are the same as before; only how they look changes.
    Kept light for slow connections: no extra fonts or images, and soft gradients instead of blur filters. */
 .m-auth {
-  --a-bg: #0a1110; --a-card: #111b1a; --a-ink: #dce5e6; --a-mute: #b3c5c2; --a-dim: #98aeaa; --a-soft: #c0d1ce;
-  --a-acc: #8fb0ab; --a-acc-2: #cfe0df; --a-hl: #a3bfbb; --a-line: rgba(255, 255, 255, .14); --a-field: rgba(255, 255, 255, .05);
+  --a-bg: #0a1110; --a-card: #111b1a; --a-ink: var(--p-tint); --a-mute: #b3c5c2; --a-dim: #98aeaa; --a-soft: #c0d1ce;
+  --a-acc: var(--p-dark); --a-acc-2: var(--p-ink); --a-hl: #a3bfbb; --a-line: rgba(255, 255, 255, .14); --a-field: rgba(255, 255, 255, .05);
   --a-glass: rgba(255, 255, 255, .07); --a-grid: rgba(255, 255, 255, .05);
   /* the dark room of the design; light mode (the switch on the card) has its own colours further down */
   color-scheme: dark; position: relative; isolation: isolate;
@@ -156,7 +156,7 @@ html:has(body > .m-intro:not(.is-leaving)) { background-color: #0f1a19; }
   color: var(--a-ink); background: var(--a-bg);
 }
 
-/* brand panel (laptops) */
+/* brand panel (laptops); phones and tablets show the form card alone */
 .m-auth-show { display: none; }
 @media (min-width: 1024px) {
   .m-auth-show {
@@ -260,7 +260,7 @@ html:has(body > .m-intro:not(.is-leaving)) { background-color: #0f1a19; }
 /* the main button: one plain teal */
 .m-auth-sheet .btn-primary {
   position: relative; overflow: hidden; min-height: 56px; border: 0; border-radius: 16px;
-  background: #7ca09b; color: #0f1f1c; font-size: 16px; font-weight: 800;
+  background: var(--p); color: #fff; font-size: 16px; font-weight: 800;
   box-shadow: 0 10px 30px -10px rgba(143, 176, 171, .6); transition: transform .15s, filter .15s;
 }
 .m-auth-sheet .btn-primary:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.04); }
@@ -279,7 +279,7 @@ html:has(body > .m-intro:not(.is-leaving)) { background-color: #0f1a19; }
 @keyframes m-auth-fly { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
 @keyframes m-auth-ecg { to { stroke-dashoffset: 0; } }
 /* laptops: the light keeps sweeping across Sign in, as in the design (phones: three times, then it rests) */
-@media (min-width: 1024px) { .m-auth-sheet .btn-primary::after { animation-iteration-count: infinite; } }
+@media all { .m-auth-sheet .btn-primary::after { animation-iteration-count: infinite; } }
 
 /* small phones: the reference's tighter card */
 @media (max-width: 480px) {
@@ -309,23 +309,23 @@ html:has(body > .m-intro:not(.is-leaving)) { background-color: #0f1a19; }
 /* light mode: the same layout in the portal's cream (page, card and fields match the app after sign-in) */
 :root:not([data-theme="dark"]) .m-auth {
   --a-bg: #ffffff; --a-card: #ffffff; --a-ink: #1b2e2b; --a-mute: #56635f; --a-dim: #56635f; --a-soft: #3a4a47;
-  --a-acc: #416c64; --a-acc-2: #416c64; --a-hl: #416c64; --a-line: rgba(27, 46, 43, .16); --a-field: #ffffff;
-  --a-glass: rgba(255, 255, 255, .72); --a-grid: rgba(27, 46, 43, .05);
+  --a-acc: var(--p); --a-acc-2: var(--p); --a-hl: var(--p); --a-line: rgba(27, 43, 76, .16); --a-field: #ffffff;
+  --a-glass: rgba(255, 255, 255, .72); --a-grid: rgba(27, 43, 76, .05);
 }
-:root:not([data-theme="dark"]) .m-auth-mark { box-shadow: 0 4px 14px -4px rgba(27, 46, 43, .25); }
-:root:not([data-theme="dark"]) .m-auth-sheet { box-shadow: 0 40px 80px -40px rgba(27, 46, 43, .38), 0 2px 6px rgba(27, 46, 43, .05); }
-:root:not([data-theme="dark"]) .m-logo-disc { box-shadow: 0 0 0 1px rgba(27, 46, 43, .1), 0 10px 28px -8px rgba(80, 133, 123, .3); }
+:root:not([data-theme="dark"]) .m-auth-mark { box-shadow: 0 4px 14px -4px rgba(27, 43, 76, .25); }
+:root:not([data-theme="dark"]) .m-auth-sheet { box-shadow: 0 40px 80px -40px rgba(27, 43, 76, .38), 0 2px 6px rgba(27, 43, 76, .05); }
+:root:not([data-theme="dark"]) .m-logo-disc { box-shadow: 0 0 0 1px rgba(27, 43, 76, .1), 0 10px 28px -8px color-mix(in srgb, var(--p) 30%, transparent); }
 :root:not([data-theme="dark"]) .m-auth-sheet .input::placeholder { color: #879390; }
-:root:not([data-theme="dark"]) .m-auth-sheet .input:hover { border-color: rgba(27, 46, 43, .3); }
-:root:not([data-theme="dark"]) .m-auth-sheet .input:focus { background: #ffffff; box-shadow: 0 0 0 3px rgba(80, 133, 123, .16); }
-:root:not([data-theme="dark"]) .m-auth-sheet .pw-toggle { background: rgba(80, 133, 123, .1); }
-:root:not([data-theme="dark"]) .m-auth-sheet .pw-toggle:hover { background: rgba(80, 133, 123, .17); }
+:root:not([data-theme="dark"]) .m-auth-sheet .input:hover { border-color: rgba(27, 43, 76, .3); }
+:root:not([data-theme="dark"]) .m-auth-sheet .input:focus { background: #ffffff; box-shadow: 0 0 0 3px color-mix(in srgb, var(--p) 16%, transparent); }
+:root:not([data-theme="dark"]) .m-auth-sheet .pw-toggle { background: color-mix(in srgb, var(--p) 10%, transparent); }
+:root:not([data-theme="dark"]) .m-auth-sheet .pw-toggle:hover { background: color-mix(in srgb, var(--p) 17%, transparent); }
 :root:not([data-theme="dark"]) .m-auth-sheet .row.between a { color: #3a4a47; }
-:root:not([data-theme="dark"]) .m-auth-sheet .row.between a:first-child { color: #416c64; }
+:root:not([data-theme="dark"]) .m-auth-sheet .row.between a:first-child { color: var(--p); }
 :root:not([data-theme="dark"]) .m-auth-sheet .btn-primary {
-  background: #416c64; color: #fff; box-shadow: 0 10px 28px -10px rgba(80, 133, 123, .65);
+  background: var(--p); color: #fff; box-shadow: 0 10px 28px -10px color-mix(in srgb, var(--p) 65%, transparent);
 }
-:root:not([data-theme="dark"]) .m-auth-demo { background: rgba(27, 46, 43, .04); border-color: rgba(27, 46, 43, .1); }
+:root:not([data-theme="dark"]) .m-auth-demo { background: rgba(27, 43, 76, .04); border-color: rgba(27, 43, 76, .1); }
 /* a field with a mistake stays red while it is hovered or being fixed */
 :root:not([data-theme="dark"]) .m-auth-sheet .input[aria-invalid="true"] { border-color: #d64545; }
 :root:not([data-theme="dark"]) .m-auth-sheet .input[aria-invalid="true"]:focus { box-shadow: 0 0 0 3px rgba(214, 69, 69, .16); }
@@ -369,48 +369,48 @@ a.nv-tile:hover, button.nv-tile:hover, a.card:hover, .m-folder:hover, .m-tool:ho
 
 /* tiles that carry a call to action: New claim = teal, Help = hero (selectors outrank the generic card rule above) */
 :root[data-theme] .nv-tile.nv-blue, :root[data-theme] .new-claim-card {
-  background: #7ca09b;
-  border-color: transparent; color: #0f1f1c; box-shadow: none;
+  background: var(--p);
+  border-color: transparent; color: #fff; box-shadow: none;
 }
-:root[data-theme="light"] .nv-tile.nv-blue, :root[data-theme="light"] .new-claim-card { background: #416c64; color: #fff; }
+:root[data-theme="light"] .nv-tile.nv-blue, :root[data-theme="light"] .new-claim-card { background: var(--p); color: #fff; }
 :root[data-theme] .nv-blue .nv-s, :root[data-theme] .new-claim-card .nv-s { color: rgba(15, 31, 28, .72); }
-:root[data-theme] .nv-blue .nv-ico, :root[data-theme] .new-claim-card .nv-ico { background: rgba(15, 31, 28, .14); color: #0f1f1c; }
+:root[data-theme] .nv-blue .nv-ico, :root[data-theme] .new-claim-card .nv-ico { background: rgba(255, 255, 255, .16); color: #fff; }
 :root[data-theme="light"] .nv-blue .nv-s { color: rgba(255, 255, 255, .82); }
 :root[data-theme="light"] .nv-blue .nv-ico { background: rgba(255, 255, 255, .16); color: #fff; }
-:root[data-theme] a.nv-tile.nv-blue:hover, :root[data-theme] .new-claim-card:hover { background: #8fb0ab; color: #0f1f1c; }
-:root[data-theme="light"] a.nv-tile.nv-blue:hover { background: #416c64; color: #fff; }
+:root[data-theme] a.nv-tile.nv-blue:hover, :root[data-theme] .new-claim-card:hover { background: var(--p-dark); color: #fff; }
+:root[data-theme="light"] a.nv-tile.nv-blue:hover { background: var(--p); color: #fff; }
 .nv-help, .m-helpcard { background: var(--hero-bg); border: 1px solid rgba(255, 255, 255, .06); color: #fff; }
 .m-helpcard span, .nv-help .nv-s { color: var(--nv-soft); }
-.nv-help .nv-ico, .m-helpcard .m-tile { background: rgba(124, 160, 155, .16); color: #bfd5d4; }
+.nv-help .nv-ico, .m-helpcard .m-tile { background: color-mix(in srgb, var(--p) 16%, transparent); color: var(--p-ink); }
 .nv-green { background: var(--success-soft); border-color: var(--success-line); }
 .nv-minicard { background: var(--hero-bg); }
 .nv-steps i { background: var(--surface-3); }
 .nv-steps i.on { background: var(--cc-teal); }
 .nv-chip svg { color: var(--brand); }
-:root[data-theme="dark"] .nv-chip svg { color: #bfd5d4; }
+:root[data-theme="dark"] .nv-chip svg { color: var(--p-ink); }
 .nv-chip em, .m-badge { background: var(--warn-soft); color: var(--warn-ink); border: 1px solid var(--warn-line); }
 .nv-claimsum a { background: var(--surface-2); border: 1px solid var(--hair); }
 
 /* category icon tiles: one family from the palette. Red, amber and green keep their meaning (urgent, warning, approved);
    every other category is the palette's light green-grey with a green icon */
-.t-blue { background: #dce5e6; color: #416c64; } .t-teal { background: #e6eded; color: #2e4c47; }
+.t-blue { background: var(--p-tint); color: var(--p); } .t-teal { background: var(--p-tint); color: var(--p-ink); }
 .t-green { background: #e3f4ea; color: #1c8a52; } .t-amber { background: #fcefd9; color: #a8650a; }
-.t-red { background: #fde8e6; color: #c4362b; } .t-violet { background: #e6eded; color: #2e4c47; }
-.t-pink { background: #dce5e6; color: #2e4c47; } .t-ink { background: #e6eded; color: #2e4c47; }
-:root[data-theme="dark"] .t-blue { color: #bfd5d4; } :root[data-theme="dark"] .t-teal { color: #bfd5d4; }
+.t-red { background: #fde8e6; color: #c4362b; } .t-violet { background: var(--p-tint); color: var(--p-ink); }
+.t-pink { background: var(--p-tint); color: var(--p-ink); } .t-ink { background: var(--p-tint); color: var(--p-ink); }
+:root[data-theme="dark"] .t-blue { color: var(--p-ink); } :root[data-theme="dark"] .t-teal { color: var(--p-ink); }
 :root[data-theme="dark"] .t-green { color: #6fd9a2; } :root[data-theme="dark"] .t-amber { color: #f3c677; }
-:root[data-theme="dark"] .t-red { color: #ff9b94; } :root[data-theme="dark"] .t-violet { color: #bfd5d4; }
+:root[data-theme="dark"] .t-red { color: #ff9b94; } :root[data-theme="dark"] .t-violet { color: var(--p-ink); }
 :root[data-theme="dark"] .t-pink { color: #f5a3c4; } :root[data-theme="dark"] .t-ink { color: #c8d4d4; }
 :root[data-theme="dark"] :is(.t-blue, .t-green, .t-red, .t-amber, .t-teal, .t-violet, .t-ink, .t-pink) { background: color-mix(in srgb, currentColor 14%, transparent); }
 
 /* ---------- 4. buttons, chips, segmented controls, inputs ---------- */
 .btn-primary, .btn-primary:hover, .m-btn, :root[data-theme="dark"] .btn-primary, :root[data-theme="dark"] .btn-primary:hover { color: var(--on-brand); }
 .btn-primary { background: var(--brand); border-color: var(--brand); box-shadow: none; }
-.btn-primary:hover { background: var(--brand-hover); border-color: var(--brand-hover); box-shadow: 0 6px 16px -8px rgba(124, 160, 155, .6); }
+.btn-primary:hover { background: var(--brand-hover); border-color: var(--brand-hover); box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--p) 60%, transparent); }
 .m-btn { background: var(--brand); box-shadow: none; }
 .m-btn:active { background: var(--brand-active); }
 .m-btn-ghost { background: transparent; color: var(--brand-ink); box-shadow: inset 0 0 0 1px var(--line); }
-:root[data-theme="dark"] .m-btn-ghost { color: #cfe0df; }
+:root[data-theme="dark"] .m-btn-ghost { color: var(--p-ink); }
 .btn-secondary { background: var(--surface); border-color: var(--line); box-shadow: none; }
 .btn-soft { background: var(--brand-soft); border-color: var(--brand-soft-line); color: var(--brand-ink); }
 .m-chips button { background: var(--surface); border-color: var(--line); }
@@ -418,7 +418,7 @@ a.nv-tile:hover, button.nv-tile:hover, a.card:hover, .m-folder:hover, .m-tool:ho
 .seg { background: var(--surface-2); border-color: var(--line); }
 .seg button[aria-pressed="true"] { background: var(--brand); color: var(--on-brand); box-shadow: none; }
 :root:not([data-theme="dark"]) .seg button[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(12, 26, 28, .12); }
-.sidebar .s-foot .seg button[aria-pressed="true"] { background: var(--cc-teal); color: #0f1f1c; }
+.sidebar .s-foot .seg button[aria-pressed="true"] { background: var(--cc-teal); color: #fff; }
 .input { border-width: 1px; background: var(--field); }
 .input:hover { border-color: var(--subtle); }
 .input:focus, select.input:focus, textarea.input:focus { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft-line); }
@@ -437,21 +437,21 @@ a { color: var(--brand); }
 .sidebar { background: var(--hero-bg) !important; border-right: 1px solid rgba(255, 255, 255, .06); }
 .sidebar .s-nav a.active, .s-active-bg { background: rgba(255, 255, 255, .1); color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); }
 .sidebar .s-nav a.active { background: transparent !important; }
-.sidebar .s-nav a.active svg { color: #bfd5d4; }
+.sidebar .s-nav a.active svg { color: var(--p-ink); }
 .sidebar .s-nav a:hover, .sidebar .s-install:hover { background: rgba(255, 255, 255, .06); }
 .sidebar .s-nav .s-cnt, .sidebar .s-nav .s-cnt.alert { background: #d0302a; }
 .sidebar .s-head img, .s-brand > img { background: #fff; }
-.s-tour { background: rgba(124, 160, 155, .22); }
-.s-tour:hover { background: rgba(124, 160, 155, .42); }
+.s-tour { background: color-mix(in srgb, var(--p) 22%, transparent); }
+.s-tour:hover { background: color-mix(in srgb, var(--p) 42%, transparent); }
 .site-header { background: color-mix(in srgb, var(--bg) 90%, transparent); border-bottom: 1px solid var(--line); }
 
 @media (max-width: 1023px) {
   .m-tabbar { background: color-mix(in srgb, var(--surface) 94%, transparent) !important; border: 1px solid var(--line) !important; box-shadow: 0 16px 34px -16px rgba(0, 0, 0, .55) !important; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
   :root:not([data-theme="dark"]) .m-tabbar { box-shadow: 0 14px 30px -16px rgba(12, 26, 28, .35) !important; }
-  .m-tab-mid { background: #7ca09b !important; color: #0f1f1c !important; border: 4px solid var(--bg) !important; box-shadow: 0 10px 22px -10px rgba(124, 160, 155, .75) !important; }
-  :root:not([data-theme="dark"]) .m-tab-mid { background: #416c64 !important; color: #fff !important; box-shadow: 0 10px 22px -10px rgba(80, 133, 123, .7) !important; }
+  .m-tab-mid { background: var(--p) !important; color: #fff !important; border: 4px solid var(--bg) !important; box-shadow: 0 10px 22px -10px color-mix(in srgb, var(--p) 75%, transparent) !important; }
+  :root:not([data-theme="dark"]) .m-tab-mid { background: var(--p) !important; color: #fff !important; box-shadow: 0 10px 22px -10px color-mix(in srgb, var(--p) 70%, transparent) !important; }
   .m-tabbar .tab-item.active { color: var(--brand-ink); }
-  :root[data-theme="dark"] .m-tabbar .tab-item.active { color: #cfe0df; }
+  :root[data-theme="dark"] .m-tabbar .tab-item.active { color: var(--p-ink); }
 }
 .tab-pill { background: var(--brand-soft); box-shadow: inset 0 0 0 1px var(--brand-soft-line); }
 
@@ -529,7 +529,7 @@ a { color: var(--brand); }
 }
 /* no logo file: the partner's name, small, inside the same circle */
 .s-partner > span {
-  padding: 0 6px; font-size: 8px !important; font-weight: 700; line-height: 1.1; text-align: center; color: #2e4c47 !important;
+  padding: 0 6px; font-size: 8px !important; font-weight: 700; line-height: 1.1; text-align: center; color: var(--p-ink) !important;
   display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere;
 }
 .s-divider { align-self: center !important; height: 30px; margin: 0 2px !important; background: rgba(255, 255, 255, .18) !important; }
@@ -613,9 +613,9 @@ a { color: var(--brand); }
 .s-help-h { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--nv-soft); padding: 0 2px; }
 .s-help a { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 6px 10px; border-radius: 12px; text-decoration: none !important; color: #fff; transition: background-color .15s; }
 .s-help a svg { flex: none; }
-.s-help-call { background: rgba(124, 160, 155, .16); box-shadow: inset 0 0 0 1px rgba(124, 160, 155, .3); }
-.s-help-call svg { color: #bfd5d4; }
-.s-help-call:hover { background: rgba(124, 160, 155, .26); color: #fff; }
+.s-help-call { background: color-mix(in srgb, var(--p) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--p) 30%, transparent); }
+.s-help-call svg { color: var(--p-ink); }
+.s-help-call:hover { background: color-mix(in srgb, var(--p) 26%, transparent); color: #fff; }
 .s-help-call b { display: block; font-size: 14px; letter-spacing: .01em; font-variant-numeric: tabular-nums; }
 .s-help-call small { display: block; font-size: 11px; color: var(--nv-soft); }
 .s-help-sos { font-size: 13px; color: #ffd0cc !important; }
@@ -870,10 +870,10 @@ a.uz-kpi .uz-kpi-s { color: var(--brand); font-weight: 600; }
 }
 .nv-ticket:hover .nv-ticket-go svg { transform: rotate(90deg); }
 /* dark: the bright teal ticket with dark ink, as before */
-:root[data-theme="dark"] .nv-tile.nv-ticket, :root[data-theme="dark"] a.nv-tile.nv-ticket:hover { color: #0f1f1c; }
+:root[data-theme="dark"] .nv-tile.nv-ticket, :root[data-theme="dark"] a.nv-tile.nv-ticket:hover { color: #fff; }
 :root[data-theme="dark"] a.nv-tile.nv-ticket:hover { background: var(--brand-hover); }
 :root[data-theme="dark"] .nv-ticket::after { border-left-color: rgba(15, 31, 28, .3); }
-:root[data-theme="dark"] .nv-ticket-go svg { background: #0f1f1c; color: var(--brand); }
+:root[data-theme="dark"] .nv-ticket-go svg { background: #fff; color: var(--brand); }
 @media (prefers-reduced-motion: reduce) {
   .nv-eyebrow::before { animation: none; }
   .nv-ticket-go svg, .nv-alert .nv-act svg { transition: none; }
@@ -887,7 +887,7 @@ a.uz-kpi .uz-kpi-s { color: var(--brand); font-weight: 600; }
 :root[data-theme="dark"] .btn-coral { background: #c93a33; }
 :root[data-theme="dark"] .btn-coral:hover { background: #b8322c; }
 .skip-link { color: var(--on-brand); }
-:root[data-theme="dark"] .nv-ticket .nv-s { color: #0f1f1c; }
+:root[data-theme="dark"] .nv-ticket .nv-s { color: #fff; }
 .yc { gap: 0 !important; }
 .yc > .sec-head { margin-bottom: 2px; }
 .yc-list { list-style: none; margin: 0; padding: 0; display: grid; }
@@ -924,18 +924,18 @@ a.uz-kpi .uz-kpi-s { color: var(--brand); font-weight: 600; }
 .hc-facts:hover .hc-view u { text-decoration: underline; text-underline-offset: 3px; }
 
 /* ==========================================================================
-   Light mode in the final palette (2026-12-08): a plain white page and white cards, told apart by #DCE5E6 edges and a
-   soft shadow (the user wanted white, not the warm #F5F3F3). Inner panels use a cool #f3f6f6, #DCE5E6 lines and tints,
-   #BFD5D4 for field edges. Text is a dark green-grey; mute #56635f is 5.7:1 on the page and 4.9:1 on #DCE5E6.
+   Light mode in the final palette (2026-12-08): a plain white page and white cards, told apart by var(--p-tint) edges and a
+   soft shadow (the user wanted white, not the warm #F5F3F3). Inner panels use a cool #f3f6f6, var(--p-tint) lines and tints,
+   var(--p-ink) for field edges. Text is a dark green-grey; mute #56635f is 5.7:1 on the page and 4.9:1 on var(--p-tint).
    ========================================================================== */
 :root:not([data-theme="dark"]) {
-  --bg: #ffffff; --surface: #ffffff; --surface-2: #f3f6f6; --surface-3: #e4eaea;
-  --line: #dce5e6; --hair: #e9eeee; --field: #ffffff; --field-line: #bfd5d4;
+  --bg: #ffffff; --surface: #ffffff; --surface-2: var(--p-tint); --surface-3: #e4eaea;
+  --line: var(--p-tint); --hair: var(--p-tint); --field: #ffffff; --field-line: var(--p-tint);
   --ink: #1b2e2b; --body: #3a4a47; --mute: #56635f; --subtle: #8b9693;
-  --brand-soft: #dce5e6; --brand-soft-hover: #cfdedd; --brand-soft-line: #bfd5d4;
-  --shadow-card: 0 1px 2px rgba(27, 46, 43, .05), 0 6px 18px -14px rgba(27, 46, 43, .18);
-  --shadow-card-hover: 0 10px 24px -14px rgba(27, 46, 43, .28);
-  --shadow-popover: 0 18px 40px -14px rgba(27, 46, 43, .3), 0 4px 10px -4px rgba(27, 46, 43, .1);
+  --brand-soft: var(--p-tint); --brand-soft-hover: var(--p-tint); --brand-soft-line: var(--p-tint);
+  --shadow-card: 0 1px 2px rgba(27, 43, 76, .05), 0 6px 18px -14px rgba(27, 43, 76, .18);
+  --shadow-card-hover: 0 10px 24px -14px rgba(27, 43, 76, .28);
+  --shadow-popover: 0 18px 40px -14px rgba(27, 43, 76, .3), 0 4px 10px -4px rgba(27, 43, 76, .1);
 }
 :root:not([data-theme="dark"]) .m-seg button[aria-pressed="true"] { background: #ffffff; }
 
@@ -957,10 +957,10 @@ a.uz-kpi .uz-kpi-s { color: var(--brand); font-weight: 600; }
   .nv-swipe-in.from-right, .nv-swipe-in.from-left { animation: mpFade 200ms both; }
 }
 /* partner without a logo: its initials in the circle (full name in the title / label) */
-.s-partner > span { font-size: 14px; font-weight: 800; letter-spacing: .02em; color: #2e4c47; }
+.s-partner > span { font-size: 14px; font-weight: 800; letter-spacing: .02em; color: var(--p-ink); }
 
 /* laptops: no SOS button (the side menu already pins the helpline and 1122); phones keep it */
-@media (min-width: 1024px) { .hd-sos, .m-bar-sos { display: none !important; } }
+@media all { .hd-sos, .m-bar-sos { display: none !important; } }
 
 /* ---------- 18. a little glass, everywhere ----------
    Soft light behind the signed-in pages, and see-through surfaces with a bright top edge on top of it.
@@ -970,9 +970,9 @@ a.uz-kpi .uz-kpi-s { color: var(--brand); font-weight: 600; }
 /* light glass is tinted with the cream card colour (--surface), so it matches the cream light mode above */
 :root {
   --glass: var(--surface);
-  --glass-line: rgba(27, 46, 43, .1);
+  --glass-line: rgba(27, 43, 76, .1);
   --glass-hi: inset 0 1px 0 rgba(255, 255, 255, .95);
-  --glass-drop: 0 10px 28px -18px rgba(27, 46, 43, .26);
+  --glass-drop: 0 10px 28px -18px rgba(27, 43, 76, .26);
   --glass-float: color-mix(in srgb, var(--surface) 76%, transparent);
   --glass-blur: blur(18px) saturate(150%);
 }
@@ -1025,7 +1025,7 @@ a.uz-kpi .uz-kpi-s { color: var(--brand); font-weight: 600; }
 /* ---------- 19. phones and tablets: the More tab and its sheet (in place of a side menu) ---------- */
 .m-tabbar .tab-more { background: none; border: 0; padding: 0; font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .m-tabbar .tab-more.is-open { color: var(--brand-ink); }
-:root[data-theme="dark"] .m-tabbar .tab-more.is-open { color: #cfe0df; }
+:root[data-theme="dark"] .m-tabbar .tab-more.is-open { color: var(--p-ink); }
 .more-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: grid; gap: 18px; padding: 2px 16px calc(18px + env(safe-area-inset-bottom)); }
 .more-h { margin: 0 0 8px 2px; font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--mute); }
 .more-sec .nv-chips { gap: 8px; }
@@ -1035,7 +1035,7 @@ a.uz-kpi .uz-kpi-s { color: var(--brand); font-weight: 600; }
 .more-call b { display: block; font-size: 14.5px; line-height: 1.2; }
 .more-call small { display: block; font-size: 11.5px; font-weight: 600; }
 .more-sos { background: var(--danger-soft); color: #b3261e; border-color: var(--danger-line); }
-:root[data-theme="dark"] .more-call { color: #cfe0df; }
+:root[data-theme="dark"] .more-call { color: var(--p-ink); }
 :root[data-theme="dark"] .more-sos { color: #ff9b94; }
 .more-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .more-out { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--danger-line); background: transparent; color: var(--danger); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
@@ -1047,11 +1047,11 @@ a.uz-kpi .uz-kpi-s { color: var(--brand); font-weight: 600; }
 .bm-disc { box-sizing: border-box; display: grid; place-items: center; overflow: hidden; flex: none; width: 38px; height: 38px; border-radius: 50%; background: #fff; }
 .bm-disc > img { width: 78%; height: 78%; object-fit: contain; }
 .bm-partner > img { width: var(--fit-w, 64%); height: var(--fit-h, 64%); }
-.bm-partner > span { padding: 0 4px; font-size: 10px; font-weight: 800; color: #2e4c47; text-align: center; line-height: 1.1; }
+.bm-partner > span { padding: 0 4px; font-size: 10px; font-weight: 800; color: var(--p-ink); text-align: center; line-height: 1.1; }
 .bm-div { width: 1px; height: 24px; flex: none; }
 .bm-dark .bm-disc { box-shadow: 0 0 0 1px rgba(255, 255, 255, .16), 0 6px 14px -6px rgba(0, 0, 0, .6); }
 .bm-dark .bm-div { background: rgba(255, 255, 255, .24); }
-.bm-light .bm-disc { width: 36px; height: 36px; box-shadow: 0 0 0 1px var(--line), 0 4px 10px -6px rgba(27, 46, 43, .35); }
+.bm-light .bm-disc { width: 36px; height: 36px; box-shadow: 0 0 0 1px var(--line), 0 4px 10px -6px rgba(27, 43, 76, .35); }
 .bm-light .bm-div { background: var(--line); }
 :root[data-theme="dark"] .bm-light .bm-disc { box-shadow: 0 0 0 1px rgba(255, 255, 255, .12); }
 .site-header .brand-group { gap: 10px; }
@@ -1083,13 +1083,13 @@ a.uz-kpi .uz-kpi-s { color: var(--brand); font-weight: 600; }
 
 /* dark: blue chips on the hospital cards use the light blue text; the map credit keeps a readable link on its white strip */
 :root[data-theme="dark"] .h-chip:not(.book) { color: var(--brand-ink); }
-.leaflet-control-attribution a { color: #416c64; }
+.leaflet-control-attribution a { color: var(--p); }
 
 /* ---------- 22. buttons: rounded pills. The main action is filled green (the deeper step, so the white label reads),
-   the second action a green outline. Dark mode fills with the palette's #7CA09B and dark text. ---------- */
+   the second action a green outline. Dark mode fills with the palette's var(--p) and dark text. ---------- */
 .btn { border-radius: 999px; }
 :root:not([data-theme="dark"]) .btn-primary { background: var(--brand); border-color: var(--brand); color: #fff; }
-:root:not([data-theme="dark"]) .btn-primary:hover { background: var(--brand-hover); border-color: var(--brand-hover); color: #fff; box-shadow: 0 6px 16px -8px rgba(46, 76, 71, .5); }
+:root:not([data-theme="dark"]) .btn-primary:hover { background: var(--brand-hover); border-color: var(--brand-hover); color: #fff; box-shadow: 0 6px 16px -8px rgba(27, 43, 76, .5); }
 :root:not([data-theme="dark"]) .btn-secondary { background: #fff; border: 1.5px solid var(--brand); color: var(--brand); box-shadow: none; }
 :root:not([data-theme="dark"]) .btn-secondary:hover { background: var(--brand-soft); border-color: var(--brand); color: var(--brand-hover); }
 :root[data-theme="dark"] .btn-secondary { background: transparent; border: 1.5px solid var(--brand-soft-line); color: var(--ink); box-shadow: none; }
@@ -1097,12 +1097,12 @@ a.uz-kpi .uz-kpi-s { color: var(--brand); font-weight: 600; }
 /* side menu text: a soft green-white on the deep sage (the older sheet's text was bluish) */
 .sidebar, .sidebar .s-nav a, .sidebar .s-install, .sidebar .s-foot .seg button { color: #e3ecea; }
 /* Doctor online: the white button on the cover panel has deep sage text (it was the old blue) */
-.dr-cta { color: #2e4c47; }
+.dr-cta { color: var(--p-ink); }
 /* side menu count badge: a deeper red so the white number reads in both themes (5.8:1) */
 :root[data-theme] .sidebar .s-nav .s-cnt.alert { background: #c93a33; }
 /* filled green chips with dark text (account initials, the active pill on the cover, the side menu's theme switch)
-   use the palette's lighter #7CA09B in light mode too: 6:1 with the dark text, where #50857B gave only 4:1 */
-:root:not([data-theme="dark"]) :is(.m-pill-act, .acct-avatar, .sidebar .s-me .user-avatar, .sidebar .s-foot .seg button[aria-pressed="true"]) { background: #7ca09b; }
+   use the palette's lighter var(--p) in light mode too: 6:1 with the dark text, where var(--p) gave only 4:1 */
+:root:not([data-theme="dark"]) :is(.m-pill-act, .acct-avatar, .sidebar .s-me .user-avatar, .sidebar .s-foot .seg button[aria-pressed="true"]) { background: var(--p); }
 /* the bell's count on the cover: the same deeper red as the side menu badge */
 .nv-glass .nv-dot { background: #c93a33; }
 /* the dim layer behind sheets: a deep green-black instead of the old blue-black */

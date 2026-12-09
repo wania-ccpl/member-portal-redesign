@@ -111,3 +111,52 @@ export function findSpecs(q: string): readonly Spec[] {
 
 /** At least 10 digits (a Pakistani mobile or landline with area code), spaces and dashes allowed. */
 export const isPhone = (v: string) => /^[\d\s()+-]+$/.test(v.trim()) && v.replace(/\D/g, '').length >= 10
+
+/** Google Maps directions to a place (opens the app on phones); no API key needed. */
+export const directionsUrl = (h: Pick<Hospital, 'name' | 'city' | 'lat' | 'lng'>) =>
+  Number.isFinite(h.lat) && Number.isFinite(h.lng) && h.lat !== null
+    ? `https://www.google.com/maps/dir/?api=1&destination=${h.lat},${h.lng}`
+    : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${h.name} ${h.city}`)}`
+
+/**
+ * The first number when the sheet lists several, and how to dial it: "Ph: 055-3735211 (055) 3253901" -> 055-3735211,
+ * "(051) 111 786 005" stays whole. Groups are added while the number stays a Pakistani length (12 digits; 13 with +92).
+ * Empty when there is no number ("N/A").
+ */
+export function mainPhone(phone: string): { show: string; dial: string } {
+  const first = phone.split(/[,;/]/)[0] ?? ''
+  const start = first.search(/\(?\+?\d/)
+  if (start < 0) return { show: '', dial: '' }
+  const rest = first.slice(start)
+  const max = /^\(?\+?92/.test(rest) ? 13 : 12
+  let digits = 0
+  let end = 0
+  for (const m of rest.matchAll(/[^\s-]+/g)) {
+    const n = m[0].replace(/\D/g, '').length
+    if (!n || (digits >= 10 && digits + n > max)) break
+    digits += n
+    end = m.index + m[0].length
+  }
+  const show = rest.slice(0, end).replace(/[\s-]+$/, '')
+  return { show, dial: show.replace(/[^\d+]/g, '') }
+}
+
+const SMALL = new Set(['of', 'and', 'the', 'for', 'in', 'at', 'by', 'e'])
+/**
+ * A hospital name as a title, for display: "Al-faisal hospital" -> "Al-Faisal Hospital". Only words that start in
+ * lower case change, so short forms the sheet already capitalises (CMH, PAF, ENT, M.H.) are left as they are.
+ */
+export function nameCase(name: string): string {
+  return name
+    .trim()
+    .split(/(\s+)/)
+    .map((w, i) =>
+      /\s/.test(w) || (i > 0 && SMALL.has(w))
+        ? w
+        : w
+            .split('-')
+            .map((p) => (/^[a-z]/.test(p) ? p[0]!.toUpperCase() + p.slice(1) : p))
+            .join('-'),
+    )
+    .join('')
+}

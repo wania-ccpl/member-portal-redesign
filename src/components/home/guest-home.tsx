@@ -1,11 +1,11 @@
 /*
-  Home for laptops (>= 1024px) in the three-user flow (lib/access.ts). The site opens here, before anyone signs in.
+  Home, at every screen size, in the three-user flow (lib/access.ts). The site opens here, before anyone signs in.
   Top to bottom: a full-width slideshow of partner banners (pictures), Find care and Check your health (free tools), Doctors and savings
   (locked until signed in), then a card to join:
     visitor     Create a free account, and Corporate member sign in
     free        Corporate member sign in only (the corporate services are locked in the side menu)
     corporate   nothing to join: everything is open
-  Phones and tablets keep their own Home (navy-home.tsx); nothing here reaches them.
+  Phones and tablets get this same Home, folded to fit (phone.css); the banners have a phone version (Banners below).
 */
 import { Link } from '@tanstack/react-router'
 import { type ReactNode, useEffect, useState } from 'react'
@@ -13,6 +13,7 @@ import { Glyph } from '@/components/app/glyph'
 import { SoonSheet, SosSheet } from '@/components/app/sheets'
 import { useGoSignIn, useLockedNotice } from '@/components/layout/guest'
 import { useAccess } from '@/lib/access'
+import { useMediaQuery } from '@/lib/use-media-query'
 import { Art, type ArtName } from './guest-art'
 
 /** Services that are on the way: their tile opens a short note instead of a page. */
@@ -225,40 +226,76 @@ export function LockIcon() {
 
 // ------------------------------------------------------------------------------------------------ banners
 
-/** Partner banners, as pictures (public/assets/images/banners). Their words and buttons are part of the picture. */
-const SLIDES = [
+/**
+ * Promotional banners on laptops and tablets (768px and wider): a picture 1600 x 500 px (3.2 : 1), words and
+ * buttons drawn in. Pictures of another shape still fill the box, losing a thin strip at the edges. Phones run
+ * PHONE_ADS instead. Pictures go in public/assets/images/banners as .webp, under about 60 KB each for slow connections.
+ */
+type Slide = { name: string; desktop: string; alt: string }
+const SLIDES: Slide[] = [
   {
-    src: 'jubilee-family-takaful.webp',
     name: 'Jubilee Family Takaful',
+    desktop: 'jubilee-family-takaful.webp',
     alt: 'Jubilee Family Takaful: Shariah-compliant financial security with Takaful solutions, designed to safeguard your future with mutual cooperation and trust.',
   },
   {
-    src: 'efu-life-award-2025.webp',
     name: 'EFU Life award',
+    desktop: 'efu-life-award-2025.webp',
     alt: 'EFU Life wins Best Corporate & Sustainability Reports Award 2025.',
   },
   {
-    src: 'myuic-app.webp',
     name: 'myUIC app',
+    desktop: 'myuic-app.webp',
     alt: 'myUIC General Insurance app: purchase, manage and renew policies at your fingertips. Download it on Google Play, the App Store or AppGallery.',
   },
 ]
 const BANNER_DIR = `${import.meta.env.BASE_URL}assets/images/banners/`
 
 /**
- * The banner slideshow: one picture at a time, changes every 7 seconds. It stops while the pointer or keyboard
- * focus is on it, and with the pause button; with reduced motion it never moves by itself. The pictures have
- * different shapes, so each fills the same 3.2 : 1 box (desk.css .ga-slide-img) and loses a thin strip at the edges.
+ * Phones (under 768px) run their own ads instead of the laptop banners (2026-12-09, user's pictures), each shown
+ * whole-width in a 2 : 1 frame (phone.css), so a picture of about that shape loses at most a thin strip at the
+ * edges. Pictures go in public/assets/images/banners/phone.
+ */
+type Ad = { name: string; src: string; alt: string }
+const PHONE_ADS: Ad[] = [
+  {
+    name: 'EFU Life PlanIT app',
+    src: 'phone/efu-life-planit-app.png',
+    alt: 'EFU Life PlanIT app. Connect with us anywhere, anytime: see your policy, pay your premium and start service requests.',
+  },
+  {
+    name: 'Child education plans',
+    src: 'phone/child-education-plans.png',
+    alt: 'Plans for child education: secure your child’s education with a plan that ensures their dreams never pause.',
+  },
+  {
+    name: 'State Life Titanium',
+    src: 'phone/state-life-titanium.png',
+    alt: 'State Life Titanium: one plan, one payment, 5x return for every Pakistani.',
+  },
+]
+
+/**
+ * The banner slideshow: one banner at a time, changes every 7 seconds. It stops while the pointer or keyboard
+ * focus is on it, and with the pause button; with reduced motion it never moves by itself. Phones get each
+ * banner's mobile version (SLIDES above).
  */
 function Banners() {
   const [at, setAt] = useState(0)
   const [held, setHeld] = useState(false)
   const [paused, setPaused] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const phone = useMediaQuery('(max-width: 767px)')
+  // phones run PHONE_ADS, laptops and tablets SLIDES
+  const list: { name: string; src: string; alt: string }[] = phone
+    ? PHONE_ADS
+    : SLIDES.map((s) => ({ name: s.name, src: s.desktop, alt: s.alt }))
+  const count = list.length
+  const shown = at % count
   useEffect(() => {
     if (held || paused) return
-    const id = setInterval(() => setAt((i) => (i + 1) % SLIDES.length), 7000)
+    const id = setInterval(() => setAt((i) => (i + 1) % count), 7000)
     return () => clearInterval(id)
-  }, [held, paused])
+  }, [held, paused, count])
 
   return (
     <section
@@ -271,23 +308,29 @@ function Banners() {
       onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setHeld(false)}
     >
       <div className="ga-slides">
-        {SLIDES.map((s, i) => (
+        {list.map((s, i) => (
           <div
             key={s.src}
-            className={`ga-slide ga-slide-img${i === at ? ' on' : ''}`}
+            className={`ga-slide ga-slide-img${phone ? ' is-mobile' : ''}${i === shown ? ' on' : ''}`}
             role="group"
             aria-roledescription="slide"
-            aria-label={`${i + 1} of ${SLIDES.length}`}
-            aria-hidden={i !== at}
-            inert={i !== at}
+            aria-label={`${i + 1} of ${count}`}
+            aria-hidden={i !== shown}
+            inert={i !== shown}
           >
-            <img src={BANNER_DIR + s.src} alt={s.alt} loading={i === 0 ? 'eager' : 'lazy'} decoding="async" draggable={false} />
+            <img
+              src={BANNER_DIR + s.src}
+              alt={s.alt}
+              loading={i === 0 ? 'eager' : 'lazy'}
+              decoding="async"
+              draggable={false}
+            />
           </div>
         ))}
       </div>
       <div className="ga-dots">
-        {SLIDES.map((s, i) => (
-          <button key={s.src} type="button" aria-label={`Show banner ${i + 1}: ${s.name}`} aria-current={i === at} className={i === at ? 'on' : undefined} onClick={() => setAt(i)} />
+        {list.map((s, i) => (
+          <button key={s.src} type="button" aria-label={`Show banner ${i + 1}: ${s.name}`} aria-current={i === shown} className={i === shown ? 'on' : undefined} onClick={() => setAt(i)} />
         ))}
         <button type="button" className="ga-pause" aria-label={paused ? 'Play the banners' : 'Pause the banners'} onClick={() => setPaused(!paused)}>
           {paused ? (

@@ -37,11 +37,6 @@
 .m-intro-wm { font-size: 24px; font-weight: 600; animation: m-fade .6s 1s both; }
 @keyframes m-fade { from { opacity: 0; } }
 
-/* ---------- screens with their own blue header (phones) ---------- */
-@media (max-width: 767px) {
-  body.has-band .site-header, body.has-band .brandbar, body.has-band #main > .container > .back-link { display: none; }
-  body.has-band #main > .container { padding-left: 0; padding-right: 0; padding-top: 0; max-width: none; }
-}
 .m-home, .m-page { padding-bottom: 24px; }
 .m-band, .m-ph { position: relative; overflow: hidden; color: #fff; background: var(--brand-band, linear-gradient(160deg, #2443c4 0%, #1d3bb8 50%, #172f96 100%)); }
 .m-band { padding: calc(env(safe-area-inset-top) + 12px) 18px 128px; border-radius: 0 0 30px 30px; }

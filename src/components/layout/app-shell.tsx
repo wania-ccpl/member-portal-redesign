@@ -1,12 +1,13 @@
 /*
   The signed-in frame (prototype frame(), sidebar(), tabbar(), autoBack()): brand bar, glass header with the
-  bell and account menus, the side menu (laptops >= 1024px only), the page with its automatic back
-  link, the phone tab bar on top-level screens, and on phones and tablets the More sheet in place of a side menu. Screens set their title,
-  back link and tab bar through the route's `staticData` (see router.tsx).
+  bell and account menus, the side menu, and the page with its automatic back link. The same at every screen
+  size: on laptops the side menu stays open beside the page; on phones and tablets (< 1024px) it slides in
+  from the left off the menu button. Screens set their title and back link through the route's `staticData`
+  (see router.tsx).
 */
 import { Link, useLocation, useMatches } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "motion/react";
-import { type ReactNode, createContext, useContext, useEffect, useRef, useState } from "react";
+import { type CSSProperties, type ReactNode, createContext, useContext, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import type { AppNotification } from "@/api/types";
 import {
@@ -21,8 +22,6 @@ import { BackLink } from "@/components/back-link";
 import { HELPLINE, HELPLINE_TEL, SosButton } from "@/components/app/sheets";
 import { AccountMenu } from "@/components/layout/account-menu";
 import { BrandMarks, fitInCircle } from "@/components/app/brand-marks";
-import { MoreSheet } from "@/components/layout/more-sheet";
-import { Glyph, type GlyphName } from "@/components/app/glyph";
 import { Icon, type IconName } from "@/components/icon";
 import { dropdownMotion } from "@/components/motion";
 import { LOGO } from "@/lib/assets";
@@ -34,7 +33,7 @@ import { useMediaQuery } from "@/lib/use-media-query";
 import { GuestHeaderTools, HeaderSearch, HeaderWho, SidePromo, useLockedNotice } from "@/components/layout/guest";
 import { type Access, allows, needFor, useAccess } from "@/lib/access";
 import { LockIcon } from "@/components/home/guest-home";
-import { HOME_TOUR, PHONE_TOUR, Tour } from "@/components/tour/tour";
+import { HOME_TOUR, Tour } from "@/components/tour/tour";
 import { IDLE_TIMEOUT_MS } from "@/store/session";
 
 type NavTo =
@@ -83,21 +82,29 @@ export function AppShell({ children }: { children: ReactNode }) {
   const back =
     sd.back === false ? null : (sd.back ?? { to: "/" as const, label: "Home" });
 
-  // phones and tablets (< 1024px): no side menu; everything off the tab bar is in the More sheet.
-  // Laptops keep the side menu open beside the page.
-  const phone = useMediaQuery("(max-width: 1023px)");
-  const [more, setMore] = useState(false);
-  const openMore = () => setMore(true);
+  // phones and tablets (< 1024px): the same side menu, as a drawer off the menu button (portal.css
+  // body.side-open). It closes on a new page, on Escape, on the dimmed page behind it, and when the
+  // screen grows to laptop width (where the menu is always open).
+  const narrow = useMediaQuery("(max-width: 1023px)");
+  // phones: the tab bar along the bottom (TabBar)
+  const phone = useMediaQuery("(max-width: 767px)");
+  const [menu, setMenu] = useState(false);
+  const menuOpen = narrow && menu;
   useEffect(() => {
-    window.addEventListener("mp:more", openMore);
-    return () => window.removeEventListener("mp:more", openMore);
-  }, []);
-
-  // screens with their own blue header on phones (staticData.band): the shell header and back link step aside
+    setMenu(false);
+  }, [pathname]);
   useEffect(() => {
-    document.body.classList.toggle("has-band", !!sd.band);
-    return () => document.body.classList.remove("has-band");
-  }, [sd.band]);
+    document.body.classList.toggle("side-open", menuOpen);
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenu(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.classList.remove("side-open");
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [menuOpen]);
 
   // route change: replay the page-enter animation, move focus to the page, name the tab
   const mainRef = useRef<HTMLElement>(null);
@@ -141,9 +148,8 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   const name = me?.name ?? "";
   const company = me?.company ?? "";
-  const laptop = !phone;
   // three-user flow (lib/access.ts): a visitor gets Sign in / Sign up and locks on everything that needs an
-  // account; a free account gets locks on the corporate services only. Visitors only reach this on laptops.
+  // account; a free account gets locks on the corporate services only.
   const { access } = useAccess();
   const guest = access === "guest";
 
@@ -160,25 +166,25 @@ export function AppShell({ children }: { children: ReactNode }) {
         Skip to content
       </a>
       <div className="brandbar" />
-      <header className="site-header no-print">
+      <header className={`site-header no-print${guest ? " is-guest" : ""}`}>
         <div className="container header-inner">
           <div className="row" style={{ gap: 10 }}>
-            {/* the More sheet from the top left: tablets, and phone pages without the tab bar (where the tab bar
-                shows, its More tab does this and the button is hidden) */}
+            {/* phones and tablets: opens the side menu (hidden on laptops, where it is always open) */}
             <button
               className="btn btn-icon mobile-menu-btn"
-              aria-label="More"
-              aria-haspopup="dialog"
-              aria-expanded={more}
-              onClick={openMore}
+              aria-label="Menu"
+              aria-controls="sidebar"
+              aria-expanded={menuOpen}
+              onClick={() => setMenu((o) => !o)}
             >
               <Icon name="menu" />
             </button>
             <Link className="brand-group" to="/">
               <BrandMarks on="light" />
+              {/* a visitor's phone top bar shows the logo with "Crescent Care, Health services" (phone.css) */}
               <div className="brand-text">
-                <span className="brand-title">Member Portal</span>
-                <span className="brand-org">{company}</span>
+                <span className="brand-title">{guest ? "Crescent Care" : "Member Portal"}</span>
+                <span className="brand-org">{guest ? "Health services" : company}</span>
               </div>
             </Link>
           </div>
@@ -199,33 +205,34 @@ export function AppShell({ children }: { children: ReactNode }) {
             <button
               type="button"
               className="nav-link nav-more"
-              aria-haspopup="dialog"
-              aria-expanded={more}
-              onClick={openMore}
+              aria-controls="sidebar"
+              aria-expanded={menuOpen}
+              onClick={() => setMenu((o) => !o)}
             >
               <Icon name="menu" size={16} />
               <span>More</span>
             </button>
           </nav>
 
-          {/* laptops: a visitor searches panel hospitals here; signed in, it says who covers you (or hello) */}
-          {laptop && (guest ? <HeaderSearch /> : <HeaderWho me={me} />)}
+          {/* a visitor searches panel hospitals here; signed in, it says who covers you (or hello) */}
+          {guest ? <HeaderSearch /> : <HeaderWho me={me} />}
 
           {guest ? <GuestHeaderTools /> : <HeaderTools />}
         </div>
       </header>
 
-      {laptop && (
       <SideAccess.Provider value={access}>
+      {narrow && <div className="side-scrim no-print" aria-hidden="true" onClick={() => setMenu(false)} />}
       <aside
         className="sidebar no-print"
         id="sidebar"
         data-tour="sidebar"
         aria-label="Menu"
+        inert={narrow && !menu}
       >
         <div className="s-head">
           <div className="row s-brand" style={{ gap: 10 }}>
-            {/* Crescent Care's logo; on laptops the selected policy's partner (insurer) logo follows a divider */}
+            {/* Crescent Care's logo, then the selected policy's partner (insurer) logo after a divider */}
             <img src={LOGO} alt="Crescent Care" style={{ height: 32 }} />
             <b className="s-title" style={{ fontSize: 16 }}>Member Portal</b>
             {policy && (
@@ -239,6 +246,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </div>
 
+        {/* the menu scrolls on its own, ending above the help box at the foot (never under it) */}
+        <div className="s-scroll">
         <div className="s-me">
           <span
             className="user-avatar"
@@ -257,38 +266,38 @@ export function AppShell({ children }: { children: ReactNode }) {
           <SideItem to="/" icon="home" label="Home" />
           <SideItem
             to="/utilization"
-            icon="wallet"
+            icon="pie"
             label="Utilization"
            
           />
           <SideItem
             to="/claims"
-            icon="file"
+            icon="receipt"
             label="My Claims"
            
             count={openClaims}
           />
           <SideItem
             to="/hospitals"
-            icon="hosp"
+            icon="hospital"
             label="Panel Hospitals"
            
           />
           <SideItem
             to="/card"
-            icon="card"
+            icon="idcard"
             label="My Health Card"
            
           />
           <SideItem
             to="/appointments"
-            icon="cal"
+            icon="calcheck"
             label="Appointments"
            
           />
           <SideItem
             to="/doctor"
-            icon="video"
+            icon="docvideo"
             label="Doctor Online"
            
           />
@@ -298,19 +307,19 @@ export function AppShell({ children }: { children: ReactNode }) {
         <nav className="s-nav" aria-label="Quick Actions">
           <SideItem
             to="/claims/new"
-            icon="plus"
+            icon="fileplus"
             label="New Claim"
            
           />
           <SideItem
             to="/salient"
-            icon="scroll"
+            icon="shieldstar"
             label="Salient Features"
            
           />
           <SideItem
             to="/discounts"
-            icon="tag"
+            icon="percent"
             label="Discounts"
            
           />
@@ -320,13 +329,13 @@ export function AppShell({ children }: { children: ReactNode }) {
         <nav className="s-nav" aria-label="My Health">
           <SideItem
             to="/health"
-            icon="heart"
+            icon="records"
             label="Health Records"
            
           />
           <SideItem
             to="/bmi"
-            icon="scale"
+            icon="weigh"
             label="BMI Calculator"
            
           />
@@ -336,24 +345,24 @@ export function AppShell({ children }: { children: ReactNode }) {
         <nav className="s-nav" aria-label="Account and Support">
           <SideItem
             to="/profile"
-            icon="user"
+            icon="users"
             label="Profile & Family"
            
           />
           <SideItem
             to="/help"
-            icon="help"
+            icon="headset"
             label="Help & Helpline"
            
           />
           <InstallItem />
 
         </nav>
+        </div>
 
         {guest ? <div className="s-foot s-foot-guest"><SidePromo /></div> : <SideFoot onSignOut={() => signOut()} />}
       </aside>
       </SideAccess.Provider>
-      )}
 
       <main
         id="main"
@@ -367,9 +376,13 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </main>
 
-      {sd.tabbar && <Tabbar onMore={openMore} moreOpen={more} />}
-      {phone && <MoreSheet open={more} onClose={() => setMore(false)} onSignOut={() => signOut()} />}
-      <Tour steps={laptop ? HOME_TOUR : PHONE_TOUR} />
+      {phone && (
+        <SideAccess.Provider value={access}>
+          <TabBar services={menuOpen} onServices={() => setMenu((o) => !o)} />
+        </SideAccess.Provider>
+      )}
+
+      <Tour steps={HOME_TOUR} />
     </>
   );
 }
@@ -427,6 +440,72 @@ function SideItem({
         </>
       )}
     </Link>
+  );
+}
+
+/**
+ * Phones (< 768px): the tab bar along the foot of the screen (2026-12-09, user's design): Home, Hospitals, Services
+ * (opens the side menu, where every service is) and Profile. The page under the viewer's feet is a soft pill. A tab
+ * the viewer cannot use stays put and shows the same notice as the side menu's locks.
+ */
+function TabBar({ services, onServices }: { services: boolean; onServices: () => void }) {
+  const notice = useLockedNotice();
+  const access = useContext(SideAccess);
+  const { pathname } = useLocation();
+  const tabs: { to: NavTo; label: string; icon: IconName; on: boolean }[] = [
+    { to: "/", label: "Home", icon: "home", on: pathname === "/" },
+    { to: "/hospitals", label: "Hospitals", icon: "hospital", on: pathname.startsWith("/hospitals") || pathname.startsWith("/book") },
+    { to: "/profile", label: "Profile", icon: "user", on: pathname.startsWith("/profile") },
+  ];
+  // slot of the highlight: 0 Home, 1 Hospitals, 2 Services, 3 Profile, -1 none. It moves the moment a finger
+  // touches a tab, before the next page has drawn, and glides there in CSS (phone.css .tb-pill), which keeps
+  // running while a heavy page such as the map is being drawn (a JavaScript animation froze there).
+  const [press, setPress] = useState<number | null>(null);
+  useEffect(() => setPress(null), [pathname, services]);
+  const current = services ? 2 : [tabs[0]!, tabs[1]!, null, tabs[2]!].findIndex((t) => t?.on);
+  const at = press ?? current;
+  const inner = (icon: IconName, label: string) => (
+    <>
+      <span className="tb-ic">
+        <Icon name={icon} size={22} />
+      </span>
+      <span className="tb-label">{label}</span>
+    </>
+  );
+  const tab = (t: (typeof tabs)[number], slot: number) => {
+    const need = needFor(t.to);
+    const locked = !allows(access, need);
+    return (
+      <Link
+        key={t.to}
+        to={t.to}
+        className={`tb-item${at === slot ? " on" : ""}`}
+        aria-current={t.on && !services ? "page" : undefined}
+        onPointerDown={locked || t.on ? undefined : () => setPress(slot)}
+        onPointerCancel={() => setPress(null)}
+        onClick={
+          locked
+            ? (e) => {
+                e.preventDefault();
+                notice({ to: t.to, label: t.label, corporate: need === "corporate" });
+              }
+            : undefined
+        }
+      >
+        {inner(t.icon, t.label)}
+      </Link>
+    );
+  };
+  return (
+    <nav className="tabbar no-print" aria-label="Quick tabs" data-tour="tabbar" style={{ "--tb-at": Math.max(at, 0) } as CSSProperties}>
+      <span className={`tb-pill${at < 0 ? " is-off" : ""}`} aria-hidden="true" />
+      {tab(tabs[0]!, 0)}
+      {tab(tabs[1]!, 1)}
+      <button type="button" className={`tb-item${at === 2 ? " on" : ""}`} aria-controls="sidebar" aria-expanded={services} onClick={onServices}>
+        {inner("grid", "Services")}
+      </button>
+      {tab(tabs[2]!, 3)}
+    </nav>
   );
 }
 
@@ -494,51 +573,6 @@ function SideFoot({ onSignOut }: { onSignOut: () => void }) {
   );
 }
 
-/** Phone bottom bar: Home, Claims, the raised card in the middle, Hospitals, and More (everything else, in a sheet). */
-function Tabbar({ onMore, moreOpen }: { onMore: () => void; moreOpen: boolean }) {
-  const tab = (to: "/" | "/claims" | "/hospitals", icon: GlyphName, label: string) => (
-    <Link to={to} className="tab-item" activeProps={ACTIVE} activeOptions={{ exact: to === "/" }}>
-      {({ isActive }) => (
-        <>
-          {isActive && (
-            <motion.span
-              layoutId="tab-active"
-              className="tab-pill"
-              transition={{ type: "spring", duration: 0.4, bounce: 0.2 }}
-              aria-hidden="true"
-            />
-          )}
-          <Glyph name={icon} />
-          <span>{label}</span>
-        </>
-      )}
-    </Link>
-  );
-  return (
-    <nav className="bottom-tabbar m-tabbar no-print" aria-label="Mobile Navigation" data-tour="tabbar">
-      {tab("/", "home", "Home")}
-      {tab("/claims", "receipt", "Claims")}
-      <Link to="/card" className="tab-item m-tab-card" activeProps={ACTIVE}>
-        <span className="m-tab-mid">
-          <Glyph name="card" />
-        </span>
-        <span>My card</span>
-      </Link>
-      {tab("/hospitals", "hosp", "Hospitals")}
-      <button
-        type="button"
-        className={`tab-item tab-more${moreOpen ? " is-open" : ""}`}
-        onClick={onMore}
-        aria-haspopup="dialog"
-        aria-expanded={moreOpen}
-        data-tour="more"
-      >
-        <Glyph name="grid" />
-        <span>More</span>
-      </button>
-    </nav>
-  );
-}
 
 // ------------------------------------------------------------------------------------------ header tools
 

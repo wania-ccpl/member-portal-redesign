@@ -1,5 +1,5 @@
 /*
-  Utilization on laptops (>= 1024px). Phones and tablets keep the card layout in routes/_app/utilization.tsx.
+  Utilization on every screen size (phones and tablets stack it into one column: util-desk.css, the end).
   Written for a member, not an analyst: it leads with what is still available, in a sentence, and every block
   answers one question in plain words.
     how much can I still use?            the cover left, a ring, and when the cover renews
@@ -11,17 +11,18 @@
   Everything comes from the data the page already loads, so no extra request.
 */
 import { Link } from '@tanstack/react-router'
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { useState } from 'react'
+import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'motion/react'
+import { type KeyboardEvent, useEffect, useId, useRef, useState } from 'react'
 import { useClaims } from '@/api/queries'
 import type { Benefit, Person, Policy, UtilizationPerson, UtilizationPool } from '@/api/types'
 import { FamilyAvatar } from '@/components/family-avatar'
 import { Art, type ArtName } from '@/components/home/guest-art'
 import { percent } from '@/components/home/util-bar'
 import { Icon } from '@/components/icon'
-import { AnimatedNumber, EASE } from '@/components/motion'
+import { AnimatedNumber, EASE, dropdownMotion } from '@/components/motion'
 import { isOpen } from '@/lib/claim-status'
 import { RELATION_LABEL, age, date, displayName, money } from '@/lib/format'
+import { useMediaQuery } from '@/lib/use-media-query'
 import '@/styles/util-desk.css'
 
 /** A main benefit (not a sub-limit inside another one), so totals never count the same money twice. */
@@ -39,6 +40,15 @@ const RING = Array.from({ length: BARS }, (_, i) => {
 })
 
 const first = (name: string) => displayName(name).split(' ')[0]!
+
+/** One soft spring for everything that moves on this page. */
+const SPRING = { type: 'spring', stiffness: 480, damping: 38, mass: 0.9 } as const
+
+/** The highlight behind the chosen person: one pill that glides from chip to chip. */
+function Glide() {
+  const reduce = useReducedMotion()
+  return <motion.span layoutId="uzd-chip-glide" className="uzd-chip-glide" aria-hidden="true" transition={reduce ? { duration: 0 } : SPRING} />
+}
 
 /** One benefit as the picked person (or the whole family) sees it. */
 type View = {
@@ -139,6 +149,8 @@ export function DeskUtilization({
   const mine = main.reduce((s, v) => s + (v.mine ?? v.used), 0)
   const sharesAny = !!person && main.some((v) => v.shared)
   const solo = onCover.length <= 1
+  // phones: the family is a dropdown instead of a row of pills that scrolls sideways
+  const phone = useMediaQuery('(max-width: 767px)')
 
   return (
     <div className="uzd">
@@ -152,8 +164,13 @@ export function DeskUtilization({
           <h2 id="uzd-who-h" className="uzd-h">
             Whose cover?
           </h2>
+          {phone ? (
+            <WhoMenu people={onCover} person={person} onPick={setWho} />
+          ) : (
+          <LayoutGroup id="uzd-chips">
           <div className="uzd-chips" role="radiogroup" aria-label="Show the cover of">
             <button type="button" role="radio" aria-checked={!person} className={`uzd-chip${!person ? ' is-on' : ''}`} onClick={() => setWho(null)}>
+              {!person && <Glide />}
               <span className="uzd-chip-fam" aria-hidden="true">
                 <Icon name="users" size={18} />
               </span>
@@ -171,6 +188,7 @@ export function DeskUtilization({
                 className={`uzd-chip${person?.id === x.id ? ' is-on' : ''}`}
                 onClick={() => setWho(x.id)}
               >
+                {person?.id === x.id && <Glide />}
                 <FamilyAvatar relation={x.relation} gender={x.gender} age={x.dob ? age(x.dob) : null} size={36} />
                 <span className="uzd-chip-text">
                   <b>{first(x.name)}</b>
@@ -179,6 +197,8 @@ export function DeskUtilization({
               </button>
             ))}
           </div>
+          </LayoutGroup>
+          )}
         </section>
       )}
 
@@ -190,9 +210,11 @@ export function DeskUtilization({
           <span className="uzd-hint">Pick one to see what it covers and who used it</span>
         </div>
         <div className="uzd-tiles" role="radiogroup" aria-label="Choose a benefit">
+          <AnimatePresence mode="popLayout" initial={false}>
           {views.map((v) => (
             <Tile key={v.pool.code} view={v} policy={policy} who={person ? first(person.name) : null} solo={solo} on={v.pool.code === open?.pool.code} onPick={() => setPicked(v.pool.code)} />
           ))}
+          </AnimatePresence>
         </div>
       </section>
 
@@ -205,6 +227,132 @@ export function DeskUtilization({
             personId={person?.id ?? null}
             onPerson={(id) => onPerson(id, open.pool.code)}
           />
+        )}
+      </AnimatePresence>
+    </div>
+  )
+}
+
+/**
+ * Phones: "Whose cover?" as a dropdown. The button shows who is picked (avatar, name, relation); it opens a card with
+ * Everyone and each person. Arrows, Home/End, Enter and Escape work; a tap outside closes it.
+ */
+function WhoMenu({ people, person, onPick }: { people: Person[]; person: Person | null; onPick: (id: string | null) => void }) {
+  const [open, setOpen] = useState(false)
+  const [at, setAt] = useState(0)
+  const box = useRef<HTMLDivElement>(null)
+  const trigger = useRef<HTMLButtonElement>(null)
+  const list = useRef<HTMLUListElement>(null)
+  const id = useId()
+  // Everyone first, then the family
+  const options: (Person | null)[] = [null, ...people]
+  const current = options.findIndex((x) => x?.id === person?.id)
+
+  useEffect(() => {
+    if (!open) return
+    const onDown = (e: PointerEvent) => {
+      if (!box.current?.contains(e.target as Node)) setOpen(false)
+    }
+    document.addEventListener('pointerdown', onDown)
+    return () => document.removeEventListener('pointerdown', onDown)
+  }, [open])
+  useEffect(() => {
+    if (open) list.current?.focus()
+  }, [open])
+
+  const show = () => {
+    setAt(Math.max(0, current))
+    setOpen(true)
+  }
+  const close = () => {
+    setOpen(false)
+    trigger.current?.focus()
+  }
+  const choose = (i: number) => {
+    onPick(options[i]?.id ?? null)
+    close()
+  }
+  const onListKey = (e: KeyboardEvent<HTMLUListElement>) => {
+    const last = options.length - 1
+    const go: Record<string, number> = { ArrowDown: Math.min(last, at + 1), ArrowUp: Math.max(0, at - 1), Home: 0, End: last }
+    if (e.key in go) {
+      e.preventDefault()
+      setAt(go[e.key]!)
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault()
+      choose(at)
+    } else if (e.key === 'Escape') {
+      e.preventDefault()
+      close()
+    } else if (e.key === 'Tab') setOpen(false)
+  }
+
+  const face = (x: Person | null) =>
+    x ? (
+      <FamilyAvatar relation={x.relation} gender={x.gender} age={x.dob ? age(x.dob) : null} size={36} />
+    ) : (
+      <span className="uzd-chip-fam" aria-hidden="true">
+        <Icon name="users" size={18} />
+      </span>
+    )
+  const words = (x: Person | null) => (
+    <span className="uzd-chip-text">
+      <b>{x ? first(x.name) : 'Everyone'}</b>
+      <small>{x ? RELATION_LABEL[x.relation] : `${people.length} people`}</small>
+    </span>
+  )
+
+  return (
+    <div className="uzd-dd" ref={box}>
+      <button
+        ref={trigger}
+        type="button"
+        className={`uzd-dd-btn${open ? ' is-open' : ''}`}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-labelledby={`uzd-who-h ${id}-v`}
+        onClick={() => (open ? setOpen(false) : show())}
+        onKeyDown={(e) => {
+          if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !open) {
+            e.preventDefault()
+            show()
+          }
+        }}
+      >
+        {face(person)}
+        <span id={`${id}-v`} className="uzd-dd-val">
+          {words(person)}
+        </span>
+        <Icon name="chevd" size={18} className="uzd-dd-chev" />
+      </button>
+      <AnimatePresence>
+        {open && (
+          <motion.div className="uzd-dd-pop" {...dropdownMotion}>
+            <ul
+              ref={list}
+              role="listbox"
+              tabIndex={-1}
+              aria-labelledby="uzd-who-h"
+              aria-activedescendant={`${id}-${at}`}
+              onKeyDown={onListKey}
+            >
+              {options.map((x, i) => (
+                <li
+                  key={x?.id ?? 'all'}
+                  id={`${id}-${i}`}
+                  role="option"
+                  aria-selected={i === current}
+                  className={`uzd-dd-opt${i === at ? ' is-at' : ''}`}
+                  onPointerEnter={() => setAt(i)}
+                  onClick={() => choose(i)}
+                >
+                  {face(x)}
+                  {words(x)}
+                  {i === current && <Icon name="tick" size={18} className="uzd-dd-tick" />}
+                </li>
+              ))}
+            </ul>
+          </motion.div>
         )}
       </AnimatePresence>
     </div>
@@ -352,13 +500,20 @@ function Tile({
   const high = pct >= NEARLY
   const parent = view.benefit?.sublimitOf ? policy.benefits.find((b) => b.code === view.benefit!.sublimitOf)?.name : null
   const status = high ? 'Nearly used up' : view.used === 0 ? 'Not used yet' : `${pct}% used`
+  const reduce = useReducedMotion()
   return (
-    <button
+    <motion.button
       type="button"
       role="radio"
       aria-checked={on}
       className={`uzd-tile${on ? ' is-on' : ''}${high ? ' is-high' : ''}`}
       onClick={onPick}
+      // when the person changes, tiles that stay slide to their new place; the others fade in or out
+      layout={reduce ? false : 'position'}
+      initial={reduce ? false : { opacity: 0, scale: 0.96 }}
+      animate={{ opacity: 1, scale: 1 }}
+      exit={reduce ? undefined : { opacity: 0, scale: 0.96 }}
+      transition={SPRING}
     >
       <span className="uzd-tile-top">
         <Art name={artOf(view)} size={56} />
@@ -370,13 +525,16 @@ function Tile({
         {view.shared && who && view.mine !== null && ` · ${who} used ${money(view.mine)}`}
       </span>
       <span className="uzd-tile-left">
-        <b>{money(view.left)}</b> left
+        <b>
+          <AnimatedNumber value={view.left} duration={0.5} />
+        </b>{' '}
+        left
       </span>
       <span className="uzd-bar" aria-hidden="true">
         <i style={{ width: `${pct}%` }} />
       </span>
       <span className="uzd-tile-of">of {money(view.limit)}</span>
-    </button>
+    </motion.button>
   )
 }
 

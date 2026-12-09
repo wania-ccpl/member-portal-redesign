@@ -1,13 +1,15 @@
 /*
-  Utilization on laptops (>= 1024px), see components/home/util-desk.tsx. Only laptops render these classes.
-  Palette only: the hero is the brand's deep indigo (#3D3F96 in both themes, white text), everything else is cards
+  Utilization on every screen size, see components/home/util-desk.tsx; phones and tablets stack it (the end of this file).
+  Palette only: the hero is the deep banner colour (navy in light, #3D3F96 in dark; white text), everything else is cards
   with thin borders. No shadows, no gradients. Red (#c93a33; #ff8a80 as text in dark) only for "nearly used up" and
   documents needed.
 */
-@media (min-width: 1024px) {
+@media all {
   .uzd {
     --uzd-p: var(--p, var(--brand));
-    --uzd-deep: #3d3f96;
+    --uzd-deep: var(--hero, #3d3f96);
+    --uzd-deep-2: var(--hero-2, #4b4db1);
+    --uzd-on: var(--hero-ink, #e9e8fa);
     --uzd-tint: var(--p-tint, var(--brand-soft));
     --uzd-ink: var(--p-ink, var(--brand));
     --uzd-text: var(--text, var(--ink));
@@ -58,23 +60,23 @@
     padding: 30px 32px !important;
   }
   .uzd-hero-text { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-  .uzd-hero .uzd-eyebrow { color: #e9e8fa; }
+  .uzd-hero .uzd-eyebrow { color: var(--uzd-on); }
   #app .uzd-big { font-size: 38px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; color: #fff; }
-  .uzd-big span:last-child { display: block; font-size: 16px; font-weight: 500; letter-spacing: 0; color: #e9e8fa; margin-top: 4px; }
-  .uzd-hero .uzd-say { color: #e9e8fa; max-width: 46ch; }
+  .uzd-big span:last-child { display: block; font-size: 16px; font-weight: 500; letter-spacing: 0; color: var(--uzd-on); margin-top: 4px; }
+  .uzd-hero .uzd-say { color: var(--uzd-on); max-width: 46ch; }
   #app .uzd-hero .uzd-say b { color: #fff; }
   .uzd-renew {
     display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; margin-top: 4px;
-    padding: 6px 12px; border-radius: 99px; background: #4b4db1; color: #fff; font-size: 13px; font-weight: 600;
+    padding: 6px 12px; border-radius: 99px; background: var(--uzd-deep-2); color: #fff; font-size: 13px; font-weight: 600;
   }
-  .uzd-renew span { font-weight: 500; color: #e9e8fa; }
+  .uzd-renew span { font-weight: 500; color: var(--uzd-on); }
   .uzd-ring { flex: none; width: 220px; height: auto; overflow: visible; }
   /* the ring: one rounded bar per step; lit bars fill in from the left, one after another */
-  .uzd-ring rect { fill: #4b4db1; transition: fill 0.3s ease; }
-  .uzd-ring rect.is-lit { fill: #e9e8fa; }
+  .uzd-ring rect { fill: var(--uzd-deep-2); transition: fill 0.3s ease; }
+  .uzd-ring rect.is-lit { fill: var(--uzd-on); }
   .uzd-ring rect.is-lit.is-low { fill: #ff8a80; }
   .uzd-ring-pct { font-size: 36px; font-weight: 800; fill: #fff; letter-spacing: -0.02em; }
-  .uzd-ring-sub { font-size: 13px; fill: #e9e8fa; }
+  .uzd-ring-sub { font-size: 13px; fill: var(--uzd-on); }
 
   .uzd-attn { display: flex; flex-direction: column; gap: 14px; }
   .uzd-alert, .uzd-ok { display: grid; grid-template-columns: auto 1fr; gap: 10px 12px; align-items: start; padding: 16px; border-radius: 18px; }
@@ -103,21 +105,50 @@
     transition: border-color 0.15s, background-color 0.15s;
   }
   .uzd-chip:hover { border-color: var(--uzd-p); }
-  .uzd-chip.is-on { border-color: var(--uzd-p); background: var(--uzd-tint); box-shadow: inset 0 0 0 1px var(--uzd-p); }
+  .uzd-chip { position: relative; }
+  /* the gliding highlight sits over the chip backgrounds and under every chip's content */
+  .uzd-chip > :not(.uzd-chip-glide) { position: relative; z-index: 2; }
+  .uzd-chip-glide { position: absolute; inset: -1px; z-index: 1; border-radius: 99px; background: var(--uzd-tint); border: 2px solid var(--uzd-p); }
+  .uzd-chip.is-on { border-color: transparent; }
   .uzd-chip .fam-avatar { flex: none; border-radius: 50%; }
   .uzd-chip-fam { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--uzd-p); color: #fff; flex: none; }
   .uzd-chip-text { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.2; }
   #app .uzd-chip-text b { font-size: 14px; font-weight: 700; }
   .uzd-chip-text small { font-size: 12px; color: var(--uzd-mute); }
 
+  /* phones: whose cover as a dropdown (util-desk.tsx WhoMenu); the button looks like the chosen pill, full width */
+  .uzd-dd { position: relative; }
+  .uzd-dd-btn {
+    width: 100%; display: flex; align-items: center; gap: 10px; padding: 6px 14px 6px 6px; border-radius: 99px; cursor: pointer;
+    border: 2px solid var(--uzd-p); background: var(--uzd-tint); color: var(--uzd-text); font: inherit; text-align: left;
+  }
+  .uzd-dd-btn .fam-avatar { flex: none; border-radius: 50%; }
+  .uzd-dd-val { flex: 1; min-width: 0; }
+  .uzd-dd-chev { flex: none; color: var(--uzd-ink); transition: transform .2s ease; }
+  .uzd-dd-btn.is-open .uzd-dd-chev { transform: rotate(180deg); }
+  .uzd-dd-btn:focus-visible { outline: 2px solid var(--uzd-p); outline-offset: 2px; }
+  .uzd-dd-pop {
+    position: absolute; z-index: 40; top: calc(100% + 8px); left: 0; right: 0; padding: 6px;
+    border-radius: 18px; background: var(--raised, var(--uzd-card)); border: 1px solid var(--uzd-line); box-shadow: var(--shadow-popover, 0 12px 32px rgba(20, 30, 60, .16));
+  }
+  .uzd-dd-pop ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; outline: none; max-height: min(60vh, 380px); overflow-y: auto; }
+  .uzd-dd-opt { display: flex; align-items: center; gap: 10px; padding: 6px 10px 6px 6px; border-radius: 14px; cursor: pointer; }
+  .uzd-dd-opt .fam-avatar { flex: none; border-radius: 50%; }
+  .uzd-dd-opt .uzd-chip-text { flex: 1; min-width: 0; }
+  .uzd-dd-opt.is-at { background: var(--page, var(--surface-2)); }
+  .uzd-dd-opt[aria-selected="true"] { background: var(--uzd-tint); }
+  .uzd-dd-pop ul:focus-visible .uzd-dd-opt.is-at { box-shadow: inset 0 0 0 2px var(--uzd-p); }
+  .uzd-dd-tick { flex: none; color: var(--uzd-ink); }
+  @media (prefers-reduced-motion: reduce) { .uzd-dd-chev { transition: none; } }
+
   /* benefit tiles */
   .uzd-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); gap: 14px; }
   .uzd-tile {
     position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 4px; text-align: left;
     padding: 18px; border-radius: 20px; border: 1px solid var(--uzd-line); background: var(--uzd-card);
-    color: var(--uzd-text); font: inherit; cursor: pointer; transition: border-color 0.15s, background-color 0.15s, transform 0.15s;
+    color: var(--uzd-text); font: inherit; cursor: pointer; transition: border-color 0.15s, background-color 0.15s;
   }
-  .uzd-tile:hover { border-color: var(--uzd-p); transform: translateY(-2px); }
+  .uzd-tile:hover { border-color: var(--uzd-p); }
   .uzd-tile.is-on { border-color: var(--uzd-p); box-shadow: inset 0 0 0 1px var(--uzd-p); background: var(--uzd-tint); }
   .uzd-tile-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
   /* the benefit illustrations: on a picked tile (tint) the round backdrop turns white so it still shows */
@@ -198,6 +229,46 @@
   @media (prefers-reduced-motion: reduce) {
     .uzd-tile, .uzd-chip, .uzd-attn-row, .uzd-btn, .uzd-bar i, .uzd-ring rect, .uzd-tile .art { transition: none; }
     .uzd-tile:hover .art { transform: none; }
-    .uzd-tile:hover { transform: none; }
   }
+}
+
+/* phones and tablets: the same blocks, one under another */
+@media (max-width: 1023px) {
+  .uzd { gap: 16px; }
+  .uzd-card { padding: 18px !important; border-radius: 12px; }
+  .uzd-top { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .uzd-hero { gap: 14px; padding: 20px 18px !important; }
+  #app .uzd-big { font-size: 28px; }
+  .uzd-big span:last-child { font-size: 14px; }
+  .uzd-hero .uzd-say { font-size: 14px; }
+  .uzd-ring { width: 128px; }
+  .uzd-alert, .uzd-ok { border-radius: 12px; }
+  .uzd-attn-row { border-radius: 12px; padding: 12px 14px; }
+  .uzd-h { font-size: 17px; margin-bottom: 10px; }
+  .uzd-h-row { flex-wrap: wrap; gap: 2px 12px; }
+  /* the family scrolls sideways instead of wrapping into rows */
+  .uzd-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 2px 16px 4px; }
+  .uzd-chips::-webkit-scrollbar { display: none; }
+  .uzd-chip { flex: none; }
+  .uzd-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .uzd-tile { padding: 14px; border-radius: 12px; }
+  .uzd-tile .art { width: 48px; height: 48px; }
+  .uzd-tile:hover .art { transform: none; }
+  #app .uzd-tile-name { font-size: 14px; }
+  #app .uzd-tile-left b { font-size: 17px; }
+  .uzd-panel { grid-template-columns: minmax(0, 1fr); }
+  .uzd-pcol { padding: 18px; }
+  .uzd-pcol + .uzd-pcol, .uzd-pcol + .uzd-pcol:nth-child(2) { border-left: 0; border-top: 1px solid var(--uzd-line); }
+  .uzd-about { border-bottom: 0; }
+  .uzd-ph { font-size: 18px; }
+}
+/* tablets: three benefit tiles a row, the hero beside what needs doing */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .uzd-top { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+  .uzd-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+/* narrow phones: the ring goes under the words */
+@media (max-width: 400px) {
+  .uzd-hero { flex-direction: column; align-items: flex-start; }
+  .uzd-ring { align-self: center; width: 150px; }
 }

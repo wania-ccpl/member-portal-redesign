@@ -26,7 +26,8 @@ import './styles/navy.css'
 import './styles/motion.css'
 import './styles/refresh.css' // the reference-style colours and boxes sit on top of the sheets above
 import './styles/desk.css' // the laptop frame and the guest Home (>= 1024px only)
-import './styles/palette.css' // last: the laptop light-mode colours (>= 1024px only)
+import './styles/palette.css' // the colours, light and dark, for every screen size
+import './styles/phone.css' // last: phones and tablets in the laptop dashboard's look (< 1024px only)
 
 setUpPwa()
 

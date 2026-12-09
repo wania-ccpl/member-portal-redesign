@@ -1,0 +1,205 @@
+/*
+  Phones and tablets (< 1024px): the laptop dashboard itself, made to fit (2026-12-08, user: "make my current
+  updated desktop view responsive ... flow and things would be same as they were in updated desktop view").
+  Same Home, same side menu, same top bar, same pages; nothing here adds a phone-only feature. The side menu
+  slides in from the left off the menu button (app-shell.tsx toggles body.side-open), the top bar tightens, and
+  the pages' grids fold to fewer columns. Loaded last. Laptops never see any of it.
+*/
+@media (max-width: 1023px) {
+  /* ---------- side menu: a drawer with the laptop menu's look ---------- */
+  .sidebar {
+    top: 0 !important; bottom: 0 !important; left: 0 !important; z-index: 160;
+    width: min(86vw, 300px) !important; border-radius: 0 22px 22px 0;
+    transform: translateX(-104%); transition: transform .26s cubic-bezier(.2, .8, .2, 1);
+    overflow: hidden; display: flex; flex-direction: column;
+  }
+  body.side-open .sidebar { transform: none; box-shadow: 16px 0 40px rgba(10, 20, 45, .28) !important; }
+  .sidebar .s-foot { border-radius: 0 0 22px 0 !important; }
+  .side-scrim { z-index: 155; background: rgba(10, 20, 45, .45); -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+  /* ---------- top bar: menu button, greeting (or the visitor's search), then SOS, bell and account ---------- */
+  .brandbar { display: none; }
+  .site-header .brand-group { display: none !important; }
+  .site-header .mobile-menu-btn { display: grid !important; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border-radius: 14px; }
+  .site-header .mobile-menu-btn svg { width: 22px; height: 22px; }
+  .site-header .container { padding-left: 16px; padding-right: 16px; }
+  .site-header .header-inner { height: auto; min-height: 64px; gap: 10px; padding-top: 10px; padding-bottom: 10px; }
+  .site-header .header-inner > .row { flex: none; }
+  .hd-org, .hd-hello { flex: 1 1 auto; }
+  .header-tools { flex: none; gap: 8px !important; }
+  .header-tools .hd-sos { height: 42px; padding: 0 14px; }
+  .header-tools .bell-btn { width: 44px; height: 44px; min-height: 44px; padding: 0; }
+  .header-tools .bell-btn svg { width: 18px; height: 18px; flex: none; }
+  .user-chip .user-info, .user-chip > svg:last-child { display: none; }
+  .user-chip { padding: 0 !important; border: 0 !important; background: none !important; }
+  .hd-search { flex: 1 1 auto; }
+  .header-tools.hd-guest > .hd-sos,
+  .header-tools.hd-guest > .btn { width: auto; height: 42px !important; min-height: 42px; padding: 0 16px !important; }
+
+  /* ---------- sign in, activate, reset: the laptop's blue block with the form card, even margins all round ---------- */
+  .m-auth-main { margin: 10px !important; }
+
+  /* ---------- the page ---------- */
+  #main > .container { padding-left: 16px; padding-right: 16px; }
+
+  /* ---------- My health card: the laptop's banner, then the policy dropdown, the card, actions and family, stacked ---------- */
+  .m-page:has(.m-ph-card) > .m-ph-card { padding-bottom: 22px; }
+  .m-page:has(.m-ph-card) > .m-ph-pol { margin: 14px 0 0; }
+  .m-page:has(.m-ph-card) > .m-ph-pol .pm-trigger { width: 100%; min-width: 0; max-width: none; height: 56px; }
+  .m-page:has(.m-ph-card) > .m-cardwrap { margin: 18px auto 0; max-width: 520px; }
+  .m-page:has(.m-ph-card) > :is(.m-actions, .m-h2, .m-list) { margin-left: 0; margin-right: 0; padding-left: 0; padding-right: 0; }
+
+  /* ---------- Home ---------- */
+  .ga { gap: 26px; }
+  .ga-slide, .ga-slide.ga-slide-img { border-radius: 18px; }
+  .ga-join-main { padding: 22px 20px; gap: 16px; }
+  .ga-join-corp { padding: 20px; }
+
+  /* ---------- Help: the questions, then the contact card under them ---------- */
+  .dash-layout.hp { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .hp-side { position: static; }
+  .hp-card { padding: 20px !important; border-radius: 20px; }
+}
+
+/* ---------- phones (< 768px) ---------- */
+@media (max-width: 767px) {
+  /* a visitor's top bar (2026-12-09, user's phone design): round menu button, the logo with "Crescent Care, Health
+     services", then SOS and a filled Sign in. No hospital search here (Find care and Panel hospitals have it), and
+     Sign up lives in the Create a free account card and the side menu. */
+  .site-header .hd-search { display: none !important; }
+  .site-header.is-guest .brand-group { display: flex !important; gap: 8px; min-width: 0; }
+  .site-header.is-guest .header-inner > .row { flex: 1 1 auto; min-width: 0; }
+  #app .site-header.is-guest .brand-text { display: flex !important; min-width: 0; }
+  #app .site-header.is-guest .brand-title { font-size: 15px; font-weight: 700; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .site-header.is-guest .brand-org { display: block !important; font-size: 12px; line-height: 1.25; white-space: nowrap; }
+  .site-header.is-guest .mobile-menu-btn { border-radius: 50%; background: var(--card, #fff); border: 0; box-shadow: 0 4px 14px -6px rgba(20, 30, 60, .35); }
+  .header-tools.hd-guest { margin-left: auto; }
+  .header-tools.hd-guest > .hd-signup { display: none !important; }
+  .header-tools.hd-guest > .hd-signin { background: var(--p, var(--brand)) !important; border-color: transparent !important; color: #fff !important; }
+  .header-tools.hd-guest > .hd-signin:hover { background: var(--p-dark, var(--brand-hover)) !important; }
+
+  /* Home, signed in or not (2026-12-09, user): the top bar stays a solid bar above the banner, with no fade or
+     shadow under it, and the full-width banner starts right below it (no strip of page colour between them).
+     The ads (guest-home.tsx PHONE_ADS) fill a 2 : 1 frame on white, and the dots sit under the picture, where
+     they show on the white ads too. */
+  body:has(.ga-hero) .site-header { box-shadow: none !important; border-bottom: 0 !important; }
+  body:has(.ga-hero) .site-header .header-inner { border-bottom: 0 !important; box-shadow: none !important; }
+  #app .ga:has(> .ga-hero) { margin-top: 0; padding-top: 0; }
+  #app .ga-hero { position: relative; margin-left: -16px; margin-right: -16px; }
+  #app .ga-hero :is(.ga-slides, .ga-slide) { border-radius: 0 !important; }
+  #app .ga-slide.ga-slide-img.is-mobile { aspect-ratio: 2 / 1; background: #fff; }
+  .ga-slide-img.is-mobile::after { display: none; }
+  .ga-slide-img.is-mobile img { object-fit: cover; object-position: center; }
+  .ga-hero .ga-dots { margin: 10px 0 0; }
+
+  /* the tab bar along the foot (app-shell.tsx TabBar, 2026-12-09, user's design): a white bar with rounded top
+     corners and a soft shadow above it; four even tabs, icon over label. One soft pill glides under the current
+     tab (a CSS transform, so it stays smooth while the next page is drawn) and that tab's icon lifts a little.
+     The page keeps room for the bar. */
+  .tabbar {
+    --tb-pad: 12px; --tb-gap: 6px;
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 120; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--tb-gap); padding: 8px var(--tb-pad) calc(10px + env(safe-area-inset-bottom));
+    background: var(--card, #fff); border-radius: 22px 22px 0 0;
+    box-shadow: 0 -1px 0 color-mix(in srgb, var(--border, #e6ebf3) 70%, transparent), 0 -10px 30px -14px rgba(20, 30, 60, .28);
+  }
+  .tb-pill {
+    position: absolute; top: 8px; left: var(--tb-pad); height: 56px;
+    width: calc((100% - 2 * var(--tb-pad) - 3 * var(--tb-gap)) / 4);
+    border-radius: 16px; background: var(--p-tint, var(--brand-soft));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--p, var(--brand)) 14%, transparent);
+    transform: translateX(calc(var(--tb-at, 0) * (100% + var(--tb-gap))));
+    transition: transform .42s cubic-bezier(.34, 1.3, .5, 1), opacity .2s ease;
+    will-change: transform; pointer-events: none;
+  }
+  .tb-pill.is-off { opacity: 0; }
+  .tb-item {
+    position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+    min-height: 56px; padding: 7px 4px 6px; border: 0; border-radius: 16px; background: none; font: inherit;
+    color: var(--text-2, var(--mute)) !important; text-decoration: none !important; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; transition: color .25s ease;
+  }
+  .tb-ic { display: grid; place-items: center; transition: transform .35s cubic-bezier(.34, 1.56, .64, 1); }
+  .tb-ic svg { flex: none; }
+  .tb-label { font-size: 12px; font-weight: 600; line-height: 1.1; letter-spacing: .01em; }
+  .tb-item.on { color: var(--p, var(--brand)) !important; }
+  .tb-item.on .tb-label { font-weight: 700; }
+  .tb-item.on .tb-ic { transform: translateY(-1px) scale(1.1); }
+  .tb-item.on .tb-ic svg { stroke-width: 2.2; }
+  .tb-item:not(.on):active .tb-ic { transform: scale(.88); }
+  .tb-item:focus-visible { outline: 2px solid var(--p, var(--brand)); outline-offset: -2px; }
+  #main { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
+  @media (prefers-reduced-motion: reduce) { .tb-pill, .tb-item, .tb-ic { transition: none; } }
+
+  /* the account picture in the top bar: always a true circle, the same size as the bell beside it */
+  .site-header .user-chip {
+    display: grid !important; place-items: center; flex: none; width: 44px !important; height: 44px !important;
+    min-width: 44px; padding: 0 !important; border-radius: 50% !important; aspect-ratio: 1;
+  }
+  .site-header .user-chip .user-avatar { width: 36px !important; height: 36px !important; border-radius: 50% !important; overflow: hidden; }
+
+  /* signed in: the greeting and its date each keep to one line (cut with …), so the top bar stays one height */
+  .site-header .hd-org { min-width: 0; }
+  .site-header .hd-org-text { display: flex; flex-direction: column; min-width: 0; }
+  .site-header .hd-org-text > * { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Utilization's benefit tiles: two to a row leaves no room for the picture and the status pill side by side
+     ("Nearly used up" ran out of the tile), so the pill sits on its own line under the picture */
+  #app .uzd-tile-top { flex-direction: column; align-items: flex-start; gap: 8px; }
+  #app .uzd-tag { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Utilization's cover card: everything centred, the ring under the words */
+  #app .uzd-hero { flex-direction: column; align-items: center; text-align: center; }
+  #app .uzd-hero-text { align-items: center; }
+  #app .uzd-hero .uzd-say { margin-inline: auto; }
+  #app .uzd-hero .uzd-renew { align-self: center; }
+  #app .uzd-ring { align-self: center; }
+  .header-tools.hd-guest > .hd-sos,
+  .header-tools.hd-guest > .btn { padding: 0 13px !important; font-size: 13.5px; }
+  .hd-hi { font-size: 15px; }
+  .hd-org-text small { font-size: 11.5px; }
+
+  /* page headings: the policy dropdown goes under the title, full width */
+  .page-hero .hero-content { flex-wrap: wrap; align-items: flex-start; gap: 12px; }
+  .page-hero .hero-content > .row:has(.pm) { flex: 1 1 100%; justify-content: stretch; }
+  .page-hero .pm { flex: 1; }
+  .page-hero .pm-trigger { width: 100%; min-width: 0; max-width: none; height: 56px; }
+
+  /* Claims: tabs and New Claim on the first row, the search under them */
+  .mc-bar { flex-wrap: wrap !important; }
+  .mc-bar .mc-seg { flex: 1 1 0; min-width: 0; }
+  .mc-bar .mc-seg button { flex: 1 1 auto; justify-content: center; padding: 0 8px 0 12px; font-size: 13.5px; }
+  .mc-search-kbd { display: none !important; }
+  .mc-bar .mc-search { order: 3; flex: 1 1 100%; max-width: none; height: 50px; }
+
+  /* Home: each section's four tiles two by two, taller than wide (2026-12-09, user: "2 columns 2 rows ... increase the
+     height"): a wider gap between the columns, a bigger picture with room above and below it, then the title and the
+     grey line. Every tile in a section is the same height. "See all" beside the heading does what the arrow did. */
+  .ga-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; }
+  .ga-row > .ga-more { display: none; }
+  .ga-tile { justify-content: center; gap: 4px; min-height: 188px; padding: 22px 12px 20px; border-radius: 18px; }
+  .ga-tile .art { width: 64px; height: 64px; margin-bottom: 12px; }
+  .ga-t { font-size: 14.5px; line-height: 1.25; text-wrap: balance; }
+  .ga-s { font-size: 12.5px; line-height: 1.35; text-wrap: balance; }
+  .ga-head h2 { font-size: 18px; }
+  .ga-join-main { flex-direction: column; align-items: flex-start; }
+  .ga-join h2 { font-size: 19px; }
+}
+
+/* ---------- small phones: the SOS keeps only its icon so the greeting has room ---------- */
+@media (max-width: 400px) {
+  .header-tools .hd-sos { width: 42px; padding: 0 !important; justify-content: center; font-size: 0; gap: 0; }
+  .header-tools .hd-sos svg { margin: 0; }
+  .hd-org-text small { display: none; }
+  .header-tools { gap: 6px !important; }
+  .site-header .header-inner { gap: 8px; }
+  /* a visitor's top bar: SOS keeps only its icon so "Crescent Care" stays whole */
+  .header-tools.hd-guest > .hd-sos { width: 42px; padding: 0 !important; justify-content: center; font-size: 0; gap: 0; }
+  .header-tools.hd-guest > .hd-signin { padding: 0 14px !important; }
+  .site-header.is-guest .mobile-menu-btn { width: 42px; height: 42px; }
+
+  /* Home tiles: a little less height on the smallest phones */
+  .ga-row { gap: 10px; }
+  .ga-tile { min-height: 176px; padding: 18px 8px 16px; }
+  .ga-tile .art { width: 56px; height: 56px; margin-bottom: 10px; }
+}
