@@ -103,10 +103,10 @@ body { font-size: var(--fs-body); line-height: 1.5; color: var(--body); font-fea
 #app :is(.input, select.input, textarea.input):disabled { background: var(--surface-2); border-color: var(--line); color: var(--grey); cursor: not-allowed; }
 #app :is(.input, select.input, textarea.input)[aria-invalid="true"] { border-color: var(--danger); }
 
-/* ---------- phone tab bar: the current tab in ink and semibold under the accent line; the raised button soft ---------- */
+/* ---------- phone tab bar: the current tab (icon and label) in the same blue as the line above it; the raised button soft ---------- */
 @media (max-width: 767px) {
   .tb-item { color: var(--mute); }
-  .tb-item.on { color: var(--ink) !important; font-weight: 600; }
+  .tb-item.on { color: var(--p, var(--brand)) !important; font-weight: 600; }
   .tb-item.on .tb-label { font-weight: 600; }
   .tb-item.on .tb-ic svg { stroke-width: 2; }
   .tb-centre .tb-ic { background: var(--soft); color: var(--on-soft); box-shadow: inset 0 0 0 1px var(--soft-line), 0 10px 20px -10px rgba(45, 111, 200, .55); }

@@ -278,13 +278,13 @@ const PHONE_ADS: Ad[] = [
 
 /**
  * The banner slideshow: one banner at a time, changes every 7 seconds. It stops while the pointer or keyboard
- * focus is on it, and with the pause button; with reduced motion it never moves by itself. Phones get each
- * banner's mobile version (SLIDES above).
+ * focus is on it (the user asked for no pause button); with reduced motion it never moves by itself. Phones get
+ * each banner's mobile version (SLIDES above).
  */
 function Banners() {
   const [at, setAt] = useState(0)
   const [held, setHeld] = useState(false)
-  const [paused, setPaused] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [paused] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
   const phone = useMediaQuery('(max-width: 767px)')
   // phones run PHONE_ADS, laptops and tablets SLIDES
   const list: { name: string; src: string; alt: string }[] = phone
@@ -333,17 +333,6 @@ function Banners() {
         {list.map((s, i) => (
           <button key={s.src} type="button" aria-label={`Show banner ${i + 1}: ${s.name}`} aria-current={i === shown} className={i === shown ? 'on' : undefined} onClick={() => setAt(i)} />
         ))}
-        <button type="button" className="ga-pause" aria-label={paused ? 'Play the banners' : 'Pause the banners'} onClick={() => setPaused(!paused)}>
-          {paused ? (
-            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
-              <path d="M8 5v14l11-7z" fill="currentColor" />
-            </svg>
-          ) : (
-            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
-              <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor" />
-            </svg>
-          )}
-        </button>
       </div>
     </section>
   )
