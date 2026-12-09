@@ -9,6 +9,7 @@ import { Stagger, StaggerItem } from '@/components/motion'
 import { PageHero } from '@/components/page-hero'
 import { EmptyState, ErrorState, LoadingCards } from '@/components/states'
 import { RELATION_LABEL, age, date } from '@/lib/format'
+import { useMediaQuery } from '@/lib/use-media-query'
 
 /*
   Appointment History in the My Claims look (claims.index.tsx): a bar with the search and Book New, then one box per
@@ -266,6 +267,8 @@ function Hl({ text, q }: { text: string; q: string }): ReactNode {
 /** The claims search box without its "search in" menu; "/" jumps to it, Escape clears it. */
 function ApSearch({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   const input = useRef<HTMLInputElement>(null)
+  // phones (under 768px) get a short hint: the long one is cut off there (2026-12-09)
+  const phone = useMediaQuery('(max-width: 767px)')
   useEffect(() => {
     const onKey = (e: globalThis.KeyboardEvent) => {
       const el = e.target as HTMLElement
@@ -290,7 +293,7 @@ function ApSearch({ value, onChange }: { value: string; onChange: (v: string) =>
             onChange('')
           }
         }}
-        placeholder="Search by doctor, hospital, name or date"
+        placeholder={phone ? 'Search appointments' : 'Search by doctor, hospital, name or date'}
         aria-label="Search appointments"
       />
       {value ? (

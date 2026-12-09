@@ -378,7 +378,11 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       {phone && (
         <SideAccess.Provider value={access}>
-          <TabBar services={menuOpen} onServices={() => setMenu((o) => !o)} />
+          <TabBar
+            services={menuOpen}
+            onServices={() => setMenu((o) => !o)}
+            needsDocs={claims.data?.some((c) => c.status === "action_needed") ?? false}
+          />
         </SideAccess.Provider>
       )}
 
@@ -443,43 +447,71 @@ function SideItem({
   );
 }
 
-/** One tab of the phone tab bar: a page, or a button (Services opens the side menu, Sign in opens JoinSheet). */
-type TabSlot = { label: string; icon: IconName; on: boolean } & (
+/**
+ * One tab of the phone tab bar: a page, or a button (More opens the side menu, Sign in opens JoinSheet). dot: a
+ * small amber dot on the icon, with these words for screen readers.
+ */
+type TabSlot = { label: string; icon: IconName; on: boolean; dot?: string } & (
   | { to: NavTo }
   | { onTap: () => void; controls?: string }
 );
 
 /**
- * Phones (< 768px): the tab bar along the foot of the screen (2026-12-09, user's design). The page under the
- * viewer's feet is a soft pill. Who is looking decides the tabs:
- *   visitor   Home, Hospitals, Health (BMI and health checks), Help and Sign in (opens JoinSheet): everything
- *             works without an account, and the way in is always one tap away
- *   member    Home, Hospitals, Services (opens the side menu, where every service is) and Profile. A tab the
- *             viewer cannot use stays put and shows the same notice as the side menu's locks.
+ * Phones (< 768px): the tab bar along the foot of the screen (2026-12-09, user's design and reference). Home is
+ * a raised round button in the middle, on a bump of the bar; a short line slides above the current tab (and hides
+ * on Home, whose button is lit already). Who is looking decides the tabs (2026-12-09, user approved):
+ *   visitor    Hospitals, Health (BMI and health checks), Home, Help and Sign in (opens JoinSheet): everything
+ *              works without an account, and the way in is always one tap away
+ *   member     a free account: Hospitals, Doctor (Doctor Online), Home, Bookings (appointment requests, and
+ *              booking a new one) and More (the side menu). Every tab works for them: no locked Profile.
+ *   corporate  Claims (an amber dot while a claim needs documents), Card (the health card, for the hospital
+ *              desk), Home, Hospitals and More. Profile is the round account picture at the top.
  */
-function TabBar({ services, onServices }: { services: boolean; onServices: () => void }) {
+function TabBar({ services, onServices, needsDocs }: { services: boolean; onServices: () => void; needsDocs: boolean }) {
   const notice = useLockedNotice();
   const access = useContext(SideAccess);
   const { pathname } = useLocation();
   const [join, setJoin] = useState(false);
   const under = (...prefixes: string[]) => prefixes.some((p) => pathname === p || pathname.startsWith(`${p}/`));
   const home: TabSlot = { to: "/", label: "Home", icon: "home", on: pathname === "/" };
-  const hospitals: TabSlot = { to: "/hospitals", label: "Hospitals", icon: "hospital", on: under("/hospitals", "/book") };
+  // a free account books from its Bookings tab, so booking pages light that tab rather than Hospitals
+  const hospitals: TabSlot = {
+    to: "/hospitals",
+    label: "Hospitals",
+    icon: "hospital",
+    on: access === "member" ? under("/hospitals") : under("/hospitals", "/book"),
+  };
+  const more: TabSlot = { onTap: onServices, controls: "sidebar", label: "More", icon: "grid", on: services };
   const slots: TabSlot[] =
     access === "guest"
       ? [
-          home,
           hospitals,
           { to: "/bmi", label: "Health", icon: "heart", on: under("/bmi") },
+          home,
           { to: "/help", label: "Help", icon: "headset", on: under("/help") },
           { onTap: () => setJoin(true), label: "Sign in", icon: "signin", on: join },
         ]
-      : [
-          home,
-          hospitals,
-          { onTap: onServices, controls: "sidebar", label: "Services", icon: "grid", on: services },
-          { to: "/profile", label: "Profile", icon: "user", on: under("/profile") },
-        ];
+      : access === "member"
+        ? [
+            hospitals,
+            { to: "/doctor", label: "Doctor", icon: "docvideo", on: under("/doctor") },
+            home,
+            { to: "/appointments", label: "Bookings", icon: "calcheck", on: under("/appointments", "/book") },
+            more,
+          ]
+        : [
+            {
+              to: "/claims",
+              label: "Claims",
+              icon: "receipt",
+              on: under("/claims", "/letter"),
+              dot: needsDocs ? "a claim needs documents" : undefined,
+            },
+            { to: "/card", label: "Card", icon: "idcard", on: under("/card") },
+            home,
+            hospitals,
+            more,
+          ];
   // slot of the highlight (-1 none). A button that is open (Services, Sign in) takes it from the page's tab. It
   // moves the moment a finger touches a tab, before the next page has drawn, and glides there in CSS (phone.css
   // .tb-pill), which keeps running while a heavy page such as the map is being drawn (a JavaScript animation froze).
@@ -488,16 +520,21 @@ function TabBar({ services, onServices }: { services: boolean; onServices: () =>
   const open = slots.findIndex((s) => !("to" in s) && s.on);
   const current = open >= 0 ? open : slots.findIndex((s) => s.on);
   const at = press ?? current;
+  const centre = slots.indexOf(home);
   const inner = (s: TabSlot) => (
     <>
       <span className="tb-ic">
         <Icon name={s.icon} size={22} />
+        {s.dot && <i className="tb-dot" aria-hidden="true" />}
       </span>
-      <span className="tb-label">{s.label}</span>
+      <span className="tb-label">
+        {s.label}
+        {s.dot && <span className="sr-only">, {s.dot}</span>}
+      </span>
     </>
   );
   const item = (s: TabSlot, slot: number) => {
-    const cls = `tb-item${at === slot ? " on" : ""}`;
+    const cls = `tb-item${slot === centre ? " tb-centre" : ""}${at === slot ? " on" : ""}`;
     if (!("to" in s))
       return (
         <button key={s.label} type="button" className={cls} aria-controls={s.controls} aria-expanded={s.on} onClick={s.onTap}>
@@ -535,7 +572,7 @@ function TabBar({ services, onServices }: { services: boolean; onServices: () =>
         data-tour="tabbar"
         style={{ "--tb-at": Math.max(at, 0), "--tb-n": slots.length } as CSSProperties}
       >
-        <span className={`tb-pill${at < 0 ? " is-off" : ""}`} aria-hidden="true" />
+        <span className={`tb-pill${at < 0 || at === centre ? " is-off" : ""}`} aria-hidden="true" />
         {slots.map(item)}
       </nav>
       {access === "guest" && <JoinSheet open={join} onClose={() => setJoin(false)} />}

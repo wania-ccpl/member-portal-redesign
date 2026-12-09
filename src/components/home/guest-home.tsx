@@ -259,9 +259,10 @@ const BANNER_DIR = `${import.meta.env.BASE_URL}assets/images/banners/`
 type Ad = { name: string; src: string; alt: string }
 const PHONE_ADS: Ad[] = [
   {
-    name: 'EFU Life PlanIT app',
-    src: 'phone/efu-life-planit-app.png',
-    alt: 'EFU Life PlanIT app. Connect with us anywhere, anytime: see your policy, pay your premium and start service requests.',
+    // in place of the EFU Life PlanIT ad (2026-12-09, user)
+    name: 'Shaukat Khanum donation',
+    src: 'phone/shaukat-khanum-donate.jpg',
+    alt: 'Shaukat Khanum Memorial Cancer Hospital and OLX: it is not easy to see your loved ones suffer. #SavingLives. Donate now.',
   },
   {
     name: 'Child education plans',

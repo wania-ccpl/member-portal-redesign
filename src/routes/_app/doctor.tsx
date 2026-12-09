@@ -1,7 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import { Icon, type IconName } from '@/components/icon'
-import { HELPLINE, HELPLINE_TEL } from '@/components/app/sheets'
 import { useAccess } from '@/lib/access'
 import '@/styles/doctor.css'
 
@@ -35,20 +34,20 @@ function availability(now: Date): { open: boolean; text: string } {
   return { open: false, text: 'Opens Monday at 9 AM' }
 }
 
-const HOURS = { icon: 'clock', title: 'Mon to Fri', text: '9:00 AM – 6:00 PM' } as const
+const HOURS = { icon: 'clock', tone: 'blue', title: 'Mon to Fri', text: '9:00 AM – 6:00 PM' } as const
 
 /** A corporate member's plan covers the whole family at no charge. */
 const CORPORATE_FACTS = [
   HOURS,
-  { icon: 'users', title: 'Whole family', text: 'You and every enrolled member' },
-  { icon: 'wallet', title: 'No charge', text: 'Included in your plan' },
+  { icon: 'users', tone: 'purple', title: 'Whole family', text: 'You and every enrolled member' },
+  { icon: 'wallet', tone: 'green', title: 'No charge', text: 'Included in your plan' },
 ] as const
 
 /** A free account has no plan behind it: no family on a policy, and nothing said about the fee. */
 const FREE_FACTS = [
   HOURS,
-  { icon: 'user', title: 'For you', text: 'Consultations on your account' },
-  { icon: 'file', title: 'Prescription', text: 'Sent to you after the call' },
+  { icon: 'user', tone: 'purple', title: 'For you', text: 'Consultations on your account' },
+  { icon: 'file', tone: 'orange', title: 'Prescription', text: 'Sent to you after the call' },
 ] as const
 
 /** What people most often see a GP online for. Each opens the consultation app. */
@@ -63,10 +62,11 @@ const TOPICS = [
   'Prescription refill',
 ]
 
-const STEPS: { icon: IconName; title: string; text: string }[] = [
-  { icon: 'video', title: 'Open the app', text: 'Tap Start consultation' },
-  { icon: 'users', title: 'Choose the patient', text: 'Sign in and pick who it’s for' },
-  { icon: 'steth', title: 'See the doctor', text: 'A GP joins you on video' },
+/** tone: each icon's soft colour (doctor.css .tone-*), as on the Home service tiles */
+const STEPS: { icon: IconName; tone: string; title: string; text: string }[] = [
+  { icon: 'docvideo', tone: 'sky', title: 'Open the app', text: 'Tap Start consultation' },
+  { icon: 'users', tone: 'purple', title: 'Choose the patient', text: 'Sign in and pick who it’s for' },
+  { icon: 'steth', tone: 'green', title: 'See the doctor', text: 'A GP joins you on video' },
 ]
 
 const READY = [
@@ -136,8 +136,8 @@ function Screen() {
       <div className="do-facts">
         {facts.map((f) => (
           <div key={f.title} className="do-fact">
-            <span className="do-fact-ic">
-              <Icon name={f.icon} size={19} />
+            <span className={`do-fact-ic tone-${f.tone}`}>
+              <Icon name={f.icon} size={21} />
             </span>
             <b>{f.title}</b>
             <span>{f.text}</span>
@@ -161,8 +161,8 @@ function Screen() {
         <ol className="do-steps">
           {STEPS.map((s, i) => (
             <li key={s.title}>
-              <span className="do-step-ic">
-                <Icon name={s.icon} size={20} />
+              <span className={`do-step-ic tone-${s.tone}`}>
+                <Icon name={s.icon} size={23} />
                 <em>{i + 1}</em>
               </span>
               <b>{s.title}</b>
@@ -182,24 +182,6 @@ function Screen() {
             </li>
           ))}
         </ul>
-      </section>
-
-      <section className="do-sos" aria-labelledby="do-sos">
-        <span className="do-sos-ic">
-          <Icon name="alert" size={22} />
-        </span>
-        <div>
-          <h2 id="do-sos">Not for emergencies</h2>
-          <p>Chest pain, trouble breathing, a bad injury or heavy bleeding: call for help now.</p>
-          <div className="do-sos-acts">
-            <a className="do-sos-call" href="tel:1122">
-              <Icon name="phone" size={16} /> Call 1122
-            </a>
-            <a className="do-sos-help" href={`tel:${HELPLINE_TEL}`}>
-              Helpline {HELPLINE}
-            </a>
-          </div>
-        </div>
       </section>
 
       <section className="do-card" aria-labelledby="do-faq">

@@ -13,6 +13,7 @@ import { EmptyState, ErrorState, LoadingCards } from '@/components/states'
 import { StatusPill } from '@/components/status-pill'
 import { ST, isOpen } from '@/lib/claim-status'
 import { RELATION_LABEL, age, date, money } from '@/lib/format'
+import { useMediaQuery } from '@/lib/use-media-query'
 
 const STATUSES = ['submitted', 'action_needed', 'under_review', 'decision', 'approved', 'rejected', 'paid'] as const
 
@@ -344,12 +345,13 @@ function ClaimTabs({ tab, open, done, onTab }: { tab: 'open' | 'done'; open: num
 
 /** What a search looks in. */
 type Field = 'all' | 'name' | 'date' | 'type' | 'amount'
-const FIELDS: { key: Field; label: string; hint: string; icon: IconName; eg: string }[] = [
-  { key: 'all', label: 'Everything', hint: 'name, date, type or amount', icon: 'search', eg: 'Name, date, type or amount' },
-  { key: 'name', label: 'Name', hint: 'a name or relation, e.g. Ayesha', icon: 'user', eg: 'e.g. Ayesha, or spouse' },
-  { key: 'date', label: 'Date', hint: 'a date, e.g. 4 Nov or Nov 2026', icon: 'cal', eg: 'e.g. 4 Nov, or Nov 2026' },
-  { key: 'type', label: 'Type', hint: 'a type or place, e.g. OPD', icon: 'tag', eg: 'e.g. OPD, IPD or a hospital' },
-  { key: 'amount', label: 'Amount', hint: 'an amount, e.g. 4200', icon: 'wallet', eg: 'e.g. 4200' },
+/** short: the search box's hint on phones (under 768px), where the long one is cut off (2026-12-09) */
+const FIELDS: { key: Field; label: string; hint: string; short: string; icon: IconName; eg: string }[] = [
+  { key: 'all', label: 'Everything', hint: 'name, date, type or amount', short: 'Search claims', icon: 'search', eg: 'Name, date, type or amount' },
+  { key: 'name', label: 'Name', hint: 'a name or relation, e.g. Ayesha', short: 'Name, e.g. Ayesha', icon: 'user', eg: 'e.g. Ayesha, or spouse' },
+  { key: 'date', label: 'Date', hint: 'a date, e.g. 4 Nov or Nov 2026', short: 'Date, e.g. 4 Nov', icon: 'cal', eg: 'e.g. 4 Nov, or Nov 2026' },
+  { key: 'type', label: 'Type', hint: 'a type or place, e.g. OPD', short: 'Type, e.g. OPD', icon: 'tag', eg: 'e.g. OPD, IPD or a hospital' },
+  { key: 'amount', label: 'Amount', hint: 'an amount, e.g. 4200', short: 'Amount, e.g. 4200', icon: 'wallet', eg: 'e.g. 4200' },
 ]
 
 /** The words a claim can be found by, for one field (or all of them). Amounts also without commas: 4,200 = 4200. */
@@ -403,7 +405,8 @@ function ClaimSearch({ value, onChange, field, onField }: { value: string; onCha
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
   }, [])
-  const hint = FIELDS.find((x) => x.key === field)!.hint
+  const phone = useMediaQuery('(max-width: 767px)')
+  const f = FIELDS.find((x) => x.key === field)!
   return (
     <div className={`mc-search${value ? ' has-text' : ''}`} role="search">
       <Icon name="search" size={18} className="mc-search-ico" />
@@ -418,7 +421,7 @@ function ClaimSearch({ value, onChange, field, onField }: { value: string; onCha
             onChange('')
           }
         }}
-        placeholder={`Search by ${hint}`}
+        placeholder={phone ? f.short : `Search by ${f.hint}`}
         aria-label="Search claims"
       />
       {value ? (

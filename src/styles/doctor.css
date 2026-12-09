@@ -1,8 +1,9 @@
 /*
   Doctor Online (routes/_app/doctor.tsx, 2026-12-09): picture-led. The doctors' picture tops the page on a soft
-  tint of the primary colour, then the facts, what to get help with, how it works, a checklist, the emergency
-  card and short questions. Phones get a Start consultation bar above the tab bar once the hero's button has
-  scrolled away. Laptops (1024px and up) lay the hero out side by side and the cards in two columns.
+  tint of the primary colour, then the facts, what to get help with, how it works, a checklist and
+  short questions (the emergency card went 2026-12-09, user). Phones get a Start consultation bar above the tab
+  bar once the hero's button has scrolled away. Laptops (1024px and up) lay the hero out side by side and the
+  cards in two columns. Each fact and step icon has its own soft colour (.tone-*), as on the Home service tiles.
 */
 #app .do { display: flex; flex-direction: column; gap: 14px; max-width: none; }
 
@@ -48,7 +49,7 @@
 
 /* the white cards */
 .do-card { padding: 18px; border-radius: 18px; background: var(--card, #fff); border: 1px solid var(--border, #e6ebf3); }
-#app .do-card h2, #app .do-sos h2 { margin: 0 0 12px; font-size: 17px; font-weight: 700; color: var(--text, #1b2b4c); }
+#app .do-card h2 { margin: 0 0 12px; font-size: 17px; font-weight: 700; color: var(--text, #1b2b4c); }
 
 .do-topics { display: flex; flex-wrap: wrap; gap: 8px; }
 .do-topic {
@@ -60,11 +61,25 @@
 
 .do-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
 .do-steps li { display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; }
-.do-step-ic { position: relative; display: grid; place-items: center; width: 50px; height: 50px; margin-bottom: 6px; border-radius: 50%; background: var(--p-tint, #e4ecfe); color: var(--p, #1170e8); }
+.do-step-ic { position: relative; display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: 8px; border-radius: 18px; background: var(--p-tint, #e4ecfe); color: var(--p, #1170e8); }
 .do-step-ic em {
-  position: absolute; top: -3px; right: -5px; display: grid; place-items: center; width: 21px; height: 21px; border-radius: 50%;
-  background: var(--p, #1170e8); color: #fff; border: 2px solid var(--card, #fff); font-size: 11px; font-weight: 700; font-style: normal;
+  position: absolute; top: -6px; right: -6px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
+  background: var(--tone-ink, var(--p, #1170e8)); color: #fff; border: 2px solid var(--card, #fff); font-size: 11px; font-weight: 700; font-style: normal;
 }
+
+/* the icons' soft colours: a tint behind, the ink for the line and the step number */
+.tone-blue   { --tone-bg: #e4ecfe; --tone-ink: #1170e8; }
+.tone-purple { --tone-bg: #eee8fd; --tone-ink: #5b3fc4; }
+.tone-green  { --tone-bg: #ddf4e6; --tone-ink: #14794a; }
+.tone-orange { --tone-bg: #ffedd9; --tone-ink: #b54708; }
+.tone-sky    { --tone-bg: #e0f2fe; --tone-ink: #0369a1; }
+:root[data-theme="dark"] .tone-blue   { --tone-bg: #22305a; --tone-ink: #8fb0ff; }
+:root[data-theme="dark"] .tone-purple { --tone-bg: #2f2750; --tone-ink: #b9a7ff; }
+:root[data-theme="dark"] .tone-green  { --tone-bg: #173d27; --tone-ink: #77dd9e; }
+:root[data-theme="dark"] .tone-orange { --tone-bg: #4a2c17; --tone-ink: #ffab73; }
+:root[data-theme="dark"] .tone-sky    { --tone-bg: #16354a; --tone-ink: #7cc8f5; }
+.do-fact-ic[class*="tone-"], .do-step-ic[class*="tone-"] { background: var(--tone-bg); color: var(--tone-ink); }
+:root[data-theme="dark"] .do-step-ic em { color: #151317; }
 .do-steps b { font-size: 13.5px; color: var(--text, #1b2b4c); }
 .do-steps li > span:last-child { font-size: 12px; line-height: 1.35; color: var(--text-2, #67748f); }
 
@@ -72,22 +87,6 @@
 .do-ready li { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--text, #1b2b4c); }
 .do-ready svg { flex: none; width: 24px; height: 24px; padding: 4px; border-radius: 50%; background: #e3f5ea; color: #1d6b3a; }
 
-/* not for emergencies */
-.do-sos { display: flex; gap: 14px; padding: 18px; border-radius: 18px; background: #fdeeee; border: 1px solid #f6c9c9; }
-.do-sos-ic { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: #fff; color: #c62828; }
-#app .do-sos h2 { margin-bottom: 4px; color: #8e1c1c; }
-.do-sos p { margin: 0 0 12px; font-size: 13.5px; line-height: 1.45; color: #a33333; }
-.do-sos-acts { display: flex; flex-wrap: wrap; gap: 8px; }
-.do-sos-call, .do-sos-help {
-  display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 16px; border-radius: 99px;
-  font-size: 14px; font-weight: 700; text-decoration: none !important;
-}
-.do-sos-call { background: #c62828; color: #fff !important; }
-.do-sos-help { background: #fff; color: #8e1c1c !important; border: 1px solid #f0b4b4; }
-:root[data-theme="dark"] .do-sos { background: #3a1d22; border-color: #6b2d35; }
-:root[data-theme="dark"] .do-sos p { color: #f2b8b8; }
-:root[data-theme="dark"] #app .do-sos h2 { color: #ffd6d6; }
-:root[data-theme="dark"] .do-sos-help { background: transparent; color: #ffd6d6 !important; border-color: #8a3a44; }
 :root[data-theme="dark"] .do-ready svg { background: #1c3a2a; color: #8be0aa; }
 
 /* questions */
@@ -107,15 +106,26 @@
 
 @media (max-width: 767px) {
   .do-sticky {
-    display: flex; position: fixed; z-index: 110; left: 16px; right: 16px; bottom: calc(92px + env(safe-area-inset-bottom));
+    display: flex; position: fixed; z-index: 110; left: 16px; right: 16px; bottom: calc(118px + env(safe-area-inset-bottom));
     box-shadow: 0 10px 24px -10px color-mix(in srgb, var(--p, #1170e8) 70%, transparent);
     opacity: 0; transform: translateY(16px); pointer-events: none; transition: opacity .2s ease, transform .25s ease;
   }
   .do-sticky.is-on { opacity: 1; transform: none; pointer-events: auto; }
-  body:has(.do-sticky) #main { padding-bottom: calc(156px + env(safe-area-inset-bottom)) !important; }
+  body:has(.do-sticky) #main { padding-bottom: calc(182px + env(safe-area-inset-bottom)) !important; }
   .do-facts { gap: 8px; }
   .do-fact { padding: 11px 9px; }
   .do-steps { gap: 6px; }
+}
+
+/* tablets and laptops: the fact boxes are wide, so the icon sits left of its two lines, all centred (2026-12-09) */
+@media (min-width: 768px) {
+  .do-fact {
+    display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 14px; row-gap: 2px;
+    align-items: center; align-content: center; padding: 16px 18px; min-height: 76px; box-sizing: border-box;
+  }
+  .do-fact-ic { grid-row: span 2; width: 44px; height: 44px; margin: 0; border-radius: 14px; }
+  .do-fact b { align-self: end; font-size: 14.5px; }
+  .do-fact > span:last-child { align-self: start; font-size: 12.5px; }
 }
 
 @media (min-width: 1024px) {
