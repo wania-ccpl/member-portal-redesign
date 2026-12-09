@@ -1,4 +1,5 @@
 import { useCallback, useSyncExternalStore } from 'react'
+import { revealTheme } from '@/lib/view-transitions'
 
 /** Light / dark, as in the ERP: <html data-theme>, set before first paint by index.html. */
 export type Theme = 'light' | 'dark'
@@ -10,16 +11,22 @@ const current = (): Theme => (document.documentElement.dataset.theme === 'dark' 
 
 export function setTheme(theme: Theme): void {
   const root = document.documentElement
-  root.classList.add('theme-switching')
-  root.dataset.theme = theme
-  void root.offsetHeight
-  requestAnimationFrame(() => root.classList.remove('theme-switching'))
+  const apply = () => {
+    root.classList.add('theme-switching')
+    root.dataset.theme = theme
+    void root.offsetHeight
+    requestAnimationFrame(() => root.classList.remove('theme-switching'))
+    // told here, not straight away: behind the circle the change lands a frame later
+    listeners.forEach((l) => l())
+  }
+  // a real change spreads out from the tap as a circle (lib/view-transitions); choosing the same theme does nothing
+  if (current() !== theme) revealTheme(apply)
+  else apply()
   try {
     localStorage.setItem(STORAGE_KEY, theme)
   } catch {
     // storage blocked: applies for this visit
   }
-  listeners.forEach((l) => l())
 }
 
 function subscribe(l: () => void) {

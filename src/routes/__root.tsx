@@ -1,6 +1,7 @@
 import type { QueryClient } from '@tanstack/react-query'
 import { Outlet, createRootRouteWithContext } from '@tanstack/react-router'
 import { Toaster } from 'sonner'
+import { SuccessTick } from '@/components/success-tick'
 import { PreviewBar } from '@/components/whitelabel/preview-bar'
 import { useTheme } from '@/lib/theme'
 
@@ -23,6 +24,8 @@ function Root() {
         theme={theme}
         richColors
         closeButton
+        // every success message gets the tick that draws itself in
+        icons={{ success: <SuccessTick size={20} /> }}
         toastOptions={{ style: { fontFamily: 'var(--font-ui)', fontSize: 13.5 } }}
       />
     </>

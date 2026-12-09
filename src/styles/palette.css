@@ -297,9 +297,6 @@
 :root:not([data-no-palette]) .bmi-live.is-obese b { color: var(--danger-ink); }
 
 /* hospital map: group bubbles in charcoal (blue or green when only one kind shows), white-ringed */
-:root:not([data-no-palette]) .hmap-desk .hpin-group { background: var(--ink); color: var(--surface); border-color: var(--dot-ring); }
-:root:not([data-no-palette]) .hmap-only-ipd .hpin-group { background: var(--accent); color: var(--on-accent); }
-:root:not([data-no-palette]) .hmap-only-opd .hpin-group { background: var(--success); color: var(--on-accent); }
 
 /* Utilization: the primary button soft, the urgent one in the danger set, red text in the danger mark (ink in dark) */
 :root:not([data-no-palette]) .uzd { --uzd-red: var(--danger); --uzd-red-text: var(--danger); --uzd-red-fill: var(--danger-soft); --uzd-deep: var(--feature); --uzd-deep-2: var(--feature-2); --uzd-on: var(--soft); }

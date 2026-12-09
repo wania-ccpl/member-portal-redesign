@@ -1,0 +1,154 @@
+/*
+  Interaction and motion, loaded last (main.tsx). Calm on purpose: most motion is 150-300ms, one thing moves at a time,
+  and everything here is switched off for members who ask the phone or computer for reduced motion (the block at the
+  end). Parts: screen transitions, the theme circle, the drawn tick, the save heart, the tab bar, pressed buttons,
+  form fields, rise-on-scroll, map pins, pull-to-refresh and the swipe gestures.
+*/
+
+/* ---------- Screen transitions (lib/view-transitions.ts) ----------
+   The page itself changes at once (its own fade-in, #main.enter, plays); only the tapped card moves, growing into the
+   header of the page it opens. An item with no partner on the other page does not animate. */
+::view-transition-old(root),
+::view-transition-new(root) { animation: none; }
+::view-transition-group(vt-morph) { animation-duration: 280ms; animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
+::view-transition-old(vt-morph),
+::view-transition-new(vt-morph) { animation-duration: 280ms; height: 100%; object-fit: cover; overflow: clip; }
+::view-transition-old(vt-morph):only-child,
+::view-transition-new(vt-morph):only-child { animation: none; }
+
+/* light / dark: the new colours spread from the tap as a circle; nothing else takes part */
+html.vt-theme [data-morph] { view-transition-name: none !important; }
+html.vt-theme::view-transition-old(root) { animation: none; }
+html.vt-theme::view-transition-new(root) {
+  animation: vtCircle 320ms cubic-bezier(.4, 0, .2, 1) both;
+}
+@keyframes vtCircle {
+  from { clip-path: circle(0 at var(--vt-x, 90%) var(--vt-y, 40px)); }
+  to { clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 90%) var(--vt-y, 40px)); }
+}
+
+/* ---------- The drawn tick (components/success-tick.tsx) ---------- */
+.ok-tick { display: inline-block; flex: none; overflow: visible; vertical-align: middle; }
+.ok-tick-c { fill: none; stroke: var(--success, #1f9d55); stroke-width: 3; stroke-dasharray: 145; stroke-dashoffset: 145;
+  transform: rotate(-90deg); transform-origin: 50% 50%; animation: okDraw 300ms cubic-bezier(.65, 0, .45, 1) forwards; }
+.ok-tick-p { fill: none; stroke: var(--success, #1f9d55); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 34; stroke-dashoffset: 34; animation: okDraw 220ms 240ms cubic-bezier(.65, 0, .45, 1) forwards; }
+.ok-tick.is-filled .ok-tick-c { fill: var(--success-soft, #e6f6ec); }
+@keyframes okDraw { to { stroke-dashoffset: 0; } }
+/* sonner's icon slot: the tick at text size */
+[data-sonner-toast] [data-icon] .ok-tick { width: 20px; height: 20px; }
+
+/* ---------- The save heart (components/save-heart.tsx) ---------- */
+.save-heart {
+  display: inline-grid; place-items: center; flex: none; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%;
+  background: transparent; color: var(--mute, #6b7685); cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.save-heart:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+.save-heart:focus-visible { outline: 2px solid var(--p, var(--brand)); outline-offset: 1px; }
+.save-heart path { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linejoin: round; transition: fill .15s ease; }
+.save-heart.is-on { color: #e5484d; }
+.save-heart.is-on path { fill: currentColor; }
+.save-heart svg { overflow: visible; }
+.save-heart svg.is-pop { animation: heartPop 300ms cubic-bezier(.34, 1.56, .64, 1); }
+.save-heart.is-on svg.is-pop { filter: drop-shadow(0 0 0 rgba(229, 72, 77, .5)); }
+@keyframes heartPop { 0% { scale: .6; } 55% { scale: 1.25; } 100% { scale: 1; } }
+.save-heart { position: relative; }
+.save-heart.is-on:has(svg.is-pop)::after {
+  content: ""; position: absolute; inset: 4px; border-radius: 50%; border: 2px solid #e5484d; pointer-events: none;
+  animation: heartRing 300ms ease-out forwards;
+}
+@keyframes heartRing { from { opacity: .7; scale: .5; } to { opacity: 0; scale: 1.35; } }
+/* on the hospital cards and rows, and the hospital page */
+.hk-top .save-heart { margin: -6px -6px 0 0; }
+.h-row .save-heart { margin-right: -4px; }
+.h-act.save-heart-act { gap: 6px; }
+.h-act.save-heart-act .save-heart { width: 24px; height: 24px; background: none; color: inherit; }
+.h-act.save-heart-act.is-on { color: #e5484d; }
+
+/* ---------- Tab bar: the icon of the tab just chosen gives one small hop ---------- */
+@media (max-width: 1023px) {
+  .tb-item.on .tb-ic svg { animation: tbHop 300ms cubic-bezier(.34, 1.56, .64, 1); }
+}
+@keyframes tbHop { 0% { translate: 0 0; } 40% { translate: 0 -4px; } 100% { translate: 0 0; } }
+
+/* ---------- Buttons press in slightly when tapped (the scale property, so no button's own transform is lost) ---------- */
+#app :is(button, .btn, a.btn, [role="button"], .hk-act, .h-act, .m-q, .tb-item, .mcc, .h-row, .hc-tile):not(:disabled):active {
+  scale: .97;
+}
+#app :is(.mcc, .h-row, .hc-tile, [role="button"].m-flip):not(:disabled):active { scale: .99; }
+/* not things dragged or slid: rulers, sliders, the map, the swipe cards */
+#app :is([role="slider"], .leaflet-container *, .m-flip, .mcc-swipe .mcc, [data-no-press]):active { scale: none; }
+
+/* ---------- Form fields: a short shake when a field turns red, a tick once it is put right ---------- */
+#app .input[aria-invalid="true"], .m-auth-sheet .input[aria-invalid="true"] { animation: fieldShake 280ms cubic-bezier(.36, .07, .19, .97); }
+@keyframes fieldShake {
+  20% { translate: -5px 0; } 40% { translate: 4px 0; } 60% { translate: -3px 0; } 80% { translate: 2px 0; } 100% { translate: 0 0; }
+}
+.field-ok { display: inline-flex; margin-left: 6px; vertical-align: -3px; }
+/* required fields the member has filled in correctly (after they leave it) */
+#app :is(input.input, textarea.input)[required]:user-valid:not([type="password"], [type="search"], [type="date"], [type="file"]) {
+  padding-right: 36px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231f9d55' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 12px center; background-size: 16px;
+}
+
+/* ---------- Sections and cards rise in as they scroll into view (lib/reveal.ts) ---------- */
+.rv { opacity: 0; translate: 0 14px; }
+.rv.rv-in { opacity: 1; translate: 0 0; transition: opacity 300ms ease-out var(--rv-d, 0ms), translate 300ms cubic-bezier(.22, 1, .36, 1) var(--rv-d, 0ms); }
+
+/* ---------- Map pins (components/hospitals/hospital-map.tsx) ----------
+   They drop in one after another; the pin of the hospital under the mouse in the list hops. */
+.hmap-desk .hpin { animation: pinDrop 260ms cubic-bezier(.34, 1.4, .64, 1) var(--pd, 0ms) both; }
+.hmap-desk .hpin-wrap.is-active .hpin { animation: pinHop 300ms cubic-bezier(.34, 1.56, .64, 1); }
+@keyframes pinDrop { from { opacity: 0; translate: 0 -16px; } to { opacity: 1; translate: 0 0; } }
+@keyframes pinHop { 0% { translate: 0 0; } 45% { translate: 0 -7px; } 100% { translate: 0 0; } }
+
+/* ---------- Pull to refresh (components/layout/pull-refresh.tsx) ---------- */
+@media (max-width: 1023px) {
+  html, body { overscroll-behavior-y: contain; }
+}
+.ptr {
+  position: fixed; z-index: 60; top: calc(env(safe-area-inset-top) + 64px); left: 50%; display: grid; place-items: center;
+  width: 44px; height: 44px; border-radius: 50%; background: var(--surface, #fff); box-shadow: 0 6px 18px -6px rgba(20, 30, 60, .35);
+  pointer-events: none;
+}
+.ptr svg { transition: scale .15s ease; }
+.ptr.is-ready svg { scale: 1.12; }
+.ptr.is-busy svg { animation: ptrSpin 700ms linear infinite; }
+@keyframes ptrSpin { to { rotate: 360deg; } }
+
+/* ---------- Swipe gestures ---------- */
+/* a claim on the phone: swipe it left for its action (Send documents, or View) */
+.mcc-swipe { position: relative; border-radius: var(--r-card, 18px); overflow: hidden; }
+.mcc-swipe > .mcc { position: relative; z-index: 1; touch-action: pan-y; }
+.mcc-swipe-act {
+  position: absolute; inset: 0 0 0 auto; width: 128px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 6px; border: 0; padding: 0 10px; font: inherit; font-size: 13px; font-weight: 700; color: #fff; text-align: center;
+  background: var(--p, var(--brand)); cursor: pointer;
+}
+.mcc-swipe-act.is-needs { background: var(--danger, #d64545); }
+/* the health card: swipe to the next person on it; the dots say whose card it is */
+.m-card-swipe { touch-action: pan-y; cursor: grab; }
+.m-card-swipe:active { cursor: grabbing; }
+.m-card-dots { display: flex; justify-content: center; gap: 6px; margin-top: 10px; }
+.m-card-dots button { width: 7px; height: 7px; padding: 0; border: 0; border-radius: 99px; background: var(--line, #d5dbe3); cursor: pointer;
+  transition: width .2s ease, background-color .2s ease; }
+.m-card-dots button[aria-current="true"] { width: 20px; background: var(--p, var(--brand)); }
+#app .m-fam.is-pick { cursor: pointer; width: 100%; text-align: left; font: inherit; color: inherit; }
+#app .m-fam.is-on { box-shadow: inset 0 0 0 2px var(--p, var(--brand)); }
+/* bottom sheets: drag down by the handle or the title to close */
+.sheet .sheet-grab, .sheet .sheet-head { touch-action: none; cursor: grab; }
+
+/* ---------- Reduced motion: everything above stands still ---------- */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  .ok-tick-c, .ok-tick-p { animation: none; stroke-dashoffset: 0; }
+  .save-heart svg.is-pop, .save-heart.is-on:has(svg.is-pop)::after { animation: none; }
+  .tb-item.on .tb-ic svg { animation: none; }
+  #app :is(button, .btn, a.btn, [role="button"], .hk-act, .h-act, .m-q, .tb-item, .mcc, .h-row, .hc-tile):active { scale: none; }
+  #app .input[aria-invalid="true"], .m-auth-sheet .input[aria-invalid="true"] { animation: none; }
+  .rv, .rv.rv-in { opacity: 1; translate: none; transition: none; }
+  .hmap-desk .hpin, .hmap-desk .hpin-wrap.is-active .hpin { animation: none; }
+  .ptr svg, .ptr.is-busy svg { animation: none; transition: none; }
+  .m-card-dots button { transition: none; }
+}

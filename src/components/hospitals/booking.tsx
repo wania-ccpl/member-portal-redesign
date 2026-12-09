@@ -76,7 +76,7 @@ export function Booking({ hospital, choices, people }: BookingProps) {
       {
         onSuccess: () => {
           void navigate({ to: '/appointments' })
-          toast('Appointment request sent to hospital.')
+          toast.success('Appointment request sent to hospital.')
         },
         onError: (err) => toast.error(messageOf(err)),
       },

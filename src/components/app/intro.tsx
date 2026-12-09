@@ -1,10 +1,8 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { useMe } from '@/api/queries'
+import { LogoIntro } from '@/components/app/logo-intro'
 import { LOGO } from '@/lib/assets'
 import { BRAND } from '@/lib/whitelabel'
-import { firstName } from '@/lib/format'
-import { welcomeFor } from '@/lib/welcome'
 
 const KEY = 'mp-intro'
 
@@ -21,12 +19,12 @@ export const queueIntro = () => {
 }
 
 /**
- * After sign-in (phone and laptop): the logo builds itself: the green crescent fades in, then the red and blue
- * hands sweep in and close round it (the hands of care), then "Welcome back, Ahmed" (or "Welcome" the first time) rises in word by word, and a circle
- * opens onto the app. Tap to skip. Reduced motion: a short fade.
+ * After sign-in (phone and laptop): the animated Crescent Care logo (LogoIntro, 5 seconds: the crescent turns in,
+ * the red and blue hands slide in and cradle it, then the name and "Care, in every hand."), on white, or the dark
+ * background in dark mode; then a circle opens onto the app. Tap to skip. A white-label partner's own logo fades in
+ * instead. Reduced motion: the finished logo, briefly.
  */
 export function Intro() {
-  const me = useMe()
   const [show, setShow] = useState(() => {
     try {
       return sessionStorage.getItem(KEY) === '1'
@@ -43,47 +41,30 @@ export function Intro() {
       // nothing to clear
     }
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
-    const a = setTimeout(() => setLeaving(true), reduce ? 900 : 2500)
-    const b = setTimeout(() => setShow(false), reduce ? 1100 : 3150)
+    const a = setTimeout(() => setLeaving(true), reduce ? 1200 : 5000)
+    const b = setTimeout(() => setShow(false), reduce ? 1400 : 5650)
     return () => {
       clearTimeout(a)
       clearTimeout(b)
     }
   }, [show])
   if (!show) return null
-  const name = me.data ? firstName(me.data.name) : ''
-  const hello = me.data ? (welcomeFor(me.data.id) === 'first' ? 'Welcome' : 'Welcome back') : ''
   // Straight onto <body>, like the sheets and dialogs: inside the page it was boxed in by the page's own rise-in
   // animation (a moving parent traps a full-screen layer), so it showed as a dark panel under the header.
   return createPortal(
-    <div className={`m-intro${leaving ? ' is-leaving' : ''}`} onClick={() => setShow(false)} role="status" aria-live="polite">
-      {/* the logo in three pieces (cut from the one image): the crescent fades in, then the red and blue hands
-          close round it like hands holding someone in care, and a soft ripple goes out */}
-      <div className="m-intro-mk" aria-hidden="true">
-        <span className="m-intro-ripple" />
-        <span className="m-intro-disc">
-          {BRAND.logo === LOGO ? (
-            <>
-              <img className="mk-part mk-moon" src={LOGO} alt="" />
-              <img className="mk-part mk-top" src={LOGO} alt="" />
-              <img className="mk-part mk-bottom" src={LOGO} alt="" />
-            </>
-          ) : (
-            // a white-label partner's logo cannot be cut into crescent and hands: it fades in whole
+    <div className={`m-intro${leaving ? ' is-leaving' : ''}`} onClick={() => setShow(false)} role="status">
+      {BRAND.logo === LOGO ? (
+        <LogoIntro replay={false} />
+      ) : (
+        // a white-label partner's own logo: it fades in whole, with a soft ripple
+        <div className="m-intro-mk" aria-hidden="true">
+          <span className="m-intro-ripple" />
+          <span className="m-intro-disc">
             <img className="mk-part mk-whole" src={BRAND.logo} alt="" />
-          )}
-        </span>
-      </div>
-      <div className="m-intro-hello">
-        {hello ? (
-          <>
-            <span className="w1">{hello},</span> <span className="w2">{name}</span>
-          </>
-        ) : (
-          <span className="w1">{BRAND.name}</span>
-        )}
-      </div>
-      <div className="m-intro-sub">Your health cover, in one place</div>
+          </span>
+        </div>
+      )}
+      <span className="sr-only">Signed in</span>
     </div>,
     document.body,
   )

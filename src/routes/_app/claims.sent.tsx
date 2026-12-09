@@ -1,7 +1,7 @@
 import { Link, Navigate, createFileRoute } from '@tanstack/react-router'
 import { z } from 'zod'
 import { ClaimSteps } from '@/components/claims/claim-steps'
-import { Icon } from '@/components/icon'
+import { SuccessTick } from '@/components/success-tick'
 
 export const Route = createFileRoute('/_app/claims/sent')({
   staticData: { title: 'Claim Submitted', back: { to: '/claims', label: 'My Claims' } },
@@ -22,19 +22,9 @@ function Screen() {
     <>
     <ClaimSteps at={3} />
     <div className="card stack" style={{ maxWidth: 580, margin: '24px auto 48px', textAlign: 'center', padding: '40px 24px' }}>
-      <div
-        style={{
-          width: 68,
-          height: 68,
-          borderRadius: '50%',
-          background: 'var(--success-soft)',
-          color: 'var(--success)',
-          display: 'grid',
-          placeItems: 'center',
-          margin: '0 auto',
-        }}
-      >
-        <Icon name="check" size={34} strokeWidth={2.5} />
+      {/* the tick draws itself in */}
+      <div style={{ display: 'grid', placeItems: 'center' }}>
+        <SuccessTick size={72} filled />
       </div>
       <h1 className="h2" style={{ marginTop: 16 }}>
         {pre ? 'Pre-Authorisation Requested' : 'Claim Submitted'}

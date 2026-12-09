@@ -269,40 +269,25 @@ body { font-size: var(--fs-body); line-height: 1.5; color: var(--body); font-fea
 #app .pf-pol .pm-trigger { width: 100%; min-width: 0; max-width: none; }
 #app .pf-pol .pm-pop { left: 0; right: 0; width: auto; }
 
-/* ---------- Sign-in intro: the logo builds itself on the dark feature surface ----------
-   The one logo image is shown three times, each cut to one part: the green crescent (middle), the red hand (top)
-   and the blue hand (bottom). The crescent fades in and turns into place; the hands sweep in from either side and
-   close round it; then they hold it once (a gentle squeeze) while a ripple goes out. */
-.m-intro { background: var(--feature) !important; background-image: radial-gradient(var(--feature-dots) 1.2px, transparent 1.5px) !important; background-size: 22px 22px !important; }
-html:has(body > .m-intro:not(.is-leaving)) { background-color: var(--feature) !important; }
-.m-intro-hello .w2 { color: var(--sky-2, #c9dff7) !important; }
-:root[data-theme="dark"] .m-intro-hello .w2 { color: var(--accent-ink) !important; }
-.m-intro-sub { color: rgba(255, 255, 255, .62) !important; }
-.m-intro .m-intro-mk { position: relative; width: 150px; height: 150px; display: grid; place-items: center; }
-.m-intro-disc { position: relative; width: 132px; height: 132px; border-radius: 50%; background: #fff;
-  box-shadow: 0 18px 40px -14px rgba(0, 0, 0, .6); animation: mkDisc 520ms cubic-bezier(.34, 1.4, .64, 1) both; }
-.m-intro-mk .mk-part { position: absolute; inset: 16px; width: 100px; height: 100px; padding: 0; border-radius: 0; background: none; box-shadow: none;
+/* ---------- Sign-in intro: the animated logo (components/app/logo-intro.tsx, styles/logo-intro.css) ----------
+   White, or the logo's dark background in dark mode, edge to edge. A white-label partner's own logo (an image)
+   fades in on a disc instead, with a soft ripple. */
+.m-intro { background: #fff !important; background-image: none !important; color: #121a26 !important; }
+:root[data-theme="dark"] .m-intro { background: #10161d !important; color: #f2f6fb !important; }
+html:has(body > .m-intro:not(.is-leaving)) { background-color: #fff !important; }
+:root[data-theme="dark"]:has(body > .m-intro:not(.is-leaving)) { background-color: #10161d !important; }
+.m-intro .li { background: transparent; padding: 0 16px; }
+.m-intro .m-intro-mk { position: relative; width: 220px; height: 220px; display: grid; place-items: center; }
+.m-intro-disc { position: relative; width: 180px; height: 180px; background: none; box-shadow: none; animation: none; }
+.m-intro-mk .mk-part { position: absolute; inset: 0; width: 180px; height: 180px; padding: 0; border-radius: 0; background: none; box-shadow: none;
   transform-origin: 50% 50%; animation: none; }
-/* the cuts (percent of the 200px image): crescent x 29-67, y 25-72; top hand above 25-29; bottom hand below 63-72 */
-.m-intro-mk .mk-moon { clip-path: polygon(29% 25%, 67% 25%, 67% 72%, 29% 72%); animation: mkMoon 760ms 260ms cubic-bezier(.22, 1, .36, 1) both; }
-.m-intro-mk .mk-top { clip-path: polygon(0 0, 100% 0, 100% 25%, 30% 25%, 30% 29%, 0 29%);
-  animation: mkTop 720ms 820ms cubic-bezier(.3, 1.35, .5, 1) both, mkHold 520ms 1560ms ease-in-out; }
-.m-intro-mk .mk-bottom { clip-path: polygon(0 63%, 28% 63%, 28% 72.5%, 100% 72.5%, 100% 100%, 0 100%);
-  animation: mkBottom 720ms 960ms cubic-bezier(.3, 1.35, .5, 1) both, mkHold 520ms 1560ms ease-in-out; }
-.m-intro-mk .mk-whole { object-fit: contain; animation: mkMoon 760ms 260ms cubic-bezier(.22, 1, .36, 1) both, mkHold 520ms 1560ms ease-in-out; } /* a white-label partner's logo, whole */
-.m-intro-ripple { position: absolute; inset: 9px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .5); opacity: 0;
-  animation: mkRipple 1100ms 1600ms cubic-bezier(.22, 1, .36, 1) both; }
-.m-intro-hello .w1 { animation-delay: 1500ms !important; }
-.m-intro-hello .w2 { animation-delay: 1600ms !important; }
-.m-intro-sub { animation-delay: 1800ms !important; }
-@keyframes mkDisc { from { opacity: 0; transform: scale(.5); } }
-@keyframes mkMoon { from { opacity: 0; transform: scale(.55) rotate(-40deg); filter: blur(3px); } }
-@keyframes mkTop { from { opacity: 0; transform: rotate(-120deg) scale(.85); } 40% { opacity: 1; } }
-@keyframes mkBottom { from { opacity: 0; transform: rotate(120deg) scale(.85); } 40% { opacity: 1; } }
-@keyframes mkHold { 50% { transform: scale(.93); } }
-@keyframes mkRipple { 0% { opacity: .7; transform: scale(.9); } 100% { opacity: 0; transform: scale(1.7); } }
+.m-intro-mk .mk-whole { object-fit: contain; animation: mkWhole 700ms 150ms cubic-bezier(.22, 1, .36, 1) both; }
+.m-intro-ripple { position: absolute; inset: 22px; border-radius: 50%; border: 2px solid rgba(45, 111, 200, .28); opacity: 0;
+  animation: mkRipple 1100ms 1200ms cubic-bezier(.22, 1, .36, 1) both; }
+@keyframes mkWhole { from { opacity: 0; transform: scale(.6); filter: blur(4px); } }
+@keyframes mkRipple { 0% { opacity: 0; transform: scale(.95); } 12% { opacity: .9; } 100% { opacity: 0; transform: scale(1.55); } }
 @media (prefers-reduced-motion: reduce) {
-  .m-intro-disc, .m-intro-mk .mk-part, .m-intro-ripple { animation: mpFade 300ms both !important; }
+  .m-intro-mk .mk-part { animation: mpFade 300ms both !important; }
   .m-intro-ripple { display: none; }
 }
 
@@ -352,3 +337,42 @@ html:has(body > .m-intro:not(.is-leaving)) { background-color: var(--feature) !i
 
 /* the emergency line in the danger set */
 #app .nq-note { background: var(--danger-soft); color: var(--danger-ink); border: 1px solid var(--danger-line); border-radius: var(--r-tile); }
+
+/* ---------- Guided tour (portaled to body, so not under #app): the design system's card, mono count, progress line ---------- */
+.tour .tour-hole { border-radius: var(--r-card); box-shadow: 0 0 0 9999px rgba(7, 12, 20, .62); outline: 2px solid #fff; }
+.tour .tour-card { border-radius: var(--r-card); padding: 0 18px 16px; overflow: hidden; box-shadow: var(--shadow-popover, 0 24px 60px -18px rgba(0, 0, 0, .55)); }
+.tour .tour-card::before { display: none; }
+.tour .tour-bar { display: block; height: 3px; margin: 0 -18px 14px; background: var(--track); }
+.tour .tour-bar i { display: block; height: 100%; background: var(--ink); border-radius: 0 3px 3px 0; transition: width .35s cubic-bezier(.22, 1, .36, 1); }
+.tour .tour-count { font: 500 11px/16px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--mute); }
+.tour .tour-skip { font-size: 13px; font-weight: 500; }
+.tour .tour-head { display: flex; align-items: center; gap: 12px; margin: 10px 0 8px; }
+.tour .tour-art { flex: none; width: 52px; height: 52px; display: grid; place-items: center; border-radius: var(--r-tile); background: var(--p-tint); }
+.tour .tour-card h2 { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -.01em; line-height: 1.3; color: var(--ink); }
+.tour .tour-card p { font-size: 14px; line-height: 1.55; color: var(--mute); }
+.tour .tour-keys { font: 500 11px/16px var(--font-mono); color: var(--grey); letter-spacing: .04em; }
+@media (max-width: 1023px) { .tour .tour-keys { visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { .tour .tour-bar i { transition: none; } }
+
+/* "Take a tour": the visitor's side menu, and a card at the top of Help for everyone */
+#app .s-promo-tour { margin-top: 6px; padding: 6px 0; font-size: 13px; font-weight: 600; color: var(--accent-ink); text-decoration: underline; text-underline-offset: 3px; }
+#app .hp-tour { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 16px 18px; border-radius: var(--r-card);
+  background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-card); }
+#app .hp-tour h2 { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -.01em; color: var(--ink); }
+#app .hp-tour p { margin: 2px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--mute); }
+@media (max-width: 767px) {
+  #app .hp-tour { grid-template-columns: auto minmax(0, 1fr); }
+  #app .hp-tour .btn { grid-column: 1 / -1; width: 100%; }
+}
+body.tour-open #main { padding-bottom: 70vh; }
+@media (max-width: 767px) {
+  .tour .tour-card { padding: 0 16px 14px; }
+  .tour .tour-bar { margin: 0 -16px 12px; }
+  .tour .tour-head { margin: 8px 0 6px; gap: 10px; }
+  .tour .tour-art { width: 44px; height: 44px; }
+  .tour .tour-art svg { width: 38px; height: 38px; }
+  .tour .tour-card h2 { font-size: 17px; }
+  .tour .tour-card p { font-size: 13.5px; line-height: 1.5; }
+  .tour .tour-foot { margin-top: 12px; }
+}
+.tour.tour-wait { background: rgba(7, 12, 20, .62); }

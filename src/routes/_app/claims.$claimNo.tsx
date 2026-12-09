@@ -10,11 +10,11 @@ import { DocumentModal } from '@/components/claims/document-modal'
 import { MissingDocuments } from '@/components/claims/missing-documents'
 import { useOpenItem } from '@/components/claims/use-open-item'
 import { Icon } from '@/components/icon'
-import { EASE, Stagger, StaggerItem } from '@/components/motion'
+import { AnimatedNumber, EASE, Stagger, StaggerItem } from '@/components/motion'
 import { ErrorState, LoadingCards } from '@/components/states'
 import { StatusPill } from '@/components/status-pill'
 import { ST, isOpen } from '@/lib/claim-status'
-import { date, money } from '@/lib/format'
+import { date } from '@/lib/format'
 import { BRAND } from '@/lib/whitelabel'
 
 export const Route = createFileRoute('/_app/claims/$claimNo')({
@@ -71,8 +71,8 @@ function ClaimView({ claim: c, me }: { claim: Claim; me: Me }) {
 
   return (
     <>
-      {/* Claim header card */}
-      <section className="card">
+      {/* Claim header card (the claim row that opened it grows into it: lib/view-transitions) */}
+      <section className="card" data-morph={`c-${c.claimNo}`}>
         <div className="row between wrap" style={{ alignItems: 'flex-start' }}>
           <div>
             <span className="eyebrow">
@@ -82,7 +82,7 @@ function ClaimView({ claim: c, me }: { claim: Claim; me: Me }) {
               {c.claimType} for {p?.name}
             </h1>
             <p className="sub" style={{ marginTop: 4 }}>
-              {c.place} · Submitted {date(c.submittedAt)} · Claimed {money(c.claimed)}
+              {c.place} · Submitted {date(c.submittedAt)} · Claimed <AnimatedNumber value={c.claimed} duration={0.6} />
             </p>
           </div>
           <div>

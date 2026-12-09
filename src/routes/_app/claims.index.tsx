@@ -1,12 +1,12 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
-import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'motion/react'
+import { AnimatePresence, LayoutGroup, animate, motion, useMotionValue, useReducedMotion } from 'motion/react'
 import { type KeyboardEvent, type ReactNode, useEffect, useId, useRef, useState } from 'react'
 import { z } from 'zod'
 import { useClaims, useCurrentPolicy } from '@/api/queries'
 import type { Claim, Me } from '@/api/types'
 import { FamilyAvatar } from '@/components/family-avatar'
 import { type IconName, Icon } from '@/components/icon'
-import { Stagger, StaggerItem, dropdownMotion } from '@/components/motion'
+import { AnimatedNumber, Stagger, StaggerItem, dropdownMotion } from '@/components/motion'
 import { PageHero } from '@/components/page-hero'
 import { PolicyPicker } from '@/components/policy-picker'
 import { EmptyState, ErrorState, LoadingCards } from '@/components/states'
@@ -158,6 +158,9 @@ function Screen() {
   )
 }
 
+/** how far a phone claim card slides to uncover its action */
+const SWIPE = 128
+
 /** Laptop: the claims table (prototype .mc-table); a row opens the claim. */
 function ClaimsTable({ list, me, q, onOpen }: { list: Claim[]; me: Me; q: string; onOpen: (claimNo: string) => void }) {
   const reduce = useReducedMotion()
@@ -184,6 +187,7 @@ function ClaimsTable({ list, me, q, onOpen }: { list: Claim[]; me: Me; q: string
             return (
               <motion.tr
                 key={c.id}
+                data-morph={`c-${c.claimNo}`}
                 className={needs ? 'mc-needs' : undefined}
                 onClick={() => onOpen(c.claimNo)}
                 layout={reduce ? false : 'position'}
@@ -226,9 +230,7 @@ function ClaimsTable({ list, me, q, onOpen }: { list: Claim[]; me: Me; q: string
                   <Hl text={date(c.treatmentDate)} q={q} />
                 </td>
                 <td data-l="Claim amount" className="r">
-                  <b>
-                    <Hl text={money(c.claimed)} q={q} />
-                  </b>
+                  <b>{q ? <Hl text={money(c.claimed)} q={q} /> : <AnimatedNumber value={c.claimed} duration={0.6} />}</b>
                 </td>
                 <td data-l="Status">
                   <StatusPill status={c.status} />
@@ -253,52 +255,98 @@ function ClaimsTable({ list, me, q, onOpen }: { list: Claim[]; me: Me; q: string
   )
 }
 
-/** Phones and small tablets (< 861px): one card per claim in place of the table; tapping it opens the claim, as a table row does. */
+/**
+ * Phones and small tablets (< 861px): one card per claim in place of the table; tapping it opens the claim, as a table
+ * row does. Swiping it left uncovers its action (Send documents when the claim needs them, else View claim); swiping
+ * back or tapping it covers the action again.
+ */
 function ClaimCard({ claim: c, me, onOpen }: { claim: Claim; me: Me; onOpen: () => void }) {
   const per = personOf(me, c)
   const needs = c.status === 'action_needed'
   const paid = c.paid != null
   const n = c.documents.length
+  const reduce = useReducedMotion()
+  const x = useMotionValue(0)
+  const [open, setOpen] = useState(false)
+  // a drag ends with a click on the card: that click must not open the claim
+  const dragged = useRef(false)
+  const settle = (to: boolean) => {
+    setOpen(to)
+    animate(x, to ? -SWIPE : 0, reduce ? { duration: 0 } : { type: 'spring', stiffness: 520, damping: 42 })
+  }
   const onKey = (e: KeyboardEvent) => {
     if (e.target !== e.currentTarget || (e.key !== 'Enter' && e.key !== ' ')) return
     e.preventDefault()
     onOpen()
   }
   return (
-    <div className={needs ? 'mcc mcc-needs' : 'mcc'} role="button" tabIndex={0} onClick={onOpen} onKeyDown={onKey}>
-      <div className="mcc-top">
-        <span className="mc-mono">{c.claimNo}</span>
-        <StatusPill status={c.status} />
-      </div>
-      <div className="mcc-mid">
-        <div className="mcc-who">
-          <div className="mcc-name">
-            <b>{per?.name}</b>
-            {per && <span className="mcc-rel">{RELATION_LABEL[per.relation]}</span>}
+    <div className="mcc-swipe" data-morph={`c-${c.claimNo}`}>
+      <button type="button" className={`mcc-swipe-act${needs ? ' is-needs' : ''}`} tabIndex={-1} aria-hidden={!open} onClick={onOpen}>
+        <Icon name={needs ? 'upload' : 'file'} size={20} />
+        {needs ? 'Send documents' : 'View claim'}
+      </button>
+      <motion.div
+        className={needs ? 'mcc mcc-needs' : 'mcc'}
+        role="button"
+        tabIndex={0}
+        style={{ x }}
+        drag="x"
+        dragDirectionLock
+        dragConstraints={{ left: -SWIPE, right: 0 }}
+        dragElastic={0.06}
+        dragMomentum={false}
+        onDragStart={() => {
+          dragged.current = true
+        }}
+        onDragEnd={(_, info) => {
+          settle(info.velocity.x < -300 ? true : info.velocity.x > 300 ? false : x.get() < -SWIPE / 2)
+          setTimeout(() => {
+            dragged.current = false
+          }, 0)
+        }}
+        onClick={() => {
+          if (dragged.current) return
+          if (open) settle(false)
+          else onOpen()
+        }}
+        onKeyDown={onKey}
+      >
+        <div className="mcc-top">
+          <span className="mc-mono">{c.claimNo}</span>
+          <StatusPill status={c.status} />
+        </div>
+        <div className="mcc-mid">
+          <div className="mcc-who">
+            <div className="mcc-name">
+              <b>{per?.name}</b>
+              {per && <span className="mcc-rel">{RELATION_LABEL[per.relation]}</span>}
+            </div>
+            <span className="mcc-meta">
+              {typeOf(c)} · {date(c.treatmentDate)}
+            </span>
           </div>
-          <span className="mcc-meta">
-            {typeOf(c)} · {date(c.treatmentDate)}
-          </span>
+          <div className="mcc-amt">
+            <span>{paid ? 'Paid amount' : 'Claim amount'}</span>
+            <b>
+              <AnimatedNumber value={(paid ? c.paid : c.claimed) ?? 0} duration={0.6} />
+            </b>
+          </div>
         </div>
-        <div className="mcc-amt">
-          <span>{paid ? 'Paid amount' : 'Claim amount'}</span>
-          <b>{money(paid ? c.paid : c.claimed)}</b>
-        </div>
-      </div>
-      <div className="mcc-foot">
-        <span className="mcc-docs">
-          <Icon name="file" size={16} /> {n} document{n === 1 ? '' : 's'}
-        </span>
-        {needs ? (
-          <Link className="btn btn-coral mc-btn" to="/claims/$claimNo" params={{ claimNo: c.claimNo }} onClick={(e) => e.stopPropagation()}>
-            <Icon name="upload" /> Send documents
-          </Link>
-        ) : (
-          <span className="mcc-more">
-            Details <Icon name="chev" size={16} />
+        <div className="mcc-foot">
+          <span className="mcc-docs">
+            <Icon name="file" size={16} /> {n} document{n === 1 ? '' : 's'}
           </span>
-        )}
-      </div>
+          {needs ? (
+            <Link className="btn btn-coral mc-btn" to="/claims/$claimNo" params={{ claimNo: c.claimNo }} onClick={(e) => e.stopPropagation()}>
+              <Icon name="upload" /> Send documents
+            </Link>
+          ) : (
+            <span className="mcc-more">
+              Details <Icon name="chev" size={16} />
+            </span>
+          )}
+        </div>
+      </motion.div>
     </div>
   )
 }

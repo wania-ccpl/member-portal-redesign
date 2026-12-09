@@ -1,0 +1,60 @@
+/* The animated logo (components/app/logo-intro.tsx): 5 seconds, plays once and holds the last frame. */
+.li {
+  --li-bg: #ffffff;
+  --li-ink: #121a26;
+  --li-mute: #6b7685;
+  --li-green: #2e9a5a;
+  --li-red: #e8412c;
+  --li-blue: #2f4aa0;
+  --li-ease: cubic-bezier(.2, .8, .2, 1);
+  display: grid; justify-items: center; gap: 6px; padding: 24px 16px; text-align: center;
+  background: var(--li-bg); color: var(--li-ink);
+}
+:root[data-theme="dark"] .li { --li-bg: #10161d; --li-ink: #f2f6fb; --li-mute: #9aa6b5; --li-blue: #4f6cc9; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .li { --li-bg: #10161d; --li-ink: #f2f6fb; --li-mute: #9aa6b5; --li-blue: #4f6cc9; }
+}
+
+.li-svg { width: min(70vw, 320px); height: auto; overflow: visible; }
+/* every shape turns and grows from its own centre */
+.li-svg g { transform-box: fill-box; transform-origin: center; }
+.li-red path { fill: var(--li-red); }
+.li-blue path { fill: var(--li-blue); }
+.li-ring circle { stroke: var(--li-green); }
+.li-ring { opacity: 0; }
+
+.li-name { font-size: 30px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; }
+.li-tag { font-size: 15px; color: var(--li-mute); }
+.li-replay {
+  margin-top: 14px; min-height: 40px; padding: 0 18px; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 600;
+  color: var(--li-ink); background: transparent; border: 1px solid color-mix(in srgb, var(--li-ink) 22%, transparent); cursor: pointer;
+}
+.li-replay:hover { background: color-mix(in srgb, var(--li-ink) 6%, transparent); }
+.li-replay:focus-visible { outline: 2px solid var(--li-blue); outline-offset: 2px; }
+
+/* ---- the timeline (only while .is-playing, so Replay can take it off and put it back) ---- */
+.li.is-playing .li-moon { animation: liMoon 1.3s var(--li-ease) both; }
+.li.is-playing .li-red { animation: liRed 1.3s 1.1s var(--li-ease) both; }
+.li.is-playing .li-blue { animation: liBlue 1.3s 1.1s var(--li-ease) both; }
+.li.is-playing .li-red-hug { animation: liRedHug .9s 2.6s ease-in-out both; }
+.li.is-playing .li-blue-hug { animation: liBlueHug .9s 2.6s ease-in-out both; }
+.li.is-playing .li-moon-beat { animation: liBeat .9s 2.6s ease-in-out both; }
+.li.is-playing .li-ring { animation: liRing .9s 2.6s ease-out both; }
+.li.is-playing .li-name { animation: liUp .7s 3.3s var(--li-ease) both; }
+.li.is-playing .li-tag { animation: liUp .7s 3.7s var(--li-ease) both; }
+.li.is-playing .li-replay { animation: liUp .5s 4.4s var(--li-ease) both; }
+
+@keyframes liMoon { from { transform: scale(0) rotate(-150deg); } to { transform: none; } }
+@keyframes liRed { from { opacity: 0; transform: translate(-80px, -50px) rotate(-14deg); } to { opacity: 1; transform: none; } }
+@keyframes liBlue { from { opacity: 0; transform: translate(80px, 50px); } to { opacity: 1; transform: none; } }
+/* the cradle: the hands come about 4 x 7 px towards each other, and back */
+@keyframes liRedHug { 50% { transform: translate(4px, 7px); } }
+@keyframes liBlueHug { 50% { transform: translate(-4px, -7px); } }
+@keyframes liBeat { 40% { transform: scale(1.14); } }
+@keyframes liRing { 0% { opacity: 0; transform: scale(.8); } 12% { opacity: .9; } 100% { opacity: 0; transform: scale(1.9); } }
+@keyframes liUp { from { opacity: 0; transform: translateY(10px); } }
+
+/* reduced motion: the finished logo, still */
+@media (prefers-reduced-motion: reduce) {
+  .li.is-playing :is(.li-moon, .li-red, .li-blue, .li-red-hug, .li-blue-hug, .li-moon-beat, .li-ring, .li-name, .li-tag, .li-replay) { animation: none; }
+}

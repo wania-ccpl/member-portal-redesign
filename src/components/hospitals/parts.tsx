@@ -9,6 +9,7 @@ import { slug } from '@/lib/format'
 import { type City, type LatLng, kmLabel } from './hospitals'
 import type { HospitalMapProps } from './hospital-map'
 import '@/styles/hospitals.css'
+import { SaveHeart } from '@/components/save-heart'
 
 // ------------------------------------------------------------------------------------------------- map
 
@@ -58,6 +59,7 @@ export function HospitalRow({
   return (
     <Link
       className="h-row"
+      data-morph={`h-${h.id}`}
       to="/hospitals/$city/$hospitalId"
       params={{ city: slug(h.city), hospitalId: h.id }}
       search={from ? { from } : {}}
@@ -72,6 +74,7 @@ export function HospitalRow({
           {km !== undefined && <span className="h-dist">{kmLabel(km)}</span>}
         </div>
       </div>
+      <SaveHeart id={h.id} name={h.name} />
       <Icon name="chev" size={18} className="h-chev" />
     </Link>
   )

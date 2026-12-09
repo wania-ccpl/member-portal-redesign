@@ -33,7 +33,9 @@ import { useMediaQuery } from "@/lib/use-media-query";
 import { GuestHeaderTools, HeaderSearch, HeaderWho, JoinSheet, SidePromo, useLockedNotice } from "@/components/layout/guest";
 import { type Access, allows, needFor, useAccess } from "@/lib/access";
 import { LockIcon } from "@/components/home/guest-home";
-import { HOME_TOUR, Tour } from "@/components/tour/tour";
+import { Tour } from "@/components/tour/tour";
+import { PullRefresh } from "@/components/layout/pull-refresh";
+import { useScrollReveal } from "@/lib/reveal";
 import { IDLE_TIMEOUT_MS } from "@/store/session";
 
 type NavTo =
@@ -76,6 +78,8 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   const leaf = useMatches({ select: (m) => m[m.length - 1] });
   const pathname = useLocation({ select: (l) => l.pathname });
+  // below-the-fold sections and cards rise in as they come into view (every page but Home)
+  useScrollReveal(pathname);
   const sd = leaf?.staticData ?? {};
   const params = (leaf?.params ?? {}) as Record<string, string>;
   const title = typeof sd.title === "function" ? sd.title(params) : sd.title;
@@ -93,6 +97,12 @@ export function AppShell({ children }: { children: ReactNode }) {
   useEffect(() => {
     setMenu(false);
   }, [pathname]);
+  // a tour started from inside the side menu (the visitor's "Take a tour") closes it, so the page is in view
+  useEffect(() => {
+    const close = () => setMenu(false);
+    window.addEventListener("mp:tour", close);
+    return () => window.removeEventListener("mp:tour", close);
+  }, []);
   useEffect(() => {
     document.body.classList.toggle("side-open", menuOpen);
     if (!menuOpen) return;
@@ -172,6 +182,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             {/* phones and tablets: opens the side menu (hidden on laptops, where it is always open) */}
             <button
               className="btn btn-icon mobile-menu-btn"
+              data-tour="menu"
               aria-label="Menu"
               aria-controls="sidebar"
               aria-expanded={menuOpen}
@@ -386,7 +397,9 @@ export function AppShell({ children }: { children: ReactNode }) {
         </SideAccess.Provider>
       )}
 
-      <Tour steps={HOME_TOUR} />
+      <Tour />
+      {/* phones and tablets: pull down from the top to refresh, with the crescent as the spinner */}
+      <PullRefresh />
     </>
   );
 }
@@ -413,6 +426,7 @@ function SideItem({
       activeProps={ACTIVE}
       activeOptions={{ exact: to === "/" }}
       className={locked ? "s-locked" : undefined}
+      data-tour={`nav${to}`}
       onClick={
         locked
           ? (e) => {
@@ -539,7 +553,7 @@ function TabBar({ services, onServices, needsDocs }: { services: boolean; onServ
     const cls = `tb-item${slot === centre ? " tb-centre" : ""}${at === slot ? " on" : ""}`;
     if (!("to" in s))
       return (
-        <button key={s.label} type="button" className={cls} aria-controls={s.controls} aria-expanded={s.on} onClick={s.onTap}>
+        <button key={s.label} type="button" className={cls} aria-controls={s.controls} aria-expanded={s.on} onClick={s.onTap} data-tour={`tab-${s.label.toLowerCase()}`}>
           {inner(s)}
         </button>
       );
@@ -550,6 +564,7 @@ function TabBar({ services, onServices, needsDocs }: { services: boolean; onServ
         key={s.to}
         to={s.to}
         className={cls}
+        data-tour={`tab-${s.label.toLowerCase()}`}
         aria-current={s.on && open < 0 ? "page" : undefined}
         onPointerDown={locked || s.on ? undefined : () => setPress(slot)}
         onPointerCancel={() => setPress(null)}
@@ -628,7 +643,7 @@ function SideFoot({ onSignOut }: { onSignOut: () => void }) {
         <Icon name="out" /> Sign out
       </button>
       {/* pinned at the bottom of the side menu: help is always one tap away, whatever page is open */}
-      <div className="s-help" role="group" aria-label="Help and emergency">
+      <div className="s-help" role="group" aria-label="Help and emergency" data-tour="helpdesk">
         <span className="s-help-h">Need help now?</span>
         <a className="s-help-call" href={`tel:${HELPLINE_TEL}`}>
           <Icon name="phone" size={16} />
@@ -680,7 +695,7 @@ function HeaderTools() {
 
   return (
     <div className="header-tools">
-      <SosButton className="nv-sos hd-sos" />
+      <SosButton className="nv-sos hd-sos" tour="sos" />
       <div ref={bellRef} style={{ position: "relative" }} data-tour="bell">
         <button
           className="btn btn-icon bell-btn"

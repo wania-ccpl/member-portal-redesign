@@ -3,8 +3,8 @@
   <HospitalMap> in parts.tsx, so Leaflet and its CSS stay out of the screens' first chunk. The map is
   supplementary: every hospital on it is also in the list beside it.
 
-  `desk` (laptops, the Hospitals screen): a quieter grey map, brand pins with a cross, pins close together grouped
-  into a number bubble that opens up when clicked, a popup with Call and Directions, and the map tied to the list:
+  `desk` (laptops, the Hospitals screen): a quieter grey map, brand pins with a cross (every hospital its own pin,
+  never a number bubble; smaller when zoomed out so a busy city stays readable), a popup with Call and Directions, and the map tied to the list:
   `active` grows that hospital's pin, and clicking a pin calls `onPick` so the list can show its card. Without
   `desk` the map is exactly as before (phones, tablets and the other screens).
 */
@@ -12,7 +12,6 @@ import 'leaflet/dist/leaflet.css'
 import {
   circleMarker,
   divIcon,
-  latLngBounds,
   layerGroup,
   map as leafletMap,
   marker,
@@ -41,16 +40,15 @@ export interface HospitalMapProps {
   active?: string | null
   /** desk: a pin was clicked */
   onPick?: (id: string) => void
-  /** desk: the IPD or OPD filter is on, so every pin and number bubble takes that one colour */
+  /** desk: the IPD or OPD filter is on, so every pin takes that one colour */
   only?: 'IPD' | 'OPD'
 }
 
 const PAKISTAN: LatLngTuple = [30.4, 69.3]
 /** A design-system colour (palette.css) for the map's own drawing, which cannot take a CSS variable. */
 const tokenColour = (name: string, fallback: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback
-/** desk: pins closer than this (screen pixels) share one number bubble; from this zoom on, every pin is its own */
-const GROUP_PX = 46
-const GROUP_UNTIL_ZOOM = 16
+/** desk: the pins' size by zoom: small for a whole city or more, middling for a district, full size up close */
+const pinSize = (z: number) => (z < 12 ? 'far' : z < 14 ? 'mid' : 'near')
 
 /** IPD pins blue, OPD dark green, a hospital with both half and half (the right half green); a white outline over all */
 type PinKind = 'ipd' | 'opd' | 'both'
@@ -73,21 +71,13 @@ const pinIcons: Record<PinKind, ReturnType<typeof divIcon>> = Object.fromEntries
     }),
   ]),
 ) as Record<PinKind, ReturnType<typeof divIcon>>
-const groupIcon = (n: number) =>
-  divIcon({
-    className: 'hpin-wrap',
-    html: `<span class="hpin-group" aria-hidden="true">${n}</span>`,
-    iconSize: [42, 42],
-    iconAnchor: [21, 21],
-  })
 
 export default function HospitalMapView({ hospitals, me, from, desk = false, active = null, onPick, only }: HospitalMapProps) {
   const el = useRef<HTMLDivElement>(null)
   const map = useRef<{ map: LeafletMap; pins: LayerGroup } | null>(null)
   const router = useRouter()
-  // desk: the drawn pins by hospital id, and the groups (bubble + the ids in it), to mark the active one
+  // desk: the drawn pins by hospital id, to mark the active one
   const singles = useRef(new Map<string, Marker>())
-  const groups = useRef<{ ids: Set<string>; m: Marker }[]>([])
   const activeRef = useRef(active)
   const pickRef = useRef(onPick)
   useEffect(() => {
@@ -174,36 +164,26 @@ export default function HospitalMapView({ hospitals, me, from, desk = false, act
       return box
     }
 
-    /** desk: pins near each other (at this zoom) share one bubble; clicking it zooms in to them */
+    /** desk: every hospital its own pin (no number bubbles); the pins' size follows the zoom (sizePins) */
     const drawDesk = () => {
       pins.clearLayers()
       singles.current.clear()
-      groups.current = []
-      const z = m.getZoom()
-      const buckets: { items: Hospital[]; at: ReturnType<LeafletMap['project']> }[] = []
+      // the pins drop in one after another (interact.css), nearest the middle of the view first, never more than half a
+      // second in all
+      const mid = m.getCenter()
+      const order = new Map(
+        [...located]
+          .sort((a, b) => mid.distanceTo([a.lat, a.lng]) - mid.distanceTo([b.lat, b.lng]))
+          .map((h, k) => [h.id, k] as const),
+      )
       for (const h of located) {
-        const at = m.project([h.lat, h.lng], z)
-        const near = z >= GROUP_UNTIL_ZOOM ? undefined : buckets.find((b) => b.at.distanceTo(at) < GROUP_PX)
-        if (near) near.items.push(h)
-        else buckets.push({ items: [h], at })
-      }
-      for (const b of buckets) {
-        if (b.items.length === 1) {
-          const h = b.items[0]!
-          const kind = only === 'IPD' ? 'ipd' : only === 'OPD' ? 'opd' : kindOf(h)
-          const pin = marker([h.lat, h.lng], { icon: pinIcons[kind], title: nameCase(h.name), riseOnHover: true, keyboard: true })
-          pin.bindPopup(popupOf(h), { className: 'hpop-wrap', closeButton: false, maxWidth: 260, minWidth: 220 })
-          pin.on('click', () => pickRef.current?.(h.id))
-          pin.addTo(pins)
-          singles.current.set(h.id, pin)
-        } else {
-          const lat = b.items.reduce((s, h) => s + h.lat, 0) / b.items.length
-          const lng = b.items.reduce((s, h) => s + h.lng, 0) / b.items.length
-          const bubble = marker([lat, lng], { icon: groupIcon(b.items.length), title: `${b.items.length} hospitals here: zoom in`, keyboard: true })
-          bubble.on('click', () => m.fitBounds(latLngBounds(b.items.map((h) => [h.lat, h.lng])), { padding: [70, 70], maxZoom: GROUP_UNTIL_ZOOM + 1 }))
-          bubble.addTo(pins)
-          groups.current.push({ ids: new Set(b.items.map((h) => h.id)), m: bubble })
-        }
+        const kind = only === 'IPD' ? 'ipd' : only === 'OPD' ? 'opd' : kindOf(h)
+        const pin = marker([h.lat, h.lng], { icon: pinIcons[kind], title: nameCase(h.name), riseOnHover: true, keyboard: true })
+        pin.bindPopup(popupOf(h), { className: 'hpop-wrap', closeButton: false, maxWidth: 260, minWidth: 220 })
+        pin.on('click', () => pickRef.current?.(h.id))
+        pin.addTo(pins)
+        pin.getElement()?.style.setProperty('--pd', `${Math.min(order.get(h.id) ?? 0, 25) * 18}ms`)
+        singles.current.set(h.id, pin)
       }
       if (me && pts.some((p) => kmFrom(me, [p[0], p[1]]) < 30)) {
         circleMarker(me, { radius: 7, color: tokenColour('--dot-ring', '#ffffff'), weight: 3, fillColor: tokenColour('--series-b', '#0f8d99'), fillOpacity: 1 }).bindPopup('You are here').addTo(pins)
@@ -234,13 +214,20 @@ export default function HospitalMapView({ hospitals, me, from, desk = false, act
       return
     }
     drawDesk()
-    m.on('zoomend', drawDesk)
+    const sizePins = () => {
+      const box = el.current
+      if (!box) return
+      box.classList.remove('hmap-far', 'hmap-mid', 'hmap-near')
+      box.classList.add(`hmap-${pinSize(m.getZoom())}`)
+    }
+    sizePins()
+    m.on('zoomend', sizePins)
     return () => {
-      m.off('zoomend', drawDesk)
+      m.off('zoomend', sizePins)
     }
   }, [hospitals, me, from, router, desk, only])
 
-  /** desk: grow the active hospital's pin, or ring the bubble it is in */
+  /** desk: grow the active hospital's pin, and bring it to the front */
   function markActive() {
     const id = activeRef.current
     for (const [hid, pin] of singles.current) {
@@ -249,7 +236,6 @@ export default function HospitalMapView({ hospitals, me, from, desk = false, act
       if (on) pin.setZIndexOffset(1000)
       else pin.setZIndexOffset(0)
     }
-    for (const g of groups.current) g.m.getElement()?.classList.toggle('is-active', !!id && g.ids.has(id))
   }
   useEffect(() => {
     activeRef.current = active

@@ -10,6 +10,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { Hospital } from '@/api/types'
 import { Icon } from '@/components/icon'
 import { slug } from '@/lib/format'
+import { SaveHeart } from '@/components/save-heart'
 import { type City, type LatLng, type ServiceFilter, directionsUrl, hasPosition, kmLabel, mainPhone, nameCase } from './hospitals'
 import { HospitalMap } from './parts'
 
@@ -242,6 +243,7 @@ function HospitalCard({
   return (
     <article
       id={`hk-${h.id}`}
+      data-morph={`h-${h.id}`}
       className={`hk-card${active ? ' is-active' : ''}${picked ? ' is-picked' : ''}`}
       onMouseEnter={() => onActive(true)}
       onMouseLeave={() => onActive(false)}
@@ -258,6 +260,7 @@ function HospitalCard({
           {place && <span className="hk-addr">{place}</span>}
         </div>
         {km !== undefined && <span className="hk-km">{kmLabel(km)}</span>}
+        <SaveHeart id={h.id} name={nameCase(h.name)} />
       </div>
 
       <div className="hk-tags">

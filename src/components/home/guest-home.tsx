@@ -111,14 +111,14 @@ export function GuestDeskHome() {
       {/* white label: the partner's own welcome instead of other insurers' offers */}
       {WL ? <PartnerSlide /> : <Banners />}
 
-      <Section id="ga-find" title="Find care" all={<Link className="ga-all" to="/hospitals">See all <Glyph name="chev" size={16} /></Link>}>
+      <Section id="ga-find" tour="find" title="Find care" all={<Link className="ga-all" to="/hospitals">See all <Glyph name="chev" size={16} /></Link>}>
         {FIND_CARE.map(tile)}
         <Link className="ga-more" to="/hospitals" aria-label="See all of Find care">
           <Glyph name="chev" size={22} />
         </Link>
       </Section>
 
-      <Section id="ga-health" title="Check your health" all={<Link className="ga-all" to="/bmi">See all <Glyph name="chev" size={16} /></Link>}>
+      <Section id="ga-health" tour="health" title="Check your health" all={<Link className="ga-all" to="/bmi">See all <Glyph name="chev" size={16} /></Link>}>
         {CHECK_HEALTH.map(tile)}
         <Link className="ga-more" to="/bmi" aria-label="See all of Check your health">
           <Glyph name="chev" size={22} />
@@ -128,6 +128,7 @@ export function GuestDeskHome() {
       {guest ? (
         <Section
           id="ga-locked"
+          tour="doctors"
           title="Doctors and savings"
           note={
             <span className="ga-note">
@@ -146,7 +147,7 @@ export function GuestDeskHome() {
           </button>
         </Section>
       ) : (
-        <Section id="ga-locked" title="Doctors and savings" all={<Link className="ga-all" to="/appointments">See all <Glyph name="chev" size={16} /></Link>}>
+        <Section id="ga-locked" tour="doctors" title="Doctors and savings" all={<Link className="ga-all" to="/appointments">See all <Glyph name="chev" size={16} /></Link>}>
           {LOCKED.map(tile)}
           <Link className="ga-more" to="/appointments" aria-label="See all of Doctors and savings">
             <Glyph name="chev" size={22} />
@@ -155,13 +156,13 @@ export function GuestDeskHome() {
       )}
 
       {access === 'member' && (
-        <section className="ga-join is-corp-only" aria-label="Corporate member sign in">
+        <section className="ga-join is-corp-only" aria-label="Corporate member sign in" data-tour="corp-join">
           <CorporateJoin onSignIn={() => goSignIn()} text={`Your health card, claims, cover and family come with a company health policy. If your employer covers you with ${BRAND.name}, sign in with the CNIC on your health card.`} />
         </section>
       )}
 
       {guest && (
-      <section className="ga-join" aria-label="Create an account">
+      <section className="ga-join" aria-label="Create an account" data-tour="join">
         <div className="ga-join-main">
           <Art name="join" size={88} />
           <div>
@@ -203,9 +204,9 @@ function CorporateJoin({ text, onSignIn }: { text: string; onSignIn: () => void 
   )
 }
 
-function Section({ id, title, note, all, children }: { id: string; title: string; note?: ReactNode; all: ReactNode; children: ReactNode }) {
+function Section({ id, tour, title, note, all, children }: { id: string; tour?: string; title: string; note?: ReactNode; all: ReactNode; children: ReactNode }) {
   return (
-    <section className="ga-sec" aria-labelledby={id}>
+    <section className="ga-sec" aria-labelledby={id} data-tour={tour}>
       <div className="ga-head">
         <h2 id={id}>{title}</h2>
         {note}
@@ -231,7 +232,7 @@ export function LockIcon() {
 /** White label (lib/whitelabel.ts): one slide in the partner's colors with its logo, in place of the offers below. */
 function PartnerSlide() {
   return (
-    <section className="ga-hero" aria-label={`Welcome to ${BRAND.name}`}>
+    <section className="ga-hero" aria-label={`Welcome to ${BRAND.name}`} data-tour="hero">
       <div className="ga-slides">
         <div className="ga-slide is-deep on wl-slide">
           <div>
@@ -328,6 +329,7 @@ function Banners() {
   return (
     <section
       className="ga-hero"
+      data-tour="hero"
       aria-roledescription="carousel"
       aria-label="Offers"
       onPointerEnter={() => setHeld(true)}

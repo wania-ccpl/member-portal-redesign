@@ -5,6 +5,7 @@ import { useHospitals } from '@/api/queries'
 import { BackLink } from '@/components/back-link'
 import { Icon } from '@/components/icon'
 import { PageHero } from '@/components/page-hero'
+import { SaveHeart } from '@/components/save-heart'
 import { EmptyState, ErrorState, LoadingCards } from '@/components/states'
 import { hasPosition, provinceOf } from '@/components/hospitals/hospitals'
 import { HospitalMap, ServiceChips } from '@/components/hospitals/parts'
@@ -34,7 +35,12 @@ function Screen() {
       <BackLink to="/hospitals" search={{ city: cityKey }}>
         Back to hospitals
       </BackLink>
-      <PageHero eyebrow={[h.city, provinceOf(h.city)].filter(Boolean).join(', ')} title={h.name} />
+      <PageHero
+        eyebrow={[h.city, provinceOf(h.city)].filter(Boolean).join(', ')}
+        title={h.name}
+        morph={`h-${h.id}`}
+        actions={<SaveHeart id={h.id} name={h.name} className="save-heart-hero" />}
+      />
       <div className="h-actions">
         <a className="h-act" href={`tel:${h.phone}`}>
           <Icon name="phone" size={20} />

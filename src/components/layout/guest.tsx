@@ -13,6 +13,7 @@ import { Sheet } from '@/components/sheet'
 import type { Me } from '@/api/types'
 import { useMediaQuery } from '@/lib/use-media-query'
 import { useSession } from '@/store/session'
+import { startTour } from '@/components/tour/tour'
 import { BRAND } from '@/lib/whitelabel'
 
 /**
@@ -82,7 +83,7 @@ export function HeaderSearch() {
     void navigate({ to: '/hospitals', search: { q: q.trim() } })
   }
   return (
-    <form className="hd-search" role="search" onSubmit={submit}>
+    <form className="hd-search" role="search" onSubmit={submit} data-tour="search">
       <Glyph name="search" size={18} />
       <label className="sr-only" htmlFor="hd-q">
         Search panel hospitals
@@ -133,8 +134,8 @@ export function HeaderWho({ me }: { me: Me | undefined }) {
 export function GuestHeaderTools() {
   const goSignIn = useGoSignIn()
   return (
-    <div className="header-tools hd-guest">
-      <SosButton className="nv-sos hd-sos" />
+    <div className="header-tools hd-guest" data-tour="signin">
+      <SosButton className="nv-sos hd-sos" tour="sos" />
       {/* phones: Sign in only, filled (phone.css); Sign up stays in the Create a free account card and the side menu */}
       <button type="button" className="btn btn-secondary hd-signin" onClick={() => goSignIn()}>
         Sign in
@@ -184,6 +185,9 @@ export function SidePromo() {
       <span>Book doctors and save on medicines.</span>
       <button type="button" className="s-promo-btn" onClick={() => goSignIn()}>
         Sign up
+      </button>
+      <button type="button" className="s-promo-tour" onClick={startTour}>
+        New here? Take a tour
       </button>
     </div>
   )

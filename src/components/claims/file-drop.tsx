@@ -4,6 +4,7 @@ import { toast } from 'sonner'
 import type { FieldControlProps } from '@/components/fields'
 import { Icon } from '@/components/icon'
 import { EASE } from '@/components/motion'
+import { SuccessTick } from '@/components/success-tick'
 import { ACCEPT, checkFiles } from './claim-logic'
 import '@/styles/claims.css'
 
@@ -75,7 +76,8 @@ export function FileDrop({ title, hint, files, onChange, control, style }: FileD
                 exit={{ opacity: 0, transition: { duration: 0.12 } }}
               >
                 <div className="row" style={{ gap: 8, minWidth: 0 }}>
-                  <Icon name="file" size={16} style={{ color: 'var(--brand)', flexShrink: 0 }} />
+                  {/* added: a tick draws in beside the file */}
+                  <SuccessTick size={18} />
                   <span className="small" style={{ fontWeight: 600, overflowWrap: 'anywhere' }}>
                     {f.name}
                   </span>

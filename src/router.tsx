@@ -15,6 +15,9 @@ export const router = createRouter({
   defaultPendingMs: 200,
   defaultErrorComponent: ({ error, reset }) => <ErrorState error={error} onRetry={reset} />,
   defaultPreload: 'intent',
+  // page changes run as a View Transition (lib/view-transitions: a tapped card grows into its page); a change of
+  // search or filter on the same page does not
+  defaultViewTransition: { types: ({ pathChanged }) => (pathChanged ? ['page'] : false) },
   scrollRestoration: true,
 })
 

@@ -7,6 +7,8 @@ import { Stagger, StaggerItem } from '@/components/motion'
 import '@/styles/account.css'
 import '@/styles/help.css'
 import { BRAND } from '@/lib/whitelabel'
+import { Art } from '@/components/home/guest-art'
+import { startTour } from '@/components/tour/tour'
 
 export const Route = createFileRoute('/_app/help')({
   staticData: { title: 'Help & Support' },
@@ -53,6 +55,17 @@ function Screen() {
       <PageHero title="Help Center" />
       <div className="dash-layout hp">
         <div className="dash-main stack">
+          {/* the tour fits who is looking: visitor, free account or corporate member (components/tour) */}
+          <section className="hp-tour" aria-labelledby="hp-tour-h">
+            <Art name="tips" size={56} />
+            <div>
+              <h2 id="hp-tour-h">New to the portal?</h2>
+              <p>A short tour of every page you can use, and what each one does.</p>
+            </div>
+            <button type="button" className="btn btn-primary" onClick={startTour}>
+              Take a tour
+            </button>
+          </section>
           <section className="card hp-card">
             <div className="hp-head">
               <span className="hp-ico hp-desk" aria-hidden="true">

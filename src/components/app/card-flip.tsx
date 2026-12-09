@@ -1,5 +1,6 @@
 import { type KeyboardEvent, useState } from 'react'
-import type { Me, Policy } from '@/api/types'
+import type { Me, Person, Policy } from '@/api/types'
+import { AnimatedNumber } from '@/components/motion'
 import { cardBenefits, cardNo } from '@/components/health-card'
 import { InsurerLogo } from '@/components/insurer-logo'
 import { BRAND } from '@/lib/whitelabel'
@@ -8,9 +9,14 @@ import { RELATION_LABEL, age, dmy } from '@/lib/format'
 /**
  * The Crescent Care health card as printed (logos, red rule, policy no, member, dates, card no, policy type, benefits
  * covered). Tap or Enter flips it: the back has the CNIC, gender/age, category and the family on this card.
+ * `person`: a family member's own card (their name and card number); the member's own card when left out.
+ * The benefit amounts count up when the card appears.
  */
-export function CardFlip({ me, policy: p }: { me: Me; policy: Policy }) {
+export function CardFlip({ me, policy: p, person }: { me: Me; policy: Policy; person?: Person }) {
   const [back, setBack] = useState(false)
+  const own = !person || person.relation === 'self'
+  const name = person?.name ?? me.name
+  const number = person?.cards.find((c) => c.policyId === p.id)?.cardNo ?? cardNo(me, p.id)
   const fam = me.people.filter((x) => x.relation !== 'self' && x.cards.some((c) => c.policyId === p.id))
   const onKey = (e: KeyboardEvent) => {
     if (e.key === 'Enter' || e.key === ' ') {
@@ -23,7 +29,7 @@ export function CardFlip({ me, policy: p }: { me: Me; policy: Policy }) {
       className={`m-flip${back ? ' is-back' : ''}`}
       role="button"
       tabIndex={0}
-      aria-label={back ? 'Health card, back. Tap to see the front' : 'Health card, front. Tap to see your family'}
+      aria-label={`${own ? 'Health card' : `${name}'s health card`}, ${back ? 'back. Tap to see the front' : 'front. Tap to see the back'}`}
       onClick={() => setBack((b) => !b)}
       onKeyDown={onKey}
     >
@@ -41,7 +47,7 @@ export function CardFlip({ me, policy: p }: { me: Me; policy: Policy }) {
             <div className="m-oc-pno">{p.policyNo}</div>
             <div className="m-oc-who">
               <div style={{ minWidth: 0 }}>
-                <b>{me.name}</b>
+                <b>{name}</b>
                 <span>{p.company ?? 'Personal policy'}</span>
               </div>
               <div className="m-oc-dates">
@@ -57,7 +63,7 @@ export function CardFlip({ me, policy: p }: { me: Me; policy: Policy }) {
             </div>
             <dl className="m-oc-kv">
               <dt>Card No</dt>
-              <dd>{cardNo(me, p.id)}</dd>
+              <dd>{number}</dd>
               <dt>Policy Type</dt>
               <dd>Takaful</dd>
             </dl>
@@ -66,7 +72,9 @@ export function CardFlip({ me, policy: p }: { me: Me; policy: Policy }) {
               {cardBenefits(p).map(([k, v]) => (
                 <div key={k}>
                   <dt>{k}</dt>
-                  <dd>{v.replace(/^Rss*/, '')}</dd>
+                  <dd>
+                    <BenefitAmount text={v.replace(/^Rs\s*/, '')} />
+                  </dd>
                 </div>
               ))}
             </dl>
@@ -76,11 +84,11 @@ export function CardFlip({ me, policy: p }: { me: Me; policy: Policy }) {
           <div className="m-stripe" />
           <div className="m-oc-m">
             <dl className="m-oc-kv" style={{ marginTop: 0 }}>
-              <dt>CNIC</dt>
+              <dt>{own ? 'CNIC' : 'Principal CNIC'}</dt>
               <dd>{me.cnicMasked}</dd>
               <dt>Gender/Age</dt>
               <dd>
-                {me.gender}/{age(me.dob)}
+                {own ? me.gender : person.gender}/{age(own ? me.dob : person.dob)}
               </dd>
               <dt>Category</dt>
               <dd>{p.plan}</dd>
@@ -112,4 +120,11 @@ export function CardFlip({ me, policy: p }: { me: Me; policy: Policy }) {
       </div>
     </div>
   )
+}
+
+/** A limit printed on the card ("300,000"): counts up from nought; anything that is not a plain number stays as it is. */
+function BenefitAmount({ text }: { text: string }) {
+  const n = Number(text.replace(/,/g, ''))
+  if (!text || !Number.isFinite(n)) return <>{text}</>
+  return <AnimatedNumber value={n} duration={0.6} format={(v) => Math.round(v).toLocaleString('en-US')} />
 }

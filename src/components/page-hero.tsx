@@ -6,12 +6,14 @@ interface PageHeroProps {
   title: ReactNode
   /** buttons / policy picker on the right */
   actions?: ReactNode
+  /** shared-element key (lib/view-transitions): the card that opened this page grows into this header */
+  morph?: string
 }
 
 /** Prototype pageHero(): page title band with the leaf decoration. */
-export function PageHero({ eyebrow, title, actions }: PageHeroProps) {
+export function PageHero({ eyebrow, title, actions, morph }: PageHeroProps) {
   return (
-    <section className="page-hero">
+    <section className="page-hero" data-morph={morph}>
       <div className="hero-content">
         <div className="hero-greeting">
           {eyebrow && (
