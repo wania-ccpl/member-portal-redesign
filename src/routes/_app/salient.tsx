@@ -1,4 +1,4 @@
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { messageOf } from "@/api";
 import { useCurrentPolicy, useSalient, useSalientPdf } from "@/api/queries";
@@ -12,7 +12,7 @@ import { LOGO } from "@/lib/assets";
 import { amount, date } from "@/lib/format";
 
 export const Route = createFileRoute("/_app/salient")({
-  staticData: { title: "Salient Features", back: false },
+  staticData: { title: "Salient Features" },
   component: Screen,
 });
 
@@ -47,11 +47,8 @@ function Screen() {
 
   return (
     <div className="stack" style={{ maxWidth: 860, margin: "20px auto" }}>
-      {/* Back on the left; the policy switch and Download on the right, in line with the document's edge */}
+      {/* the policy dropdown and Download in one row, in line with the document's edge (Back to Home sits above, from the shell) */}
       <div className="row no-print sal-bar">
-        <Link className="btn btn-ghost" to="/">
-          <Icon name="back" /> Back
-        </Link>
         <PolicyPicker />
         <button className="btn btn-primary" onClick={download} disabled={!salient.data || pdf.isPending}>
           <Icon name="down" /> {pdf.isPending ? "Preparing PDF…" : "Download PDF"}

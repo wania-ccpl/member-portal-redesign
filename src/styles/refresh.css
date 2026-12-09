@@ -665,10 +665,10 @@ a { color: var(--brand); }
   .pf-main > .pol-pills { max-width: none; }
   .pol-pills button { padding: 6px 12px; }
 }
-/* Salient features toolbar: Back left; policy switch and Download right, one row, centred on each other */
+/* Salient features toolbar: the policy dropdown left, Download right, one row (Back to Home sits above it) */
 .sal-bar { gap: 10px; align-items: center; flex-wrap: nowrap; }
-.sal-bar > .btn-ghost { margin-right: auto; flex: none; }
-.sal-bar > .pol-pills { flex: 0 1 440px; }
+.sal-bar { justify-content: space-between; }
+.sal-bar > :is(.pol-pills, .pm) { flex: 0 1 440px; min-width: 0; }
 .sal-bar > .btn-primary { flex: none; min-height: 48px; padding-inline: 22px; }
 /* round-ended pills, like the policy switch beside them */
 .sal-bar > .btn { border-radius: 999px; }
@@ -678,9 +678,11 @@ a { color: var(--brand); }
 .pol-pills button { border-radius: 999px; padding-inline: 18px; text-align: center; }
 @media (max-width: 767px) { .pol-pills button { padding-inline: 12px; } }
 @media (max-width: 767px) {
-  /* phones: the switch takes the full width on top; Back and Download share the row under it */
-  .sal-bar { flex-wrap: wrap; }
-  .sal-bar > .pol-pills { order: -1; flex: 1 1 100%; }
+  /* phones: the dropdown takes the full width on top, Download under it */
+  #app .sal-bar { flex-wrap: wrap; }
+  #app .sal-bar > :is(.pol-pills, .pm) { order: -1; flex: 1 1 100%; }
+  #app .sal-bar .pm-trigger { width: 100%; max-width: none; }
+  #app .sal-bar > .btn-primary { flex: 1 1 100%; }
 }
 
 /* ---------- 11. one card header everywhere: title left, a short note or "View all" right ---------- */

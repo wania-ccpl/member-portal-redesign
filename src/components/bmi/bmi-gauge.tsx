@@ -37,7 +37,7 @@ export function BmiGauge({ bmi }: { bmi: number }) {
   return (
     <svg viewBox="0 0 200 108" className="bmi-gauge" aria-hidden="true">
       {BANDS.map((b) => (
-        <path key={b.cls} d={arc(b.from + 0.25, b.to - 0.25, 80)} className={`bmi-gauge-band ${b.cls}`} />
+        <path key={b.cls} d={arc(b.from + 0.25, b.to - 0.25, 76)} className={`bmi-gauge-band ${b.cls}`} />
       ))}
       {[18.5, 23, 27.5].map((v) => {
         const p = point(v, 100)
@@ -47,7 +47,7 @@ export function BmiGauge({ bmi }: { bmi: number }) {
           </text>
         )
       })}
-      <path d="M100 100L96.5 95L100 34L103.5 95Z" className="bmi-gauge-needle" style={{ transform: `rotate(${shown ? angleOf(bmi) : -90}deg)` }} />
+      <path d="M100 100L95.5 94L100 40L104.5 94Z" className="bmi-gauge-needle" style={{ transform: `rotate(${shown ? angleOf(bmi) : -90}deg)` }} />
       <circle cx="100" cy="100" r="7" className="bmi-gauge-hub" />
     </svg>
   )

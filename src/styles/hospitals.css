@@ -203,7 +203,9 @@
   .hk { gap: 14px; }
   .hk-bar { gap: 8px; }
   .hk-city, .hk-search, .hk-near, .hk-seg { height: 46px; }
-  .hk-city { flex: 1 1 auto; min-width: 0; }
+  /* the city and Near me share the first row (both are about where), the search under them */
+  .hk-city { flex: 1 1 0; min-width: 0; }
+  .hk-city select { width: 100%; min-width: 0; text-overflow: ellipsis; }
   .hk-bar .hk-search { order: 1; flex-basis: 100%; }
   .hk-bar .hk-seg { order: 2; flex-basis: 100%; margin-left: 0; }
   .hk-seg button { flex: 1; height: 36px; }

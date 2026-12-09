@@ -2,7 +2,9 @@ import { Link, createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useHealthRecords, useMe, useRecordFile } from '@/api/queries'
 import type { HealthRecord, Person } from '@/api/types'
-import { Glyph, Tile } from '@/components/app/glyph'
+import { Glyph } from '@/components/app/glyph'
+import { BackLink } from '@/components/back-link'
+import { Art } from '@/components/home/guest-art'
 import { SoonSheet, SosButton } from '@/components/app/sheets'
 import { useOpenItem } from '@/components/claims/use-open-item'
 import { FamilyAvatar } from '@/components/family-avatar'
@@ -30,14 +32,18 @@ function Screen() {
   const open = me.people.find((p) => p.id === folder)
   return (
     <div className="m-page">
-      <header className="m-ph">
-        <div className="m-bar">
-          <BrandMarks />
-          <SosButton className="nv-sos m-bar-sos" />
-        </div>
-        <h1>My health</h1>
-        <p>A folder for each family member: reports, prescriptions, discharge summaries</p>
-      </header>
+      {/* Back to Home and the banner introduce the folders; inside one person's folder "All folders" is the way back */}
+      {!open && <BackLink to="/">Back to Home</BackLink>}
+      {!open && (
+        <header className="m-ph">
+          <div className="m-bar">
+            <BrandMarks />
+            <SosButton className="nv-sos m-bar-sos" />
+          </div>
+          <h1>My health</h1>
+          <p>A folder for each family member: reports, prescriptions, discharge summaries</p>
+        </header>
+      )}
 
       {open ? (
         <>
@@ -65,18 +71,20 @@ function Screen() {
           <h2 className="m-h2">Health tools</h2>
           <div className="m-tools">
             <Link className="m-tool" to="/bmi">
-              <Tile name="scale" tone="teal" size={46} />
+              <Art name="bmi" size={56} />
               <div>
                 <b>BMI calculator</b>
-                <span>Height and weight</span>
+                <span>Is your weight healthy for your height?</span>
               </div>
+              <Glyph name="chev" size={18} />
             </Link>
             <button className="m-tool" onClick={() => setSoon(true)}>
-              <Tile name="scan" tone="green" size={46} />
+              <Art name="vitals" size={56} />
               <div>
                 <b>AI Vitals</b>
-                <span>Coming soon</span>
+                <span>Heart rate and more from a face scan · <em>Coming soon</em></span>
               </div>
+              <Glyph name="chev" size={18} />
             </button>
           </div>
         </>

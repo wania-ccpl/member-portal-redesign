@@ -20,8 +20,8 @@ export const queueIntro = () => {
 }
 
 /**
- * After sign-in (phone and laptop): the brand's red, green and blue arcs draw round the logo one after another,
- * the logo settles, then "Welcome back, Ahmed" (or "Welcome" the first time) rises in word by word, and a circle
+ * After sign-in (phone and laptop): the logo builds itself: the green crescent fades in, then the red and blue
+ * hands sweep in and close round it (the hands of care), then "Welcome back, Ahmed" (or "Welcome" the first time) rises in word by word, and a circle
  * opens onto the app. Tap to skip. Reduced motion: a short fade.
  */
 export function Intro() {
@@ -42,8 +42,8 @@ export function Intro() {
       // nothing to clear
     }
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
-    const a = setTimeout(() => setLeaving(true), reduce ? 900 : 2100)
-    const b = setTimeout(() => setShow(false), reduce ? 1100 : 2750)
+    const a = setTimeout(() => setLeaving(true), reduce ? 900 : 2500)
+    const b = setTimeout(() => setShow(false), reduce ? 1100 : 3150)
     return () => {
       clearTimeout(a)
       clearTimeout(b)
@@ -56,14 +56,15 @@ export function Intro() {
   // animation (a moving parent traps a full-screen layer), so it showed as a dark panel under the header.
   return createPortal(
     <div className={`m-intro${leaving ? ' is-leaving' : ''}`} onClick={() => setShow(false)} role="status" aria-live="polite">
+      {/* the logo in three pieces (cut from the one image): the crescent fades in, then the red and blue hands
+          close round it like hands holding someone in care, and a soft ripple goes out */}
       <div className="m-intro-mk" aria-hidden="true">
-        <svg viewBox="0 0 150 150">
-          <circle className="m-intro-track" cx="75" cy="75" r="68" />
-          <circle className="m-intro-arc a1" cx="75" cy="75" r="68" pathLength="300" />
-          <circle className="m-intro-arc a2" cx="75" cy="75" r="68" pathLength="300" />
-          <circle className="m-intro-arc a3" cx="75" cy="75" r="68" pathLength="300" />
-        </svg>
-        <img src={LOGO} alt="" />
+        <span className="m-intro-ripple" />
+        <span className="m-intro-disc">
+          <img className="mk-part mk-moon" src={LOGO} alt="" />
+          <img className="mk-part mk-top" src={LOGO} alt="" />
+          <img className="mk-part mk-bottom" src={LOGO} alt="" />
+        </span>
       </div>
       <div className="m-intro-hello">
         {hello ? (

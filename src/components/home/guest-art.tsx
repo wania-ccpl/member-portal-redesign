@@ -28,11 +28,65 @@ export type ArtName =
   | 'dental'
   | 'optical'
   | 'cover'
+  // health records (My Health folders)
+  | 'rec-lab'
+  | 'rec-rx'
+  | 'rec-discharge'
+  | 'rec-report'
+  | 'rec-invoice'
 
 const heart = (x: number, y: number) =>
   `M${x} ${y + 5}s-5-3-5-6.5a2.6 2.6 0 0 1 5-1 2.6 2.6 0 0 1 5 1c0 3.5-5 6.5-5 6.5z`
 
 const ART: Record<ArtName, ReactNode> = {
+  /* health records: each a sheet of paper with what makes it that kind of record */
+  'rec-lab': (
+    <>
+      <rect className="p" x="14" y="12" width="36" height="50" rx="5" />
+      <path className="sa" d="M21 24h22M21 31h22M21 38h12" />
+      <path className="p" d="M51 30v11l-9 15a3.4 3.4 0 0 0 2.9 5.2h20.2a3.4 3.4 0 0 0 2.9-5.2L59 41V30z" />
+      <path d="M48.5 30h13" />
+      <path className="a ns" d="M46.2 52h19.6l2.2 3.7a2.4 2.4 0 0 1-2.1 3.6H46.1a2.4 2.4 0 0 1-2.1-3.6z" />
+      <circle className="b" cx="55" cy="46" r="1.8" />
+    </>
+  ),
+  'rec-rx': (
+    <>
+      <rect className="p" x="14" y="12" width="38" height="50" rx="5" />
+      <path className="sa w3" d="M22 22v14M22 22h6a4 4 0 0 1 0 8h-6M27 30l8 8M35 30l-8 8" />
+      <path className="sa" d="M22 46h22M22 53h14" />
+      <g transform="rotate(-35 60 50)">
+        <rect className="p" x="50" y="44" width="22" height="12" rx="6" />
+        <path className="b" d="M61 44h5a6 6 0 0 1 0 12h-5z" />
+        <path d="M61 44v12" />
+      </g>
+    </>
+  ),
+  'rec-discharge': (
+    <>
+      <rect className="p" x="14" y="12" width="38" height="50" rx="5" />
+      <rect className="a" x="24" y="8" width="18" height="8" rx="3" />
+      <path className="sa" d="M21 26h24M21 33h24M21 40h14" />
+      <circle className="b" cx="56" cy="54" r="11" />
+      <path className="sp" d="M51.5 54.5l3.3 3.3 6.2-6.8" />
+    </>
+  ),
+  'rec-report': (
+    <>
+      <path className="p" d="M19 12h26l12 12v38a5 5 0 0 1-5 5H19a5 5 0 0 1-5-5V17a5 5 0 0 1 5-5z" />
+      <path className="c" d="M45 12v9a3 3 0 0 0 3 3h9" />
+      <path className="sa" d="M22 32h8l3-6 4 12 3-6h9" />
+      <path className="sa" d="M22 47h26M22 54h16" />
+    </>
+  ),
+  'rec-invoice': (
+    <>
+      <path className="p" d="M16 10h34v52l-5.7-4-5.6 4-5.7-4-5.7 4-5.6-4-5.7 4z" />
+      <path className="sa" d="M23 21h20M23 28h20M23 35h12" />
+      <circle className="b" cx="56" cy="50" r="11" />
+      <path className="sp" d="M56 44v12M59.5 46.5h-5a2.2 2.2 0 0 0 0 4.4h3a2.2 2.2 0 0 1 0 4.4h-5.5" />
+    </>
+  ),
   hospital: (
     <>
       <path d="M14 62h52" />

@@ -147,7 +147,7 @@ function Screen() {
       bare={bare}
       who={who}
       variant={variant}
-      girth={clamp(Math.sqrt(bmi / 22), 0.8, 1.55)}
+      girth={clamp(bmi / 22, 0.75, 1.6)}
       walking={walking}
       cm={size.cm}
       onCm={(cm) => update({ cm })}
@@ -187,7 +187,7 @@ function Screen() {
           >
             {step === 'who' && (
               <>
-                <PhoneHead title="Who is this for?" step={step} />
+                <PhoneHead title="Who is this for?" sub="Pick someone on your card, or someone else" step={step} />
                 <WhoList
                   people={people}
                   other={other}
@@ -203,7 +203,8 @@ function Screen() {
             {step === 'measure' && (
               <>
                 <PhoneHead
-                  title="Height & weight"
+                  title="Height and weight"
+                  sub="Drag the ruler, turn the dial"
                   step={step}
                   onBack={() => move('who')}
                   backLabel="Choose someone else"
@@ -259,7 +260,7 @@ function Screen() {
                     <span>{BAND_LABEL[band]}</span>
                   </span>
                   <span className="bmi-cta-go">
-                    See result <Icon name="chev" size={18} />
+                    <Icon name="next" size={20} />
                   </span>
                 </button>
               </>
@@ -499,6 +500,8 @@ function Stage({ bare, who, variant, girth, walking, cm, onCm, hUnit, stageH, he
 
 interface PhoneHeadProps {
   title: string
+  /** a line under the title */
+  sub?: string
   step: Step
   /** the previous step; on the first step the back arrow goes Home */
   onBack?: () => void
@@ -506,8 +509,11 @@ interface PhoneHeadProps {
   right?: ReactNode
 }
 
-/** Phone header: back, title, an optional control, and a three-part progress line underneath. */
-function PhoneHead({ title, step, onBack, backLabel, right }: PhoneHeadProps) {
+/**
+ * Phone header: a round back button, "1 of 3" with a short progress pill in the middle, an optional control on the
+ * right; under it the step's question, large and centred, and a short line.
+ */
+function PhoneHead({ title, sub, step, onBack, backLabel, right }: PhoneHeadProps) {
   const at = STEPS.indexOf(step)
   return (
     <div className="bmi-ph-headwrap">
@@ -521,14 +527,112 @@ function PhoneHead({ title, step, onBack, backLabel, right }: PhoneHeadProps) {
             <Icon name="back" size={20} />
           </Link>
         )}
-        <h1 className="bmi-ph-title">{title}</h1>
+        <div className="bmi-ph-count">
+          <span>
+            {at + 1} of {STEPS.length}
+          </span>
+          <span className="bmi-ph-progress" role="progressbar" aria-label="Step" aria-valuemin={1} aria-valuemax={STEPS.length} aria-valuenow={at + 1}>
+            <i style={{ width: `${((at + 1) / STEPS.length) * 100}%` }} />
+          </span>
+        </div>
         <div className="bmi-ph-right">{right}</div>
       </div>
-      <div className="bmi-ph-progress" role="progressbar" aria-label="Step" aria-valuemin={1} aria-valuemax={STEPS.length} aria-valuenow={at + 1}>
-        {STEPS.map((s, i) => (
-          <span key={s} className={i <= at ? 'on' : undefined} />
-        ))}
+      <h1 className="bmi-ph-title">{title}</h1>
+      {sub && <p className="bmi-ph-sub">{sub}</p>}
+    </div>
+  )
+}
+
+/** Someone not on the card: two cards (Woman, Man) with the figure, and the age on a strip of numbers. */
+function OtherPicker({ other, setOther, onDone }: { other: Other; setOther: (f: (o: Other) => Other) => void; onDone: () => void }) {
+  const years = other.age ?? 30
+  return (
+    <div className="bmi-other-pick">
+      <div className="bmi-gender" role="group" aria-label="Gender">
+        {(['F', 'M'] as const).map((g) => {
+          const on = other.gender === g
+          return (
+            <button key={g} type="button" className={`bmi-gender-card${on ? ' is-on' : ''}`} aria-pressed={on} onClick={() => setOther((o) => ({ ...o, gender: g }))}>
+              <span className="bmi-gender-name">{g === 'F' ? 'Woman' : 'Man'}</span>
+              <span className="bmi-gender-fig" aria-hidden="true">
+                <BodyFigure variant={avatarVariant('self', g, years)} girth={1} walking={false} />
+              </span>
+            </button>
+          )
+        })}
       </div>
+      <span className="bmi-age-label">Age</span>
+      <AgeStrip value={years} onChange={(a) => setOther((o) => ({ ...o, age: a }))} />
+      <button
+        type="button"
+        className="bmi-next"
+        onClick={() => {
+          setOther((o) => ({ ...o, age: years }))
+          onDone()
+        }}
+        aria-label="Next: height and weight"
+      >
+        <Icon name="next" size={20} />
+      </button>
+    </div>
+  )
+}
+
+const AGE = { min: 2, max: 100 }
+const CELL = 52
+
+/** Ages in a sideways strip that snaps; the one in the middle is chosen. Arrow keys and taps work too. */
+function AgeStrip({ value, onChange }: { value: number; onChange: (a: number) => void }) {
+  const strip = useRef<HTMLDivElement>(null)
+  const settle = useRef(0)
+  const ages = Array.from({ length: AGE.max - AGE.min + 1 }, (_, i) => AGE.min + i)
+  const scrollTo = (a: number, smooth: boolean) =>
+    strip.current?.scrollTo({ left: (a - AGE.min) * CELL, behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' })
+  // on first show, the chosen age in the middle
+  useEffect(() => {
+    scrollTo(value, false)
+    return () => clearTimeout(settle.current)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+  const pick = (a: number) => {
+    const next = clamp(a, AGE.min, AGE.max)
+    onChange(next)
+    scrollTo(next, true)
+  }
+  return (
+    <div
+      ref={strip}
+      className="bmi-age-strip"
+      role="slider"
+      tabIndex={0}
+      aria-label="Age in years"
+      aria-valuemin={AGE.min}
+      aria-valuemax={AGE.max}
+      aria-valuenow={value}
+      onKeyDown={(e) => {
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+          e.preventDefault()
+          pick(value - 1)
+        }
+        if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+          e.preventDefault()
+          pick(value + 1)
+        }
+      }}
+      onScroll={(e) => {
+        const el = e.currentTarget
+        clearTimeout(settle.current)
+        settle.current = window.setTimeout(() => {
+          const a = clamp(AGE.min + Math.round(el.scrollLeft / CELL), AGE.min, AGE.max)
+          if (a !== value) onChange(a)
+        }, 90)
+      }}
+    >
+      {ages.map((a) => (
+        <button key={a} type="button" tabIndex={-1} className={a === value ? 'is-on' : undefined} onClick={() => pick(a)}>
+          {a}
+        </button>
+      ))}
     </div>
   )
 }
@@ -576,6 +680,9 @@ function Summary({ bmi, band, cm, kg, unit, result }: { bmi: number; band: BmiBa
           <span className={`bmi-band is-${band}`}>{result?.label ?? BAND_LABEL[band]}</span>
         </div>
       </div>
+      <p className="bmi-say">
+        Your BMI is <b>{bmi.toFixed(1)}</b>, which is in the <em className={`is-${band}`}>{result?.label ?? BAND_LABEL[band]}</em> range for an adult of this height.
+      </p>
       <ul className="bmi-lines">
         {lines.map((l, i) => (
           <motion.li key={`${band}-${i}`} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease: EASE, delay: 0.08 * i }}>
@@ -656,27 +763,7 @@ function WhoList({ people, other, setOther, onPick }: WhoListProps) {
           </button>
           {open && (
             <div className="bmi-pick-other">
-              <div className="seg" role="group" aria-label="Gender">
-                {(['F', 'M'] as const).map((g) => (
-                  <button key={g} type="button" aria-pressed={other.gender === g} onClick={() => setOther((o) => ({ ...o, gender: g }))}>
-                    {g === 'F' ? 'Female' : 'Male'}
-                  </button>
-                ))}
-              </div>
-              <input
-                className="input"
-                type="number"
-                inputMode="numeric"
-                min={2}
-                max={110}
-                placeholder="Age"
-                aria-label="Age in years"
-                value={other.age ?? ''}
-                onChange={(e) => setOther((o) => ({ ...o, age: e.target.value === '' ? null : clamp(Number(e.target.value), 2, 110) }))}
-              />
-              <button type="button" className="btn btn-primary" onClick={() => onPick('other')}>
-                Continue
-              </button>
+              <OtherPicker other={other} setOther={setOther} onDone={() => onPick('other')} />
             </div>
           )}
         </li>

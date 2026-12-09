@@ -7,8 +7,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#0b0d0f",
-  "theme_color": "#2e4c47",
+  "background_color": "#f3f6fb",
+  "theme_color": "#f3f6fb",
   "categories": ["health", "medical"],
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },

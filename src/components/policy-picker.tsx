@@ -15,7 +15,7 @@ import { date } from "@/lib/format";
  * `menu`: a dropdown instead (page headings, where a row of pills would not fit however many policies the member
  * has), at every screen size.
  */
-export function PolicyPicker({ onChange, menu = false }: { onChange?: (id: string) => void; menu?: boolean }) {
+export function PolicyPicker({ onChange, menu = true }: { onChange?: (id: string) => void; menu?: boolean }) {
   const { policy, policies, setPolicyId } = useCurrentPolicy();
   if (!policies.length) return null;
   const pick = (id: string) => {

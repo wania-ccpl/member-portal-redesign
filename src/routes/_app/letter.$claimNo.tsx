@@ -1,8 +1,9 @@
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { ApiError } from "@/api/errors";
 import { useClaim, useMe } from "@/api/queries";
 import type { Claim, Me } from "@/api/types";
+import { BackLink } from "@/components/back-link";
 import { DocFit } from "@/components/doc-fit";
 import { Icon } from "@/components/icon";
 import { ErrorState, LoadingCards } from "@/components/states";
@@ -44,13 +45,9 @@ function Screen() {
   return (
     <div className="stack" style={{ maxWidth: 860, margin: "20px auto" }}>
       <div className="row between wrap no-print">
-        <Link
-          className="btn btn-ghost"
-          to="/claims/$claimNo"
-          params={{ claimNo }}
-        >
-          <Icon name="back" /> Back to claim
-        </Link>
+        <BackLink to="/claims/$claimNo" params={{ claimNo }}>
+          Back to claim
+        </BackLink>
         <button
           className="btn btn-primary"
           onClick={() => window.print()}

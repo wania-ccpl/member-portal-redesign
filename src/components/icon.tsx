@@ -30,6 +30,7 @@ const PATHS = {
   wallet: <><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2" /><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" /></>,
   back: <><path d="m15 18-6-6 6-6" /></>,
   chev: <><path d="m9 18 6-6-6-6" /></>,
+  next: <><path d="M5 12h14M13 6l6 6-6 6" /></>,
   down: <><path d="M12 15V3M7 10l5 5 5-5M5 21h14" /></>,
   camera: <><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></>,
   upload: <><path d="M12 3v12M7 8l5-5 5 5M5 21h14" /></>,
@@ -80,7 +81,7 @@ interface IconProps {
 }
 
 /** Decorative by default (aria-hidden): give the button or link around it the accessible name. */
-export function Icon({ name, size, strokeWidth = 1.8, className, style }: IconProps) {
+export function Icon({ name, size, strokeWidth = 1.75, className, style }: IconProps) {
   return (
     <svg
       viewBox="0 0 24 24"

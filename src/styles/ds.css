@@ -1,0 +1,306 @@
+/*
+  Type, corners, shadows and focus from the CCPL ERP design system (2026-12-09). Loaded last, after phone.css. It sets
+  how things look, never where they sit: sizes of blocks, grids and the order of things stay with the older sheets.
+  Colours are in palette.css.
+
+    type      Instrument Sans for everything people read; IBM Plex Mono for eyebrows, IDs and figures
+              page title 32px fluid down to 24px, semibold, -0.03em · section 18px semibold · card title 15/22px
+              semibold, -0.005em · body 14/21px · eyebrow mono 11px uppercase 0.1em · nothing under 11px
+    corners   card 18px · tile 14px · stat 12px · fields 10px · buttons, tags and chips oval (pill)
+    shadows   card: two soft layers, lifting 2px on hover; ribbon and panel for things over the hero band
+    focus     2px solid outline, 2px off the element, on everything interactive
+*/
+:root:not([data-no-palette]) {
+  --font-ui: "Instrument Sans Variable", "Instrument Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--font-ui);
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --fs-h1: clamp(24px, 1.6vw + 16px, 32px); --fs-h2: 18px; --fs-h3: 15px; --fs-body: 14px; --fs-meta: 13px; --fs-cap: 12px;
+
+  --r-card: 18px; --r-tile: 14px; --r-stat: 12px; --r-ctl: 10px; --r-pill: 999px; --radius-swatch: 3px;
+
+  --space-gutter: 28px; --space-section: 28px; --space-row: 24px; --space-card: 22px; --space-panel: 18px; --space-tile: 14px; --space-inline: 8px;
+
+  --ease-ds: cubic-bezier(.2, .7, .2, 1);
+}
+:root:not([data-theme="dark"]) {
+  --shadow-card: 0 1px 2px rgba(18, 26, 38, .04), 0 8px 24px -16px rgba(18, 26, 38, .14);
+  --shadow-card-hover: 0 2px 4px rgba(18, 26, 38, .05), 0 16px 32px -18px rgba(18, 26, 38, .22);
+  --shadow-ribbon: 0 24px 48px -28px rgba(18, 26, 38, .32);
+  --shadow-panel: 0 14px 34px -22px rgba(45, 111, 200, .35);
+  --shadow-popover: 0 24px 48px -24px rgba(18, 26, 38, .32), 0 4px 12px -6px rgba(18, 26, 38, .1);
+}
+:root[data-theme="dark"] {
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px -16px rgba(0, 0, 0, .6);
+  --shadow-card-hover: 0 2px 4px rgba(0, 0, 0, .35), 0 16px 32px -18px rgba(0, 0, 0, .75);
+  --shadow-ribbon: 0 24px 48px -24px rgba(0, 0, 0, .85);
+  --shadow-panel: none;
+  --shadow-popover: 0 24px 48px -20px rgba(0, 0, 0, .85), 0 4px 12px -6px rgba(0, 0, 0, .5);
+}
+
+/* ---------- type ---------- */
+html, body, #app { font-family: var(--font-ui); }
+body { font-size: var(--fs-body); line-height: 1.5; color: var(--body); font-feature-settings: "tnum" 1; font-variant-numeric: tabular-nums; }
+#app :is(button, input, select, textarea) { font-family: inherit; }
+.mono, code, kbd, samp { font-family: var(--font-mono); }
+
+/* headings: semibold, tight, in the size steps above (colour stays with each block, so headings on dark bands stay white) */
+#app :is(h1, h2, h3, h4, .h1, .h2, .h3) { font-family: var(--font-ui); font-weight: 600; }
+#app :is(h1, .h1) { letter-spacing: -0.03em; line-height: 1.2; }
+#app :is(h2, .h2) { letter-spacing: -0.01em; line-height: 1.25; }
+#app :is(h3, h4, .h3) { letter-spacing: -0.005em; line-height: 1.45; }
+#app .page-head .h1, #app .home-head .h1 { font-size: var(--fs-h1); }
+/* bold text reads semibold in this family */
+#app :is(b, strong) { font-weight: 600; }
+
+/* eyebrows: mono, small, uppercase, widely tracked */
+#app :is(.s-sec-title, .nv-eyebrow, .uzd-eyebrow, .ga-eyebrow) {
+  font-family: var(--font-mono) !important; font-size: 11px !important; font-weight: 600 !important;
+  letter-spacing: .1em !important; text-transform: uppercase !important;
+}
+/* the line above a page title is the breadcrumb: sub size, mute */
+#app .page-head .eyebrow { font-size: 12.5px; font-weight: 400; color: var(--mute); }
+
+/* IDs, codes and amounts in tables read as figures */
+#app :is(.mc-mono, .hc-no b, .hc-kv em, .amount, .util-num-val) { font-variant-numeric: tabular-nums; }
+#app :is(.mc-mono, .hc-no b, .hc-kv em) { font-family: var(--font-mono); }
+
+/* line icons: 1.75px strokes, round caps and joins (Icon draws its own at 1.75) */
+.m-ic { stroke-width: 1.75; }
+
+/* ---------- corners ---------- */
+#app :is(.card, .uzd-card, .uzd-alert, .uzd-ok, .uzd-none, .hk-card, .hk-empty, .ga-tile, .ga-join, .corp-only, .ga-slide, .ga-slides, .m-ph, .hk-map .hmap, .do-card, .do-fact, .do-step) { border-radius: var(--r-card) !important; }
+#app :is(.uzd-tile, .uzd-attn-row, .uzd-prow, .pm-pop, .mc-in-pop, .user-menu) { border-radius: var(--r-tile) !important; }
+#app .mc-table tbody td:nth-child(2) { border-radius: var(--r-tile) 0 0 var(--r-tile) !important; }
+#app .mc-table tbody td:last-child { border-radius: 0 var(--r-tile) var(--r-tile) 0 !important; }
+#app :is(.input, select.input, textarea.input) { border-radius: var(--r-ctl); }
+/* buttons are oval (2026-12-09, user: "this shape should be changed into oval type") */
+#app .btn:not(.btn-icon):not(.icon-btn) { border-radius: var(--r-pill); }
+#app :is(.pill, .tag, .chip, .badge-num, .ga-soon) { border-radius: var(--r-pill); }
+
+/* ---------- cards: white on the page, a 1px line, the card shadow; links lift 2px ---------- */
+#app :is(.card, .ga-tile, .hk-card, .uzd-card) { border-color: var(--line); box-shadow: var(--shadow-card); }
+#app :is(a.card, a.ga-tile, button.ga-tile, a.uzd-card) { transition: transform .2s ease, box-shadow .2s ease; }
+#app :is(a.card, a.ga-tile, button.ga-tile, a.uzd-card):hover { transform: translateY(-2px); box-shadow: var(--shadow-card-hover); }
+@media (prefers-reduced-motion: reduce) {
+  #app :is(a.card, a.ga-tile, button.ga-tile, a.uzd-card):hover { transform: none; }
+}
+/* raised things over the page */
+#app :is(.user-menu, .pm-pop, .mc-in-pop), .sheet, .modal { box-shadow: var(--shadow-popover); }
+
+/* ---------- dark feature bands: the dotted hero pattern ---------- */
+#app :is(.nv-hero, .dr-hero, .m-band, .m-ph) {
+  background-image: radial-gradient(var(--feature-dots) 1.2px, transparent 1.5px) !important;
+  background-size: 22px 22px !important;
+}
+
+/* ---------- focus ---------- */
+#app :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+#app :is(.input, select.input, textarea.input):focus { border-color: var(--focus); }
+
+/* ---------- fields: the light field with its grey edge; errors in the danger set ---------- */
+#app :is(.input, select.input, textarea.input) { background: var(--field); border-color: var(--field-line); color: var(--ink); }
+#app :is(.input, select.input, textarea.input):disabled { background: var(--surface-2); border-color: var(--line); color: var(--grey); cursor: not-allowed; }
+#app :is(.input, select.input, textarea.input)[aria-invalid="true"] { border-color: var(--danger); }
+
+/* ---------- phone tab bar: the current tab in ink and semibold under the accent line; the raised button soft ---------- */
+@media (max-width: 767px) {
+  .tb-item { color: var(--mute); }
+  .tb-item.on { color: var(--ink) !important; font-weight: 600; }
+  .tb-item.on .tb-label { font-weight: 600; }
+  .tb-item.on .tb-ic svg { stroke-width: 2; }
+  .tb-centre .tb-ic { background: var(--soft); color: var(--on-soft); box-shadow: inset 0 0 0 1px var(--soft-line), 0 10px 20px -10px rgba(45, 111, 200, .55); }
+  .tb-dot { background: var(--warn); box-shadow: 0 0 0 2px var(--dot-ring); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #app *, #app *::before, #app *::after { transition-duration: 0s !important; animation-duration: 0s !important; }
+}
+
+/* the big call-to-action links are buttons too: oval */
+#app :is(.do-cta, .do-sticky, .uzd-btn, .s-promo-btn, .m-btn) { border-radius: var(--r-pill); }
+
+/* empty states are cards */
+#app .m-empty { border-radius: var(--r-card); border: 1px solid var(--line); box-shadow: var(--shadow-card); }
+
+/* My Claims: New Claim as tall as the tab group beside it */
+#app .mc-bar .mc-new { height: auto; min-height: 0; align-self: stretch; }
+
+/* My Health: the health tools one per row (drawing, name and line, chevron); record rows lead with their drawing */
+#app .m-tools { grid-template-columns: minmax(0, 1fr); }
+#app .m-tool { gap: 14px; padding: 12px 14px 12px 12px; border: 1px solid var(--line); box-shadow: var(--shadow-card); }
+#app .m-tool > div { flex: 1; min-width: 0; }
+#app .m-tool b { font-size: 15px; line-height: 22px; }
+#app .m-tool span { display: block; font-size: 13px; line-height: 19px; color: var(--mute); }
+#app .m-tool em { font-style: normal; color: var(--warn-ink); font-weight: 600; }
+#app .m-tool > svg:last-child { flex: none; color: var(--grey); transition: transform .2s ease, color .2s ease; }
+#app .m-tool:hover > svg:last-child { color: var(--accent-ink); transform: translateX(2px); }
+#app .m-rec-main { gap: 12px; }
+@media (prefers-reduced-motion: reduce) { #app .m-tool > svg:last-child { transition: none; } }
+
+/* a page's own Back to Home (My Health) sits where the shell's would */
+#app .m-page > .back-link:first-child { margin-top: 0; }
+
+/* ---------- Discount locator: banner, a "Partners" header with the category picker, the empty state as a preview card ---------- */
+#app .dc-sec { display: grid; gap: 12px; margin-top: 18px; }
+#app .dc-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; }
+#app .dc-head h2 { margin: 0; font-size: var(--fs-h2); font-weight: 600; letter-spacing: -0.01em; color: var(--ink); }
+#app .dc-chips { padding: 0; }
+#app .dc-pick { position: relative; display: inline-flex; align-items: center; gap: 8px; height: 40px; margin: 0; padding: 0 12px 0 14px; max-width: 60%;
+  border-radius: var(--r-pill); background: var(--surface); border: 1px solid var(--line); box-shadow: none; color: var(--accent-ink); }
+#app .dc-pick select { flex: 1; min-width: 0; height: 100%; appearance: none; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 600; color: var(--ink); cursor: pointer; padding-right: 2px; }
+#app .dc-pick select:focus-visible { outline: none; }
+#app .dc-pick:has(select:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+#app .dc-pick > svg:last-child { flex: none; color: var(--mute); pointer-events: none; }
+
+#app .dc-empty { display: grid; gap: 18px; padding: 20px; border-radius: var(--r-card); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-card); }
+#app .dc-empty-top { display: flex; align-items: center; gap: 18px; }
+#app .dc-empty-top > div { min-width: 0; display: grid; gap: 4px; }
+#app .dc-soon { justify-self: start; padding: 3px 10px; border-radius: var(--r-pill); background: var(--warn-soft); color: var(--warn-ink);
+  font: 600 11px/16px var(--font-mono); letter-spacing: .1em; text-transform: uppercase; }
+#app .dc-empty b { font-size: 16px; line-height: 22px; font-weight: 600; color: var(--ink); }
+#app .dc-empty p { margin: 0; font-size: 13.5px; line-height: 20px; color: var(--mute); }
+#app .dc-preview { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border-top: 1px solid var(--hair); }
+#app .dc-preview li { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--hair); }
+#app .dc-preview li > span:last-child { display: grid; min-width: 0; }
+#app .dc-preview li b { font-size: 14px; line-height: 20px; }
+#app .dc-preview small { font-size: 12.5px; line-height: 18px; color: var(--mute); }
+#app .dc-ic { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: var(--r-ctl); background: var(--p-tint); color: var(--accent-ink); }
+#app .dc-alt { justify-self: stretch; justify-content: center; gap: 8px; min-height: 46px; }
+@media (min-width: 768px) {
+  #app .dc-empty { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; column-gap: 32px; padding: 28px; }
+  #app .dc-empty-top { grid-column: 1; grid-row: 1 / span 2; align-items: flex-start; }
+  #app .dc-preview { grid-column: 2; border-top: 0; }
+  #app .dc-preview li:last-child { border-bottom: 0; }
+  #app .dc-alt { grid-column: 2; justify-self: start; }
+}
+@media (max-width: 767px) {
+  #app .dc-empty-top { flex-direction: column; text-align: center; gap: 12px; }
+  #app .dc-empty-top > div { justify-items: center; }
+  #app .dc-soon { justify-self: center; }
+}
+
+/* Profile: each dependant row leads with their family avatar, name over relation and age */
+#app .pf-dep { padding: 0 !important; }
+#app .pf-dep summary { width: 100%; box-sizing: border-box; gap: 14px; padding: 14px 18px 14px 14px; color: var(--ink); }
+#app .pf-dep-who { display: grid; gap: 2px; min-width: 0; }
+#app .pf-dep-who b { font-size: 15px; line-height: 22px; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#app .pf-dep-who span { font-size: 13px; line-height: 18px; color: var(--mute); }
+#app .pf-avs .fam-avatar { flex: none; }
+
+/* ---------- BMI calculator, step by step (after the user's references): round back, "1 of 3" with a pill, the
+   question large and centred; gender cards and an age strip; a needle line on the dial; a round next button;
+   a thick four-band gauge with a sentence under it ---------- */
+#app .bmi-ph-headwrap { gap: 6px; }
+#app .bmi-ph-head { grid-template-columns: 44px minmax(0, 1fr) 44px; }
+#app .bmi-ph-back { width: 44px; height: 44px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-card); }
+#app .bmi-ph-count { display: grid; justify-items: center; gap: 6px; font: 500 11px/16px var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--mute); }
+#app .bmi-ph-progress { display: block; width: 44px; height: 4px; border-radius: 99px; background: var(--track); overflow: hidden; }
+#app .bmi-ph-progress i { display: block; height: 100%; border-radius: inherit; background: var(--ink); transition: width .35s cubic-bezier(.22,1,.36,1); }
+#app .bmi-ph-right { justify-content: flex-end; min-width: 0; }
+#app .bmi-ph-right .bmi-ph-who { max-width: none; }
+#app .bmi-ph-right .bmi-ph-who > span:last-child { display: none; }
+#app .bmi-ph-title { margin: 8px 0 0; text-align: center; font-size: 26px; line-height: 32px; font-weight: 600; letter-spacing: -0.03em; }
+#app .bmi-ph-sub { margin: 0; text-align: center; font-size: 13.5px; line-height: 20px; color: var(--mute); }
+
+/* someone else: gender cards with the figure, the age strip, the round next */
+#app .bmi-pick-other { display: block; padding: 16px 14px 18px; background: var(--surface); }
+#app .bmi-other-pick { display: grid; gap: 12px; justify-items: center; }
+#app .bmi-gender { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
+#app .bmi-gender-card { display: grid; grid-template-rows: auto 1fr; gap: 6px; height: 168px; padding: 10px 10px 0; border-radius: var(--r-tile); text-align: left;
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); cursor: pointer; overflow: hidden; transition: background-color .2s ease, border-color .2s ease, transform .15s ease; }
+#app .bmi-gender-card:active { transform: scale(.98); }
+#app .bmi-gender-card.is-on { background: var(--soft); border-color: var(--soft-line); color: var(--on-soft); }
+#app .bmi-gender-name { font-size: 14px; font-weight: 600; }
+#app .bmi-gender-fig { display: flex; justify-content: center; align-items: flex-end; min-height: 0; padding: 6px 0 0; border-radius: 10px 10px 0 0; background: var(--surface); }
+#app .bmi-gender-card.is-on .bmi-gender-fig { background: color-mix(in srgb, var(--surface) 70%, var(--soft)); }
+#app .bmi-gender-fig .bmi-figure { height: 118px; width: auto; }
+#app .bmi-gender-card:not(.is-on) .bmi-gender-fig .bmi-figure { opacity: .55; filter: grayscale(1); }
+#app .bmi-age-label { margin-top: 4px; font: 500 11px/16px var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--mute); }
+#app .bmi-age-strip { --cell: 52px; display: flex; width: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+  padding-inline: calc(50% - var(--cell) / 2); border-radius: var(--r-ctl);
+  mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); }
+#app .bmi-age-strip::-webkit-scrollbar { display: none; }
+#app .bmi-age-strip:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+#app .bmi-age-strip button { flex: none; width: var(--cell); height: 52px; scroll-snap-align: center; border: 0; background: none; cursor: pointer;
+  font: 500 17px/1 var(--font-ui); font-variant-numeric: tabular-nums; color: var(--grey); transition: color .15s ease, font-size .15s ease; }
+#app .bmi-age-strip button.is-on { position: relative; font-size: 22px; font-weight: 600; color: var(--on-soft); }
+#app .bmi-age-strip button.is-on::before { content: ""; position: absolute; inset: 4px 2px; z-index: -1; border-radius: 12px; background: var(--soft); box-shadow: inset 0 0 0 1px var(--soft-line); }
+#app .bmi-age-strip button { position: relative; isolation: isolate; }
+#app .bmi-next { width: 56px; height: 56px; margin-top: 4px; display: grid; place-items: center; border: 1px solid var(--feature-line, transparent); border-radius: 50%;
+  background: var(--feature); color: #fff; cursor: pointer; box-shadow: var(--shadow-ribbon); transition: transform .15s ease; }
+#app .bmi-next:active { transform: scale(.94); }
+
+/* the measuring screen: readouts as label over a big number, the dial's needle line, the round go button */
+#app .bmi-readout span { font: 500 11px/16px var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--mute); }
+#app .bmi-readout b { font-size: 36px; letter-spacing: -0.03em; }
+#app .bmi-readout.is-weight b { font-size: 32px; }
+#app .bmi-dial-line { stroke: var(--danger); stroke-width: 2; stroke-linecap: round; }
+#app .bmi-dial-pointer { fill: var(--danger); }
+#app .bmi-dial-face { stroke: var(--surface-2); }
+#app .bmi-cta { min-height: 64px; padding: 0 8px 0 18px; border-radius: var(--r-pill); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-card); color: var(--ink); }
+#app .bmi-cta-now { color: var(--mute); }
+#app .bmi-cta-now b { color: var(--ink); font-size: 22px; }
+#app .bmi-cta-go { width: 48px; height: 48px; padding: 0; justify-content: center; border-radius: 50%; background: var(--feature); color: #fff; border: 1px solid var(--feature-line, transparent); }
+
+/* the result: thick bands, a tapered needle, the sentence */
+#app .bmi-gauge-band { stroke-width: 26; }
+#app .bmi-gauge-needle { fill: var(--ink); }
+#app .bmi-gauge-hub { fill: var(--ink); stroke: var(--surface); stroke-width: 3; }
+#app .bmi-gauge-label { font-family: var(--font-mono); font-size: 8.5px; }
+#app .bmi-say { margin: 4px 0 0; font-size: 16px; line-height: 25px; color: var(--body); }
+#app .bmi-say b { font-size: 24px; font-weight: 600; letter-spacing: -0.02em; color: var(--ink); font-variant-numeric: tabular-nums; }
+#app .bmi-say em { font-style: normal; font-weight: 600; }
+#app .bmi-say em.is-under { color: var(--accent-ink); }
+#app .bmi-say em.is-healthy { color: var(--success-ink); }
+#app .bmi-say em.is-over { color: var(--warn-ink); }
+#app .bmi-say em.is-obese { color: var(--danger-ink); }
+#app .bmi-ph .bmi-result-num { display: none; }
+#app .bmi-ph .bmi-say { text-align: center; }
+#app .bmi-ph .bmi-gauge { max-width: 300px; }
+@media (min-width: 641px) { #app .bmi-say { font-size: 14px; line-height: 21px; } #app .bmi-say b { font-size: 16px; } }
+@media (prefers-reduced-motion: reduce) { #app :is(.bmi-ph-progress i, .bmi-gender-card, .bmi-age-strip button, .bmi-next) { transition: none; } }
+#app .pf-dep summary > :first-child { margin-left: 0; flex: none; }
+#app .pf-dep summary > svg:last-child { margin-left: auto; }
+#app .pf-dep[open] summary > :first-child { transform: none; }
+
+/* Profile: the policy dropdown spans the column, its list too */
+#app .pf-pol .pm { width: 100%; }
+#app .pf-pol .pm-trigger { width: 100%; min-width: 0; max-width: none; }
+#app .pf-pol .pm-pop { left: 0; right: 0; width: auto; }
+
+/* ---------- Sign-in intro: the logo builds itself on the dark feature surface ----------
+   The one logo image is shown three times, each cut to one part: the green crescent (middle), the red hand (top)
+   and the blue hand (bottom). The crescent fades in and turns into place; the hands sweep in from either side and
+   close round it; then they hold it once (a gentle squeeze) while a ripple goes out. */
+.m-intro { background: var(--feature) !important; background-image: radial-gradient(var(--feature-dots) 1.2px, transparent 1.5px) !important; background-size: 22px 22px !important; }
+html:has(body > .m-intro:not(.is-leaving)) { background-color: var(--feature) !important; }
+.m-intro-hello .w2 { color: var(--sky-2, #c9dff7) !important; }
+:root[data-theme="dark"] .m-intro-hello .w2 { color: var(--accent-ink) !important; }
+.m-intro-sub { color: rgba(255, 255, 255, .62) !important; }
+.m-intro .m-intro-mk { position: relative; width: 150px; height: 150px; display: grid; place-items: center; }
+.m-intro-disc { position: relative; width: 132px; height: 132px; border-radius: 50%; background: #fff;
+  box-shadow: 0 18px 40px -14px rgba(0, 0, 0, .6); animation: mkDisc 520ms cubic-bezier(.34, 1.4, .64, 1) both; }
+.m-intro-mk .mk-part { position: absolute; inset: 16px; width: 100px; height: 100px; padding: 0; border-radius: 0; background: none; box-shadow: none;
+  transform-origin: 50% 50%; animation: none; }
+/* the cuts (percent of the 200px image): crescent x 29-67, y 25-72; top hand above 25-29; bottom hand below 63-72 */
+.m-intro-mk .mk-moon { clip-path: polygon(29% 25%, 67% 25%, 67% 72%, 29% 72%); animation: mkMoon 760ms 260ms cubic-bezier(.22, 1, .36, 1) both; }
+.m-intro-mk .mk-top { clip-path: polygon(0 0, 100% 0, 100% 25%, 30% 25%, 30% 29%, 0 29%);
+  animation: mkTop 720ms 820ms cubic-bezier(.3, 1.35, .5, 1) both, mkHold 520ms 1560ms ease-in-out; }
+.m-intro-mk .mk-bottom { clip-path: polygon(0 63%, 28% 63%, 28% 72.5%, 100% 72.5%, 100% 100%, 0 100%);
+  animation: mkBottom 720ms 960ms cubic-bezier(.3, 1.35, .5, 1) both, mkHold 520ms 1560ms ease-in-out; }
+.m-intro-ripple { position: absolute; inset: 9px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .5); opacity: 0;
+  animation: mkRipple 1100ms 1600ms cubic-bezier(.22, 1, .36, 1) both; }
+.m-intro-hello .w1 { animation-delay: 1500ms !important; }
+.m-intro-hello .w2 { animation-delay: 1600ms !important; }
+.m-intro-sub { animation-delay: 1800ms !important; }
+@keyframes mkDisc { from { opacity: 0; transform: scale(.5); } }
+@keyframes mkMoon { from { opacity: 0; transform: scale(.55) rotate(-40deg); filter: blur(3px); } }
+@keyframes mkTop { from { opacity: 0; transform: rotate(-120deg) scale(.85); } 40% { opacity: 1; } }
+@keyframes mkBottom { from { opacity: 0; transform: rotate(120deg) scale(.85); } 40% { opacity: 1; } }
+@keyframes mkHold { 50% { transform: scale(.93); } }
+@keyframes mkRipple { 0% { opacity: .7; transform: scale(.9); } 100% { opacity: 0; transform: scale(1.7); } }
+@media (prefers-reduced-motion: reduce) {
+  .m-intro-disc, .m-intro-mk .mk-part, .m-intro-ripple { animation: mpFade 300ms both !important; }
+  .m-intro-ripple { display: none; }
+}

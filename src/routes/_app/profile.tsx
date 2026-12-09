@@ -3,12 +3,13 @@ import { Fragment, type ReactNode } from 'react'
 import type { Person } from '@/api/types'
 import { useCurrentPolicy } from '@/api/queries'
 import { ProfileCard } from '@/components/account/profile-card'
+import { FamilyAvatar } from '@/components/family-avatar'
 import { Icon } from '@/components/icon'
 import { PageHero } from '@/components/page-hero'
 import { PolicyPicker } from '@/components/policy-picker'
 import { Stagger, StaggerItem } from '@/components/motion'
 import { EmptyState, ErrorState, LoadingCards } from '@/components/states'
-import { GENDER_LABEL, RELATION_LABEL, age, date, firstName, initials } from '@/lib/format'
+import { GENDER_LABEL, RELATION_LABEL, age, date, firstName } from '@/lib/format'
 import '@/styles/account.css'
 
 export const Route = createFileRoute('/_app/profile')({
@@ -58,7 +59,9 @@ function Screen() {
         <ProfileCard me={me} policy={p} />
 
         <div className="stack pf-main">
-          <PolicyPicker />
+          <div className="pf-pol">
+            <PolicyPicker />
+          </div>
 
           <section className="card">
             <h2 className="h3">Policy details</h2>
@@ -81,9 +84,7 @@ function Screen() {
                 <div className="pf-avs">
                   {deps.map((x) => (
                     <button key={x.id} type="button" aria-controls={depId(x.id)} onClick={() => openDependent(x.id)}>
-                      <span className="user-avatar" aria-hidden="true">
-                        {initials(x.name)}
-                      </span>
+                      <FamilyAvatar relation={x.relation} gender={x.gender} age={age(x.dob)} size={44} />
                       <span>{firstName(x.name)}</span>
                     </button>
                   ))}
@@ -94,8 +95,13 @@ function Screen() {
                     <StaggerItem key={x.id}>
                       <details className="card pf-dep acc-anim" id={depId(x.id)}>
                         <summary>
-                          <b>{x.name}</b>
-                          <span className="muted">· {RELATION_LABEL[x.relation]}</span>
+                          <FamilyAvatar relation={x.relation} gender={x.gender} age={age(x.dob)} size={44} />
+                          <span className="pf-dep-who">
+                            <b>{x.name}</b>
+                            <span>
+                              {RELATION_LABEL[x.relation]} · {age(x.dob)} {age(x.dob) === 1 ? 'year' : 'years'}
+                            </span>
+                          </span>
                           <Icon name="chevd" size={18} />
                         </summary>
                         <KV

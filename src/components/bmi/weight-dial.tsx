@@ -108,6 +108,7 @@ export function WeightDial({ kg, onChange, unit }: { kg: number; onChange: (kg: 
       >
         <path d="M24 168A136 136 0 0 1 296 168" className="bmi-dial-face" />
         {marks}
+        <line x1="160" y1="16" x2="160" y2="54" className="bmi-dial-line" />
         <path d="M160 14l-8 -12h16z" className="bmi-dial-pointer" />
       </svg>
       <div className="bmi-dial-steps">

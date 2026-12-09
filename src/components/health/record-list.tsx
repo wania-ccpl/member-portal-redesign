@@ -1,6 +1,7 @@
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import type { HealthRecord, ID, RecordTag } from '@/api/types'
-import { Glyph, type GlyphName, Tile } from '@/components/app/glyph'
+import { Glyph } from '@/components/app/glyph'
+import { Art, type ArtName } from '@/components/home/guest-art'
 import type { OpenItem } from '@/components/claims/use-open-item'
 import { Icon } from '@/components/icon'
 import { Modal } from '@/components/modal'
@@ -8,12 +9,12 @@ import { ErrorState, LoadingCards } from '@/components/states'
 import { date } from '@/lib/format'
 import { downloadBlob } from '@/lib/share-files'
 
-const LOOK: Record<RecordTag, [GlyphName, string]> = {
-  'Lab report': ['flask', 'teal'],
-  Prescription: ['pill', 'green'],
-  'Discharge summary': ['hosp', 'violet'],
-  'Medical report': ['doc', 'blue'],
-  Invoice: ['receipt', 'amber'],
+const LOOK: Record<RecordTag, ArtName> = {
+  'Lab report': 'rec-lab',
+  Prescription: 'rec-rx',
+  'Discharge summary': 'rec-discharge',
+  'Medical report': 'rec-report',
+  Invoice: 'rec-invoice',
 }
 
 /** Records grouped by year, newest first. `trailing` adds a control to each row (a checkbox, a Download button). */
@@ -35,11 +36,11 @@ export function RecordList({
           {records
             .filter((r) => r.date.startsWith(y))
             .map((r) => {
-              const [icon, tone] = LOOK[r.tag]
+              const art = LOOK[r.tag]
               return (
                 <div key={r.id} className="m-rec">
                   <button className="m-rec-main" onClick={() => onOpen(r)}>
-                    <Tile name={icon} tone={tone} size={42} />
+                    <Art name={art} size={52} />
                     <div>
                       <b>{r.title}</b>
                       <span>

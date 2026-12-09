@@ -46,6 +46,8 @@ export interface HospitalMapProps {
 }
 
 const PAKISTAN: LatLngTuple = [30.4, 69.3]
+/** A design-system colour (palette.css) for the map's own drawing, which cannot take a CSS variable. */
+const tokenColour = (name: string, fallback: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback
 /** desk: pins closer than this (screen pixels) share one number bubble; from this zoom on, every pin is its own */
 const GROUP_PX = 46
 const GROUP_UNTIL_ZOOM = 16
@@ -204,7 +206,7 @@ export default function HospitalMapView({ hospitals, me, from, desk = false, act
         }
       }
       if (me && pts.some((p) => kmFrom(me, [p[0], p[1]]) < 30)) {
-        circleMarker(me, { radius: 7, color: '#ffffff', weight: 3, fillColor: '#0ea5e9', fillOpacity: 1 }).bindPopup('You are here').addTo(pins)
+        circleMarker(me, { radius: 7, color: tokenColour('--dot-ring', '#ffffff'), weight: 3, fillColor: tokenColour('--series-b', '#0f8d99'), fillOpacity: 1 }).bindPopup('You are here').addTo(pins)
       }
       markActive()
     }
@@ -214,10 +216,10 @@ export default function HospitalMapView({ hospitals, me, from, desk = false, act
       const brand = getComputedStyle(document.documentElement).getPropertyValue('--brand').trim() || '#1d3bb8'
       // hospitals without a map position (not yet in the address sheet) stay in the list but get no pin
       for (const h of located) {
-        circleMarker([h.lat, h.lng], { radius: 7, color: '#ffffff', weight: 2, fillColor: brand, fillOpacity: 1 }).bindPopup(linkTo(h, h.name)).addTo(pins)
+        circleMarker([h.lat, h.lng], { radius: 7, color: tokenColour('--dot-ring', '#ffffff'), weight: 2, fillColor: brand, fillOpacity: 1 }).bindPopup(linkTo(h, h.name)).addTo(pins)
       }
       if (me && pts.some((p) => kmFrom(me, [p[0], p[1]]) < 30)) {
-        circleMarker(me, { radius: 7, color: '#ffffff', weight: 3, fillColor: '#0ea5e9', fillOpacity: 1 }).bindPopup('You are here').addTo(pins)
+        circleMarker(me, { radius: 7, color: tokenColour('--dot-ring', '#ffffff'), weight: 3, fillColor: tokenColour('--series-b', '#0f8d99'), fillOpacity: 1 }).bindPopup('You are here').addTo(pins)
       }
     }
 

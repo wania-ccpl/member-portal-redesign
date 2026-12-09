@@ -4,15 +4,9 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import { RouterProvider } from '@tanstack/react-router'
 import { MotionConfig } from 'motion/react'
 
-// Type: Sora for text (2026-12 redesign), IBM Plex Mono for codes; IBM Plex Sans stays as the fallback.
-import '@fontsource/sora/400.css'
-import '@fontsource/sora/500.css'
-import '@fontsource/sora/600.css'
-import '@fontsource/sora/700.css'
-import '@fontsource/ibm-plex-sans/400.css'
-import '@fontsource/ibm-plex-sans/500.css'
-import '@fontsource/ibm-plex-sans/600.css'
-import '@fontsource/ibm-plex-sans/700.css'
+// Type, from the CCPL ERP design system (2026-12-09): Instrument Sans for everything people read, IBM Plex Mono
+// for eyebrows, IDs, figures and counts.
+import '@fontsource-variable/instrument-sans'
 import '@fontsource/ibm-plex-mono/400.css'
 import '@fontsource/ibm-plex-mono/500.css'
 import '@fontsource/ibm-plex-mono/600.css'
@@ -27,7 +21,8 @@ import './styles/motion.css'
 import './styles/refresh.css' // the reference-style colours and boxes sit on top of the sheets above
 import './styles/desk.css' // the laptop frame and the guest Home (>= 1024px only)
 import './styles/palette.css' // the colours, light and dark, for every screen size
-import './styles/phone.css' // last: phones and tablets in the laptop dashboard's look (< 1024px only)
+import './styles/phone.css' // phones and tablets in the laptop dashboard's look (< 1024px only)
+import './styles/ds.css' // last: type, corners, shadows and focus from the CCPL ERP design system
 
 setUpPwa()
 

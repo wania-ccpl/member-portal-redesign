@@ -12,7 +12,7 @@ import { BrandMarks } from '@/components/app/brand-marks'
 import { PolicyPicker } from '@/components/policy-picker'
 
 export const Route = createFileRoute('/_app/card')({
-  staticData: { title: 'My Health Card', back: false, tabbar: true, band: true },
+  staticData: { title: 'My Health Card', tabbar: true, band: true },
   component: Screen,
 })
 
