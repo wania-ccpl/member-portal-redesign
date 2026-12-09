@@ -11,6 +11,7 @@ import { SosButton } from '@/components/app/sheets'
 import { Art } from '@/components/home/guest-art'
 import { Sheet } from '@/components/sheet'
 import type { Me } from '@/api/types'
+import { useMediaQuery } from '@/lib/use-media-query'
 import { useSession } from '@/store/session'
 
 /**
@@ -106,6 +107,8 @@ function useNow() {
  */
 export function HeaderWho({ me }: { me: Me | undefined }) {
   const now = useNow()
+  // phones (under 768px) say "Hi, Ahmed": "Good afternoon, Ahmed" ran out of room and cut the name (2026-12-09, user)
+  const phone = useMediaQuery('(max-width: 767px)')
   if (!me) return <div aria-hidden="true" />
   const hour = now.getHours()
   const part = hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : 'evening'
@@ -115,7 +118,7 @@ export function HeaderWho({ me }: { me: Me | undefined }) {
     <div className="hd-org">
       <span className="hd-org-text">
         <span className="hd-hi">
-          Good {part}, <b>{me.name.split(' ')[0]}</b>
+          {phone ? 'Hi' : `Good ${part}`}, <b>{me.name.split(' ')[0]}</b>
         </span>
         <small>
           <time dateTime={now.toISOString().slice(0, 10)}>{when}</time>

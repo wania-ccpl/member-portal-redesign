@@ -457,15 +457,15 @@ type TabSlot = { label: string; icon: IconName; on: boolean; dot?: string } & (
 );
 
 /**
- * Phones (< 768px): the tab bar along the foot of the screen (2026-12-09, user's design and reference). Home is
- * a raised round button in the middle, on a bump of the bar; a short line slides above the current tab (and hides
- * on Home, whose button is lit already). Who is looking decides the tabs (2026-12-09, user approved):
- *   visitor    Hospitals, Health (BMI and health checks), Home, Help and Sign in (opens JoinSheet): everything
- *              works without an account, and the way in is always one tap away
- *   member     a free account: Hospitals, Doctor (Doctor Online), Home, Bookings (appointment requests, and
- *              booking a new one) and More (the side menu). Every tab works for them: no locked Profile.
- *   corporate  Claims (an amber dot while a claim needs documents), Card (the health card, for the hospital
- *              desk), Home, Hospitals and More. Profile is the round account picture at the top.
+ * Phones (< 768px): the tab bar along the foot of the screen (2026-12-09, user's design and reference). The
+ * middle tab is a raised round button on a bump of the bar; a short line slides above the current tab (and hides
+ * on the middle one, whose button is lit already). Who is looking decides the tabs (2026-12-09, user's choice):
+ *   visitor    Home, Health (BMI and health checks), Hospitals (middle), Help and Sign in (opens JoinSheet):
+ *              everything works without an account, and the way in is always one tap away
+ *   member     a free account: Home, Doctor (Doctor Online), Hospitals (middle), Bookings (appointment requests,
+ *              and booking a new one) and More (the side menu). Every tab works for them: no locked Profile.
+ *   corporate  Home, Claims (an amber dot while a claim needs documents), Card (middle: the health card, for the
+ *              hospital desk), Hospitals and More. Profile is the round account picture at the top.
  */
 function TabBar({ services, onServices, needsDocs }: { services: boolean; onServices: () => void; needsDocs: boolean }) {
   const notice = useLockedNotice();
@@ -481,25 +481,27 @@ function TabBar({ services, onServices, needsDocs }: { services: boolean; onServ
     icon: "hospital",
     on: access === "member" ? under("/hospitals") : under("/hospitals", "/book"),
   };
+  const card: TabSlot = { to: "/card", label: "Card", icon: "idcard", on: under("/card") };
   const more: TabSlot = { onTap: onServices, controls: "sidebar", label: "More", icon: "grid", on: services };
   const slots: TabSlot[] =
     access === "guest"
       ? [
-          hospitals,
-          { to: "/bmi", label: "Health", icon: "heart", on: under("/bmi") },
           home,
+          { to: "/bmi", label: "Health", icon: "heart", on: under("/bmi") },
+          hospitals,
           { to: "/help", label: "Help", icon: "headset", on: under("/help") },
           { onTap: () => setJoin(true), label: "Sign in", icon: "signin", on: join },
         ]
       : access === "member"
         ? [
-            hospitals,
-            { to: "/doctor", label: "Doctor", icon: "docvideo", on: under("/doctor") },
             home,
+            { to: "/doctor", label: "Doctor", icon: "docvideo", on: under("/doctor") },
+            hospitals,
             { to: "/appointments", label: "Bookings", icon: "calcheck", on: under("/appointments", "/book") },
             more,
           ]
         : [
+            home,
             {
               to: "/claims",
               label: "Claims",
@@ -507,8 +509,7 @@ function TabBar({ services, onServices, needsDocs }: { services: boolean; onServ
               on: under("/claims", "/letter"),
               dot: needsDocs ? "a claim needs documents" : undefined,
             },
-            { to: "/card", label: "Card", icon: "idcard", on: under("/card") },
-            home,
+            card,
             hospitals,
             more,
           ];
@@ -520,7 +521,8 @@ function TabBar({ services, onServices, needsDocs }: { services: boolean; onServ
   const open = slots.findIndex((s) => !("to" in s) && s.on);
   const current = open >= 0 ? open : slots.findIndex((s) => s.on);
   const at = press ?? current;
-  const centre = slots.indexOf(home);
+  // the raised middle button: the health card for a corporate member, Hospitals for everyone else
+  const centre = slots.indexOf(access === "corporate" ? card : hospitals);
   const inner = (s: TabSlot) => (
     <>
       <span className="tb-ic">
