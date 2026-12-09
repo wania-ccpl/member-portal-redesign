@@ -2,7 +2,7 @@ import { type KeyboardEvent, useState } from 'react'
 import type { Me, Policy } from '@/api/types'
 import { cardBenefits, cardNo } from '@/components/health-card'
 import { InsurerLogo } from '@/components/insurer-logo'
-import { LOGO } from '@/lib/assets'
+import { BRAND } from '@/lib/whitelabel'
 import { RELATION_LABEL, age, dmy } from '@/lib/format'
 
 /**
@@ -33,8 +33,8 @@ export function CardFlip({ me, policy: p }: { me: Me; policy: Policy }) {
           <div className="m-oc-m">
             <div className="m-oc-head">
               <div className="m-oc-brand">
-                <img src={LOGO} alt="" />
-                Crescent Care (Pvt) Ltd
+                <img src={BRAND.logo} alt="" />
+                {BRAND.legalName}
               </div>
               <InsurerLogo url={p.insurerLogoUrl} insurer={p.insurer} className="m-oc-ins" fallback={<b className="m-oc-insname">{p.insurer}</b>} />
             </div>

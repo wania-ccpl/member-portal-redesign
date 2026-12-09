@@ -3,7 +3,7 @@ import type { Benefit, Me, Policy } from '@/api/types'
 import { Icon } from '@/components/icon'
 import { InsurerLogo } from '@/components/insurer-logo'
 import { Modal } from '@/components/modal'
-import { LOGO } from '@/lib/assets'
+import { BRAND } from '@/lib/whitelabel'
 import { RELATION_LABEL, age, dmy, initials, money } from '@/lib/format'
 
 interface CardProps {
@@ -48,8 +48,8 @@ export function HealthCard({ me, policy: p }: CardProps) {
       <div className="ccard-main">
         <div className="oc-head">
           <div className="oc-brand">
-            <img src={LOGO} alt="Crescent Care" />
-            <span>Crescent Care (Pvt) Ltd</span>
+            <img src={BRAND.logo} alt={BRAND.name} />
+            <span>{BRAND.legalName}</span>
           </div>
           <InsurerLogo
             url={p.insurerLogoUrl}
@@ -143,7 +143,7 @@ export function HealthCardMini({ me, policy: p, onOpen }: CardProps & { onOpen: 
       <div className="ccard-stripe" />
       <div className="cm-main">
         <div className="cm-top">
-          <img src={LOGO} alt="Crescent Care" />
+          <img src={BRAND.logo} alt={BRAND.name} />
           <InsurerLogo
             url={p.insurerLogoUrl}
             insurer={p.insurer}

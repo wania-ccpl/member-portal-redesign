@@ -129,7 +129,7 @@ function Screen() {
 
   return (
     <>
-      <PageHero title="Profile" />
+      <PageHero eyebrow="Profile & Family" title="Profile" />
       {body}
     </>
   )

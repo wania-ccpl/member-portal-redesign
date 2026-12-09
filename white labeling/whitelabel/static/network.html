@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My network</title>
+  <link rel="stylesheet" href="/app/base.css">
+</head>
+<body>
+  <header><strong><img id="logo" alt="Partner logo" hidden><img id="own" alt="Client logo" hidden><span id="who"></span></strong><a class="btn" id="back" href="/">Back to dashboard</a></header>
+  <main>
+    <h1 id="title">My network</h1>
+    <p class="notice" id="notice" role="status" hidden></p>
+    <section class="card" id="adding" hidden><h2>Add a client</h2>
+      <form class="inline" data-form="client"><input name="name" maxlength="60" aria-label="Company name" placeholder="Company name" required><input name="contact" maxlength="60" aria-label="HR contact name" placeholder="HR contact name" required><button class="btn primary">Add client</button></form></section>
+    <div id="list"></div>
+  </main>
+  <script src="/app/logo.js"></script>
+  <script>
+    const $ = x => document.getElementById(x);
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    let manage = false;
+    function tell(text) { $('notice').textContent = text; $('notice').hidden = false; $('notice').scrollIntoView({ block: 'nearest' }); }
+    async function call(url, method, data) {
+      const r = await fetch(url, { method, headers: { 'X-WL': '1', 'Content-Type': 'application/json' }, body: data ? JSON.stringify(data) : undefined });
+      const body = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(body.detail || 'Request failed');
+      return body;
+    }
+    const buttons = (u, removable) => !manage ? '' : `<span><button class="btn" data-act="reset" data-u="${u.username}">Reset password</button>${removable ? ` <button class="btn danger" data-act="drop-user" data-u="${u.username}" data-n="${esc(u.name)}">Remove</button>` : ''}</span>`;
+    const person = (u, role, removable) => `<li><span><strong>${esc(u.name)}</strong> <span class="muted">${role}${esc(u.username)}</span></span>${buttons(u, removable)}</li>`;
+    async function load() {
+      const r = await fetch('/api/network'); if (!r.ok) return location.href = '/';
+      const n = await r.json();
+      if (n.colors) { const s = document.documentElement.style; s.setProperty('--brand', n.colors.fill); s.setProperty('--on', n.colors.on); s.setProperty('--canvas', n.colors.canvas); }
+      $('who').textContent = n.partner; $('back').href = n.home;
+      if (n.logo) { $('logo').src = '/assets/brand/logo.png'; $('logo').hidden = false; }
+      if (n.ownLogo) { $('own').src = n.ownLogo; $('own').hidden = false; }
+      manage = n.role === 'partner';
+      $('adding').hidden = !manage;
+      $('title').textContent = document.title = manage ? 'My clients' : 'My members';
+      $('list').innerHTML = n.clients.map(c => `<section class="card"><div class="head"><div><h2>${esc(c.name)}</h2><span class="muted">${esc(c.code)} · ${c.members.length} members</span></div>
+        ${manage ? `<button class="btn danger" data-act="drop-client" data-c="${c.id}" data-n="${esc(c.name)}">Remove client</button>` : ''}</div>
+        ${manage ? ClientLogo.html(c) : ''}
+        <ul class="list">${manage ? c.contacts.map(u => person(u, 'HR contact · ', false)).join('') : ''}${c.members.map(u => person(u, manage ? 'Member · ' : '', true)).join('') || '<li class="muted">No members yet</li>'}</ul>
+        ${manage ? `<form class="inline" data-form="member" data-c="${c.id}"><input name="name" maxlength="60" aria-label="New member name" placeholder="New member name" required><button class="btn">Add member</button></form>` : ''}</section>`).join('') || '<p>No clients yet.</p>';
+    }
+    async function run(work) {
+      try {
+        const r = await work(); await load();
+        const sheet = r && r.sheetSaved === false ? ' The login sheet could not be updated; tell your administrator.' : '';
+        tell((r && r.password ? `New sign-in: ${r.username} / ${r.password}. Note it now: it is shown once and must be changed at first sign-in.` : 'Saved.') + sheet);
+      } catch (e) { tell(e.message); }
+    }
+    document.addEventListener('submit', e => {
+      const f = e.target.closest('[data-form]'); if (!f) return; e.preventDefault();
+      const data = Object.fromEntries(new FormData(f));
+      run(async () => { const r = await call(f.dataset.form === 'client' ? '/api/network/clients' : `/api/network/clients/${f.dataset.c}/members`, 'POST', data); f.reset(); return r; });
+    });
+    document.addEventListener('click', e => {
+      const b = e.target.closest('[data-act]'); if (!b) return;
+      const { act, u, c, n } = b.dataset;
+      if (act === 'reset' && confirm(`Set a new password for ${u}?`)) run(() => call(`/api/network/users/${u}/reset`, 'POST'));
+      if (act === 'drop-user' && confirm(`Remove member ${n}?`)) run(() => call(`/api/network/users/${u}`, 'DELETE'));
+      if (act === 'drop-client' && confirm(`Remove ${n} and all its members?`)) run(() => call(`/api/network/clients/${c}`, 'DELETE'));
+    });
+    ClientLogo.listen('/api/network/clients', run);
+    load().catch(e => tell(e.message));
+  </script>
+</body>
+</html>

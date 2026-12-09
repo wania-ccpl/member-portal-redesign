@@ -8,8 +8,8 @@ import { Icon } from "@/components/icon";
 import { PolicyPicker } from "@/components/policy-picker";
 import { InsurerLogo } from "@/components/insurer-logo";
 import { ErrorState, LoadingCards } from "@/components/states";
-import { LOGO } from "@/lib/assets";
 import { amount, date } from "@/lib/format";
+import { BRAND, WL } from "@/lib/whitelabel";
 
 export const Route = createFileRoute("/_app/salient")({
   staticData: { title: "Salient Features" },
@@ -108,7 +108,7 @@ function benefitIntro(name: string): { lead?: string; itemsLead?: string } {
     };
   // the hospitalization benefit itself only (not "Pre & Post Hospitalization" or other benefits)
   if (/hospitali[sz]ation|in.?patient|\bipd\b/.test(n) && !/\bpre\b|\bpost\b/.test(n))
-    return { lead: "Day care surgeries for cataract and hernia, not requiring 24 hours hospital admissions, are also deemed to mean hospitalization. Any other day surgeries may also be allowed as day care surgeries with prior approval of CCPL." };
+    return { lead: `Day care surgeries for cataract and hernia, not requiring 24 hours hospital admissions, are also deemed to mean hospitalization. Any other day surgeries may also be allowed as day care surgeries with prior approval of ${WL ? BRAND.name : "CCPL"}.` };
   return {};
 }
 
@@ -139,7 +139,7 @@ function Document({ s, issuedTo, group }: { s: SalientFeatures; issuedTo: string
       {/* letterhead: Crescent Care left, the insurer right */}
       {/* letterhead as on the printed documents: two logos, then the centred title block */}
       <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <img src={LOGO} alt="Crescent Care (Pvt) Ltd" style={{ height: 52 }} />
+        <img src={BRAND.logo} alt={BRAND.legalName} style={{ height: 52 }} />
         <InsurerLogo url={s.insurerLogoUrl} insurer={s.insurer} style={{ height: 50, maxWidth: 160, objectFit: "contain" }} fallback={<b style={{ fontSize: 13 }}>{s.insurer}</b>} />
       </header>
 
@@ -219,7 +219,7 @@ function Document({ s, issuedTo, group }: { s: SalientFeatures; issuedTo: string
       </p>
 
       <footer style={{ marginTop: 20, borderTop: `1px solid ${RULE}`, paddingTop: 6, fontSize: 10.5, color: "#555", display: "flex", justifyContent: "space-between" }}>
-        <span>Crescent Care (Pvt) Ltd</span>
+        <span>{BRAND.legalName}</span>
         <span>Salient features · {s.policyNo}</span>
       </footer>
     </DocFit>

@@ -13,6 +13,7 @@ import { dropdownMotion } from '@/components/motion'
 import { startTour } from '@/components/tour/tour'
 import { age, initials } from '@/lib/format'
 import { setTheme, useTheme } from '@/lib/theme'
+import { WL, WL_PAGES, goToServer } from '@/lib/whitelabel'
 
 const urdu = () => toast('Urdu: Urdu translations available in the production build.')
 
@@ -100,6 +101,12 @@ export function AccountMenu({ band = false }: { band?: boolean }) {
             >
               <Icon name="help" /> Take a tour
             </button>
+            {/* white label: passwords are kept by the white-label server (not while an admin is viewing this account) */}
+            {WL && !WL.viewing && (
+              <button onClick={() => goToServer(WL_PAGES.password)}>
+                <Icon name="lock" /> Change password
+              </button>
+            )}
             <div style={{ height: 1, background: 'var(--hair)', margin: '4px 0' }} />
             <button
               style={{ color: 'var(--danger)' }}

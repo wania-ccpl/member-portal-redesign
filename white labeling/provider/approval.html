@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Approval — Provider Portal</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/ds.css">
+  <link rel="stylesheet" href="../assets/css/themes/provider.css">
+  <link rel="expect" href="#end" blocking="render">
+  <script src="../assets/js/ui.js"></script>
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/png" href="../assets/icons/icon-32.png">
+  <link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+  <meta name="theme-color" content="#F8FAFC">
+</head>
+<body data-portal="provider" data-page="approval" data-title="Approval">
+<main id="page">
+  <div class="page-head"><div><h1>Approval</h1><p>Ask the insurer to approve treatment before admission (pre-authorization).</p></div></div>
+
+  <div class="tabs" data-tabs="ap">
+    <button data-tab="request" class="active">Approval Request</button>
+    <button data-tab="all">All Approvals <span class="tab-count" id="all-count"></span></button>
+  </div>
+
+  <!-- ============ Approval Request wizard ============ -->
+  <section data-tab-panel="ap:request">
+    <div class="card"><div class="card-body">
+      <div class="stepper" id="stepper" role="list" aria-label="Approval request steps"></div>
+
+      <!-- Step 1 -->
+      <div class="wstep" data-step="1">
+        <h3 class="mb-16">Find the patient</h3>
+        <div class="radio-row mb-16">
+          <label><input type="radio" name="by" value="cnic" checked> National ID</label>
+          <label><input type="radio" name="by" value="card"> Health card number</label>
+        </div>
+        <div class="row" style="align-items:flex-end;max-width:560px">
+          <div class="field" style="flex:1"><label id="q-label">National ID</label><input class="input" id="q" placeholder="xxxxx-xxxxxxx-x"></div>
+          <button class="btn primary" id="search"></button>
+        </div>
+        <div class="row mt-8"><button type="button" class="btn sm soft" id="scan-card"></button><span class="small muted">or try <a href="#" data-try="35202-4567891-3">35202-4567891-3</a> / <a href="#" data-try="HC-HOS-104201">HC-HOS-104201</a></span></div>
+        <div class="alert danger hidden mt-16" id="s-err"></div>
+        <div class="hidden mt-24" id="found">
+          <div class="alert success mb-16" id="found-msg"></div>
+          <div class="form-grid">
+            <div class="field"><label>Select Health Card <span class="req">*</span></label><select class="input" id="card"></select></div>
+            <div class="field"><label>Select Patient <span class="req">*</span></label><select class="input" id="patient"></select></div>
+            <div class="field"><label>Contact Number <span class="req">*</span></label><input class="input" id="contact" placeholder="03xx-xxxxxxx"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="wstep hidden" data-step="2">
+        <h3 class="mb-16">Clinical details</h3>
+        <div class="form-grid" style="grid-template-columns:1fr">
+          <div class="field"><label>Presenting complaints / symptoms <span class="req">*</span></label><textarea class="input" id="complaints" data-req></textarea></div>
+          <div class="field"><label>Initial diagnosis <span class="req">*</span></label><textarea class="input" id="diagnosis" data-req></textarea></div>
+          <div class="field"><label>Treatment description <span class="req">*</span></label><textarea class="input" id="treatment" data-req></textarea></div>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="wstep hidden" data-step="3">
+        <h3 class="mb-16">Admission details</h3>
+        <div class="form-grid">
+          <div class="field"><label>Treating physician <span class="req">*</span></label><input class="input" id="physician" data-req placeholder="Dr. …"></div>
+          <div class="field"><label>Admission date <span class="req">*</span></label><input class="input" type="date" id="admission" data-req></div>
+          <div class="field"><label>Expected cost (Rs) <span class="req">*</span></label><input class="input" type="number" min="1" id="cost" data-req></div>
+          <div class="field"><label>Expected length of stay (days) <span class="req">*</span></label><input class="input" type="number" min="1" id="los" data-req></div>
+        </div>
+      </div>
+
+      <!-- Step 4 -->
+      <div class="wstep hidden" data-step="4">
+        <h3 class="mb-8">Documents</h3>
+        <p class="muted small mb-16">Attach files and tick what each one is. An <strong>ID back</strong> and a <strong>health card</strong> are required.</p>
+        <div id="files"></div>
+        <button class="btn sm soft" id="add-file"></button>
+      </div>
+
+      <!-- Step 5 -->
+      <div class="wstep hidden" data-step="5">
+        <h3 class="mb-16">Sender details</h3>
+        <div class="form-grid">
+          <div class="field"><label>Hospital name</label><input class="input" id="h-name" readonly></div>
+          <div class="field"><label>Sender name</label><input class="input" id="sender" readonly></div>
+          <div class="field"><label>Date</label><input class="input" id="s-date" readonly></div>
+          <div class="field"><label>Hospital contact number <span class="req">*</span></label><input class="input" id="h-contact" data-req placeholder="042-xxxxxxxx"></div>
+        </div>
+        <div class="section-title mt-24">Summary</div>
+        <div class="kv" id="summary"></div>
+      </div>
+
+      <div class="alert danger hidden mt-16" id="w-err"></div>
+      <div class="row between mt-24" style="border-top:1px solid var(--border);padding-top:16px">
+        <button class="btn" id="back"></button>
+        <button class="btn primary" id="next"></button>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- ============ All approvals ============ -->
+  <section data-tab-panel="ap:all" class="hidden">
+    <details class="filters" open>
+      <summary>Filters</summary>
+      <div class="filters-body" id="f-all">
+        <div class="form-grid">
+          <div class="field"><label>Claim number</label><input class="input" name="claimNo"></div>
+          <div class="field"><label>Patient name</label><input class="input" name="patient"></div>
+          <div class="field"><label>National ID</label><input class="input" name="cnic" id="f-cnic"></div>
+          <div class="field"><label>Card number</label><input class="input" name="cardNo"></div>
+          <div class="field"><label>Diagnosis</label><select class="input" name="diagnosis" id="f-dx"></select></div>
+          <div class="field"><label>Submission date</label><input class="input" type="date" name="date"></div>
+        </div>
+        <div class="filters-actions"><button class="btn" id="f-clear">Clear Filters</button></div>
+      </div>
+    </details>
+    <div class="card"><div id="t-all"></div></div>
+  </section>
+</main>
+
+<script src="../assets/js/core.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/provider.js"></script>
+<script>
+  const user = Provider.init();
+  if (user) {
+    const D = Provider.data, f = CC.fmt;
+    const STEPS = ['Find the patient', 'Clinical details', 'Admission details', 'Documents', 'Sender details'];
+    let step = 1, person = null;
+
+    CC.$('#search').innerHTML = CC.icon('search') + 'Search';
+    CC.$('#add-file').innerHTML = CC.icon('plus', 'ic-sm') + 'Add file';
+    const q = CC.$('#q');
+    const by = () => CC.$('input[name=by]:checked').value;
+
+    /* ---------- Step 1: search ---------- */
+    q.addEventListener('input', () => {
+      if (by() !== 'cnic') return;
+      const d = q.value.replace(/\D/g, '').slice(0, 13);
+      q.value = d.length > 12 ? d.slice(0, 5) + '-' + d.slice(5, 12) + '-' + d.slice(12) : d.length > 5 ? d.slice(0, 5) + '-' + d.slice(5) : d;
+    });
+    CC.$$('input[name=by]').forEach(r => r.addEventListener('change', () => {
+      CC.$('#q-label').textContent = by() === 'cnic' ? 'National ID' : 'Health card number';
+      q.placeholder = by() === 'cnic' ? 'xxxxx-xxxxxxx-x' : 'HC-XXX-000000'; q.value = '';
+    }));
+    CC.$$('[data-try]').forEach(a => a.addEventListener('click', e => {
+      e.preventDefault();
+      const v = a.dataset.try;
+      CC.$('input[name=by][value=' + (v.startsWith('HC') ? 'card' : 'cnic') + ']').click();
+      q.value = v; doSearch();
+    }));
+    function doSearch() {
+      const v = q.value.trim().toUpperCase(), err = CC.$('#s-err');
+      person = by() === 'cnic' ? D.directory.find(p => p.cnic === v) : D.directory.find(p => p.cards.some(c => c.no === v));
+      CC.$('#found').classList.toggle('hidden', !person);
+      if (!person) { err.innerHTML = CC.icon('alert') + '<span>No insured person found for ' + f.esc(v || 'an empty search') + '.</span>'; err.classList.remove('hidden'); return; }
+      err.classList.add('hidden');
+      CC.$('#found-msg').innerHTML = CC.icon('check-circle') + '<span><strong>' + f.esc(person.employee) + '</strong> · ' + f.esc(person.employer) + ' · ' + person.cards.length + ' health card(s)</span>';
+      const cards = by() === 'card' ? person.cards.filter(c => c.no === v).concat(person.cards.filter(c => c.no !== v)) : person.cards;
+      CC.$('#card').innerHTML = '<option value="">Select…</option>' + cards.map(c => `<option value="${c.no}">${c.no} — ${c.type}</option>`).join('');
+      if (cards.length === 1 || by() === 'card') CC.$('#card').value = cards[0].no;
+      fillPatients();
+      CC.$('#contact').value = person.phone;
+    }
+    function fillPatients() {
+      const c = person && person.cards.find(x => x.no === CC.$('#card').value);
+      CC.$('#patient').innerHTML = '<option value="">Select…</option>' + (c ? c.patients.map(p => `<option value="${f.esc(p[0])}|${p[1]}">${f.esc(p[0])} (${p[1]})</option>`).join('') : '');
+    }
+    CC.$('#card').addEventListener('change', fillPatients);
+    CC.$('#search').addEventListener('click', doSearch);
+    CC.$('#scan-card').innerHTML = CC.icon('qr', 'ic-sm') + 'Scan member card';
+    const useCard = no => { CC.$('input[name=by][value=card]').click(); q.value = no; doSearch(); };
+    CC.$('#scan-card').addEventListener('click', () => Provider.scanCard(r => useCard(r.card.no)));
+    if (CC.qs('card')) setTimeout(() => useCard(CC.qs('card')), 0);
+    q.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); doSearch(); } });
+
+    /* ---------- Step 4: files ---------- */
+    const KINDS = [['idFront', 'ID front'], ['idBack', 'ID back'], ['other', 'Other documents'], ['card', 'Health card']];
+    function addFile() {
+      const row = document.createElement('div');
+      row.className = 'doc-row';
+      row.style.gridTemplateColumns = '34px 1fr 38px';
+      row.innerHTML = `<span class="num"></span><div><input type="file" accept=".pdf,.jpg,.jpeg,.png"><div class="chips mt-8 hidden" data-kinds>${KINDS.map(([k, l]) => `<label class="check small"><input type="checkbox" value="${k}"> ${l}</label>`).join('')}</div></div>
+        <button class="btn sm icon ghost" data-remove aria-label="Remove">${CC.icon('trash', 'ic-sm')}</button>`;
+      row.querySelector('input[type=file]').addEventListener('change', e => row.querySelector('[data-kinds]').classList.toggle('hidden', !e.target.files.length));
+      CC.$('#files').appendChild(row); renumber();
+    }
+    function renumber() { CC.$$('#files .doc-row').forEach((r, i) => { r.querySelector('.num').textContent = i + 1; r.querySelector('[data-remove]').disabled = CC.$('#files').children.length === 1; }); }
+    CC.$('#files').addEventListener('click', e => { if (e.target.closest('[data-remove]')) { e.target.closest('.doc-row').remove(); renumber(); } });
+    CC.$('#add-file').addEventListener('click', addFile);
+    function attached() {
+      return CC.$$('#files .doc-row').filter(r => r.querySelector('input[type=file]').files.length).map(r => ({
+        name: r.querySelector('input[type=file]').files[0].name, kinds: CC.$$('[data-kinds] input:checked', r).map(c => c.value)
+      }));
+    }
+
+    /* ---------- Wizard navigation ---------- */
+    function validate() {
+      const fail = m => { const e = CC.$('#w-err'); e.innerHTML = CC.icon('alert') + '<span>' + m + '</span>'; e.classList.remove('hidden'); return false; };
+      CC.$('#w-err').classList.add('hidden');
+      if (step === 1) {
+        if (!person) return fail('Search for the patient first.');
+        if (!CC.$('#card').value || !CC.$('#patient').value || !CC.$('#contact').value.trim()) return fail('Select a health card and a patient, and enter a contact number.');
+      }
+      const panel = CC.$('.wstep[data-step="' + step + '"]');
+      const empty = CC.$$('[data-req]', panel).filter(i => !i.value.trim() || (i.type === 'number' && !(Number(i.value) > 0)));
+      CC.$$('[data-req]', panel).forEach(i => i.closest('.field').classList.toggle('invalid', empty.includes(i)));
+      if (empty.length) return fail('Complete all required fields.');
+      if (step === 4) {
+        const files = attached(), kinds = files.flatMap(x => x.kinds);
+        if (!files.length) return fail('Attach at least one file.');
+        const miss = [];
+        if (!kinds.includes('idBack')) miss.push('ID back');
+        if (!kinds.includes('card')) miss.push('health card');
+        if (miss.length) return fail('Attach and tick the ' + miss.join(' and ') + '. Both are required.');
+      }
+      return true;
+    }
+    function show() {
+      CC.$('#stepper').innerHTML = STEPS.map((s, i) => `<div class="step ${i + 1 < step ? 'done' : i + 1 === step ? 'active' : ''}" role="listitem"${i + 1 === step ? ' aria-current="step"' : ''}><span class="circle">${i + 1 < step ? CC.icon('check', 'ic-sm') : i + 1}</span>${s}</div>`).join('');
+      CC.$$('.wstep').forEach(w => w.classList.toggle('hidden', Number(w.dataset.step) !== step));
+      CC.$('#back').innerHTML = CC.icon('arrow-left', 'ic-sm') + 'Back';
+      CC.$('#back').disabled = step === 1;
+      CC.$('#next').innerHTML = step === 5 ? CC.icon('send', 'ic-sm') + 'Submit' : 'Next' + CC.icon('arrow-right', 'ic-sm');
+      if (step === 5) {
+        CC.$('#h-name').value = D.hospital.name; CC.$('#sender').value = user.name; CC.$('#s-date').value = f.date(new Date());
+        const [pn, rel] = CC.$('#patient').value.split('|');
+        CC.$('#summary').innerHTML = [['Patient', pn + ' (' + rel + ')'], ['Employee', person.employee], ['Health card', CC.$('#card').value], ['Diagnosis', CC.$('#diagnosis').value],
+          ['Physician', CC.$('#physician').value], ['Admission', f.date(CC.$('#admission').value)], ['Expected cost', f.money(CC.$('#cost').value)], ['Length of stay', CC.$('#los').value + ' days'],
+          ['Documents', attached().length + ' file(s)']].map(([k, v]) => `<div><span>${k}</span><strong>${f.esc(v)}</strong></div>`).join('');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    CC.$('#back').addEventListener('click', () => { if (step > 1) { step--; CC.$('#w-err').classList.add('hidden'); show(); } });
+    CC.$('#next').addEventListener('click', () => {
+      if (!validate()) return;
+      if (step < 5) { step++; show(); return; }
+      const [pn, rel] = CC.$('#patient').value.split('|');
+      const a = {
+        id: 'PA-26-' + (7400 + Math.floor(Math.random() * 500)), claimNo: 'CLM-26-' + (320000 + Math.floor(Math.random() * 9000)),
+        employee: person.employee, patient: pn, relation: rel, cnic: person.cnic, cardNo: CC.$('#card').value, createdAt: new Date().toISOString(),
+        contact: CC.$('#contact').value, diagnosis: CC.$('#diagnosis').value, status: 'Pre-Authorization', expectedCost: Number(CC.$('#cost').value), physician: CC.$('#physician').value
+      };
+      Provider.addApproval(a);
+      CC.modal({
+        title: 'Request sent', body: `<div class="alert success">${CC.icon('check-circle')}<span>The approval request for <strong>${f.esc(pn)}</strong> was sent to the insurer. Reference <strong>${a.id}</strong>, claim number <strong>${a.claimNo}</strong>.</span></div>`,
+        actions: [{ label: 'New request', onClick: m => { m.close(); reset(); } }, { label: 'View all approvals', cls: 'primary', onClick: m => { m.close(); reset(); CC.activateTab('ap', 'all'); } }]
+      });
+      renderAll();
+    });
+    function reset() {
+      step = 1; person = null;
+      CC.$$('.wstep input:not([type=radio]), .wstep textarea').forEach(i => { if (!i.readOnly) i.value = ''; });
+      CC.$('#found').classList.add('hidden'); CC.$('#files').innerHTML = ''; addFile();
+      CC.$$('.field.invalid').forEach(x => x.classList.remove('invalid'));
+      show();
+    }
+
+    /* ---------- All approvals ---------- */
+    CC.$('#f-dx').innerHTML = '<option value="">All</option>' + D.DIAGNOSES.map(s => '<option>' + s + '</option>').join('');
+    Provider.cnicMask(CC.$('#f-cnic'));
+    const tAll = CC.table('#t-all', {
+      rows: [], rowNumbers: true, pageSize: 12,
+      columns: [
+        { key: 'employee', label: 'Employee name', sort: true },
+        { key: 'patient', label: 'Patient name', render: r => f.esc(r.patient) + '<div class="small muted">' + r.relation + '</div>' },
+        { key: 'cardNo', label: 'Health card no.', render: r => '<span class="mono">' + r.cardNo + '</span>' },
+        { key: 'createdAt', label: 'Created at', sort: true, render: r => f.datetime(r.createdAt) },
+        { key: 'contact', label: 'Contact number' },
+        { key: 'status', label: 'Status', render: r => CC.badge(r.status) }
+      ],
+      onRowClick: r => CC.modal({
+        title: 'Approval ' + r.id, subtitle: CC.badge(r.status),
+        body: `<div class="kv"><div><span>Claim number</span><strong>${r.claimNo}</strong></div><div><span>Employee</span><strong>${f.esc(r.employee)}</strong></div>
+          <div><span>Patient</span><strong>${f.esc(r.patient)} (${r.relation})</strong></div><div><span>National ID</span><strong>${r.cnic}</strong></div>
+          <div><span>Health card</span><strong>${r.cardNo}</strong></div><div><span>Diagnosis</span><strong>${f.esc(r.diagnosis)}</strong></div>
+          <div><span>Physician</span><strong>${f.esc(r.physician)}</strong></div><div><span>Expected cost</span><strong>${f.money(r.expectedCost)}</strong></div>
+          <div><span>Created</span><strong>${f.datetime(r.createdAt)}</strong></div><div><span>Contact</span><strong>${r.contact}</strong></div></div>`
+      })
+    });
+    function renderAll() {
+      const fq = CC.readForm(CC.$('#f-all'));
+      const all = Provider.approvals();
+      CC.$('#all-count').textContent = all.length;
+      tAll.setRows(all.filter(a => CC.has(a.claimNo, fq.claimNo) && CC.has(a.patient, fq.patient) && CC.has(a.cnic, fq.cnic) && CC.has(a.cardNo, fq.cardNo) &&
+        (!fq.diagnosis || a.diagnosis === fq.diagnosis) && (!fq.date || a.createdAt.slice(0, 10) === fq.date)));
+    }
+    CC.$('#f-all').addEventListener('input', renderAll);
+    CC.$('#f-clear').addEventListener('click', () => { CC.clearForm(CC.$('#f-all')); renderAll(); });
+
+    addFile(); show(); renderAll();
+  }
+</script>
+<i id="end" hidden></i>
+</body>
+</html>

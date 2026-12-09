@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Doctor Online — Member Portal</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/ds.css">
+  <link rel="stylesheet" href="../assets/css/themes/member.css">
+  <link rel="expect" href="#end" blocking="render">
+  <script src="../assets/js/ui.js"></script>
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/png" href="../assets/icons/icon-32.png">
+  <link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+  <meta name="theme-color" content="#F8FAF8">
+</head>
+<body data-portal="member" data-page="doctor" data-title="Doctor Online">
+<main id="page">
+  <section class="card mb-16" style="background:linear-gradient(135deg,var(--primary-soft),var(--surface))">
+    <div class="card-body row between">
+      <div style="max-width:620px"><span class="badge success">Free under your plan</span>
+        <h2 class="mt-8" style="font-size:24px;letter-spacing:-.02em">See a doctor by video, from anywhere</h2>
+        <p class="muted mt-8">Book a slot or talk to a doctor who is online right now. Prescriptions arrive in the portal and by email.</p></div>
+      <div class="row"><div class="tile" style="box-shadow:none"><div class="tile-ic success"></div><div><div class="label">Average wait</div><div class="value">4 min</div></div></div></div>
+    </div>
+  </section>
+
+  <div class="grid g-3">
+    <section class="span-2">
+      <h2 class="mb-8" data-i18n>Our doctors</h2>
+      <div class="grid g-2" id="doctors"></div>
+    </section>
+    <aside class="stack">
+      <section class="card">
+        <div class="card-head"><h3 data-i18n>Upcoming consultations</h3></div>
+        <div class="card-body" id="upcoming"></div>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<script src="../assets/js/core.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/member.js"></script>
+<script>
+  if (Member.init()) {
+    const M = Member.data, f = CC.fmt, D = Member.DOCTORS;
+    CC.$('.tile-ic.success').innerHTML = CC.icon('clock');
+
+    function slotsFor(doc, day) {
+      // deterministic "taken" slots per doctor/day
+      const out = [];
+      for (let h = 9; h < 21; h++) for (const m of [0, 30]) {
+        const d = new Date(day); d.setHours(h, m, 0, 0);
+        const taken = ((h * 7 + m + doc.id.charCodeAt(1) * 3 + day.getDate()) % 5) === 0 || d < new Date();
+        out.push({ d, taken });
+      }
+      return out;
+    }
+    function renderDoctors() {
+      CC.$('#doctors').innerHTML = D.map(d => `<div class="card doc-card">
+        <div class="doc-photo" style="background:${d.color}">${f.initials(d.name.replace('Dr. ', ''))}</div>
+        <div style="flex:1;min-width:0">
+          <strong>${d.name}</strong><div class="small muted">${d.spec} · ${d.years} yrs experience</div>
+          <div class="row mt-8" style="gap:8px"><span class="rating">${CC.icon('star')}${d.rating}</span><span class="small muted">${d.reviews} reviews · ${d.langs}</span></div>
+          <div class="small mt-8">${d.online ? '<span class="online-dot"></span><strong style="color:var(--success)">Online now</strong>' : '<span class="muted">Next available today</span>'}</div>
+          <div class="row mt-16">${d.online ? `<button class="btn sm success" data-now="${d.id}">${CC.icon('video', 'ic-sm')}Consult now</button>` : ''}
+            <button class="btn sm ${d.online ? '' : 'primary'}" data-book="${d.id}">${CC.icon('calendar', 'ic-sm')}${CC.t('Book')}</button></div>
+        </div></div>`).join('');
+    }
+    function renderUpcoming() {
+      const list = Member.bookings().filter(b => new Date(b.at) > new Date(Date.now() - 36e5)).sort((a, b) => a.at.localeCompare(b.at));
+      CC.$('#upcoming').innerHTML = list.length ? '<ul class="list-plain">' + list.map(b => {
+        const d = D.find(x => x.id === b.doctorId);
+        return `<li style="flex-wrap:wrap"><span class="row" style="gap:10px;flex-wrap:nowrap"><span class="doc-photo" style="width:38px;height:38px;font-size:13px;border-radius:10px;background:${d.color}">${f.initials(d.name.replace('Dr. ', ''))}</span>
+          <span><strong style="font-size:13.5px">${d.name}</strong><div class="small muted">${f.datetime(b.at)} · ${f.esc(b.patient)}</div></span></span>
+          <span class="row"><button class="btn sm primary" data-join="${b.id}">${CC.icon('video', 'ic-sm')}Join</button><button class="btn sm ghost" data-cancel="${b.id}">Cancel</button></span></li>`;
+      }).join('') + '</ul>' : '<div class="empty-state small">' + CC.icon('calendar') + '<div>No consultations booked</div></div>';
+    }
+
+    function book(doc) {
+      const days = [0, 1, 2, 3, 4].map(i => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + i); return d; });
+      let day = days[0], slot = null;
+      const m = CC.modal({ title: 'Book ' + doc.name, subtitle: doc.spec, size: 'lg', actions: [] });
+      function draw() {
+        const slots = slotsFor(doc, day);
+        if (!slots.some(s => !s.taken) && day === days[0]) { day = days[1]; return draw(); }
+        m.setBody(`<div class="label-text mb-8">Day</div><div class="day-chips">${days.map((d, i) => `<button class="day-chip ${+d === +day ? 'active' : ''}" data-day="${i}"><small>${i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : d.toLocaleDateString('en-GB', { weekday: 'short' })}</small><strong>${d.getDate()}</strong><small>${d.toLocaleDateString('en-GB', { month: 'short' })}</small></button>`).join('')}</div>
+          <div class="label-text mt-16 mb-8">Time</div><div class="slot-grid">${slots.map((s, i) => `<button class="slot ${slot && +slot === +s.d ? 'active' : ''}" data-slot="${i}" ${s.taken ? 'disabled' : ''}>${s.d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</button>`).join('')}</div>
+          <div class="form-grid mt-16">
+            <div class="field"><label>Patient</label><select class="input" id="pt">${Object.values(M.people).map(p => `<option>${p.name} (${p.relation})</option>`).join('')}</select></div>
+            <div class="field"><label>Contact number</label><input class="input" id="ph" value="${M.profile.phone}"></div>
+            <div class="field full"><label>Reason for consultation</label><textarea class="input" id="rs" placeholder="e.g. fever for 2 days, sore throat"></textarea></div>
+          </div><div class="alert danger hidden mt-16" id="be"></div>`);
+        m.body.onclick = e => {
+          const dc = e.target.closest('[data-day]'); if (dc) { day = days[+dc.dataset.day]; slot = null; keep(); draw(); return; }
+          const sc = e.target.closest('[data-slot]'); if (sc) { slot = slotsFor(doc, day)[+sc.dataset.slot].d; CC.$$('.slot', m.el).forEach(x => x.classList.toggle('active', x === sc)); }
+        };
+      }
+      let saved = {};
+      function keep() { saved = { pt: CC.$('#pt', m.el).value, rs: CC.$('#rs', m.el).value }; setTimeout(() => { if (saved.pt) CC.$('#pt', m.el).value = saved.pt; CC.$('#rs', m.el).value = saved.rs || ''; }); }
+      draw();
+      m.setActions([{ label: 'Cancel' }, { label: CC.icon('check', 'ic-sm') + 'Confirm booking', cls: 'primary', onClick: mm => {
+        if (!slot) { const e = CC.$('#be', mm.el); e.innerHTML = CC.icon('alert') + '<span>Choose a time slot.</span>'; e.classList.remove('hidden'); return; }
+        const b = { id: 'BK' + Date.now(), doctorId: doc.id, doctor: doc.name, at: slot.toISOString(), patient: CC.$('#pt', mm.el).value, reason: CC.$('#rs', mm.el).value };
+        Member.addBooking(b); mm.close(); renderUpcoming();
+        CC.toast('Booked with ' + doc.name + ' on ' + f.datetime(b.at));
+      } }]);
+    }
+
+    CC.$('#doctors').addEventListener('click', e => {
+      const n = e.target.closest('[data-now]'), b = e.target.closest('[data-book]');
+      if (n) Member.startCall(D.find(d => d.id === n.dataset.now));
+      if (b) book(D.find(d => d.id === b.dataset.book));
+    });
+    CC.$('#upcoming').addEventListener('click', e => {
+      const j = e.target.closest('[data-join]'), c = e.target.closest('[data-cancel]');
+      if (j) { const bk = Member.bookings().find(x => x.id === j.dataset.join); Member.startCall(D.find(d => d.id === bk.doctorId)); }
+      if (c) CC.confirm('Cancel consultation', 'Cancel this booking? The slot will be released.', 'Cancel booking', 'danger').then(ok => { if (ok) { Member.cancelBooking(c.dataset.cancel); renderUpcoming(); } });
+    });
+    renderDoctors(); renderUpcoming();
+  }
+</script>
+<i id="end" hidden></i>
+</body>
+</html>

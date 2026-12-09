@@ -6,6 +6,7 @@ import { PageHero } from '@/components/page-hero'
 import { Stagger, StaggerItem } from '@/components/motion'
 import '@/styles/account.css'
 import '@/styles/help.css'
+import { BRAND } from '@/lib/whitelabel'
 
 export const Route = createFileRoute('/_app/help')({
   staticData: { title: 'Help & Support' },
@@ -121,7 +122,7 @@ function Screen() {
           <div className="card hp-card">
             <h3 className="h3">Direct Contact</h3>
             <p className="small muted" style={{ marginTop: 4 }}>
-              Crescent Care Member Support Team
+              {BRAND.name} Member Support Team
             </p>
             <div className="stack hp-contacts" style={{ gap: 12, marginTop: 16 }}>
               <a className="tile row acc-contact" href="tel:080000000">

@@ -1,0 +1,69 @@
+/* Partner In: token file ("Vermilion"). Palette (exact): #FFF5EC, #FFE9D3, #FFCFA5, #FFAD6D, #FF7E32, #FF5B0A, #FF4000, #CC2B02, #A1220B, #821F0C, #460C04.
+   Primary vermilion #FF5B0A is 3.1:1 with white text, so solid buttons and the active nav pill use Deep Vermilion #CC2B02 (5.4:1);
+   #FF5B0A, #FF7E32 and #FF4000 are used for gradients, charts, icons and large accents. */
+html[data-portal="partner-in"][data-theme="light"] {
+  --canvas: #FFF5EC; --ink: #460C04; --muted: #7A3F2F;
+  --brand: #FF5B0A; --brand-strong: #A1220B; --brand-soft: #FFE9D3; --brand-text: #A1220B;
+  --brand-fill: #CC2B02; --brand-fill-on: #FFFFFF;           /* white on Deep Vermilion: 5.4:1 */
+  --mesh-1: #FFE9D3; --mesh-2: #FFCFA5; --mesh-3: #FFF5EC;
+  --hero-gradient: linear-gradient(135deg, #CC2B02, #FF5B0A); --gauge-1: #FFE9D3; --gauge-2: #FFAD6D;
+  --hero-scrim-1: rgba(30, 5, 2, .30); --hero-scrim-2: rgba(30, 5, 2, .50); --hero-radial: rgba(255, 91, 10, .14);
+  --glow: rgba(255, 91, 10, .38); --focus-ring: #CC2B02;
+  --chart-palette: #CC2B02, #FF7E32, #FFAD6D, #821F0C, #FF4000, #FFCFA5;
+}
+html[data-portal="partner-in"][data-theme="dark"] {
+  /* Dark Espresso + Vermilion. Palette (exact): bg #0A0705, sidebar #100804, card #1D1009, elevated #28170D, border #3A2417,
+     orange #FF5B0A, burnt #CC2B02, bright #FF7E32, glow #FFAD6D, text #FFF5EC, secondary #B9A69A, muted #806E62.
+     Muted #806E62 is 3.8:1 on cards, so it is used for placeholders, disabled states and chart neutrals only; secondary text is #B9A69A (7.9:1). */
+  --canvas: #0A0705; --ink: #FFF5EC; --muted: #B9A69A;
+  --brand: #FF5B0A; --brand-strong: #FF7E32; --brand-soft: rgba(255, 91, 10, .16); --brand-text: #FFAD6D;
+  --brand-fill: #FF5B0A; --brand-fill-on: #1A0A03;           /* near-black text on vermilion: 6.2:1 (white is 3.1:1) */
+  --mesh-1: rgba(255, 91, 10, .16); --mesh-2: rgba(204, 43, 2, .14); --mesh-3: rgba(255, 173, 109, .07);
+  --hero-gradient: linear-gradient(135deg, #CC2B02, #FF5B0A); --gauge-1: #FFE9D3; --gauge-2: #FFAD6D;
+  --hero-scrim-1: rgba(30, 5, 2, .30); --hero-scrim-2: rgba(30, 5, 2, .50); --hero-radial: rgba(255, 91, 10, .18);
+  --glass-surface: rgba(29, 16, 9, .72); --hairline: #3A2417; --glow: rgba(255, 91, 10, .42); --focus-ring: #FFAD6D;
+  --chart-palette: #FF5B0A, #CC2B02, #FF7E32, #B9A69A, #806E62, #FFAD6D;
+}
+
+/* primary buttons, active navigation and avatars in vermilion (ds.css reads these on body) */
+html[data-portal="partner-in"][data-theme="light"] body { --ink-fill: #CC2B02; --ink-on: #FFFFFF; --primary: #CC2B02; }
+html[data-portal="partner-in"][data-theme="dark"] body {
+  --ink-fill: #FF5B0A; --ink-on: #1A0A03; --primary: #FF5B0A;
+  --surface: #1D1009; --surface-2: #28170D; --surface-3: #3A2417; --raised: rgba(29, 16, 9, .78);
+  --line: #3A2417; --line-strong: rgba(255, 173, 109, .26);
+  --glass: rgba(16, 8, 4, .74); --glass-line: #3A2417; --scrim: rgba(10, 7, 5, .72);
+  --lift: 0 1px 0 rgba(255, 173, 109, .06) inset, 0 16px 36px -22px rgba(0, 0, 0, .8), 0 0 0 1px #3A2417;
+}
+
+/* warm glass rail and header, soft lift on cards */
+html[data-portal="partner-in"][data-theme="light"] body .sidebar,
+html[data-portal="partner-in"][data-theme="light"] body .topbar { border-color: rgba(204, 43, 2, .12); }
+html[data-portal="partner-in"][data-theme] body .card, html[data-portal="partner-in"][data-theme] body .need, html[data-portal="partner-in"][data-theme] body .flow li { transition: transform .2s ease, box-shadow .2s ease; }
+html[data-portal="partner-in"][data-theme] body .card:hover, html[data-portal="partner-in"][data-theme] body .need:hover { box-shadow: 0 16px 36px -20px rgba(204, 43, 2, .45); }
+@media (prefers-reduced-motion: reduce) { html[data-portal="partner-in"][data-theme] body .card, html[data-portal="partner-in"][data-theme] body .need { transition: none; } }
+
+/* flagged and pending states stay soft rose and saffron chips, never solid, so they cannot be mistaken for the brand */
+
+/* ---------- dark: espresso layers, orange gradients on actions, ambient glow ---------- */
+html[data-portal="partner-in"][data-theme="dark"] body .sidebar { background: rgba(16, 8, 4, .9); border-color: #3A2417; }
+html[data-portal="partner-in"][data-theme="dark"][data-surface="desktop"] body .sidebar,
+html[data-portal="partner-in"][data-theme="dark"][data-surface="touch"] body .sidebar { background: #100804; }
+html[data-portal="partner-in"][data-theme="dark"][data-surface="desktop"] body { --raised: #1D1009; --glass: rgba(16, 8, 4, .94); }
+html[data-portal="partner-in"][data-theme="dark"][data-surface="touch"] body { --raised: #1D1009; --glass: #100804; }
+html[data-portal="partner-in"][data-theme="dark"][data-surface="desktop"] body { background: radial-gradient(46% 38% at 88% 0%, rgba(255, 91, 10, .09), transparent 70%), radial-gradient(40% 34% at 6% 100%, rgba(204, 43, 2, .08), transparent 72%), #0A0705; }
+html[data-portal="partner-in"][data-theme="dark"][data-surface="mac"] .sidebar, html[data-portal="partner-in"][data-theme="dark"][data-surface="mac"] .topbar { box-shadow: 0 1px 0 rgba(255, 173, 109, .08) inset, 0 18px 44px -22px rgba(0, 0, 0, .8); }
+
+/* gradient for primary actions, the current nav item and avatars (text stays near-black for contrast) */
+html[data-portal="partner-in"][data-theme="dark"] body .btn.primary,
+html[data-portal="partner-in"][data-theme="dark"] body .nav a.active,
+html[data-portal="partner-in"][data-theme="dark"] body .avatar { background: linear-gradient(135deg, #FF7E32, #FF5B0A); border-color: transparent; color: #1A0A03; }
+html[data-portal="partner-in"][data-theme="dark"] body .nav a.active .ic { color: #1A0A03; }
+html[data-portal="partner-in"][data-theme="dark"] body .btn.primary:hover { box-shadow: 0 10px 28px -10px rgba(255, 91, 10, .7); filter: brightness(1.06); }
+html[data-portal="partner-in"][data-theme="dark"] body .tabs button.active, html[data-portal="partner-in"][data-theme="dark"] body .seg button.active { color: #1A0A03; }
+
+/* illuminated hover on layered cards */
+html[data-portal="partner-in"][data-theme="dark"] body .card:hover, html[data-portal="partner-in"][data-theme="dark"] body .need:hover {
+  border-color: rgba(255, 126, 50, .45); box-shadow: 0 0 0 1px rgba(255, 126, 50, .25), 0 18px 40px -18px rgba(255, 91, 10, .5);
+}
+html[data-portal="partner-in"][data-theme="dark"] body .hero-card.on-hero { box-shadow: var(--shadow-3), 0 0 90px -24px rgba(255, 91, 10, .5); }
+html[data-portal="partner-in"] { --paper-accent: #A1220B; }   /* accent on the always-white briefing paper */

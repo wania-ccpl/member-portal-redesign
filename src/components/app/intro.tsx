@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useMe } from '@/api/queries'
 import { LOGO } from '@/lib/assets'
+import { BRAND } from '@/lib/whitelabel'
 import { firstName } from '@/lib/format'
 import { welcomeFor } from '@/lib/welcome'
 
@@ -61,9 +62,16 @@ export function Intro() {
       <div className="m-intro-mk" aria-hidden="true">
         <span className="m-intro-ripple" />
         <span className="m-intro-disc">
-          <img className="mk-part mk-moon" src={LOGO} alt="" />
-          <img className="mk-part mk-top" src={LOGO} alt="" />
-          <img className="mk-part mk-bottom" src={LOGO} alt="" />
+          {BRAND.logo === LOGO ? (
+            <>
+              <img className="mk-part mk-moon" src={LOGO} alt="" />
+              <img className="mk-part mk-top" src={LOGO} alt="" />
+              <img className="mk-part mk-bottom" src={LOGO} alt="" />
+            </>
+          ) : (
+            // a white-label partner's logo cannot be cut into crescent and hands: it fades in whole
+            <img className="mk-part mk-whole" src={BRAND.logo} alt="" />
+          )}
         </span>
       </div>
       <div className="m-intro-hello">
@@ -72,7 +80,7 @@ export function Intro() {
             <span className="w1">{hello},</span> <span className="w2">{name}</span>
           </>
         ) : (
-          <span className="w1">Crescent Care</span>
+          <span className="w1">{BRAND.name}</span>
         )}
       </div>
       <div className="m-intro-sub">Your health cover, in one place</div>

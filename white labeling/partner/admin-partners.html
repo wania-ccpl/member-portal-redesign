@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Partners — Partner Portal admin</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/ds.css">
+  <link rel="stylesheet" href="../assets/css/themes/partner-in.css">
+  <link rel="expect" href="#end" blocking="render">
+  <script src="../assets/js/ui.js"></script>
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/png" href="../assets/icons/icon-32.png">
+  <link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+  <meta name="theme-color" content="#FFF5EC">
+</head>
+<body data-portal="partner" data-page="admin-partners" data-title="Partners">
+<main id="page">
+  <div class="page-head">
+    <div><h1>Partners</h1><p>Insurers that use the Partner Portal, and the claims pools linked to them.</p></div>
+    <div class="row">
+      <button class="btn" id="sync"></button>
+      <button class="btn" id="add-pool"></button>
+      <button class="btn primary" id="add-partner"></button>
+    </div>
+  </div>
+  <div class="card"><div id="table"></div></div>
+</main>
+
+<script src="../assets/js/core.js"></script>
+<script src="../assets/js/partner-store.js"></script>
+<script src="../assets/js/partner.js"></script>
+<script>
+  const user = Partner.init({ admin: true });
+  if (user) {
+    const f = CC.fmt;
+    CC.$('#sync').innerHTML = CC.icon('refresh', 'ic-sm') + 'Sync from finance';
+    CC.$('#add-pool').innerHTML = CC.icon('plus', 'ic-sm') + 'Add pool';
+    CC.$('#add-partner').innerHTML = CC.icon('plus', 'ic-sm') + 'Add insurer';
+
+    const t = CC.table('#table', {
+      rows: [], rowKey: r => r.code, paging: false,
+      columns: [
+        { key: 'name', label: 'Insurer', render: r => '<strong>' + f.esc(r.name) + '</strong><div class="small muted">' + r.code + ' · ' + f.esc(r.email) + '</div>' },
+        { key: 'pools', label: 'Pools', render: r => r.pools.length ? r.pools.map(p => `<div class="small"><span class="mono">${p.code}</span> · ${f.esc(p.name)} · <strong>${f.money(p.balance)}</strong></div>`).join('') : '<span class="muted small">No pools</span>' },
+        { key: 'users', label: 'Users', num: true, render: r => PStore.state.users.filter(u => u.partner === r.code).length },
+        { key: 'status', label: 'Status', render: r => CC.badge(r.status === 'active' ? 'Active' : 'Suspended') },
+        { key: 'a', label: '', render: r => `<button class="btn sm" data-action="pool">${CC.icon('plus', 'ic-sm')}Pool</button> ` +
+            (r.status === 'active' ? `<button class="btn sm" data-action="suspend">${CC.icon('pause', 'ic-sm')}Suspend</button>` : `<button class="btn sm" data-action="reactivate">${CC.icon('play', 'ic-sm')}Reactivate</button>`) }
+      ],
+      onAction: (a, r) => {
+        if (a === 'pool') return addPool(r.code);
+        const suspend = a === 'suspend';
+        CC.confirm((suspend ? 'Suspend ' : 'Reactivate ') + r.name, suspend ? 'Users of this insurer will not be able to sign in until it is reactivated.' : 'Users of this insurer will be able to sign in again.', suspend ? 'Suspend' : 'Reactivate', suspend ? 'danger' : 'primary')
+          .then(ok => { if (ok) { PStore.setPartnerStatus(r.code, suspend ? 'suspended' : 'active'); render(); CC.toast(r.name + (suspend ? ' suspended' : ' reactivated')); } });
+      }
+    });
+    function render() { PStore.load(); t.setRows(PStore.state.partners.slice()); }
+
+    function form(title, html, submit) {
+      const m = CC.modal({
+        title, body: html + '<div class="alert danger hidden mt-16" id="ferr"></div>',
+        actions: [{ label: 'Cancel' }, { label: 'Save', cls: 'primary', onClick: mm => {
+          const r = submit(CC.readForm(mm.body));
+          if (!r.ok) { const e = CC.$('#ferr', mm.el); e.innerHTML = CC.icon('alert') + '<span>' + f.esc(r.error) + '</span>'; e.classList.remove('hidden'); return; }
+          mm.close(); render(); CC.toast('Saved');
+        } }]
+      });
+      return m;
+    }
+    function addPool(code) {
+      form('Add pool', `<div class="form-grid">
+          <div class="field full"><label>Insurer</label><select class="input" name="partner">${PStore.state.partners.map(p => `<option value="${p.code}" ${p.code === code ? 'selected' : ''}>${f.esc(p.name)}</option>`).join('')}</select></div>
+          <div class="field"><label>Finance fund code</label><input class="input" name="code" placeholder="FND-XXX-01"></div>
+          <div class="field"><label>Pool name</label><input class="input" name="name"></div></div>`,
+        d => PStore.addPool(d.partner, { code: d.code.toUpperCase(), name: d.name }));
+    }
+    CC.$('#add-pool').addEventListener('click', () => addPool());
+    CC.$('#add-partner').addEventListener('click', () => form('Add insurer', `<div class="form-grid">
+        <div class="field"><label>Code</label><input class="input" name="code" placeholder="e.g. NIC"></div>
+        <div class="field"><label>Name</label><input class="input" name="name"></div>
+        <div class="field full"><label>Contact email</label><input class="input" type="email" name="email"></div></div>`,
+      d => PStore.addPartner({ code: d.code.toUpperCase(), name: d.name, email: d.email })));
+    CC.$('#sync').addEventListener('click', () => {
+      const b = CC.$('#sync'); b.disabled = true; b.innerHTML = CC.icon('refresh', 'ic-sm') + 'Syncing…';
+      setTimeout(() => { const r = PStore.sync(); b.disabled = false; b.innerHTML = CC.icon('refresh', 'ic-sm') + 'Sync from finance'; render(); CC.toast('Synced ' + r.partners + ' insurers and ' + r.pools + ' pools from the finance system'); }, 900);
+    });
+    render();
+  }
+</script>
+<i id="end" hidden></i>
+</body>
+</html>

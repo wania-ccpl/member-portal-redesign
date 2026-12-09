@@ -7,10 +7,11 @@ import type { MemberApi } from './contract'
 import { ApiError } from './errors'
 import type { ID } from './types'
 import { useSession } from '@/store/session'
+import { BRAND } from '@/lib/whitelabel'
 
 const BASE = '/api/member'
 const TIMEOUT_MS = 30_000
-const OFFLINE = 'We can’t reach Crescent Care right now. Check your connection and try again.'
+const OFFLINE = `We can’t reach ${BRAND.name} right now. Check your connection and try again.`
 
 type Body = Record<string, unknown> | FormData
 

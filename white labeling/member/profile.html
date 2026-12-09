@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Profile — Member Portal</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/ds.css">
+  <link rel="stylesheet" href="../assets/css/themes/member.css">
+  <link rel="expect" href="#end" blocking="render">
+  <script src="../assets/js/ui.js"></script>
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/png" href="../assets/icons/icon-32.png">
+  <link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+  <meta name="theme-color" content="#F8FAF8">
+</head>
+<body data-portal="member" data-page="profile" data-title="Profile">
+<main id="page">
+  <div class="grid g-3">
+    <!-- Personal card -->
+    <section class="card">
+      <div class="card-body center">
+        <div class="row" style="justify-content:center;gap:8px;margin-bottom:16px">
+          <div class="brand-mark" style="background:#1e293b">NT</div>
+          <div style="text-align:left"><strong id="emp-name"></strong><div class="small muted">Employer</div></div>
+        </div>
+        <div class="avatar lg" style="margin:0 auto 10px" id="photo"></div>
+        <h2 id="p-name"></h2>
+        <div class="muted small" id="p-sub"></div>
+        <ul class="list-plain mt-16" style="text-align:left" id="p-list"></ul>
+        <button class="btn primary block mt-16" id="dl-card"></button>
+      </div>
+    </section>
+
+    <div class="span-2 stack">
+      <!-- Policy details -->
+      <section class="card">
+        <div class="card-head">
+          <h3 data-i18n>Policy details</h3>
+          <select class="input" id="policy" style="max-width:340px"></select>
+        </div>
+        <div class="card-body"><div class="kv" id="policy-kv"></div></div>
+      </section>
+
+      <!-- Dependents -->
+      <section class="card">
+        <div class="card-head"><h3 data-i18n>Dependents</h3><span class="muted small" id="dep-count"></span></div>
+        <div class="card-body" id="deps"></div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<script src="../assets/js/core.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/member.js"></script>
+<script>
+  if (Member.init()) {
+    const M = Member.data, P = M.profile, f = CC.fmt;
+    CC.$('#emp-name').textContent = P.employer;
+    CC.$('#photo').textContent = f.initials(P.name);
+    CC.$('#p-name').textContent = P.name;
+    CC.$('#p-sub').textContent = 'Employee ID ' + P.employeeId;
+    CC.$('#p-list').innerHTML = [
+      ['shield', 'National ID', P.cnic], ['mail', 'Email', P.email], ['phone', 'Contact number', P.phone],
+      ['calendar', 'Date of birth', f.date(P.dob)], ['user', 'Gender', P.gender], ['clock', 'Age', P.age + ' years']
+    ].map(([ic, k, v]) => `<li><span class="row muted" style="gap:8px">${CC.icon(ic, 'ic-sm')}${k}</span><strong style="text-align:right;word-break:break-all">${f.esc(v)}</strong></li>`).join('');
+    CC.$('#dl-card').innerHTML = CC.icon('download') + 'Download Card';
+
+    const sel = CC.$('#policy');
+    sel.innerHTML = Member.policyOptions(M.policies[0].no);
+
+    function render() {
+      const p = Member.policy(sel.value);
+      const deps = p.members.filter(k => k !== 'self');
+      CC.$('#policy-kv').innerHTML = [
+        ['Relation', 'Self'], ['No. of dependents', deps.length], ['Plan code', p.planCode], ['Document number', p.docNo],
+        ['Member code', P.memberCode], ['Policy number', p.no], ['Effective date', f.date(p.effective)], ['Expiry date', f.date(p.expiry)]
+      ].map(([k, v]) => `<div><span>${k}</span><strong>${f.esc(v)}</strong></div>`).join('');
+      CC.$('#dep-count').textContent = deps.length + ' on this policy';
+      CC.$('#deps').innerHTML = deps.length ? deps.map(k => {
+        const d = M.people[k];
+        return `<details class="acc"><summary><span class="avatar" style="width:30px;height:30px;font-size:11px">${f.initials(d.name)}</span>${d.name} <span class="badge plain">${d.relation}</span>${CC.icon('chevron-down', 'chev')}</summary>
+          <div class="acc-body"><div class="kv">
+            <div><span>Name</span><strong>${d.name}</strong></div><div><span>Date of birth</span><strong>${f.date(d.dob)}</strong></div>
+            <div><span>Gender</span><strong>${d.gender}</strong></div><div><span>Age</span><strong>${d.age}</strong></div>
+            <div><span>Member code</span><strong class="mono">${d.memberCode}</strong></div><div><span>Plan code</span><strong>${p.planCode}</strong></div>
+            <div><span>Document number</span><strong class="mono">${d.docNo}</strong></div>
+          </div></div></details>`;
+      }).join('') : '<div class="empty-state">' + CC.icon('users') + '<div>No dependents on this policy</div></div>';
+    }
+    sel.addEventListener('change', render);
+    render();
+
+    CC.$('#dl-card').addEventListener('click', () => {
+      const p = Member.policy(sel.value);
+      CC.fakeDownload('Insurance card ' + p.no, `CRESCENT CARE — INSURANCE CARD\n\nName: ${P.name}\nNational ID: ${P.cnic}\nEmployer: ${P.employer}\nPolicy: ${p.no} (${p.type})\nCard: ${p.cardNo}\nValid: ${p.effective} to ${p.expiry}\n`);
+    });
+  }
+</script>
+<i id="end" hidden></i>
+</body>
+</html>

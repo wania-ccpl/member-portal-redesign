@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Portal</title>
+  <style>
+    @font-face { font-family: Figtree; src: url("/assets/fonts/figtree-latin-wght.woff2") format("woff2"); font-weight: 300 900; }
+    @font-face { font-family: Bricolage; src: url("/assets/fonts/bricolage-latin-wght.woff2") format("woff2"); font-weight: 200 800; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #F4F5F7; color: #141A22; font: 400 14.5px/1.55 Figtree, system-ui, sans-serif; }
+    header { position: sticky; top: 16px; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 16px auto 0; width: min(1240px, calc(100% - 32px)); padding: 12px 14px 12px 24px; border-radius: 28px; background: #fff; box-shadow: 0 1px 2px rgba(20, 26, 34, .09), 0 12px 28px -22px rgba(20, 26, 34, .35); }
+    header strong { font: 650 18px Bricolage, Figtree, sans-serif; }
+    main { width: min(1240px, calc(100% - 32px)); margin: 0 auto; padding: 24px 0 96px; }
+    h1 { margin: 0; font: 650 clamp(28px, 3.4vw, 40px)/1.1 Bricolage, Figtree, sans-serif; letter-spacing: -.03em; }
+    h2 { margin: 0; font: 600 22px Bricolage, Figtree, sans-serif; }
+    .lead { margin: 8px 0 20px; color: #5B6472; font-size: 16px; max-width: 72ch; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
+    .search { flex: 1 1 220px; height: 40px; padding: 0 16px; border: 1px solid #D5D9E0; border-radius: 99px; font: inherit; }
+    .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); align-items: start; }
+    .card { min-width: 0; padding: 20px; border: 1px solid #E4E7EC; border-radius: 20px; background: #fff; }
+    .card.drag { border: 2px dashed #141A22; }
+    .card[hidden] { display: none; }
+    .top { display: flex; align-items: center; gap: 12px; }
+    .logo { flex: none; display: grid; place-items: center; width: 56px; height: 56px; border: 1px solid #E4E7EC; border-radius: 14px; overflow: hidden; color: #5B6472; font-size: 11px; background: #fff; }
+    .logo img { max-width: 100%; max-height: 100%; }
+    input[type=text] { width: 100%; height: 38px; padding: 0 12px; border: 1px solid #D5D9E0; border-radius: 10px; font: 600 15px Figtree, sans-serif; color: inherit; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; margin: 0; padding: 0 14px; border: 1px solid #D5D9E0; border-radius: 999px; background: #fff; color: #141A22; font: 600 13px Figtree, sans-serif; cursor: pointer; text-decoration: none; }
+    .btn.primary { background: #141A22; border-color: #141A22; color: #fff; }
+    .btn.text, .btn.danger { border-color: transparent; background: none; color: #5B6472; }
+    .btn:disabled { opacity: .45; cursor: default; }
+    .btn[hidden] { display: none; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; align-items: center; }
+    .drop { display: grid; justify-items: center; gap: 8px; margin-top: 14px; padding: 24px 16px; border: 1px dashed #C4CAD4; border-radius: 14px; text-align: center; color: #5B6472; }
+    .portals { display: grid; gap: 8px; margin-top: 16px; }
+    .portal { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; padding: 12px 16px; border: 1px solid #D5D9E0; border-radius: 14px; background: #fff; color: inherit; font: 600 15px Figtree, sans-serif; text-align: start; cursor: pointer; }
+    .portal:hover { border-color: #141A22; }
+    .portal small { color: #5B6472; font-weight: 500; }
+    .portal small.on { color: #1F6236; }
+    .note, .muted { color: #5B6472; font-size: 12.5px; }
+    .note { margin: 10px 0 0; }
+    details { margin-top: 14px; border-top: 1px solid #EEF0F3; padding-top: 10px; font-size: 13px; } summary { cursor: pointer; font-weight: 600; }
+    .client { margin-top: 12px; }
+    dialog { width: min(1040px, calc(100% - 24px)); max-height: calc(100% - 24px); padding: 24px; border: 0; border-radius: 28px; color: inherit; box-shadow: 0 40px 90px -30px rgba(20, 26, 34, .5); }
+    dialog::backdrop { background: rgba(20, 26, 34, .5); }
+    .dhead { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .looks { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin-top: 18px; }
+    .look { display: flex; flex-direction: column; padding: 14px; border: 1px solid #E4E7EC; border-radius: 18px; }
+    .look.on { border: 2px solid #1F6236; }
+    .look h3 { margin: 12px 0 0; font: 600 17px Bricolage, Figtree, sans-serif; }
+    .look p { flex: 1; margin: 4px 0 0; color: #5B6472; font-size: 13px; }
+    .mock { display: flex; height: 148px; border: 1px solid #E4E7EC; border-radius: 12px; overflow: hidden; }
+    .mock .rail { width: 66px; padding: 12px 8px; } .mock .rail i { display: block; height: 10px; margin-bottom: 8px; border-radius: 9px; }
+    .mock .body { flex: 1; display: flex; flex-direction: column; gap: 8px; padding: 10px; }
+    .mock .tiles { display: flex; gap: 6px; } .mock .tiles i { flex: 1; height: 24px; border-radius: 7px; background: #fff; border: 1px solid #E4E7EC; }
+    .mock .hero { flex: 1; border-radius: 10px; } .mock .pills { display: flex; gap: 6px; } .mock .pills i { width: 56px; height: 16px; border-radius: 99px; }
+    .mock.original { background: linear-gradient(135deg, #F4F5F7, #E7E9EE); justify-content: center; align-items: center; color: #5B6472; font-weight: 600; }
+    .dots { display: flex; gap: 6px; margin-top: 10px; align-items: center; } .dots label { position: relative; width: 26px; height: 26px; border-radius: 8px; border: 1px solid rgba(20, 26, 34, .18); cursor: pointer; } .dots label:hover, .dots label:focus-within { outline: 2px solid #141A22; outline-offset: 2px; } .dots input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; } .dots small { margin-left: 4px; color: #5B6472; font-size: 12px; }
+    .more { display: flex; justify-content: center; margin-top: 18px; }
+    #msg { position: fixed; left: 50%; bottom: 20px; z-index: 20; transform: translateX(-50%); width: max-content; max-width: calc(100% - 32px); padding: 12px 20px; border-radius: 18px; background: #141A22; color: #fff; box-shadow: 0 20px 40px -20px rgba(0, 0, 0, .5); }
+    #msg[hidden] { display: none; }
+    @media (max-width: 420px) { .grid { grid-template-columns: minmax(0, 1fr); } dialog { padding: 16px; } }
+  </style>
+</head>
+<body>
+  <header><strong>Admin Portal</strong><a class="btn" href="/signout">Sign out</a></header>
+  <main>
+    <h1>Partner brands</h1>
+    <p class="lead">Upload a partner's logo, then open Partner, Client or Member. Preview a look and approve the one you want.</p>
+    <div class="toolbar">
+      <input class="search" id="search" type="search" placeholder="Search partner or client" aria-label="Search partner or client">
+      <label class="btn">Add several logos<input type="file" id="many" accept="image/png,image/jpeg,image/webp,image/svg+xml" multiple hidden></label>
+      <button class="btn" id="addPartner" hidden>Add partner</button>
+    </div>
+    <div class="grid" id="grid"></div>
+    <p class="note" id="none" hidden>No partner matches.</p>
+  </main>
+  <dialog id="chooser" aria-labelledby="ctitle"></dialog>
+  <div id="msg" role="status" hidden></div>
+  <script src="/app/logo.js"></script>
+  <script>
+    const $ = id => document.getElementById(id), grid = $('grid'), chooser = $('chooser'), msg = $('msg');
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const PORTALS = { partner: 'Partner', client: 'Client', member: 'Member' };
+    let list = [], timer, open = null, busy = false;
+
+    function say(text, stay) { (chooser.open ? chooser : document.body).appendChild(msg); msg.textContent = text; msg.hidden = false; clearTimeout(timer); if (!stay) timer = setTimeout(() => msg.hidden = true, 5000); }
+    async function call(url, options = {}) {
+      const r = await fetch(url, Object.assign({}, options, { headers: Object.assign({ 'X-WL': '1' }, options.headers) }));
+      if (r.status === 403) { location.href = '/'; throw new Error('Signed out'); }
+      const body = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(body.detail || 'Request failed');
+      return body;
+    }
+    const json = (method, data) => ({ method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+    const sendLogo = async (id, file) => { const f = new FormData(); f.append('file', await ClientLogo.asPng(file)); return call(`/api/admin/partners/${id}/logo`, { method: 'POST', body: f }); };
+    const filePick = (label, cls) => `<label class="btn ${cls}">${label}<input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden data-file></label>`;
+
+    function card(p, expanded) {
+      const body = !p.hasLogo ? `<div class="drop">Drop a logo here${filePick('Upload logo', 'primary')}<span>Until then the original portal colors are used.</span></div>` : `
+        <div class="portals">${Object.entries(PORTALS).map(([k, l]) => `<button class="portal" data-portal="${k}"><span>${l}</span><small class="${p.applied[k] ? 'on' : ''}">${p.applied[k] ? '✓ ' + esc(p.applied[k].name) : p.mono ? 'Default only' : p.options[k].length + ' designs to choose'}</small></button>`).join('')}</div>
+        <p class="note">${p.mono ? 'This logo is black and white.' : p.source === 'AI' ? 'Colors chosen by the AI.' : 'Colors measured from the logo. ' + esc(p.reason)}</p>
+        <div class="row">${filePick('Change logo', '')}<button class="btn text" data-act="reset">Remove logo</button></div>`;
+      return `<article class="card" data-id="${p.id}">
+        <div class="top"><div class="logo">${p.hasLogo ? `<img alt="${esc(p.name)} logo" src="/api/admin/logo/${p.id}?t=${Date.now()}">` : 'No logo'}</div>
+          <div style="flex:1;min-width:0"><input type="text" value="${esc(p.name)}" maxlength="60" aria-label="Partner name" data-name></div></div>
+        ${body}
+        <details ${expanded ? 'open' : ''}><summary>Client logos (${p.clients.filter(c => c.hasLogo).length} of ${p.clients.length})</summary>
+          ${p.clients.map(c => `<div class="client"><strong>${esc(c.name)}</strong>${ClientLogo.html(c)}</div>`).join('') || '<p class="note">No clients yet.</p>'}</details></article>`;
+    }
+
+    function chooserHtml(p, portal) {
+      const looks = p.options[portal], using = p.applied[portal];
+      return `<div class="dhead"><div><h2 id="ctitle">${PORTALS[portal]} Portal: ${esc(p.name)}</h2>
+          <div class="muted">${p.mono ? 'The logo is black and white, so the portal keeps its default colors.' : `${looks.length} designs made from the logo colors. Preview them, then approve one. Refresh adds 3 more.`}</div></div>
+          <button class="btn" data-close>Close</button></div>
+        <div class="looks">${looks.map(o => { const m = o.mockup, on = using && using.n === o.n; return `<section class="look ${on ? 'on' : ''}">
+          ${m ? `<div class="mock" role="img" aria-label="Sketch of ${esc(o.name)}"><div class="rail" style="background:${m.rail}"><i style="background:${m.active}"></i><i style="background:${m.line}"></i><i style="background:${m.line}"></i><i style="background:${m.line}"></i></div>
+            <div class="body" style="background:${m.canvas}"><div class="tiles"><i></i><i></i><i></i></div><div class="hero" style="background:${m.hero}"></div><div class="pills"><i style="background:${m.fill}"></i><i style="background:${m.soft}"></i></div></div></div>
+            <div class="dots">${m.swatches.map(c => `<label style="background:${c.color}" title="${c.label}: ${c.color}. Click to change"><input type="color" value="${c.color.toLowerCase()}" data-look="${o.n}" data-role="${c.role}" aria-label="${esc(o.name)}: ${c.label} color"></label>`).join('')}<small>Click a color to change it</small></div>` : '<div class="mock original">Original portal colors</div>'}
+          <h3>${looks.length > 1 ? o.n + '. ' : ''}${esc(o.name)}</h3><p>${esc(o.description)}</p>
+          <div class="row"><button class="btn" data-preview="${o.n}">Preview</button>${on ? '<span class="muted">✓ Applied</span>' : `<button class="btn primary" data-apply="${o.n}">Approve and apply</button>`}</div></section>`; }).join('')}</div>
+        ${p.mono ? '' : '<div class="more"><button class="btn primary" data-more>Refresh: 3 more designs</button></div>'}`;
+    }
+    function show(id, portal) {
+      const p = list.find(x => x.id === id); if (!p || !p.hasLogo || !PORTALS[portal]) return;
+      open = { id, portal }; document.body.appendChild(msg); chooser.innerHTML = chooserHtml(p, portal);
+      if (!chooser.open) chooser.showModal();
+    }
+
+    function filterCards() {
+      const q = $('search').value.trim().toLowerCase(); let shown = 0;
+      list.forEach(p => { const el = grid.querySelector(`[data-id="${p.id}"]`); el.hidden = !!q && ![p.name, ...p.clients.map(c => c.name)].join(' ').toLowerCase().includes(q); if (!el.hidden) shown++; });
+      $('none').hidden = shown > 0; $('addPartner').hidden = list.length >= 10;
+    }
+    function update(p) {
+      list[list.findIndex(x => x.id === p.id)] = p;
+      const el = grid.querySelector(`[data-id="${p.id}"]`); el.outerHTML = card(p, el.querySelector('details').open); filterCards();
+      if (chooser.open && open.id === p.id) show(p.id, open.portal);
+    }
+    async function reload() {
+      const expanded = [...grid.querySelectorAll('details[open]')].map(d => d.closest('.card').dataset.id);
+      list = await call('/api/admin/partners'); grid.innerHTML = list.map(p => card(p, expanded.includes(p.id))).join(''); filterCards();
+    }
+    async function run(id, text, work, done) {
+      const el = grid.querySelector(`[data-id="${id}"]`), lock = on => el.querySelectorAll('button, input').forEach(x => x.disabled = on);
+      lock(true); say(text, true);
+      try { const p = await work(); update(p); say(done || 'Saved'); return p; } catch (e) { say(e.message); lock(false); }
+    }
+    const reading = 'Reading the logo and choosing colors…', ready = 'Ready. Open Partner, Client or Member to choose a look.';
+
+    grid.addEventListener('change', e => {
+      const id = e.target.closest('.card').dataset.id;
+      if (e.target.matches('[data-file]') && e.target.files[0]) { const f = e.target.files[0]; run(id, reading, () => sendLogo(id, f), ready); }
+      if (e.target.matches('[data-name]')) { const name = e.target.value; run(id, 'Saving name…', () => call(`/api/admin/partners/${id}`, json('PUT', { name }))); }
+    });
+    grid.addEventListener('click', e => {
+      const portal = e.target.closest('[data-portal]'), act = e.target.closest('[data-act]');
+      if (portal) show(portal.closest('.card').dataset.id, portal.dataset.portal);
+      if (act && confirm('Remove this partner\'s logo and applied colors?')) { const id = act.closest('.card').dataset.id; run(id, 'Removing…', () => call(`/api/admin/partners/${id}/brand`, { method: 'DELETE' }), 'Back to the original colors'); }
+    });
+    chooser.addEventListener('click', async e => {
+      if (e.target === chooser || e.target.closest('[data-close]')) return chooser.close();
+      const look = e.target.closest('[data-preview]'), approve = e.target.closest('[data-apply]'); if (!look && !approve) return;
+      const base = `/api/admin/partners/${open.id}`;
+      try {
+        if (look) location.href = (await call(base + '/preview', json('POST', { portal: open.portal, option: +look.dataset.preview }))).redirect;
+        else { update(await call(base + '/apply', json('POST', { portal: open.portal, option: +approve.dataset.apply }))); say(`Applied to the ${PORTALS[open.portal]} Portal.`); }
+      } catch (x) { say(x.message); }
+    });
+    chooser.addEventListener('change', async e => {
+      const input = e.target.closest('input[data-role]'); if (!input) return;
+      try { say('Updating colors…', true); update(await call(`/api/admin/partners/${open.id}/looks/${input.dataset.look}/color`, json('POST', { role: input.dataset.role, color: input.value }))); say('Color changed. Preview to see it in the portal.'); }
+      catch (x) { say(x.message); }
+    });
+    chooser.addEventListener('click', async e => {
+      if (!e.target.closest('[data-more]')) return;
+      const count = chooser.querySelectorAll('.look').length;
+      try { say('Making 3 more designs…', true); update(await call(`/api/admin/partners/${open.id}/more`, { method: 'POST' })); say('3 more designs added below.');
+        const added = chooser.querySelectorAll('.look')[count]; if (added) added.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+      catch (x) { say(x.message); }
+    });
+    chooser.addEventListener('close', () => { document.body.appendChild(msg); history.replaceState(null, '', '/admin'); });
+    ClientLogo.listen('/api/admin/clients', async work => { say('Saving…', true); try { await work(); await reload(); say('Saved'); } catch (e) { say(e.message); } });
+    ['dragover', 'dragleave', 'drop'].forEach(type => grid.addEventListener(type, e => {
+      const box = e.target.closest('.card'); if (!box) return;
+      e.preventDefault(); box.classList.toggle('drag', type === 'dragover');
+      const f = type === 'drop' && e.dataTransfer.files[0];
+      if (f) run(box.dataset.id, reading, () => sendLogo(box.dataset.id, f), ready);
+    }));
+    /* several logos at once: the file name is the partner name */
+    $('many').addEventListener('change', async e => {
+      if (busy) return;
+      const files = [...e.target.files].sort((a, b) => a.name.localeCompare(b.name)); e.target.value = '';
+      const taken = new Set(), plan = [];
+      const clean = f => f.name.replace(/\.[^.]+$/, '').replace(/[_]+/g, ' ').trim().slice(0, 60);
+      files.forEach(f => { const p = list.find(x => x.name.toLowerCase() === clean(f).toLowerCase() && !taken.has(x.id)); if (p) { taken.add(p.id); plan.push([f, p, false]); } });
+      files.filter(f => !plan.some(x => x[0] === f)).forEach(f => { const p = list.find(x => !x.hasLogo && !taken.has(x.id)); if (p) { taken.add(p.id); plan.push([f, p, true]); } });
+      if (!plan.length) return say('No free partner for these files. Remove a logo first.');
+      if (!confirm(`Add ${plan.length} logo(s)?\n\n` + plan.map(([f, p, rename]) => `${f.name} → ${p.name}${rename ? ' (renamed to ' + clean(f) + ')' : ''}`).join('\n'))) return;
+      busy = true; let done = 0;
+      for (const [f, p, rename] of plan) {
+        if (done) for (let s = 25; s > 0; s--) { say(`${done} of ${plan.length} done. Next logo in ${s}s (AI rate limit)…`, true); await new Promise(r => setTimeout(r, 1000)); }
+        await run(p.id, `Logo ${done + 1} of ${plan.length}: ${f.name}`, async () => { if (rename) await call(`/api/admin/partners/${p.id}`, json('PUT', { name: clean(f) })); return sendLogo(p.id, f); });
+        done++;
+      }
+      busy = false; say(`${done} logo(s) added. Open each partner to choose its looks.`);
+    });
+    window.addEventListener('beforeunload', e => { if (busy) e.preventDefault(); });
+    $('addPartner').addEventListener('click', async () => {
+      const name = prompt('Name of the new partner (it starts with 3 clients, 4 members each):'); if (!name) return;
+      try { const r = await call('/api/admin/partners', json('POST', { name })); alert(`Partner added.\nSign-in: ${r.username} / ${r.password}\nAll its logins are in the Excel sheet.`); await reload(); } catch (e) { say(e.message); }
+    });
+    $('search').addEventListener('input', filterCards);
+    reload().then(() => { const [id, portal] = location.hash.slice(1).split('.'); if (id) show(id, portal); }).catch(e => say(e.message));
+  </script>
+</body>
+</html>

@@ -15,6 +15,7 @@ import { ErrorState, LoadingCards } from '@/components/states'
 import { StatusPill } from '@/components/status-pill'
 import { ST, isOpen } from '@/lib/claim-status'
 import { date, money } from '@/lib/format'
+import { BRAND } from '@/lib/whitelabel'
 
 export const Route = createFileRoute('/_app/claims/$claimNo')({
   staticData: { title: (p) => p.claimNo ?? 'Claim Detail', back: false },
@@ -146,7 +147,7 @@ function ClaimView({ claim: c, me }: { claim: Claim; me: Me }) {
             </>
           ) : (
             <>
-              <b>This claim was not approved.</b> Please contact Crescent Care for the reason.
+              <b>This claim was not approved.</b> Please contact {BRAND.name} for the reason.
             </>
           )}
         </div>

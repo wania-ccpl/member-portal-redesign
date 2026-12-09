@@ -3,10 +3,11 @@ import { useHospitals } from '@/api/queries'
 import type { Hospital } from '@/api/types'
 import { Glyph, Tile } from '@/components/app/glyph'
 import { Sheet } from '@/components/sheet'
+import { BRAND } from '@/lib/whitelabel'
 
-/** Crescent Care's 24/7 helpline (confirmed by Crescent Care 2026-12-03). */
-export const HELPLINE = '021 111 112 275'
-export const HELPLINE_TEL = '+9221111112275'
+/** The 24/7 helpline: Crescent Care's, or the white-label partner's (lib/whitelabel.ts). */
+export const HELPLINE = BRAND.helpline
+export const HELPLINE_TEL = BRAND.helplineTel
 
 /** Google Maps directions to a place (kept in the hospital helpers; re-exported for the screens that use it from here). */
 import { directionsUrl } from '@/components/hospitals/hospitals'
@@ -56,7 +57,7 @@ export function SosButton({ className = 'nv-sos', tour }: { className?: string; 
 const km = (a: { lat: number; lng: number }, h: Hospital) => Math.hypot((h.lat - a.lat) * 111, (h.lng - a.lng) * 101)
 
 /**
- * Emergency: call 1122 (Edhi 115 if busy), the Crescent Care helpline, share location, the nearest panel hospitals.
+ * Emergency: call 1122 (Edhi 115 if busy), the helpline, share location, the nearest panel hospitals.
  * `here` is the member's position when they shared it; otherwise the list falls back to the panel's first hospitals.
  */
 export function SosSheet({ open, onClose, here }: { open: boolean; onClose: () => void; here: { lat: number; lng: number } | null }) {
@@ -78,7 +79,7 @@ export function SosSheet({ open, onClose, here }: { open: boolean; onClose: () =
         <a className="m-srow" href={`tel:${HELPLINE_TEL}`}>
           <Tile name="head" tone="blue" size={44} />
           <div>
-            <b>Crescent Care helpline</b>
+            <b>{BRAND.name} helpline</b>
             <span>{HELPLINE} · cashless admission and pre-approval</span>
           </div>
         </a>
@@ -106,7 +107,7 @@ export function SosSheet({ open, onClose, here }: { open: boolean; onClose: () =
             ))}
           </>
         )}
-        <p className="m-fine">Police 15 · Fire 16 · Motorway 130. Crescent Care does not send ambulances.</p>
+        <p className="m-fine">Police 15 · Fire 16 · Motorway 130. {BRAND.name} does not send ambulances.</p>
       </div>
     </Sheet>
   )

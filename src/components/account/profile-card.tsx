@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { Me, Policy } from '@/api/types'
 import { HealthCardModal } from '@/components/health-card'
 import { Icon } from '@/components/icon'
-import { LOGO } from '@/lib/assets'
+import { BRAND } from '@/lib/whitelabel'
 import { GENDER_LABEL, age, date, initials } from '@/lib/format'
 
 /** Prototype profile .pf-card: logo box, avatar, the member's details and Download Card (opens the card). */
@@ -11,7 +11,7 @@ export function ProfileCard({ me, policy }: { me: Me; policy: Policy }) {
   return (
     <section className="card pf-card">
       <div className="pf-logo">
-        <img src={LOGO} alt="" style={{ height: 40 }} />
+        <img src={BRAND.logo} alt="" style={{ height: 40 }} />
         <span className="pf-av" aria-hidden="true">
           {initials(me.name)}
         </span>

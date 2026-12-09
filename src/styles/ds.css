@@ -289,6 +289,7 @@ html:has(body > .m-intro:not(.is-leaving)) { background-color: var(--feature) !i
   animation: mkTop 720ms 820ms cubic-bezier(.3, 1.35, .5, 1) both, mkHold 520ms 1560ms ease-in-out; }
 .m-intro-mk .mk-bottom { clip-path: polygon(0 63%, 28% 63%, 28% 72.5%, 100% 72.5%, 100% 100%, 0 100%);
   animation: mkBottom 720ms 960ms cubic-bezier(.3, 1.35, .5, 1) both, mkHold 520ms 1560ms ease-in-out; }
+.m-intro-mk .mk-whole { object-fit: contain; animation: mkMoon 760ms 260ms cubic-bezier(.22, 1, .36, 1) both, mkHold 520ms 1560ms ease-in-out; } /* a white-label partner's logo, whole */
 .m-intro-ripple { position: absolute; inset: 9px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .5); opacity: 0;
   animation: mkRipple 1100ms 1600ms cubic-bezier(.22, 1, .36, 1) both; }
 .m-intro-hello .w1 { animation-delay: 1500ms !important; }

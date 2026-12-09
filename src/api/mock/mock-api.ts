@@ -15,8 +15,12 @@ import { demoPdf } from './demo-pdf'
 import { firstName } from '@/lib/format'
 import { useSession } from '@/store/session'
 import * as seed from './seed'
+import { personaliseSeed } from './whitelabel'
+import { BRAND, WL } from '@/lib/whitelabel'
 
-const DB_KEY = 'mp-mock-db-v3'
+// white label: the demo data carries the signed-in account's names, and each account keeps its own saved demo data
+personaliseSeed()
+const DB_KEY = WL ? `mp-mock-db-v3.${WL.user}` : 'mp-mock-db-v3'
 
 interface Db {
   claims: Claim[]
@@ -344,7 +348,7 @@ export const mockApi: MemberApi = {
     await authed()
     const doc = db.claims.flatMap((c) => c.documents).find((d) => d.id === documentId)
     if (!doc) throw notFound('document')
-    return new Blob([`${doc.name}: Verified claim document on file with Crescent Care.`], { type: 'text/plain' })
+    return new Blob([`${doc.name}: Verified claim document on file with ${BRAND.name}.`], { type: 'text/plain' })
   },
 
   async claimOptions(policyId, personId) {
@@ -588,7 +592,7 @@ function recordPdf(r: HealthRecord): Blob {
     `${r.tag} - ${r.date}`,
     `Patient: ${person?.name ?? ''}`,
     `From: ${r.origin}`,
-    'Demo record from the Crescent Care member portal (made-up data).',
+    `Demo record from the ${BRAND.name} member portal (made-up data).`,
   ])
 }
 

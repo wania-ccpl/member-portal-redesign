@@ -7,6 +7,7 @@ import { Modal } from '@/components/modal'
 import { ErrorState, LoadingCards } from '@/components/states'
 import { age, amount, date } from '@/lib/format'
 import type { OpenItem } from './use-open-item'
+import { BRAND } from '@/lib/whitelabel'
 
 /** Prototype openDoc(): one claim document in a pop-up, with Print. */
 export function DocumentModal({ claim, viewer }: { claim: Claim; viewer: OpenItem<ClaimDocument> }) {
@@ -149,7 +150,7 @@ function DemoDoc({ claim: c, doc }: { claim: Claim; doc: ClaimDocument }) {
     return (
       <>
         {head('DOCUMENT PREVIEW')}
-        <p style={{ margin: '20px 0' }}>{doc.name}: Verified claim document on file with Crescent Care.</p>
+        <p style={{ margin: '20px 0' }}>{doc.name}: Verified claim document on file with {BRAND.name}.</p>
       </>
     )
   }

@@ -19,6 +19,7 @@ import { BrandMarks } from '@/components/app/brand-marks'
 import { ErrorState, LoadingCards } from '@/components/states'
 import { ST, isOpen } from '@/lib/claim-status'
 import { dmy, firstName, money } from '@/lib/format'
+import { BRAND } from '@/lib/whitelabel'
 
 /**
  * Home's entrance plays on the first Home view of a visit only (Home is opened many times a day; after that it
@@ -349,7 +350,7 @@ export function NavyPhoneHome() {
           <BrandMarks />
           <div className="nv-hi">
             <b>Member Portal</b>
-            <span className="nv-soft">Crescent Care</span>
+            <span className="nv-soft">{BRAND.name}</span>
           </div>
           <Link className="nv-glass" to="/claims" aria-label="Claim updates" data-tour="bell">
             <Glyph name="bell" />

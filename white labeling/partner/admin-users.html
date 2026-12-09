@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Users — Partner Portal admin</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/ds.css">
+  <link rel="stylesheet" href="../assets/css/themes/partner-in.css">
+  <link rel="expect" href="#end" blocking="render">
+  <script src="../assets/js/ui.js"></script>
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/png" href="../assets/icons/icon-32.png">
+  <link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+  <meta name="theme-color" content="#FFF5EC">
+</head>
+<body data-portal="partner" data-page="admin-users" data-title="Users">
+<main id="page">
+  <div class="page-head">
+    <div><h1>Users</h1><p>Everyone who can sign in to the Partner Portal. Each insurer user belongs to exactly one insurer.</p></div>
+    <button class="btn primary" id="add"></button>
+  </div>
+  <div class="toolbar">
+    <div class="input-group grow"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input class="input" id="q" placeholder="Search name or email"></div>
+    <select class="input" id="fp" style="width:auto"></select>
+  </div>
+  <div class="card"><div id="table"></div></div>
+</main>
+
+<script src="../assets/js/core.js"></script>
+<script src="../assets/js/partner-store.js"></script>
+<script src="../assets/js/partner.js"></script>
+<script>
+  const user = Partner.init({ admin: true });
+  if (user) {
+    const f = CC.fmt;
+    CC.$('#add').innerHTML = CC.icon('plus', 'ic-sm') + 'Add user';
+    CC.$('#fp').innerHTML = '<option value="">All insurers</option><option value="-">Company staff</option>' + PStore.state.partners.map(p => `<option value="${p.code}">${f.esc(p.name)}</option>`).join('');
+
+    const t = CC.table('#table', {
+      rows: [], pageSize: 15,
+      columns: [
+        { key: 'name', label: 'User', sort: true, render: r => '<div class="row" style="flex-wrap:nowrap"><span class="avatar">' + f.initials(r.name) + '</span><div><strong>' + f.esc(r.name) + '</strong><div class="small muted">' + f.esc(r.email) + '</div></div></div>' },
+        { key: 'partner', label: 'Insurer', render: r => r.partner ? f.esc(PStore.partner(r.partner).name) : '<span class="muted">Crescent Care (company)</span>' },
+        { key: 'role', label: 'Role', render: r => '<span class="badge plain ' + (r.role === 'portal_admin' ? 'info' : 'violet') + '">' + PStore.ROLES[r.role] + '</span>' },
+        { key: 'status', label: 'Status', render: r => CC.badge(r.status === 'active' ? 'Active' : 'Disabled') },
+        { key: 'e', label: '', render: () => '<button class="btn sm" data-action="edit">' + CC.icon('edit', 'ic-sm') + 'Edit</button>' }
+      ],
+      onAction: (a, r) => edit(r)
+    });
+    function render() {
+      PStore.load();
+      const q = CC.$('#q').value, p = CC.$('#fp').value;
+      t.setRows(PStore.state.users.filter(u => (CC.has(u.name, q) || CC.has(u.email, q)) && (!p || (p === '-' ? !u.partner : u.partner === p))), true);
+    }
+    CC.$('#q').addEventListener('input', render);
+    CC.$('#fp').addEventListener('change', render);
+
+    function edit(u) {
+      const isNew = !u;
+      u = u || { email: '', name: '', role: 'reviewer', partner: PStore.state.partners[0].code, status: 'active' };
+      const m = CC.modal({
+        title: isNew ? 'Add user' : 'Edit user',
+        body: `<div class="form-grid">
+          <div class="field full"><label>Email</label><input class="input" name="email" type="email" value="${f.esc(u.email)}" ${isNew ? '' : 'readonly'}></div>
+          <div class="field full"><label>Name</label><input class="input" name="name" value="${f.esc(u.name)}"></div>
+          <div class="field"><label>Role</label><select class="input" name="role" id="role">${Object.entries(PStore.ROLES).map(([k, l]) => `<option value="${k}" ${k === u.role ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+          <div class="field" id="pf"><label>Insurer</label><select class="input" name="partner">${PStore.state.partners.map(p => `<option value="${p.code}" ${p.code === u.partner ? 'selected' : ''}>${f.esc(p.name)}</option>`).join('')}</select></div>
+          <div class="field"><label>Status</label><select class="input" name="status"><option value="active" ${u.status === 'active' ? 'selected' : ''}>Active</option><option value="disabled" ${u.status !== 'active' ? 'selected' : ''}>Disabled</option></select></div>
+          <div class="field full"><div class="small muted" id="role-help"></div></div>
+        </div><div class="alert danger hidden mt-16" id="ferr"></div>`,
+        actions: [{ label: 'Cancel' }, { label: isNew ? 'Add user' : 'Save changes', cls: 'primary', onClick: mm => {
+          const d = CC.readForm(mm.body);
+          if (!isNew) d.id = u.id;
+          const r = PStore.saveUser(d);
+          if (!r.ok) { const e = CC.$('#ferr', mm.el); e.innerHTML = CC.icon('alert') + '<span>' + f.esc(r.error) + '</span>'; e.classList.remove('hidden'); return; }
+          mm.close(); render(); CC.toast(isNew ? 'User added' : 'User updated');
+        } }]
+      });
+      const HELP = {
+        admin: 'Senior insurer staff (checker): decides on claims directly, approves or rejects proposals, requests bridge funding and selects claims to fund.',
+        reviewer: 'Insurer claims staff (maker): reviews claims and proposes decisions for a partner admin.',
+        viewer: 'Read-only insurer staff: sees everything for the insurer, takes no actions.',
+        portal_admin: 'Company staff: manages partners, pools and users. Does not decide on claims.'
+      };
+      const sync = () => { const r = CC.$('#role', m.el).value; CC.$('#pf', m.el).classList.toggle('hidden', r === 'portal_admin'); CC.$('#role-help', m.el).textContent = HELP[r]; };
+      CC.$('#role', m.el).addEventListener('change', sync); sync();
+    }
+    CC.$('#add').addEventListener('click', () => edit(null));
+    render();
+  }
+</script>
+<i id="end" hidden></i>
+</body>
+</html>

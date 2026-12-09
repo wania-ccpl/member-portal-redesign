@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in — Partner Portal</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/ds.css">
+  <link rel="stylesheet" href="../assets/css/themes/partner-in.css">
+  <link rel="expect" href="#end" blocking="render">
+  <script src="../assets/js/ui.js"></script>
+  <link rel="stylesheet" href="../assets/css/login.css">
+  <script src="../assets/js/login-shell.js"></script>
+  <script>LoginShell.mount(new URLSearchParams(location.search).get("as") === "hr" ? "hr" : "partner");</script>
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/png" href="../assets/icons/icon-32.png">
+  <link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+  <meta name="theme-color" content="#FFF5EC">
+</head>
+<body data-portal="partner" class="auth-page">
+  <main class="auth-card">
+    <section class="auth-art">
+      <div>
+        <h1>Decide on claims. Keep your pool healthy.</h1>
+        <p>For insurer staff: review valid claims, approve payment from your claims pool, request bridge funding, and follow every claim until it is paid.</p>
+      </div>
+      <ul class="auth-points" id="side-list"></ul>
+      <div class="auth-foot">Payee bank details are never shown in this portal.</div>
+    </section>
+
+    <section class="auth-form">
+      <div class="auth-logo"><img src="../assets/brand/logo.png" alt="">Crescent Care</div>
+      <span class="badge primary plain auth-portal">Partner Portal</span>
+      <h2>Sign in</h2>
+      <p class="auth-sub">Use your work email. In production this is single sign-on.</p>
+      <form id="login" class="auth-fields" novalidate>
+        <div class="alert danger hidden" id="err"></div>
+        <div class="field"><label for="email">Work email</label><input class="input" id="email" type="email" autocomplete="email" placeholder="name@company.com"></div>
+        <button class="btn primary block auth-submit" type="submit">Continue with single sign-on <svg class="ic ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
+      </form>
+      <div class="demo-box">
+        <strong>Demo accounts</strong> (click to fill)
+        <ul class="list-plain mt-8" id="accounts"></ul>
+      </div>
+      <a class="auth-back" href="../index.html">← All portals</a>
+    </section>
+  </main>
+  <script src="../assets/js/core.js"></script>
+  <script src="../assets/js/partner-store.js"></script>
+  <script>
+    CC.$('#side-list').innerHTML = ['Pool health and claim pipeline at a glance', 'Maker-checker approvals', 'Bridge funding when the pool runs short']
+      .map(x => '<li>' + CC.icon('check-circle') + x + '</li>').join('');
+    CC.$('#accounts').innerHTML = PStore.state.users.map(u =>
+      `<li><button type="button" data-email="${u.email}">${u.email}</button><span class="small muted">${PStore.ROLES[u.role]}${u.status !== 'active' ? ' · disabled' : ''}</span></li>`).join('');
+    CC.$('#accounts').addEventListener('click', e => { const b = e.target.closest('[data-email]'); if (b) CC.$('#email').value = b.dataset.email; });
+    CC.$('#login').addEventListener('submit', e => {
+      e.preventDefault();
+      const r = PStore.signIn(CC.$('#email').value), err = CC.$('#err');
+      if (!r.ok) { err.innerHTML = CC.icon('alert') + '<span>' + CC.fmt.esc(r.error) + '</span>'; err.classList.remove('hidden'); return; }
+      const u = r.user;
+      CC.session.set('partner', { id: u.id, email: u.email, name: u.name, firstName: u.name.split(' ')[0], role: u.role, partner: u.partner,
+        subtitle: u.partner ? PStore.partner(u.partner).name + ' · ' + PStore.ROLES[u.role] : PStore.ROLES[u.role] });
+      location.href = u.role === 'portal_admin' ? 'admin-partners.html' : 'overview.html';
+    });
+  </script>
+<i id="end" hidden></i>
+</body>
+</html>

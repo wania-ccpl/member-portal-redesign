@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard — Provider Portal</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/ds.css">
+  <link rel="stylesheet" href="../assets/css/themes/provider.css">
+  <link rel="expect" href="#end" blocking="render">
+  <script src="../assets/js/ui.js"></script>
+  <script src="../assets/js/hero-viz.js"></script>
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/png" href="../assets/icons/icon-32.png">
+  <link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+  <meta name="theme-color" content="#F8FAFC">
+</head>
+<body data-portal="provider" data-page="dashboard" data-title="Dashboard">
+<main id="page">
+  <!-- primary actions, live clock and the hospital card -->
+  <section class="action-strip" aria-label="Primary actions">
+    <div class="as-main">
+      <h2>Approvals and bills, in one place</h2>
+      <p class="muted">Monitor your hospital's claims, ask for approval before admitting an insured patient, and submit bills for treated patients.</p>
+      <div class="row"><a class="btn primary" href="approval.html">New approval request</a><a class="btn" href="bills.html">Submit a bill</a></div>
+    </div>
+    <div class="as-side">
+      <div class="clock-card"><div class="clock" id="clock" aria-live="off"></div><div class="muted small" id="today"></div></div>
+      <div class="hospital-card"><span class="hc-ic" id="h-ic"></span><div><strong id="h-name"></strong><div class="small muted" id="h-addr"></div></div></div>
+    </div>
+  </section>
+
+  <!-- ONE hero: claim value by status -->
+  <section class="hero-card on-hero" aria-label="Claims at a glance">
+    <div class="hero-gauge" id="gauge"></div>
+    <div class="hero-side">
+      <div class="hero-top"><div><span class="eyebrow">Claims at a glance</span><h2>Where your claim value sits</h2></div><a class="btn sm" href="reports.html">Open reports</a></div>
+      <dl class="legend" id="figures"></dl>
+      <p class="hero-note" id="gauge-note"></p>
+    </div>
+  </section>
+
+  <!-- status flow -->
+  <section class="mt-24" aria-label="Claim status flow">
+    <div class="row between mb-8"><h2>Claim status</h2><span class="small muted">Select a step to list its claims</span></div>
+    <ol class="flow flow-4" id="pipeline"></ol>
+  </section>
+
+  <div class="grid g-3 mt-24 mb-16">
+    <section class="card span-2" id="saved">
+      <div class="card-head"><div><h3>Time saved this month</h3><p>Hours your desk did not spend on paper forms and phone calls</p></div><span class="badge success" id="saved-money"></span></div>
+      <div class="card-body">
+        <div class="saved-hero"><div class="saved-num" id="saved-num">0</div><div><strong>hours saved</strong><div class="small muted" id="saved-sub"></div></div></div>
+        <div class="grid g-4 mt-16" id="saved-break"></div>
+      </div>
+    </section>
+    <section class="card cover-card">
+      <div class="card-body center">
+        <div class="cover-ic" id="scan-ic"></div>
+        <h3>Check a patient's cover</h3>
+        <p class="small muted mt-8">Scan the QR on the member's digital card for instant eligibility, family and remaining limits.</p>
+        <button class="btn primary block mt-16" id="scan-btn"></button>
+      </div>
+    </section>
+  </div>
+
+  <div class="grid g-4 mb-24" id="tiles"></div>
+
+  <section class="card">
+    <div class="card-head">
+      <div><h3>Past 12 months</h3><p>Payable amount and claims reported</p></div>
+      <div class="tabs tabs-sm" data-tabs="pch"><button data-tab="both" class="active">Both</button><button data-tab="pay">Payable</button><button data-tab="count">Claims</button></div>
+    </div>
+    <div class="card-body">
+      <div data-tab-panel="pch:both"><div class="chart-box lg" id="c-combo"></div></div>
+      <div data-tab-panel="pch:pay" class="hidden"><div class="chart-box lg" id="c-pay"></div></div>
+      <div data-tab-panel="pch:count" class="hidden"><div class="chart-box lg" id="c-count"></div></div>
+    </div>
+  </section>
+</main>
+
+<script src="../assets/js/core.js"></script>
+<script src="../assets/js/charts.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/provider.js"></script>
+<script src="../assets/js/cases.js"></script>
+<script>
+  if (Provider.init()) {
+    const D = Provider.data, C = D.claims, f = CC.fmt;
+    CC.$('#h-name').textContent = D.hospital.name;
+    CC.$('#h-addr').textContent = D.hospital.address;
+    CC.$('#h-ic').innerHTML = CC.icon('hospital');
+    const tickClock = () => {
+      const n = new Date();
+      CC.$('#clock').textContent = n.toLocaleTimeString('en-GB');
+      CC.$('#today').textContent = n.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    };
+    tickClock(); setInterval(tickClock, 1000);
+
+    const cnt = s => C.filter(c => c.status === s).length;
+    const out = C.filter(c => Provider.OUTSTANDING.includes(c.status));
+    // month-over-month trend pills (claims by received month)
+    const ym = (d, back) => { const x = new Date(MOCK.TODAY.getFullYear(), MOCK.TODAY.getMonth() - back, 1); const r = new Date(d); return r.getFullYear() === x.getFullYear() && r.getMonth() === x.getMonth(); };
+    const mon = back => C.filter(c => ym(c.received, back));
+    const m0 = mon(0), m1 = mon(1);
+    const k = {
+      all: l => l.length, paid: l => l.filter(c => c.status === 'Paid').length, paidAmt: l => l.reduce((s, c) => s + c.paid, 0),
+      out: l => l.filter(c => Provider.OUTSTANDING.includes(c.status)).length, outAmt: l => l.filter(c => Provider.OUTSTANDING.includes(c.status)).reduce((s, c) => s + c.amount, 0),
+      pre: l => l.filter(c => c.status === 'Pre-Authorization').length, rej: l => l.filter(c => c.status === 'Rejected Claim').length, req: l => l.filter(c => c.status === 'Requirement').length
+    };
+    const dl = (fn, inv) => CC.delta(fn(m0), fn(m1), { invert: inv });
+    const sp = fn => CC.spark([6, 5, 4, 3, 2, 1, 0].map(b => fn(mon(b))));
+    const tiles = [
+      ['Paid amount', f.compact(C.reduce((s, c) => s + c.paid, 0)), 'wallet', '', 'paid', dl(k.paidAmt), sp(k.paidAmt)],
+      ['Total claims', C.length, 'file-text', '', 'all', dl(k.all), sp(k.all)],
+      ['Paid claims', cnt('Paid'), 'check-circle', '', 'paid', dl(k.paid), sp(k.paid)],
+      ['Outstanding amount', f.compact(out.reduce((s, c) => s + c.amount, 0)), 'clock', '', 'outstanding', dl(k.outAmt, true), sp(k.outAmt)],
+      ['Outstanding claims', out.length, 'clock', '', 'outstanding', dl(k.out, true), sp(k.out)],
+      ['Pre-authorization cases', cnt('Pre-Authorization'), 'clipboard', '', 'preauth', dl(k.pre), sp(k.pre)],
+      ['Rejected cases', cnt('Rejected Claim'), 'x-circle', '', 'rejected', dl(k.rej, true), sp(k.rej)],
+      ['Requirement claims', cnt('Requirement'), 'alert', '', 'requirement', dl(k.req, true), sp(k.req)]
+    ];
+    // the first four figures are the legend of the hero gauge; the rest stay as KPI tiles
+    const dots = ['gauge-1', 'mute', 'gauge-1', 'saffron'];
+    CC.$('#figures').innerHTML = tiles.slice(0, 4).map(([l, v, ic, t, tab, d], i) => `<a class="lg dot-${dots[i]}" href="reports.html?tab=${tab}"><dt><i></i>${l}</dt><dd class="figure">${v}${d || ''}</dd></a>`).join('');
+    CC.$('#tiles').innerHTML = tiles.slice(4).map(([l, v, ic, t, tab, d, s]) => `<a class="tile" href="reports.html?tab=${tab}"><div class="tile-ic ${t}">${CC.icon(ic)}</div><div style="min-width:0"><div class="label">${l}</div><div class="value">${v}${d || ''}</div><div class="vs">${d ? 'vs last month' : 'All time'}</div></div>${s || ''}</a>`).join('');
+
+    // gauge: share of claim value by status
+    const sumAmt = l => l.reduce((s, c) => s + c.amount, 0);
+    const paidV = C.reduce((s, c) => s + c.paid, 0);
+    const preV = sumAmt(C.filter(c => c.status === 'Pre-Authorization'));
+    const outV = sumAmt(C.filter(c => c.status === 'Valid Claim' || c.status === 'Requirement'));
+    const totalV = Math.max(1, paidV + preV + outV);
+    DS.vizDonut(CC.$('#gauge'), {
+      total: totalV, format: v => f.compact(v).replace(/^Rs /, ''),
+      segments: [{ value: paidV, tone: 'gauge-1', label: 'Paid' }, { value: outV, tone: 'saffron', label: 'Outstanding' }, { value: preV, tone: 'gauge-2', label: 'Pre-authorization expected' }],
+      center: { label: 'Paid so far', value: paidV, prefix: 'Rs ', format: v => f.compact(v).replace(/^Rs /, ''), sub: Math.round(paidV / totalV * 100) + '% of claim value' },
+      aria: 'Claim value by status: paid ' + f.compact(paidV) + ', outstanding ' + f.compact(outV) + ', pre-authorization expected ' + f.compact(preV)
+    });
+    CC.$('#gauge-note').innerHTML = '<span class="key gauge-1"></span>Paid ' + f.compact(paidV) + ' <span class="key saffron"></span>Outstanding ' + f.compact(outV) + ' <span class="key gauge-2"></span>Pre-auth expected ' + f.compact(preV) + '<span class="muted"> · outstanding excludes pre-authorization; the KPI above includes it</span>';
+
+    // status flow
+    const pre = C.filter(c => c.status === 'Pre-Authorization'), req = C.filter(c => c.status === 'Requirement'), val = C.filter(c => c.status === 'Valid Claim'), paid = C.filter(c => c.status === 'Paid');
+    CC.$('#pipeline').innerHTML =
+      `<li class="flow-step soft"><a href="reports.html?tab=preauth"><span class="fs-dot"></span><span class="badge info fs-chip">${CC.icon('clipboard', 'ic-sm')}Pre-authorization</span><b class="fs-count">${pre.length}</b><span class="fs-amt">${f.compact(sumAmt(pre))}</span><span class="fs-note">expected</span></a></li>` +
+      `<li class="flow-step saffron"><a href="reports.html?tab=requirement"><span class="fs-dot"></span><span class="fs-label">Requirement</span><b class="fs-count">${req.length}</b><span class="fs-amt">${f.compact(sumAmt(req))}</span><span class="fs-note">documents needed</span></a></li>` +
+      `<li class="flow-step brand"><a href="reports.html?tab=outstanding"><span class="fs-dot"></span><span class="fs-label">Valid, awaiting payment</span><b class="fs-count">${val.length}</b><span class="fs-amt">${f.compact(sumAmt(val))}</span><span class="fs-note">approved by the insurer</span></a></li>` +
+      `<li class="flow-step moss"><a href="reports.html?tab=paid"><span class="fs-dot"></span><span class="fs-label">Paid</span><b class="fs-count">${paid.length}</b><span class="fs-amt">${f.compact(paidV)}</span><span class="fs-note">received</span></a></li>`;
+
+    // Scan member card
+    CC.$('#scan-ic').innerHTML = CC.icon('qr', 'ic-lg');
+    CC.$('#scan-btn').innerHTML = CC.icon('camera', 'ic-sm') + 'Scan member card';
+    CC.$('#scan-btn').addEventListener('click', () => Provider.scanCard());
+
+    // Time saved: activity this month x average minutes saved per task (vs paper / phone)
+    const thisMonth = iso => { const d = new Date(iso); return d.getMonth() === MOCK.TODAY.getMonth() && d.getFullYear() === MOCK.TODAY.getFullYear(); };
+    const nAppr = Provider.approvals().filter(a => thisMonth(a.createdAt)).length + 9;
+    const nBills = Provider.bills().filter(b => thisMonth(b.submittedOn)).length + 14;
+    const nLook = C.filter(c => thisMonth(c.received)).length * 3 + 40;
+    const nScan = 62;
+    const parts = [['Approval requests', nAppr, 25, 'clipboard'], ['Bills submitted', nBills, 15, 'card'], ['Claim status checks', nLook, 6, 'search'], ['Cards scanned', nScan, 8, 'qr']];
+    const mins = parts.reduce((s, p) => s + p[1] * p[2], 0), hours = Math.round(mins / 60);
+    CC.$('#saved-sub').textContent = 'About ' + Math.round(hours / 8) + ' working days this month, compared with paper forms and phone calls';
+    CC.$('#saved-money').textContent = '≈ ' + f.money(hours * 900) + ' staff time';
+    CC.$('#saved-break').innerHTML = parts.map(([l, n, m, ic]) => `<div class="tile" style="box-shadow:none;padding:12px"><div class="tile-ic" style="width:34px;height:34px">${CC.icon(ic, 'ic-sm')}</div><div><div class="label">${l}</div><div style="font-weight:700">${n} × ${m} min</div></div></div>`).join('');
+    let shown = 0;
+    const countUp = setInterval(() => { shown = Math.min(hours, shown + Math.ceil(hours / 40)); CC.$('#saved-num').textContent = shown; if (shown >= hours) clearInterval(countUp); }, 30);
+
+    // last 12 months, ending with the current month
+    const months = [];
+    for (let i = 11; i >= 0; i--) { const d = new Date(MOCK.TODAY.getFullYear(), MOCK.TODAY.getMonth() - i, 1); months.push([d.getFullYear(), d.getMonth()]); }
+    const labels = months.map(([y, m]) => MOCK.MONTHS[m] + ' ' + String(y).slice(2));
+    const inMonth = (iso, [y, m]) => { const d = new Date(iso); return d.getFullYear() === y && d.getMonth() === m; };
+    const pay = months.map(ym => C.filter(c => c.status !== 'Rejected Claim' && inMonth(c.received, ym)).reduce((s, c) => s + c.amount, 0));
+    const count = months.map(ym => C.filter(c => inMonth(c.received, ym)).length);
+    CC.charts.bar('#c-pay', labels, [{ label: 'Payable amount', data: pay, money: true }]);
+    CC.charts.line('#c-count', labels, [{ label: 'Claims reported', data: count, fill: true }]);
+    CC.charts.combo('#c-combo', labels, { label: 'Payable amount', data: pay, money: true }, { label: 'Claims reported', data: count });
+  }
+</script>
+<i id="end" hidden></i>
+</body>
+</html>

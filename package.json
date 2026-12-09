@@ -7,6 +7,7 @@
     "dev": "vite",
     "dev:live": "vite --mode live",
     "build": "tsc -b && vite build",
+    "build:whitelabel": "tsc -b && vite build --mode whitelabel",
     "lint": "oxlint",
     "typecheck": "tsc -b",
     "preview": "vite preview",

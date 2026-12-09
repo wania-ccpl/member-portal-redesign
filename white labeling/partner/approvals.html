@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Approvals — Partner Portal</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/ds.css">
+  <link rel="stylesheet" href="../assets/css/themes/partner-in.css">
+  <link rel="expect" href="#end" blocking="render">
+  <script src="../assets/js/ui.js"></script>
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/png" href="../assets/icons/icon-32.png">
+  <link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+  <meta name="theme-color" content="#FFF5EC">
+</head>
+<body data-portal="partner" data-page="approvals" data-title="Approvals">
+<main id="page">
+  <div class="page-head"><div><h1>Approvals</h1><p>Reviewers propose a decision; a partner admin who did not make the proposal approves or rejects it.</p></div></div>
+  <div class="tabs" data-tabs="pr">
+    <button data-tab="pending" class="active">Waiting <span class="tab-count" id="n-pending"></span></button>
+    <button data-tab="all">All proposals <span class="tab-count" id="n-all"></span></button>
+  </div>
+  <div class="card"><div id="table"></div></div>
+</main>
+
+<script src="../assets/js/core.js"></script>
+<script src="../assets/js/partner-store.js"></script>
+<script src="../assets/js/partner.js"></script>
+<script>
+  const user = Partner.init();
+  if (user) {
+    const f = CC.fmt;
+    let tab = 'pending';
+    const DEC_SHORT = { pool: 'Approve — pool', bridge: 'Bridge funding', return: 'Send back' };
+    const mine = () => PStore.state.proposals.filter(p => p.partner === user.partner);
+
+    const t = CC.table('#table', {
+      rows: [], pageSize: 12, rowKey: r => r.ref, empty: 'No proposals here',
+      columns: [
+        { key: 'ref', label: 'Reference', sort: true, render: r => '<span class="mono">' + r.ref + '</span>' },
+        { key: 'decision', label: 'Decision', render: r => DEC_SHORT[r.decision] },
+        { key: 'claims', label: 'Claims', num: true, render: r => r.claimKeys.length || '—' },
+        { key: 'total', label: 'Total', num: true, sort: true, render: r => f.money(r.total) },
+        { key: 'proposedByName', label: 'Proposed by', render: r => f.esc(r.proposedByName) + (r.proposedBy === user.email ? ' <span class="badge plain primary">You</span>' : '') },
+        { key: 'at', label: 'Date', sort: true, render: r => f.datetime(r.at) },
+        { key: 'reason', label: 'Reason', render: r => '<span class="small">' + f.esc(r.reason.length > 60 ? r.reason.slice(0, 58) + '…' : r.reason) + '</span>' },
+        { key: 'status', label: 'Status', render: r => CC.badge(r.status[0].toUpperCase() + r.status.slice(1)) }
+      ],
+      onRowClick: open
+    });
+
+    function render() {
+      PStore.load();
+      const all = mine();
+      CC.$('#n-pending').textContent = all.filter(p => p.status === 'pending').length;
+      CC.$('#n-all').textContent = all.length;
+      t.setRows(all.filter(p => tab === 'all' || p.status === 'pending'), true);
+    }
+    CC.$('[data-tabs="pr"]').addEventListener('tabchange', e => { tab = e.detail; render(); });
+
+    function open(p) {
+      const claims = p.claimKeys.map(PStore.claim).filter(Boolean);
+      const own = p.proposedBy === user.email;
+      const pending = p.status === 'pending';
+      const actions = [{ label: 'Close' }];
+      if (pending && own) actions.push({ label: CC.icon('undo', 'ic-sm') + 'Withdraw', onClick: m => act(m, PStore.withdrawProposal(user, p.ref), 'Proposal withdrawn. Claims are back in Pending review.') });
+      if (pending && PStore.can.checker(user) && !own) {
+        actions.push({ label: 'Reject', cls: 'danger', onClick: m => reject(m, p) });
+        actions.push({ label: CC.icon('check', 'ic-sm') + 'Approve', cls: 'success', onClick: m => {
+          const r = PStore.approveProposal(user, p.ref);
+          act(m, r, 'Proposal approved and carried out.' + (r.refs && r.refs.length ? ' Bridge request ' + r.refs.join(', ') + ' created.' : '') + (r.notAccepted && r.notAccepted.length ? ' ' + r.notAccepted.length + ' claim(s) not accepted by finance.' : ''));
+        } });
+      }
+      const m = CC.modal({
+        title: 'Proposal ' + p.ref + ' ' + CC.badge(p.status[0].toUpperCase() + p.status.slice(1)), side: true,
+        body: `<div class="kv">
+            <div><span>Decision</span><strong>${PStore.DECISIONS[p.decision]}</strong></div><div><span>Total</span><strong>${f.money(p.total)}</strong></div>
+            <div><span>Proposed by</span><strong>${f.esc(p.proposedByName)}</strong></div><div><span>Date</span><strong>${f.datetime(p.at)}</strong></div>
+            ${p.decidedBy ? `<div><span>${p.status === 'approved' ? 'Approved' : 'Rejected'} by</span><strong>${f.esc(p.decidedBy)}</strong></div><div><span>On</span><strong>${f.datetime(p.decidedAt)}</strong></div>` : ''}
+          </div>
+          <div class="section-title mt-24">${p.decision === 'return' ? 'Requirement' : 'Reason'}</div>
+          <div style="background:var(--surface-2);padding:10px 12px;border-radius:8px">${f.esc(p.reason || '—')}</div>
+          ${p.decisionNote ? `<div class="section-title mt-16">Rejection reason</div><div class="alert danger">${f.esc(p.decisionNote)}</div>` : ''}
+          ${pending && own && PStore.can.checker(user) ? '<div class="lock-note mt-16">' + CC.icon('lock') + '<span><strong>Another admin has to decide this one.</strong> You made this proposal, so you cannot approve or reject it.</span></div>' : ''}
+          ${claims.length ? `<div class="section-title mt-24">Claims (${claims.length})</div><div class="table-wrap"><table class="table">
+            <thead><tr><th>Claim</th><th>Member</th><th>Payee</th><th class="num">Approved amount</th><th>Status</th></tr></thead>
+            <tbody>${claims.map(c => `<tr><td>${Partner.claimLink(c)}</td><td>${f.esc(c.member)}</td><td>${f.esc(c.payee)}</td><td class="num">${f.money(c.approved)}</td><td>${Partner.statusBadge(c)}</td></tr>`).join('')}</tbody></table></div>`
+            : '<p class="muted small mt-16">Claim list archived.</p>'}`,
+        actions
+      });
+      return m;
+    }
+    function act(m, r, okMsg) {
+      if (!r.ok) { CC.toast(r.error, 'error'); return; }
+      m.close(); CC.toast(okMsg); render(); refreshNav();
+    }
+    function reject(m, p) {
+      m.close();
+      const rm = CC.modal({
+        title: 'Reject proposal ' + p.ref,
+        body: `<p class="muted">The reviewer will see this reason. The claims go back to Pending review.</p>
+          <div class="field"><label>Reason <span class="req">*</span></label><textarea class="input" id="rj"></textarea><div class="hint">At least ${PStore.MIN.reject} characters</div></div>`,
+        actions: [{ label: 'Cancel' }, { label: 'Reject proposal', cls: 'danger', onClick: mm => act(mm, PStore.rejectProposal(user, p.ref, CC.$('#rj', mm.el).value), 'Proposal rejected. Claims are back in Pending review.') }]
+      });
+    }
+    function refreshNav() {
+      const n = PStore.state.proposals.filter(p => p.partner === user.partner && p.status === 'pending').length;
+      const a = CC.$('.nav a.active .count'); if (a) { a.textContent = n; a.classList.toggle('hidden', !n); }
+    }
+    render();
+    if (CC.qs('ref')) { const p = PStore.proposal(CC.qs('ref')); if (p && p.partner === user.partner) open(p); }
+  }
+</script>
+<i id="end" hidden></i>
+</body>
+</html>

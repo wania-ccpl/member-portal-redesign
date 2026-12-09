@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reports — Provider Portal</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/ds.css">
+  <link rel="stylesheet" href="../assets/css/themes/provider.css">
+  <link rel="expect" href="#end" blocking="render">
+  <script src="../assets/js/ui.js"></script>
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/png" href="../assets/icons/icon-32.png">
+  <link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+  <meta name="theme-color" content="#F8FAFC">
+</head>
+<body data-portal="provider" data-page="reports" data-title="Reports">
+<main id="page">
+  <div class="page-head"><div><h1>Claims reports</h1><p>Your hospital's claims, split by status.</p></div>
+    <button class="btn" id="export"></button></div>
+
+  <div class="stage-bar">
+    <div class="tabs" data-tabs="st" id="tabs" role="tablist" aria-label="Claim status"></div>
+    <div class="stage-sum" id="stage-sum" aria-live="polite"></div>
+  </div>
+
+  <details class="filters">
+    <summary>Filters</summary>
+    <div class="filters-body" id="filters">
+      <div class="form-grid">
+        <div class="field"><label>Patient name</label><input class="input" name="patient"></div>
+        <div class="field"><label>Claim number</label><input class="input" name="claimNo"></div>
+        <div class="field"><label>National ID</label><input class="input" name="cnic" id="cnic" placeholder="xxxxx-xxxxxxx-x"></div>
+        <div class="field"><label>Service code</label><select class="input" name="serviceCode" id="svc"></select></div>
+        <div class="field"><label>Diagnosis</label><select class="input" name="diagnosis" id="dx"></select></div>
+      </div>
+      <div class="filters-actions">
+        <button class="btn" id="clear">Clear Filters</button>
+        <button class="btn primary" id="apply">Apply Filters</button>
+      </div>
+    </div>
+  </details>
+
+  <div class="card"><div id="table"></div></div>
+</main>
+
+<script src="../assets/js/core.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/provider.js"></script>
+<script>
+  if (Provider.init()) {
+    const D = Provider.data, f = CC.fmt;
+    const TABS = [
+      ['all', 'All Claims', () => true], ['paid', 'Paid Claims', c => c.status === 'Paid'],
+      ['outstanding', 'Outstanding Claims', c => Provider.OUTSTANDING.includes(c.status)],
+      ['rejected', 'Rejected Claims', c => c.status === 'Rejected Claim'], ['requirement', 'Requirement Claims', c => c.status === 'Requirement'],
+      ['preauth', 'Pre-Auth Claims', c => c.status === 'Pre-Authorization']
+    ];
+    let tab = TABS.some(t => t[0] === CC.qs('tab')) ? CC.qs('tab') : 'all';
+    let applied = {};
+    CC.$('#tabs').innerHTML = TABS.map(([k, l, fn]) => `<button data-tab="${k}" role="tab" aria-selected="${k === tab}" class="${k === tab ? 'active' : ''}">${l} <span class="tab-count">${D.claims.filter(fn).length}</span></button>`).join('');
+    CC.bindTabs(document);
+    const nOf = k => D.claims.filter(TABS.find(x => x[0] === k)[2]);
+    const sumOf = l => f.compact(l.reduce((s, c) => s + c.amount, 0));
+    // the four summary tiles are now the status tabs plus this line: how many claims and how much money in the selected status
+    const NOTE = { all: 'in total', paid: 'received', outstanding: 'pending', rejected: 'not payable', requirement: 'documents needed', preauth: 'expected' };
+    function summary() {
+      const l = nOf(tab), name = TABS.find(x => x[0] === tab)[1];
+      const money = tab === 'paid' ? f.compact(l.reduce((s, c) => s + c.paid, 0)) : sumOf(l);
+      CC.$('#stage-sum').innerHTML = '<strong>' + name + '</strong><span>' + l.length + ' claim' + (l.length === 1 ? '' : 's') + '</span><span class="money">' + money + '</span><span>' + NOTE[tab] + '</span>';
+    }
+    CC.$('#svc').innerHTML = '<option value="">All</option>' + D.SERVICE_CODES.map(s => '<option>' + s + '</option>').join('');
+    CC.$('#dx').innerHTML = '<option value="">All</option>' + D.DIAGNOSES.map(s => '<option>' + s + '</option>').join('');
+    CC.$('#export').innerHTML = CC.icon('download') + 'Download';
+    Provider.cnicMask(CC.$('#cnic'));
+
+    const cols = [
+      { key: 'claimNo', label: 'Claim no.', sort: true, render: r => '<span class="mono">' + r.claimNo + '</span>' },
+      { key: 'insuredName', label: 'Insured', sort: true, render: r => f.esc(r.insuredName) + '<div class="small muted mono">' + r.insuredId + '</div>', csv: r => r.insuredName + ' (' + r.insuredId + ')' },
+      { key: 'patientName', label: 'Patient', render: r => f.esc(r.patientName) + '<div class="small muted">' + r.relation + '</div>', csv: r => r.patientName + ' (' + r.relation + ')' },
+      { key: 'diagnosis', label: 'Diagnosis' },
+      { key: 'serviceCode', label: 'Service code' },
+      { key: 'from', label: 'Treatment period', sort: true, render: r => '<span class="nowrap">' + f.date(r.from) + '</span><div class="small muted nowrap">to ' + f.date(r.to) + '</div>', csv: r => r.from + ' to ' + r.to },
+      { key: 'received', label: 'Received', sort: true, render: r => '<span class="nowrap">' + f.date(r.received) + '</span>' },
+      { key: 'status', label: 'Claim status', render: r => CC.badge(r.status) },
+      { key: 'v', label: '', render: () => '<button class="btn sm" data-action="view">' + CC.icon('eye', 'ic-sm') + 'View</button>', csv: () => '' }
+    ];
+    const t = CC.table('#table', { rows: [], columns: cols, rowNumbers: true, pageSize: 12, onAction: (a, r) => Provider.claimModal(r), onRowClick: r => Provider.claimModal(r) });
+
+    function render() {
+      summary();
+      const fn = TABS.find(x => x[0] === tab)[2], q = applied;
+      t.setRows(D.claims.filter(c => fn(c) && CC.has(c.patientName, q.patient) && CC.has(c.claimNo, q.claimNo) && CC.has(c.insuredId, q.cnic) &&
+        (!q.serviceCode || c.serviceCode === q.serviceCode) && (!q.diagnosis || c.diagnosis === q.diagnosis)));
+    }
+    CC.$('[data-tabs="st"]').addEventListener('tabchange', e => { tab = e.detail; history.replaceState(null, '', '?tab=' + tab); render(); });
+    CC.$('#apply').addEventListener('click', () => { applied = CC.readForm(CC.$('#filters')); render(); CC.$('details.filters').open = false; });
+    CC.$('#clear').addEventListener('click', () => { CC.clearForm(CC.$('#filters')); applied = {}; render(); });
+    CC.$('#filters').addEventListener('keydown', e => { if (e.key === 'Enter') CC.$('#apply').click(); });
+    CC.$('#export').addEventListener('click', () => { CC.exportCsv('claims-' + tab + '.csv', cols.slice(0, 8), t.getRows()); CC.toast('Export downloaded'); });
+    render();
+  }
+</script>
+<i id="end" hidden></i>
+</body>
+</html>

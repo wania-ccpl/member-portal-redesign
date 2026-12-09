@@ -6,6 +6,7 @@ import { Art } from '@/components/home/guest-art'
 import { Icon } from '@/components/icon'
 import { useAccess } from '@/lib/access'
 import { useMediaQuery } from '@/lib/use-media-query'
+import { BRAND } from '@/lib/whitelabel'
 
 export const Route = createFileRoute('/_app/discounts')({
   staticData: { title: 'Discount Locator', back: { to: '/', label: 'Home' } },
@@ -83,7 +84,7 @@ function Screen() {
             <div>
               <span className="dc-soon">Coming soon</span>
               <b>No {where} yet</b>
-              <p>Crescent Care is adding discount partners in your city. Each one will be listed here with:</p>
+              <p>{BRAND.name} is adding discount partners in your city. Each one will be listed here with:</p>
             </div>
           </div>
           <ul className="dc-preview">

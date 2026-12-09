@@ -1,0 +1,37 @@
+/*
+  White label (lib/whitelabel.ts). Only what the white-label pieces add to the page; the partner's colours come from
+  the server's /wl/theme.css, which overrides the colour variables of the other sheets.
+
+  The admin's preview bar keeps fixed neutral colours on purpose: it must read the same on every look it previews.
+*/
+.wl-bar {
+  position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 400;
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px;
+  width: max-content; max-width: calc(100% - 20px); padding: 8px 10px; border-radius: 24px;
+  background: #141a22; color: #fff; font: 600 13px var(--font-ui); box-shadow: 0 18px 40px -16px rgba(0, 0, 0, .55);
+}
+/* phones and tablets: above the tab bar */
+@media (max-width: 1023px) { .wl-bar { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); } }
+.wl-bar-label { padding: 0 6px; }
+.wl-bar-dim { opacity: .8; }
+.wl-pill {
+  display: inline-flex; align-items: center; min-height: 32px; padding: 0 13px; border-radius: 999px; white-space: nowrap;
+  border: 1px solid rgba(255, 255, 255, .35); background: transparent; color: #fff; font: inherit; text-decoration: none; cursor: pointer;
+}
+.wl-pill:hover { background: rgba(255, 255, 255, .1); }
+.wl-pill[aria-pressed="true"] { background: #fff; border-color: #fff; color: #141a22; cursor: default; }
+.wl-pill.wl-approve { background: #3fbf6f; border-color: #3fbf6f; color: #06210f; }
+.wl-pill:disabled { opacity: .6; cursor: wait; }
+.wl-pill:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* phone More sheet: Password sits beside Sign out, in the neutral ink rather than the danger red */
+.more-out.wl-password,
+:root:not([data-theme="dark"]) .more-out.wl-password { border-color: var(--line); color: var(--ink); }
+
+/* laptop Home: the partner's welcome slide (guest-home.tsx PartnerSlide), on the banner color of the approved look */
+@media screen {
+  .ga-slide.wl-slide { background: var(--hero-bg) !important; color: #fff; }
+  .wl-slide p { color: var(--nv-soft); }
+  .wl-slide-logo { display: grid; place-items: center; width: 168px; height: 168px; border-radius: 50%; background: #fff; box-shadow: 0 18px 40px -20px rgba(0, 0, 0, .5); }
+  .wl-slide-logo img { width: 70%; height: 70%; object-fit: contain; }
+}

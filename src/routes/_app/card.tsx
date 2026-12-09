@@ -9,6 +9,7 @@ import { FamilyAvatar } from '@/components/family-avatar'
 import { ErrorState, LoadingCards } from '@/components/states'
 import { RELATION_LABEL, age } from '@/lib/format'
 import { BrandMarks } from '@/components/app/brand-marks'
+import { BRAND } from '@/lib/whitelabel'
 import { PolicyPicker } from '@/components/policy-picker'
 
 export const Route = createFileRoute('/_app/card')({
@@ -24,7 +25,7 @@ function Screen() {
   if (!me || !policy) return <LoadingCards count={2} />
   const covered = me.people.filter((p) => p.cards.some((c) => c.policyId === policy.id))
   const share = async () => {
-    const text = `Crescent Care health card: ${me.name}, ${policy.policyNo}`
+    const text = `${BRAND.name} health card: ${me.name}, ${policy.policyNo}`
     try {
       if (navigator.share) await navigator.share({ title: 'Health card', text })
       else await navigator.clipboard.writeText(text)

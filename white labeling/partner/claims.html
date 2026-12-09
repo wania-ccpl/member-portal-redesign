@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Claims — Partner Portal</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/ds.css">
+  <link rel="stylesheet" href="../assets/css/themes/partner-in.css">
+  <link rel="expect" href="#end" blocking="render">
+  <script src="../assets/js/ui.js"></script>
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/png" href="../assets/icons/icon-32.png">
+  <link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+  <meta name="theme-color" content="#FFF5EC">
+</head>
+<body data-portal="partner" data-page="claims" data-title="Claims">
+<main id="page">
+  <div class="page-head"><div><h1>Claims</h1><p>Review, approve and follow every claim from receipt to payment.</p></div></div>
+  <div class="stage-bar">
+    <div class="tabs" data-tabs="stage" id="stages" role="tablist" aria-label="Claim status"></div>
+    <div class="stage-sum" id="stage-sum" aria-live="polite"></div>
+  </div>
+
+  <div class="toolbar">
+    <div class="input-group grow">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input class="input" id="q" placeholder="Search claims" title="Search by claim number, member, policy or payee">
+    </div>
+    <select class="input" id="sort" style="width:auto">
+      <option value="received:-1">Newest first</option><option value="received:1">Oldest first</option>
+      <option value="approved:-1">Approved amount: high to low</option><option value="approved:1">Approved amount: low to high</option>
+      <option value="id:1">Claim number</option>
+    </select>
+    <label class="check"><input type="checkbox" id="only-flags"> Flagged only</label>
+    <div class="seg" id="density" role="group" aria-label="Row density"><button type="button" data-v="comfortable">Comfortable</button><button type="button" data-v="compact">Compact</button></div>
+    <button class="btn" id="export"></button>
+  </div>
+
+  <details class="filters">
+    <summary>Filters</summary>
+    <div class="filters-body" id="filters">
+      <div class="form-grid">
+        <div class="field"><label>Claim type</label><select class="input" name="type"><option value="">All</option><option value="cashless">Cashless</option><option value="reimbursement">Reimbursement</option></select></div>
+        <div class="field"><label>Client type</label><select class="input" name="clientType"><option value="">All</option><option value="corporate">Corporate</option><option value="individual">Individual</option></select></div>
+        <div class="field"><label>Client</label><select class="input" name="client" id="client"></select></div>
+        <div class="field"><label>Payee type</label><select class="input" name="payeeType"><option value="">All</option><option value="hospital">Hospital</option><option value="member">Member</option></select></div>
+        <div class="field"><label>Received from</label><input class="input" type="date" name="from"></div>
+        <div class="field"><label>Received to</label><input class="input" type="date" name="to"></div>
+      </div>
+      <div class="filters-actions"><button class="btn" id="clear">Clear Filters</button></div>
+    </div>
+  </details>
+
+  <div class="card"><div id="table"></div></div>
+
+  <div class="select-bar hidden" id="selbar">
+    <strong id="sel-n"></strong><span id="sel-t"></span>
+    <div class="grow"></div>
+    <button class="btn ghost" id="sel-clear">Clear</button>
+    <button class="btn primary" id="sel-review"></button>
+  </div>
+</main>
+
+<script src="../assets/js/core.js"></script>
+<script src="../assets/js/partner-store.js"></script>
+<script src="../assets/js/partner.js"></script>
+<script>
+  const user = Partner.init();
+  if (user) {
+    const f = CC.fmt;
+    let stage = PStore.STAGES.some(s => s[0] === CC.qs('stage')) ? CC.qs('stage') : CC.qs('flag') ? 'all' : 'pending_review';
+    let onlyFlags = !!CC.qs('flag');
+    const canReview = PStore.can.review(user);
+    const mine = () => PStore.claimsOf(user.partner);
+
+    // the summary now sits with the status tabs: how many claims and how much money in the selected status
+    function bands() {
+      const l = mine().filter(c => PStore.inStage(c, stage));
+      const name = (PStore.STAGES.find(s => s[0] === stage) || [0, 'All'])[1];
+      CC.$('#stage-sum').innerHTML = '<strong>' + name + '</strong><span>' + l.length + ' claim' + (l.length === 1 ? '' : 's') + '</span><span class="money">' + f.money(PStore.sumApproved(l)) + '</span>';
+    }
+    const dens = () => localStorage.getItem('cc.density') ? JSON.parse(localStorage.getItem('cc.density')) : 'comfortable';
+    function setDensity(v) {
+      localStorage.setItem('cc.density', JSON.stringify(v)); document.documentElement.dataset.density = v;
+      CC.$$('#density button').forEach(b => { const on = b.dataset.v === v; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); });
+    }
+    CC.$('#density').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setDensity(b.dataset.v); });
+    setDensity(dens());
+    function tabs() {
+      bands();
+      CC.$('#stages').innerHTML = PStore.STAGES.map(([k, l]) => `<button data-tab="${k}" role="tab" aria-selected="${k === stage}" class="${k === stage ? 'active' : ''}">${l} <span class="tab-count">${mine().filter(c => PStore.inStage(c, k)).length}</span></button>`).join('');
+    }
+    tabs(); CC.bindTabs(document);
+    CC.$('#client').innerHTML = '<option value="">All</option>' + Array.from(new Set(mine().filter(c => c.clientType === 'corporate').map(c => c.client))).sort().map(c => `<option>${f.esc(c)}</option>`).join('');
+    CC.$('#export').innerHTML = CC.icon('download', 'ic-sm') + 'Export';
+    CC.$('#sel-review').innerHTML = CC.icon('check-circle', 'ic-sm') + (user.role === 'reviewer' ? 'Review and propose' : 'Review selected');
+
+    const cols = [
+      { key: 'id', label: 'Claim', sort: true, render: r => Partner.claimLink(r) + '<div class="small muted">' + (r.type === 'cashless' ? 'Cashless' : 'Reimbursement') + '</div>' +
+          PStore.flags(r).map(x => '<div class="mt-8"><span class="flag-badge ' + (x.kind === 'outlier' ? 'outlier' : '') + '" title="' + f.esc(x.note) + '">' + CC.icon(x.kind === 'outlier' ? 'alert-triangle' : 'flag') + x.label + '</span></div>').join(''), csv: r => r.id },
+      { key: 'client', label: 'Client / member', sort: true, render: r => f.esc(r.client) + '<div class="small muted">' + f.esc(r.member) + ' · ' + r.policy + '</div>', csv: r => r.client + ' / ' + r.member },
+      { key: 'payee', label: 'Payee', render: r => f.esc(r.payee) + '<div class="small muted">' + (r.payeeType === 'hospital' ? 'Hospital' : 'Member') + '</div>' },
+      { key: 'approved', label: 'Approved amount', num: true, sort: true, render: r => f.money(r.approved) },
+      { key: 'status', label: 'Status', render: r => Partner.statusBadge(r), csv: r => PStore.STATUS[r.status] },
+      { key: 'source', label: 'Source', render: r => Partner.sourceLabel(r), csv: r => r.source || '' },
+      { key: 'received', label: 'Received / paid', sort: true, render: r => '<span class="nowrap">' + f.date(r.paidAt || r.received) + '</span><div class="small muted">' + (r.paidAt ? 'Paid' : 'Received') + '</div>', csv: r => r.paidAt || r.received }
+    ];
+    const t = CC.table('#table', {
+      rows: [], columns: cols, pageSize: 15, rowKey: r => r.key, sortKey: 'received', sortDir: -1,
+      selectable: canReview ? (r => r.status === 'pending_review' && PStore.isLatest(r)) : null,
+      onSelect: sel => {
+        CC.$('#selbar').classList.toggle('hidden', !sel.length);
+        CC.$('#sel-n').textContent = sel.length + ' selected';
+        CC.$('#sel-t').textContent = 'Combined total ' + f.money(PStore.sumApproved(sel));
+      },
+      onRowClick: r => location.href = 'claim.html?key=' + encodeURIComponent(r.key),
+      empty: 'No claims at this step'
+    });
+
+    function render(keepPage) {
+      const q = CC.$('#q').value.trim(), F = CC.readForm(CC.$('#filters'));
+      t.setRows(mine().filter(c => PStore.inStage(c, stage) && (!onlyFlags || PStore.flags(c).length) &&
+        (!q || [c.id, c.member, c.policy, c.payee, c.client].some(v => CC.has(v, q))) &&
+        (!F.type || c.type === F.type) && (!F.clientType || c.clientType === F.clientType) && (!F.client || c.client === F.client) &&
+        (!F.payeeType || c.payeeType === F.payeeType) && (!F.from || c.received.slice(0, 10) >= F.from) && (!F.to || c.received.slice(0, 10) <= F.to)), keepPage);
+    }
+    CC.$('[data-tabs="stage"]').addEventListener('tabchange', e => { stage = e.detail; bands(); history.replaceState(null, '', '?stage=' + stage); t.clearSelection(); render(); });
+    CC.$('#q').addEventListener('input', () => render());
+    CC.$('#only-flags').checked = onlyFlags;
+    CC.$('#only-flags').addEventListener('change', e => { onlyFlags = e.target.checked; render(); });
+    CC.$('#filters').addEventListener('input', () => render());
+    CC.$('#clear').addEventListener('click', () => { CC.clearForm(CC.$('#filters')); render(); });
+    CC.$('#sort').addEventListener('change', e => { const [k, d] = e.target.value.split(':'); t.setSort(k, Number(d)); });
+    CC.$('#export').addEventListener('click', () => CC.exportCsv('claims-' + stage + '.csv', cols, t.getRows()));
+    CC.$('#sel-clear').addEventListener('click', () => t.clearSelection());
+    CC.$('#sel-review').addEventListener('click', () => {
+      const keys = t.getSelected().map(c => c.key);
+      Partner.review(user, keys, () => { t.clearSelection(); tabs(); render(); });
+    });
+    render();
+  }
+</script>
+<i id="end" hidden></i>
+</body>
+</html>

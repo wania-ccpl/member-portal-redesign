@@ -1,7 +1,7 @@
 import { type ReactNode, useEffect } from 'react'
 import { API_MODE } from '@/api'
 import { Icon } from '@/components/icon'
-import { LOGO } from '@/lib/assets'
+import { BRAND } from '@/lib/whitelabel'
 import { useTheme } from '@/lib/theme'
 
 /**
@@ -13,18 +13,18 @@ export function AuthLayout({ title, sub, children }: { title: string; sub?: Reac
   const { theme, toggle } = useTheme()
   const dark = theme === 'dark'
   useEffect(() => {
-    document.title = `${title} · Crescent Care Member Portal`
+    document.title = `${title} · ${BRAND.name} Member Portal`
   }, [title])
 
   return (
     <main id="main" className="m-auth">
       {/* laptops only: what the portal does, in a sentence */}
-      <section className="m-auth-show" aria-label="About Crescent Care Member Portal">
+      <section className="m-auth-show" aria-label={`About ${BRAND.name} Member Portal`}>
         <div className="m-auth-brand">
           <span className="m-auth-mark">
-            <img src={LOGO} alt="" />
+            <img src={BRAND.logo} alt="" />
           </span>
-          <b>Crescent Care</b>
+          <b>{BRAND.name}</b>
         </div>
         <div className="m-auth-pitch">
           <div className="m-auth-float" aria-hidden="true">
@@ -73,7 +73,7 @@ export function AuthLayout({ title, sub, children }: { title: string; sub?: Reac
           </button>
           <div className="m-auth-head">
             <div className="m-logo-disc">
-              <img src={LOGO} alt="Crescent Care" />
+              <img src={BRAND.logo} alt={BRAND.name} />
             </div>
             <h1>{title}</h1>
             {sub && <p className="m-auth-lead">{sub}</p>}

@@ -9,6 +9,7 @@ import { Sheet } from '@/components/sheet'
 import { date, dateTime, firstName } from '@/lib/format'
 import { canShareFiles, shareFiles, whatsappUrl } from '@/lib/share-files'
 import { useMediaQuery } from '@/lib/use-media-query'
+import { BRAND } from '@/lib/whitelabel'
 
 const DURATIONS = [
   [1, '1 hour'],
@@ -142,14 +143,14 @@ function Ready({
   const chosen = useMemo(() => records.filter((r) => share.recordIds.includes(r.id)), [records, share.recordIds])
   const until = dateTime(share.expiresAt)
   const count = `${chosen.length} record${chosen.length === 1 ? '' : 's'}`
-  const message = `${name}'s health records (${count}) from Crescent Care. Open until ${until}: ${share.url}`
+  const message = `${name}'s health records (${count}) from ${BRAND.name}. Open until ${until}: ${share.url}`
   const files = useFiles(chosen)
   const canSend = files !== null && canShareFiles(files)
 
   const sendFiles = async () => {
     if (!files) return
     try {
-      await shareFiles(files, `${name}'s health records`, `${name}'s health records from Crescent Care`)
+      await shareFiles(files, `${name}'s health records`, `${name}'s health records from ${BRAND.name}`)
     } catch (e) {
       toast.error(messageOf(e))
     }

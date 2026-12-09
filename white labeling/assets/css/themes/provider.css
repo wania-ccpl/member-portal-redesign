@@ -1,0 +1,45 @@
+/* Provider Portal: token file ("Royal Blue"). Palette (exact): Deep Navy #082653, Navy #103675, Dark Blue #1645A0, Royal #1D4ED8, Primary #2563EB,
+   Electric #3B82F6, Sky #60A5FA, Light Blue #BFDBFE, Pale Blue #EFF6FF, Background #F8FAFC, Card #FFFFFF, Border #E2E8F0, Dark Text #172554, Muted #64748B.
+   Notes: white on Primary #2563EB is 5.2:1; Electric #3B82F6 is 3.7:1 with white, so it is used only for accents and the dark-theme focus ring. */
+html[data-portal="provider"][data-theme="light"] {
+  --canvas: #F8FAFC; --ink: #172554; --muted: #5B6B82;   /* exact Muted #64748B is 4.4:1 on Pale Blue rows; this shade is 5.2:1 there */
+  --brand: #2563EB; --brand-strong: #1D4ED8; --brand-soft: #EFF6FF; --brand-text: #1D4ED8;
+  --brand-fill: #2563EB; --brand-fill-on: #FFFFFF;
+  --mesh-1: #EFF6FF; --mesh-2: rgba(191, 219, 254, .65); --mesh-3: #F8FAFC;
+  --hero-gradient: linear-gradient(135deg, #082653, #2563EB); --gauge-1: #BFDBFE; --gauge-2: #60A5FA;
+  --hero-scrim-1: rgba(2, 10, 30, .14); --hero-scrim-2: rgba(2, 10, 30, .32); --hero-radial: rgba(96, 165, 250, .14);
+  --glow: rgba(37, 99, 235, .30); --focus-ring: #1D4ED8;
+  --chart-palette: #2563EB, #60A5FA, #1645A0, #BFDBFE, #082653, #3B82F6;
+}
+html[data-portal="provider"][data-theme="dark"] {
+  /* black with blue accents: near-black surfaces, blue only on actions, highlights and the hero */
+  --canvas: #080B14; --ink: #EFF6FF; --muted: #AEBBD3;
+  --brand: #3B82F6; --brand-strong: #60A5FA; --brand-soft: rgba(59, 130, 246, .16); --brand-text: #60A5FA;
+  --brand-fill: #2563EB; --brand-fill-on: #FFFFFF;           /* Royal fill with white text: 5.2:1; Sky #60A5FA only for text, links and icons */
+  --mesh-1: #080B14; --mesh-2: rgba(16, 54, 117, .42); --mesh-3: rgba(37, 99, 235, .10);
+  --hero-gradient: linear-gradient(135deg, #07102A 0%, #103675 70%, #2563EB 100%); --gauge-1: #BFDBFE; --gauge-2: #60A5FA;
+  --hero-scrim-1: rgba(2, 10, 30, .14); --hero-scrim-2: rgba(2, 10, 30, .32); --hero-radial: rgba(96, 165, 250, .12);
+  --glass-surface: rgba(255, 255, 255, .05); --hairline: rgba(255, 255, 255, .10); --glow: rgba(59, 130, 246, .32); --focus-ring: #60A5FA;
+  --chart-palette: #60A5FA, #3B82F6, #BFDBFE, #1D4ED8, #EFF6FF, #1645A0;
+}
+
+/* primary actions, active nav and avatars: Primary Blue; hairlines use the Border colour */
+html[data-portal="provider"][data-theme="light"] body { --ink-fill: #2563EB; --ink-on: #FFFFFF; --primary: #2563EB; --line: #E2E8F0; }
+html[data-portal="provider"][data-theme="dark"] body { --ink-fill: #2563EB; --ink-on: #FFFFFF; --primary: #3B82F6; }
+
+/* deep navy sidebar with white text; the current page is a vibrant blue pill */
+html[data-portal="provider"][data-theme] body .sidebar {
+  background: #082653; border-color: rgba(191, 219, 254, .14);
+  --ink: #FFFFFF; --ink-2: #DBEAFE; --muted: #9DB9E8; --surface-2: rgba(191, 219, 254, .09); --surface-3: rgba(191, 219, 254, .13);
+  --brand-soft: rgba(191, 219, 254, .12); --brand-text: #93C5FD; --line: rgba(191, 219, 254, .16); --rose-ink: #FFB3BC;
+  --ink-fill: #2563EB; --ink-on: #FFFFFF;
+}
+html[data-portal="provider"][data-theme="dark"] body .sidebar { background: #05070D; border-color: rgba(255, 255, 255, .08); }
+
+/* statistics tiles: a light blue gradient and a soft lift on hover */
+html[data-portal="provider"][data-theme="light"] body .tile { background: linear-gradient(160deg, #EFF6FF, #FFFFFF 70%); border-color: #E2E8F0; }
+html[data-portal="provider"][data-theme] body .tile, html[data-portal="provider"][data-theme] body .card { transition: transform .2s ease, box-shadow .2s ease; }
+html[data-portal="provider"][data-theme] body .tile:hover, html[data-portal="provider"][data-theme] body .card:hover { box-shadow: 0 14px 32px -18px rgba(37, 99, 235, .45); }
+@media (prefers-reduced-motion: reduce) { html[data-portal="provider"][data-theme] body .tile, html[data-portal="provider"][data-theme] body .card { transition: none; } }
+
+html[data-portal="provider"] { --paper-accent: #1D4ED8; }   /* accent on the always-white briefing paper */

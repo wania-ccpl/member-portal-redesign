@@ -22,6 +22,7 @@ import './styles/refresh.css' // the reference-style colours and boxes sit on to
 import './styles/desk.css' // the laptop frame and the guest Home (>= 1024px only)
 import './styles/palette.css' // the colours, light and dark, for every screen size
 import './styles/phone.css' // phones and tablets in the laptop dashboard's look (< 1024px only)
+import './styles/whitelabel.css' // white label: the admin's preview bar (colours come from the server's /wl/theme.css)
 import './styles/ds.css' // last: type, corners, shadows and focus from the CCPL ERP design system
 
 setUpPwa()

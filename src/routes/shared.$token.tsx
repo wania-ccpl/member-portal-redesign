@@ -8,9 +8,9 @@ import { Glyph } from '@/components/app/glyph'
 import { useOpenItem } from '@/components/claims/use-open-item'
 import { RecordList, RecordViewer } from '@/components/health/record-list'
 import { ErrorState, LoadingCards } from '@/components/states'
-import { LOGO } from '@/lib/assets'
 import { dateTime } from '@/lib/format'
 import { downloadBlob } from '@/lib/share-files'
+import { BRAND } from '@/lib/whitelabel'
 
 /**
  * Public page for a shared-records link (sent on WhatsApp or scanned from the QR). No sign-in: the token in the
@@ -28,7 +28,7 @@ function Page() {
   const load = useCallback((id: ID) => api.sharedRecordFile(token, id), [token])
 
   useEffect(() => {
-    document.title = 'Shared health records · Crescent Care'
+    document.title = `Shared health records · ${BRAND.name}`
   }, [])
 
   const save = async (records: HealthRecord[]) => {
@@ -47,7 +47,7 @@ function Page() {
     <main id="main" className="m-page m-shared">
       <header className="m-ph is-plain">
         <div className="m-brand">
-          <img src={LOGO} alt="" /> Crescent Care
+          <img src={BRAND.logo} alt="" /> {BRAND.name}
         </div>
         <h1>{data ? `${data.personName}'s health records` : 'Shared health records'}</h1>
         {data && (

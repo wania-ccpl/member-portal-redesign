@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Overview — Partner Portal</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/ds.css">
+  <link rel="stylesheet" href="../assets/css/themes/partner-in.css">
+  <link rel="expect" href="#end" blocking="render">
+  <script src="../assets/js/ui.js"></script>
+  <script src="../assets/js/hero-viz.js"></script>
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/png" href="../assets/icons/icon-32.png">
+  <link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+  <meta name="theme-color" content="#FFF5EC">
+</head>
+<body data-portal="partner" data-page="overview" data-title="Overview">
+<main id="page">
+  <div class="page-head">
+    <div class="row">
+      <label class="sr-only" for="pool">Pool</label>
+      <select class="input" id="pool" style="max-width:280px"></select>
+      <button class="btn" id="refresh"></button>
+    </div>
+  </div>
+
+  <section class="needs" id="needs" aria-label="Needs you"></section>
+
+  <section class="hero-card on-hero" aria-label="Pool health">
+    <div class="hero-gauge" id="gauge"></div>
+    <div class="hero-side">
+      <div class="hero-top"><div><span class="eyebrow">Pool health</span><h2 id="pool-name"></h2></div><span id="health"></span></div>
+      <dl class="legend" id="figures"></dl>
+      <p class="hero-note"><span id="bar-label"></span><span class="muted" id="updated"></span></p>
+    </div>
+  </section>
+
+  <section class="mt-24" aria-label="Claim pipeline">
+    <div class="row between mb-8"><h2>Claim pipeline</h2><span class="small muted">Select a step to list its claims</span></div>
+    <ol class="flow" id="pipeline"></ol>
+  </section>
+
+  <div class="grid g-3 mt-24 mb-16">
+    <section class="card span-2" id="forecast">
+      <div class="card-head"><div><h3>Pool forecast</h3><p>At the current approval rate (last 30 days)</p></div><span id="fc-badge"></span></div>
+      <div class="card-body grid g-2" style="align-items:center">
+        <div><div class="forecast-num" id="fc-days"></div><div class="muted" id="fc-sub"></div><ul class="small mt-16" style="padding-left:18px;margin-bottom:0" id="fc-notes"></ul></div>
+        <div class="chart-box sm" id="fc-chart"></div>
+      </div>
+    </section>
+    <a class="card flag-card" href="claims.html?flag=1" id="flags-tile"></a>
+  </div>
+</main>
+
+<script src="../assets/js/core.js"></script>
+<script src="../assets/js/charts.js"></script>
+<script src="../assets/js/partner-store.js"></script>
+<script src="../assets/js/partner.js"></script>
+<script src="../assets/js/cases.js"></script>
+<script>
+  const user = Partner.init();
+  if (user) {
+    const f = CC.fmt, P = PStore.partner(user.partner);
+    let first = true;
+    CC.$('#pool').innerHTML = '<option value="">All pools</option>' + P.pools.map(p => `<option value="${p.code}">${p.name} (${p.code})</option>`).join('');
+    CC.$('#refresh').innerHTML = CC.icon('refresh', 'ic-sm') + 'Refresh';
+    const money = n => 'Rs ' + Math.round(n).toLocaleString('en-US');
+
+    /* "Needs you": what is waiting on this person, with a direct action */
+    function needs() {
+      const items = [];
+      const waiting = PStore.state.proposals.filter(p => p.partner === user.partner && p.status === 'pending');
+      const toDecide = PStore.can.checker(user) ? waiting.filter(p => p.proposedBy !== user.email) : [];
+      const sum = l => l.reduce((s, p) => s + p.total, 0);
+      if (toDecide.length) items.push({ tone: 'saffron', icon: 'check-circle', title: toDecide.length + ' proposal' + (toDecide.length === 1 ? '' : 's') + ' to approve', text: money(sum(toDecide)) + ' across ' + toDecide.reduce((s, p) => s + p.claimKeys.length, 0) + ' claims', href: 'approvals.html', cta: 'Review proposals', primary: true });
+      else if (waiting.length) items.push({ tone: 'saffron', icon: 'clock', title: waiting.length + ' proposal' + (waiting.length === 1 ? '' : 's') + ' waiting', text: PStore.can.checker(user) ? 'You proposed ' + (waiting.length === 1 ? 'it' : 'them') + ', so another admin has to approve.' : money(sum(waiting)) + ' waiting for a partner admin', href: 'approvals.html', cta: 'View proposals' });
+      PStore.state.bridges.filter(b => b.partner === user.partner && b.status === 'awaiting_selection').forEach(b =>
+        items.push({ tone: 'iris', icon: 'bridge', title: 'Bridge request ' + b.ref + ' is approved', text: 'Choose which of the ' + b.claimKeys.length + ' claims to fund (' + money(b.requested) + ' requested).', href: 'bridge.html?select=' + b.ref, cta: user.role === 'admin' ? 'Select claims' : 'View request', primary: user.role === 'admin' }));
+      const ret = PStore.pipeline(user.partner).returned;
+      if (ret.n) items.push({ tone: 'rose', icon: 'undo', title: ret.n + ' claim' + (ret.n === 1 ? '' : 's') + ' returned', text: money(ret.amt) + ' sent back to the claims department', href: 'claims.html?stage=returned', cta: 'See claims' });
+      const FL = PStore.flagged(user.partner);
+      if (FL.length) items.push({ tone: 'rose', icon: 'flag', title: FL.length + ' flagged claim' + (FL.length === 1 ? '' : 's'), text: 'Possible duplicates or unusually high cost', href: 'claims.html?flag=1', cta: 'Review flags' });
+      CC.$('#needs').innerHTML = items.length
+        ? '<div class="needs-head"><h2>Needs you</h2><span class="small muted">' + items.length + ' item' + (items.length === 1 ? '' : 's') + '</span></div><ul>' + items.slice(0, 4).map(i =>
+          `<li class="need ${i.tone}"><span class="need-ic">${CC.icon(i.icon)}</span><div class="need-text"><strong>${f.esc(i.title)}</strong><span>${f.esc(i.text)}</span></div><a class="btn sm ${i.primary ? 'primary' : ''}" href="${i.href}">${f.esc(i.cta)}</a></li>`).join('') + '</ul>'
+        : '<div class="needs-clear">' + CC.icon('check-circle') + '<div><strong>You are all caught up</strong><span>No proposals, bridge requests or flagged claims need you right now.</span></div></div>';
+    }
+
+    function render() {
+      PStore.load();
+      const code = CC.$('#pool').value;
+      const F = PStore.poolFigures(user.partner, code);
+      needs();
+      CC.$('#pool-name').textContent = code ? PStore.pool(code).name + ' (' + code + ')' : P.pools.length + ' pools combined';
+      CC.$('#health').innerHTML = `<span class="health ${F.health}">${CC.icon(F.health === 'healthy' ? 'check-circle' : 'alert-triangle', 'ic-sm')}${F.healthLabel}</span>`;
+      const prPct = Math.round(Math.min(1, Math.max(0, F.promised) / Math.max(1, F.balance)) * 100);
+      DS.vizPool(CC.$('#gauge'), {
+        balance: F.balance, promised: F.promised, owed: F.owed, owedLabel: F.owed ? 'Owed to the company Rs ' + Math.round(F.owed).toLocaleString('en-US') : '',
+        center: { label: 'Free for new approvals', value: Math.max(0, F.free), prefix: 'Rs ', sub: prPct + '% of the pool is promised' },
+        aria: 'Pool: Rs ' + Math.round(F.free).toLocaleString('en-US') + ' free, ' + prPct + '% promised to approved claims' + (F.owed ? ', Rs ' + Math.round(F.owed).toLocaleString('en-US') + ' owed to the company' : '')
+      });
+      const rows = [['ink', 'Money in your pool', F.balance], ['brand', 'Free for new approvals', F.free], ['saffron', 'Promised to approved claims', F.promised], ['rose', 'Owed to the company', F.owed]];
+      CC.$('#figures').innerHTML = rows.map(([c, l, v]) => `<div class="lg ${c}"><dt><i></i>${l}</dt><dd class="figure" data-v="${v}">${money(v)}</dd></div>`).join('');
+      if (first) CC.$$('#figures dd').forEach(el => PartnerUI.countUp(el, +el.dataset.v, { format: money, duration: 1100 }));
+      const pct = F.balance ? Math.min(100, F.promised / F.balance * 100) : 0;
+      CC.$('#bar-label').textContent = f.pct(pct, 1) + ' of the pool is promised · pending review needs ' + money(F.pendingReview);
+      CC.$('#updated').textContent = ' · updated ' + new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+
+      const PL = PStore.pipeline(user.partner);
+      const step = (k, label, tone, note) => `<li class="flow-step ${tone}"><a href="claims.html?stage=${k}"><span class="fs-dot"></span><span class="fs-label">${label}</span><b class="fs-count">${PL[k].n}</b><span class="fs-amt">${money(PL[k].amt)}</span>${note ? `<span class="fs-note">${note}</span>` : ''}</a></li>`;
+      CC.$('#pipeline').innerHTML =
+        step('pending_review', 'Pending review', 'saffron', PL.pending_approval.n ? '+ ' + PL.pending_approval.n + ' pending approval' : '') +
+        step('bridge_funding', 'Bridge funding', 'iris', '') +
+        step('approved', 'Approved', 'brand', 'Pool ' + f.compact(PL.approved.pool) + ' · Bridge ' + f.compact(PL.approved.bridge)) +
+        step('in_payment', 'In payment', 'iris', '') +
+        step('paid', 'Paid', 'moss', '');
+
+      const FC = PStore.forecast(user.partner, code);
+      CC.$('#fc-days').innerHTML = FC.days === null ? 'No recent approvals' : (FC.days <= 7 ? '<span style="color:var(--rose-ink)">' : FC.days <= 21 ? '<span style="color:var(--saffron-ink)">' : '<span style="color:var(--moss-ink)">') + FC.days + ' days</span>';
+      CC.$('#fc-sub').textContent = FC.runsOut ? 'until free money runs out, around ' + f.date(FC.runsOut) : '';
+      CC.$('#fc-badge').innerHTML = CC.badge(FC.days !== null && FC.days <= 7 ? 'Top-up needed' : FC.days !== null && FC.days <= 21 ? 'Plan a top-up' : 'On track', FC.days !== null && FC.days <= 7 ? 'danger' : FC.days !== null && FC.days <= 21 ? 'warning' : 'success');
+      CC.$('#fc-notes').innerHTML = '<li>Expected outflow about <strong>' + f.money(FC.perDay) + '</strong> a day (recent approvals plus the claims waiting)</li>' +
+        '<li>Claims waiting for a decision: <strong>' + f.money(FC.queue) + '</strong>' + (FC.coversQueue ? ', which the free money covers' : ', which is <strong>more than the free money</strong>. Some will need bridge funding') + '</li>';
+      const fcHost = CC.$('#fc-chart'); fcHost.innerHTML = '<div style="height:100%;position:relative"></div>';
+      CC.charts.line(fcHost.firstChild, ['Today', '+3d', '+6d', '+9d', '+12d', '+15d', '+18d', '+21d', '+24d', '+27d', '+30d'], [{ label: 'Free for new approvals', data: FC.series.map(v => Math.max(0, v)), money: true, fill: true }]);
+
+      const FL = PStore.flagged(user.partner);
+      const dups = FL.filter(c => PStore.flags(c).some(x => x.kind === 'duplicate')).length, outs = FL.filter(c => PStore.flags(c).some(x => x.kind === 'outlier')).length;
+      CC.$('#flags-tile').innerHTML = `<div class="card-head"><div><h3>${CC.icon('flag', 'ic-sm')} Fraud flags</h3><p>Open claims that need a closer look</p></div></div>
+        <div class="card-body"><div class="forecast-num" style="color:${FL.length ? 'var(--rose-ink)' : 'var(--moss-ink)'}">${FL.length}</div><div class="muted mb-16">flagged claims · ${f.money(PStore.sumApproved(FL))}</div>
+        <div class="row"><span class="flag-badge">${CC.icon('flag')}${dups} possible duplicate${dups === 1 ? '' : 's'}</span><span class="flag-badge outlier">${CC.icon('alert-triangle')}${outs} high cost</span></div>
+        <div class="small mt-16" style="color:var(--brand-text);font-weight:600">Review flagged claims →</div></div>`;
+      first = false;
+    }
+    CC.$('#pool').addEventListener('change', render);
+    CC.$('#refresh').addEventListener('click', () => { render(); CC.toast('Figures refreshed', 'info'); });
+    setInterval(render, 30000);
+    render();
+  }
+</script>
+<i id="end" hidden></i>
+</body>
+</html>
