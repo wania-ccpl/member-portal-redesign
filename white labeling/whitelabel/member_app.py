@@ -160,6 +160,10 @@ def fixed_colors(theme: str, k: dict) -> list[str]:
         % (PHONE, r, k["marks"], k["on_marks"], r, k["marks"], k["on_marks"], rgba(k["marks"], ".75"), r, k["hero_soft"]),
         # the phone tab bar's current page: the brand ink (--p is the button fill, too dark for text in the dark theme)
         "%s .tb-item.on { color: %s !important; }" % (r, k["ink_brand"]),
+        # the side menu takes its text from the page's text colours, which are dark: inside it they follow the menu colours
+        "%s .sidebar { --ink: var(--nav-ink); --body: var(--nav-ink); --mute: var(--nav-ink-2); --hero-line: var(--nav-line); }" % r,
+        # the help box keeps the page's dark text: it is a white card inside the menu
+        "%s .sidebar .s-help { --ink: %s; --body: %s; --mute: %s; }" % (r, k["ink"], k["ink"], k["mute"]) if not dark else "",
         # the call-to-action tiles on Home (New claim)
         "%s :is(.nv-tile.nv-blue, .new-claim-card) { background: %s; color: %s; }" % (r, k["tiles"], k["on_tiles"]),
         "%s :is(.nv-blue, .new-claim-card) .nv-s { color: %s; }" % (r, rgba(k["on_tiles"], ".86")),
@@ -275,6 +279,7 @@ def css(colors: dict | None, settings: dict | None = None) -> str:
         r = ROOT % theme
         out.append("%s { color-scheme: %s; %s; }" % (r, theme, palette_vars(theme, k[theme])))
         out += fixed_colors(theme, k[theme])
+    out = [x for x in out if x]
     out += design_css(settings or {}, k)
     return "\n".join(out) + "\n"
 
