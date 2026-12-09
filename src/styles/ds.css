@@ -305,3 +305,50 @@ html:has(body > .m-intro:not(.is-leaving)) { background-color: var(--feature) !i
   .m-intro-disc, .m-intro-mk .mk-part, .m-intro-ripple { animation: mpFade 300ms both !important; }
   .m-intro-ripple { display: none; }
 }
+
+/* ---------- New Claim (portal-features): the design system's dark band, cards, soft buttons and mono labels ---------- */
+/* progress: done in ink with a tick, the current step soft, labels in mono, like the BMI's "1 of 3" */
+#app .cs::before { background: var(--track); height: 3px; }
+#app .cs::after { background: var(--ink); height: 3px; }
+#app .cs-dot { width: 32px; height: 32px; border-width: 1px; border-color: var(--line); background: var(--surface); color: var(--mute); font: 500 13px/1 var(--font-mono); }
+#app .cs-label { font: 500 11px/16px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--mute); }
+#app .is-done .cs-dot { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+#app .is-now .cs-dot { background: var(--soft); border-color: var(--soft-line); color: var(--on-soft); box-shadow: 0 0 0 5px color-mix(in srgb, var(--soft) 55%, transparent); }
+#app :is(.is-now, .is-done) .cs-label { color: var(--ink); }
+@media (prefers-reduced-motion: no-preference) { #app .is-now .cs-dot { animation: csPulseDs 2.2s ease-in-out infinite; } }
+@keyframes csPulseDs { 50% { box-shadow: 0 0 0 9px color-mix(in srgb, var(--soft) 25%, transparent); } }
+
+/* the question band: the dark feature colour with dots, plain card corners */
+#app .nq-hero { background: var(--feature); background-image: radial-gradient(var(--feature-dots) 1.2px, transparent 1.5px); background-size: 22px 22px;
+  color: #fff; border-radius: var(--r-card); padding: 22px 22px 24px; margin: 4px 0 16px; gap: 8px; box-shadow: var(--shadow-card); }
+#app .nq-hero::before { border-color: rgba(255, 255, 255, .08); }
+#app .nq-hero::after { background: rgba(255, 255, 255, .04); }
+#app .nq-eyebrow { font: 500 11px/16px var(--font-mono); letter-spacing: .12em; color: var(--sky-2, #c9dff7); }
+:root[data-theme="dark"] #app .nq-eyebrow { color: var(--accent-ink); }
+#app .nq-hero h1 { font-size: clamp(24px, 3vw, 28px); font-weight: 600; letter-spacing: -.02em; line-height: 1.2; color: #fff; }
+#app .nq-pills span { padding: 4px 10px; border: 1px solid rgba(255, 255, 255, .16); background: rgba(255, 255, 255, .06); color: rgba(255, 255, 255, .78);
+  font: 500 11px/16px var(--font-mono); letter-spacing: .06em; text-transform: uppercase; }
+
+/* the two answers: cards with a tinted icon tile, a mono tag and the soft Start button */
+#app .nq-opt { background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: var(--shadow-card); }
+#app .nq-opt:hover { border-color: var(--soft-line); box-shadow: var(--shadow-lift, var(--shadow-card)); }
+#app .nq-ico { background: var(--p-tint); color: var(--accent-ink); border-radius: var(--r-tile); }
+#app .nq-opt small { padding: 3px 10px; border-radius: var(--r-pill); background: var(--p-tint); color: var(--accent-ink);
+  font: 600 11px/16px var(--font-mono); letter-spacing: .1em; text-transform: uppercase; }
+#app .nq-opt b { font-weight: 600; letter-spacing: -.01em; color: var(--ink); }
+#app .nq-text { color: var(--mute); }
+#app .nq-needs { border-top: 1px solid var(--hair, var(--line)); }
+#app .nq-needs em { font: 500 11px/16px var(--font-mono); letter-spacing: .1em; color: var(--mute); }
+#app .nq-needs li { border-color: var(--line); background: var(--surface-2); color: var(--ink); }
+#app .nq-bullet { width: 6px; height: 6px; background: var(--accent); }
+#app .nq-cta { background: var(--soft); color: var(--on-soft); border: 1px solid var(--soft-line); border-radius: var(--r-pill); font-weight: 600; }
+#app .nq-opt:hover .nq-cta, #app .nq-cta:hover { background: color-mix(in srgb, var(--soft) 82%, var(--soft-line)); }
+
+/* quick actions: plain cards with the tinted icon tile, on phones as well as laptops */
+#app .nq-h { font-size: 16px; font-weight: 600; letter-spacing: -.01em; color: var(--ink); }
+#app .nq-quick a { background: var(--surface); color: var(--ink) !important; border: 1px solid var(--line); border-radius: var(--r-tile); box-shadow: var(--shadow-card); font-weight: 500; }
+#app .nq-quick a svg { box-sizing: content-box; padding: 9px; border-radius: var(--r-ctl); background: var(--p-tint); color: var(--accent-ink); }
+#app .nq-quick a:hover { filter: none; border-color: var(--soft-line); }
+
+/* the emergency line in the danger set */
+#app .nq-note { background: var(--danger-soft); color: var(--danger-ink); border: 1px solid var(--danger-line); border-radius: var(--r-tile); }
