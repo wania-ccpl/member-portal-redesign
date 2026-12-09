@@ -534,3 +534,27 @@
   .m-page:has(.m-ph-card) > .m-ph-pol { grid-column: 1 / -1; grid-row: 1; justify-self: end; align-self: end; margin: 0 26px 24px 0; position: relative; z-index: 5; }
   .m-ph-pol .pm-trigger { border-color: transparent; }
 }
+
+/* the visitor's light / night switch in the top bar: a round button the height of SOS and Sign in */
+@media all {
+  .header-tools.hd-guest > .hd-theme {
+    flex: none; width: 46px; height: 46px; display: grid; place-items: center; padding: 0; border-radius: 50%;
+    border: 1px solid var(--line); background: var(--surface); color: var(--accent-ink); cursor: pointer;
+    transition: background .15s, border-color .15s;
+  }
+  .header-tools.hd-guest > .hd-theme:hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
+  .header-tools.hd-guest > .hd-theme:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+}
+@media (max-width: 1023px) {
+  .header-tools.hd-guest > .hd-theme { width: 42px; height: 42px; }
+}
+/* phones: no room beside the name, so the visitor's switch is Light / Dark in the side menu instead */
+@media (max-width: 599px) {
+  .header-tools.hd-guest > .hd-theme { display: none; }
+  /* navy.css hides the side menu's Appearance row (members have it in the profile menu); a visitor has no profile menu */
+  .sidebar .s-foot-guest .row.between.s-theme-guest { display: flex; align-items: center; }
+}
+@media (min-width: 600px) {
+  .s-theme-guest { display: none !important; }
+}
+.s-theme-guest { margin-bottom: 10px; }

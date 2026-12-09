@@ -7,6 +7,7 @@ import { type FormEvent, useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { useSignOut } from '@/api/queries'
 import { Glyph } from '@/components/app/glyph'
+import { Icon } from '@/components/icon'
 import { SosButton } from '@/components/app/sheets'
 import { Art } from '@/components/home/guest-art'
 import { Sheet } from '@/components/sheet'
@@ -15,6 +16,7 @@ import { useMediaQuery } from '@/lib/use-media-query'
 import { useSession } from '@/store/session'
 import { startTour } from '@/components/tour/tour'
 import { BRAND } from '@/lib/whitelabel'
+import { useTheme } from '@/lib/theme'
 
 /**
  * Open the sign-in page, then come back to `next`. A visitor just goes there; someone already signed in (a free
@@ -133,9 +135,21 @@ export function HeaderWho({ me }: { me: Me | undefined }) {
 /** Top bar for a visitor: SOS stays, and Sign in / Sign up take the place of the bell and the account menu. */
 export function GuestHeaderTools() {
   const goSignIn = useGoSignIn()
+  const { theme, toggle } = useTheme()
+  const dark = theme === 'dark'
   return (
     <div className="header-tools hd-guest" data-tour="signin">
       <SosButton className="nv-sos hd-sos" tour="sos" />
+      {/* night mode without an account: the same setting as Appearance once signed in, kept on this device */}
+      <button
+        type="button"
+        className="hd-theme"
+        onClick={toggle}
+        aria-label={dark ? 'Switch to light mode' : 'Switch to night mode'}
+        title={dark ? 'Light mode' : 'Night mode'}
+      >
+        <Icon name={dark ? 'sun' : 'moon'} size={19} />
+      </button>
       {/* phones: Sign in only, filled (phone.css); Sign up stays in the Create a free account card and the side menu */}
       <button type="button" className="btn btn-secondary hd-signin" onClick={() => goSignIn()}>
         Sign in

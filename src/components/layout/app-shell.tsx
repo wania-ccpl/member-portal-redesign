@@ -371,7 +371,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </nav>
         </div>
 
-        {guest ? <div className="s-foot s-foot-guest"><SidePromo /></div> : <SideFoot onSignOut={() => signOut()} />}
+        {guest ? <div className="s-foot s-foot-guest"><Appearance className="s-theme-guest" /><SidePromo /></div> : <SideFoot onSignOut={() => signOut()} />}
       </aside>
       </SideAccess.Provider>
 
@@ -619,22 +619,29 @@ function InstallItem() {
   );
 }
 
-function SideFoot({ onSignOut }: { onSignOut: () => void }) {
+/** Light / Dark: in the side menu for members, and for visitors on phones (their laptop top bar has a button). */
+function Appearance({ className = "" }: { className?: string }) {
   const { theme } = useTheme();
   const dark = theme === "dark";
   return (
-    <div className="s-foot">
-      <div className="row between">
-        <span className="small muted">Appearance</span>
-        <div className="seg" role="group" aria-label="Appearance">
-          <button aria-pressed={!dark} onClick={() => setTheme("light")}>
-            Light
-          </button>
-          <button aria-pressed={dark} onClick={() => setTheme("dark")}>
-            Dark
-          </button>
-        </div>
+    <div className={`row between ${className}`}>
+      <span className="small muted">Appearance</span>
+      <div className="seg" role="group" aria-label="Appearance">
+        <button aria-pressed={!dark} onClick={() => setTheme("light")}>
+          Light
+        </button>
+        <button aria-pressed={dark} onClick={() => setTheme("dark")}>
+          Dark
+        </button>
       </div>
+    </div>
+  );
+}
+
+function SideFoot({ onSignOut }: { onSignOut: () => void }) {
+  return (
+    <div className="s-foot">
+      <Appearance />
       <button
         className="btn btn-secondary btn-block"
         style={{ color: "var(--danger)", borderColor: "var(--danger-line)" }}
