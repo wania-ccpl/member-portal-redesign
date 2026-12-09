@@ -36,8 +36,10 @@
   .header-tools.hd-guest > .hd-sos,
   .header-tools.hd-guest > .btn { width: auto; height: 42px !important; min-height: 42px; padding: 0 16px !important; }
 
-  /* ---------- sign in, activate, reset: the laptop's blue block with the form card, even margins all round ---------- */
-  .m-auth-main { margin: 10px !important; }
+  /* ---------- sign in, activate, reset: the blue fills the whole screen, edge to edge, with the form card on it
+     (2026-12-09, user: "the background whole should be blue") ---------- */
+  #main.m-auth { background: var(--a-block, var(--p-dark)) !important; }
+  #app .m-auth-main { flex: 1 1 0; min-width: 0; margin: 0 !important; border-radius: 0 !important; min-height: 100dvh; }
 
   /* ---------- the page ---------- */
   #main > .container { padding-left: 16px; padding-right: 16px; }
@@ -128,7 +130,7 @@
   .tb-item.on .tb-ic svg { stroke-width: 2.2; }
   .tb-item:not(.on):active .tb-ic { transform: scale(.88); }
   .tb-item:focus-visible { outline: 2px solid var(--p, var(--brand)); outline-offset: -2px; }
-  #main { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
+  body:has(.tabbar) #main { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
   @media (prefers-reduced-motion: reduce) { .tb-pill, .tb-item, .tb-ic { transition: none; } }
 
   /* the account picture in the top bar: always a true circle, the same size as the bell beside it */
