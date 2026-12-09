@@ -39,4 +39,19 @@
 /* Dark banners and cards: the brand's light colour sliding into its deep colour (one gradient for all of them, so a
    partner's look gets it too). The start is the brand colour itself (white text is checked on it); the end is a deeper shade of the banner colour. */
 :root { --hero-fade: linear-gradient(135deg, var(--p, var(--brand)) 0%, color-mix(in srgb, var(--hero, var(--hero-bg)) 62%, #000) 78%); }
-#app :is(.nv-hero, .dr-hero, .m-band, .m-ph, .pf-logo, .uzd-hero, .nv-help, .m-helpcard, .hs-head, .hs-card.is-call, .hcp-head, .hcp-help, .nq-hero, .nq-quick a, .ga-slide.wl-slide) { background: var(--hero-fade) !important; }
+#app :is(.nv-hero, .dr-hero, .m-band, .m-ph, .pf-logo, .uzd-hero, .nv-help, .m-helpcard, .hs-head, .hcp-head, .hcp-help, .nq-hero, .ga-slide.wl-slide) { background: var(--hero-fade) !important; }
+
+/* The Start button's pale blue (the design system's soft fill, text and edge) on the Support call card and the New Claim quick actions */
+#app :is(.hs-card.is-call, .nq-quick a) { background: var(--soft) !important; border: 1px solid var(--soft-line); color: var(--on-soft) !important; }
+#app .hs-card.is-call small { color: var(--on-soft); opacity: .85; }
+#app .hs-card.is-call .hs-badge { background: rgba(255, 255, 255, .6); color: var(--on-soft); }
+#app :is(.hs-card.is-call, .nq-quick a):hover { background: color-mix(in srgb, var(--soft) 82%, var(--soft-line)) !important; filter: none; }
+#app .nq-quick a svg { color: var(--on-soft); }
+
+/* Side menu (laptop): the current page is a rounded pill inset from the menu's edge, not a flat full-width bar */
+@media (min-width: 1024px) {
+  #app .sidebar .s-nav { padding: 0 12px; }
+  #app .sidebar .s-nav a { border-radius: 14px; padding-left: 16px; padding-right: 12px; margin-bottom: 2px; }
+  #app .sidebar .s-nav a .s-active-bg, #app .sidebar .s-active-bg { border-radius: 14px !important; }
+  #app .sidebar .s-sec-title { padding-left: 16px; }
+}
