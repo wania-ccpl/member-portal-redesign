@@ -1,5 +1,5 @@
 import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
-import { type FormEvent, useRef, useState } from 'react'
+import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { messageOf } from '@/api/errors'
 import { useHospitals, useMe, useSubmitClaim } from '@/api/queries'
 import type { ClaimKind, Me, NewClaimInput } from '@/api/types'
@@ -9,9 +9,9 @@ import { FileDrop } from '@/components/claims/file-drop'
 import { Field } from '@/components/fields'
 import { Icon } from '@/components/icon'
 import { Stagger, StaggerItem } from '@/components/motion'
-import { PageHero } from '@/components/page-hero'
+import { FamilyAvatar } from '@/components/family-avatar'
 import { ErrorState, LoadingCards } from '@/components/states'
-import { RELATION_LABEL } from '@/lib/format'
+import { RELATION_LABEL, age } from '@/lib/format'
 
 export const Route = createFileRoute('/_app/claims/new')({
   // the screen draws its own back link: from a form it goes back to the question, not to My Claims
@@ -63,7 +63,11 @@ function Screen() {
     return (
       <>
         <BackLink to="/claims">Back to My Claims</BackLink>
-        <PageHero eyebrow="New Claim" title="Are you at the hospital now?" />
+        <section className="nc2-hero">
+          <span className="nc2-eyebrow">New Claim</span>
+          <h1>Are you at the hospital now?</h1>
+          <p>Pick the one that fits. It takes about two minutes.</p>
+        </section>
         <Stagger className="nc-ask" role="group" aria-label="Are you at the hospital now?">
           {ANSWERS.map((a) => (
             <StaggerItem key={a.kind}>
@@ -72,11 +76,13 @@ function Screen() {
                   <Icon name={a.icon} size={24} />
                 </span>
                 <span className="nc-txt">
+                  <small>{a.tag}</small>
                   <b>{a.title}</b>
                   <span>{a.text}</span>
-                  <small>{a.tag}</small>
                 </span>
-                <Icon name="chev" size={20} className="nc-go" />
+                <span className="nc-go">
+                  <Icon name="chev" size={20} />
+                </span>
               </button>
             </StaggerItem>
           ))}
@@ -91,13 +97,11 @@ function Screen() {
     )
   }
 
-  const pre = kind === 'preauth'
   return (
     <>
       <BackLink to="/claims/new" search={{}}>
         Back to claim type
       </BackLink>
-      <PageHero eyebrow={pre ? 'Pre-Approval' : 'Reimbursement'} title={pre ? 'Request for Pre-Approval' : 'Claim Intimation Form'} />
       {me.error ? (
         <ErrorState error={me.error} onRetry={() => void me.refetch()} />
       ) : !me.data ? (
@@ -171,121 +175,131 @@ function IntimationForm({ kind, me, form, setForm, onChangeType }: FormProps) {
     })
   }
 
+  // one policy: nothing to choose
+  const onlyPolicy = me.policies.length === 1 ? me.policies[0]!.id : ''
+  useEffect(() => {
+    if (onlyPolicy && !form.policyId) set({ policyId: onlyPolicy, patientId: '' })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [onlyPolicy])
+
+  const amountLabel = pre ? 'Estimated cost (PKR)' : 'Claimed amount (PKR)'
+  const amountText = form.amount ? Number(form.amount).toLocaleString('en-PK') : ''
+
   return (
-    <form ref={formRef} className="card stack" onSubmit={submit} noValidate>
-      <div className="row between wrap">
-        <span className="pill t-teal">{pre ? 'Pre-Approval' : 'Reimbursement'}</span>
-        <button type="button" className="btn btn-ghost" onClick={onChangeType}>
-          Change Type
-        </button>
-      </div>
+    <form ref={formRef} className="nc2" onSubmit={submit} noValidate>
+      <section className="nc2-hero">
+        <div className="nc2-top">
+          <span className="nc2-type">{pre ? 'Pre-Approval' : 'Reimbursement'}</span>
+          <button type="button" className="nc2-change" onClick={onChangeType}>
+            Change type
+          </button>
+        </div>
+        <h1>{pre ? 'Request for Pre-Approval' : 'Claim Intimation Form'}</h1>
+        <label className="nc2-amount" htmlFor="nc-amount">
+          <span>{amountLabel} *</span>
+          <span className="nc2-money">
+            <b>Rs</b>
+            <input
+              id="nc-amount"
+              inputMode="numeric"
+              autoComplete="off"
+              placeholder="0"
+              aria-invalid={errors?.amount ? true : undefined}
+              aria-describedby={errors?.amount ? 'nc-amount-err' : undefined}
+              value={amountText}
+              onChange={(e) => set({ amount: e.target.value.replace(/\D/g, '') })}
+            />
+          </span>
+        </label>
+        {errors?.amount && (
+          <p id="nc-amount-err" className="nc2-err" role="alert">
+            {errors.amount}
+          </p>
+        )}
+      </section>
 
       {submitClaim.isError && (
-        <div className="card" role="alert" style={{ background: 'var(--danger-soft)', color: 'var(--danger-ink)', padding: '12px 16px' }}>
+        <div className="nc2-alert" role="alert">
           {messageOf(submitClaim.error)}
         </div>
       )}
 
-      <div className="grid g2">
-        <Field label="Select Policy *" error={errors?.policyId}>
-          {(p) => (
-            <select {...p} className="input" value={form.policyId} onChange={(e) => set({ policyId: e.target.value, patientId: '' })}>
-              <option value="">Select your policy…</option>
-              {me.policies.map((x) => (
-                <option key={x.id} value={x.id}>
-                  {x.name} · {x.policyNo}
-                </option>
-              ))}
-            </select>
-          )}
-        </Field>
-
-        <Field label="Patient *" error={errors?.patientId}>
-          {(p) => (
-            <select
-              {...p}
-              className="input"
-              disabled={!policy}
-              value={form.patientId}
-              onChange={(e) => set({ patientId: e.target.value })}
-            >
-              <option value="">{policy ? 'Select patient…' : 'Select policy first'}</option>
-              {people.map((x) => (
-                <option key={x.id} value={x.id}>
-                  {x.name} ({RELATION_LABEL[x.relation]})
-                </option>
-              ))}
-            </select>
-          )}
-        </Field>
-      </div>
-
-      {!pre ? (
-        <>
-          <div className="grid g2">
-            <Field label="Claimed Amount (PKR) *" error={errors?.amount}>
-              {(p) => (
-                <input
-                  {...p}
-                  className="input"
-                  inputMode="numeric"
-                  autoComplete="off"
-                  placeholder="e.g. 15000"
-                  value={form.amount}
-                  onChange={(e) => set({ amount: e.target.value.replace(/\D/g, '') })}
-                />
-              )}
-            </Field>
+      {me.policies.length > 1 && (
+        <section className="nc2-card">
+          <h2>Select policy *</h2>
+          <div className="nc2-chips" role="group" aria-label="Policy" tabIndex={-1} aria-invalid={errors?.policyId ? true : undefined}>
+            {me.policies.map((x) => (
+              <button key={x.id} type="button" className="nc2-chip" aria-pressed={x.id === form.policyId} onClick={() => set({ policyId: x.id, patientId: '' })}>
+                <span className="nc2-chip-t">
+                  <b>{x.name}</b>
+                  <small>{x.policyNo}</small>
+                </span>
+              </button>
+            ))}
           </div>
-        </>
-      ) : (
-        <div className="grid g2">
-          <HospitalField value={form.hospitalId} error={errors?.hospitalId} onChange={(hospitalId) => set({ hospitalId })} />
-          <Field label="Expected Admission Date *" error={errors?.admitOn}>
-            {(p) => <input {...p} className="input" type="date" min={todayIso()} value={form.admitOn} onChange={(e) => set({ admitOn: e.target.value })} />}
-          </Field>
-          <Field label="Estimated Cost (PKR) *" error={errors?.amount}>
-            {(p) => (
-              <input
-                {...p}
-                className="input"
-                inputMode="numeric"
-                autoComplete="off"
-                placeholder="As on the hospital's estimate"
-                value={form.amount}
-                onChange={(e) => set({ amount: e.target.value.replace(/\D/g, '') })}
-              />
-            )}
-          </Field>
-        </div>
+          {errors?.policyId && <p className="nc2-err" role="alert">{errors.policyId}</p>}
+        </section>
       )}
 
-      {/* Document upload box */}
-      <Field label="Upload Documents (Invoices, Receipts, Prescriptions) *" error={errors?.files}>
-        {(p) => (
-          <FileDrop
-            control={p}
-            title="Click or drag files to upload"
-            hint="PDF, PNG or JPG up to 10MB"
-            files={form.files}
-            onChange={(files) => set({ files })}
-          />
+      <section className="nc2-card">
+        <h2>Who is the patient? *</h2>
+        {policy ? (
+          <div className="nc2-chips" role="group" aria-label="Patient" tabIndex={-1} aria-invalid={errors?.patientId ? true : undefined}>
+            {people.map((x) => (
+              <button key={x.id} type="button" className="nc2-chip" aria-pressed={x.id === form.patientId} onClick={() => set({ patientId: x.id })}>
+                <FamilyAvatar relation={x.relation} gender={x.gender} age={x.dob ? age(x.dob) : null} size={36} />
+                <span className="nc2-chip-t">
+                  <b>{x.name.split(' ')[0]}</b>
+                  <small>{RELATION_LABEL[x.relation]}</small>
+                </span>
+              </button>
+            ))}
+          </div>
+        ) : (
+          <p className="nc2-hint">Select a policy first.</p>
         )}
-      </Field>
+        {errors?.patientId && <p className="nc2-err" role="alert">{errors.patientId}</p>}
+      </section>
 
-      <Field label="Doctor Remarks or Notes (Optional)">
-        {(p) => (
-          <textarea
-            {...p}
-            className="input"
-            placeholder="Any additional details regarding the diagnosis or treatment…"
-            value={form.remarks}
-            onChange={(e) => set({ remarks: e.target.value })}
-          />
-        )}
-      </Field>
+      {pre && (
+        <section className="nc2-card">
+          <h2>Hospital stay</h2>
+          <div className="grid g2">
+            <HospitalField value={form.hospitalId} error={errors?.hospitalId} onChange={(hospitalId) => set({ hospitalId })} />
+            <Field label="Expected Admission Date *" error={errors?.admitOn}>
+              {(p) => <input {...p} className="input" type="date" min={todayIso()} value={form.admitOn} onChange={(e) => set({ admitOn: e.target.value })} />}
+            </Field>
+          </div>
+        </section>
+      )}
 
-      <div className="row" style={{ justifyContent: 'flex-end', gap: 12, marginTop: 16 }}>
+      <section className="nc2-card stack">
+        <h2>Documents</h2>
+        <Field label="Upload Documents (Invoices, Receipts, Prescriptions) *" error={errors?.files}>
+          {(p) => (
+            <FileDrop
+              control={p}
+              title="Click or drag files to upload"
+              hint="PDF, PNG or JPG up to 10MB"
+              files={form.files}
+              onChange={(files) => set({ files })}
+            />
+          )}
+        </Field>
+        <Field label="Doctor Remarks or Notes (Optional)">
+          {(p) => (
+            <textarea
+              {...p}
+              className="input"
+              placeholder="Any additional details regarding the diagnosis or treatment…"
+              value={form.remarks}
+              onChange={(e) => set({ remarks: e.target.value })}
+            />
+          )}
+        </Field>
+      </section>
+
+      <div className="nc2-bar">
         <Link className="btn btn-secondary" to="/claims">
           Cancel
         </Link>

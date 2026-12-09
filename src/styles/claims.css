@@ -12,3 +12,57 @@
   .lt-fit { height: auto !important; overflow: visible !important; border: 0 !important; box-shadow: none !important; }
   .lt-fit .lt { transform: none !important; }
 }
+
+/* ---------- New claim: big rounded cards on the portal's own colours (hero, brand and card variables) ---------- */
+.nc2-hero {
+  background: var(--hero-bg); color: var(--nv-on, #fff); border-radius: calc(var(--r-card, 14px) + 6px);
+  padding: 22px 22px 24px; margin: 4px 0 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px;
+}
+.nc2-hero h1 { margin: 0; font-size: clamp(22px, 3vw, 30px); font-weight: 700; line-height: 1.2; letter-spacing: -.01em; color: inherit; }
+.nc2-hero p { margin: 0; font-size: 14.5px; color: var(--nv-soft); }
+.nc2-eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--nv-soft); }
+.nc2-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.nc2-type { padding: 4px 12px; border-radius: 99px; background: rgba(255, 255, 255, .16); font-size: 12.5px; font-weight: 600; color: #fff; }
+.nc2-change { min-height: 36px; padding: 0 14px; border-radius: 99px; border: 1px solid rgba(255, 255, 255, .4); background: none; color: #fff; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.nc2-change:hover { background: rgba(255, 255, 255, .12); }
+.nc2-amount { display: grid; gap: 6px; margin-top: 10px; font-size: 13px; font-weight: 600; color: var(--nv-soft); }
+.nc2-money { display: flex; align-items: baseline; gap: 10px; border-bottom: 2px solid rgba(255, 255, 255, .35); }
+.nc2-money:focus-within { border-bottom-color: #fff; }
+.nc2-money b { font-size: 22px; font-weight: 600; color: var(--nv-soft); }
+.nc2-money input {
+  flex: 1; min-width: 0; padding: 4px 0 6px; border: 0; outline: 0; background: none; color: #fff; font: inherit;
+  font-size: clamp(36px, 7vw, 52px); font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums;
+}
+.nc2-money input::placeholder { color: var(--nv-soft); opacity: .7; }
+.nc2-hero .nc2-err { color: #fff; background: rgba(0, 0, 0, .25); padding: 6px 10px; border-radius: 8px; }
+.nc2-err { margin: 6px 0 0; font-size: 13px; font-weight: 600; color: var(--danger-ink); }
+.nc2 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding-bottom: 8px; }
+.nc2-card { background: var(--card, var(--surface)); border: 1px solid var(--border, var(--line)); border-radius: var(--r-card, 14px); padding: 18px 18px 20px; display: grid; gap: 12px; align-content: start; }
+.nc2-card h2 { margin: 0; font-size: 15px; font-weight: 700; color: var(--text, var(--ink)); }
+.nc2-hint { margin: 0; font-size: 14px; color: var(--mute); }
+.nc2-alert { padding: 12px 16px; border-radius: var(--r-ctl, 12px); background: var(--danger-soft); color: var(--danger-ink); font-weight: 600; }
+.nc2-chips { display: flex; flex-wrap: wrap; gap: 10px; outline: 0; }
+.nc2-chip {
+  display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 16px 8px 10px; border-radius: 99px; cursor: pointer;
+  border: 1px solid var(--border, var(--line)); background: var(--card, var(--surface)); color: var(--text, var(--ink)); font: inherit; text-align: left;
+}
+.nc2-chip:hover { border-color: var(--p, var(--brand)); }
+.nc2-chip[aria-pressed="true"] { border-color: var(--p, var(--brand)); background: var(--p-tint, var(--brand-soft)); box-shadow: inset 0 0 0 1px var(--p, var(--brand)); }
+.nc2-chip:focus-visible { outline: 2px solid var(--p, var(--brand)); outline-offset: 2px; }
+.nc2-chip-t { display: grid; line-height: 1.25; }
+.nc2-chip-t b { font-size: 14px; font-weight: 700; }
+.nc2-chip-t small { font-size: 12px; color: var(--mute); }
+/* the submit bar stays in reach while the form scrolls */
+.nc2-bar {
+  position: sticky; bottom: 0; z-index: 5; display: flex; justify-content: flex-end; gap: 12px; margin: 4px -4px 0;
+  padding: 12px 4px calc(12px + env(safe-area-inset-bottom, 0px)); background: var(--bg, var(--page)); border-top: 1px solid var(--border, var(--line));
+}
+/* phones: above the tab bar (8 + 56 + 10px tall, plus the home-indicator gap) */
+@media (max-width: 1023px) { .nc2-bar { bottom: calc(74px + env(safe-area-inset-bottom, 0px)); padding-bottom: 12px; } .nc2-bar .btn { flex: 1; } .nc2-hero { padding: 18px 18px 20px; } }
+
+/* step 1: the two answers as big cards */
+.nc-opt { border-radius: calc(var(--r-card, 14px) + 4px); }
+.nc-ico { background: var(--p-tint, var(--brand-soft)); color: var(--p-ink, var(--brand)); }
+.nc-txt small { order: -1; margin: 0 0 2px; background: var(--p-tint, var(--brand-soft)); color: var(--p-ink, var(--brand-ink)); }
+.nc-go { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--p, var(--brand)); color: #fff; flex: none; }
+.nc-opt:hover { border-color: var(--p, var(--brand)); }
