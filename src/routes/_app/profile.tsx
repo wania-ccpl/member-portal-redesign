@@ -58,8 +58,6 @@ function Screen() {
         <ProfileCard me={me} policy={p} />
 
         <div className="stack pf-main">
-          <PolicyPicker />
-
           <section className="card">
             <h2 className="h3">Policy details</h2>
             <KV
@@ -123,7 +121,7 @@ function Screen() {
 
   return (
     <>
-      <PageHero title="Profile" />
+      <PageHero eyebrow="Profile & Family" title="Profile" actions={<PolicyPicker menu />} />
       {body}
     </>
   )

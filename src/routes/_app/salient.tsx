@@ -1,10 +1,11 @@
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { messageOf } from "@/api";
 import { useCurrentPolicy, useSalient, useSalientPdf } from "@/api/queries";
 import type { SalientBenefit, SalientFeatures } from "@/api/types";
 import { DocFit } from "@/components/doc-fit";
 import { Icon } from "@/components/icon";
+import { PageHero } from "@/components/page-hero";
 import { PolicyPicker } from "@/components/policy-picker";
 import { InsurerLogo } from "@/components/insurer-logo";
 import { ErrorState, LoadingCards } from "@/components/states";
@@ -12,7 +13,7 @@ import { amount, date } from "@/lib/format";
 import { BRAND, WL } from "@/lib/whitelabel";
 
 export const Route = createFileRoute("/_app/salient")({
-  staticData: { title: "Salient Features", back: false },
+  staticData: { title: "Salient Features" },
   component: Screen,
 });
 
@@ -46,18 +47,20 @@ function Screen() {
   };
 
   return (
-    <div className="stack" style={{ maxWidth: 860, margin: "20px auto" }}>
-      {/* Back on the left; the policy switch and Download on the right, in line with the document's edge */}
-      <div className="row no-print sal-bar">
-        <Link className="btn btn-ghost" to="/">
-          <Icon name="back" /> Back
-        </Link>
-        <PolicyPicker />
-        <button className="btn btn-primary" onClick={download} disabled={!salient.data || pdf.isPending}>
-          <Icon name="down" /> {pdf.isPending ? "Preparing PDF…" : "Download PDF"}
-        </button>
-      </div>
-
+    <>
+      <PageHero
+        eyebrow="Your policy"
+        title="Salient Features"
+        actions={
+          <div className="sal-actions">
+            <PolicyPicker menu />
+            <button className="btn btn-primary no-print" onClick={download} disabled={!salient.data || pdf.isPending}>
+              <Icon name="down" /> {pdf.isPending ? "Preparing PDF…" : "Download PDF"}
+            </button>
+          </div>
+        }
+      />
+    <div className="stack" style={{ maxWidth: 860, margin: "0 auto 20px" }}>
       {failed ? (
         <ErrorState error={failed} onRetry={() => void (error ? refetch() : salient.refetch())} />
       ) : isPending || !p || !me || !salient.data ? (
@@ -66,6 +69,7 @@ function Screen() {
         <Document s={salient.data} issuedTo={p.company ?? me.name} group={!!p.company} />
       )}
     </div>
+    </>
   );
 }
 

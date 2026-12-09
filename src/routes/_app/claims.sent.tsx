@@ -1,5 +1,6 @@
 import { Link, Navigate, createFileRoute } from '@tanstack/react-router'
 import { z } from 'zod'
+import { ClaimSteps } from '@/components/claims/claim-steps'
 import { Icon } from '@/components/icon'
 
 export const Route = createFileRoute('/_app/claims/sent')({
@@ -18,7 +19,9 @@ function Screen() {
   const pre = kind === 'preauth'
 
   return (
-    <div className="card stack" style={{ maxWidth: 580, margin: '48px auto', textAlign: 'center', padding: '40px 24px' }}>
+    <>
+    <ClaimSteps at={3} />
+    <div className="card stack" style={{ maxWidth: 580, margin: '24px auto 48px', textAlign: 'center', padding: '40px 24px' }}>
       <div
         style={{
           width: 68,
@@ -57,5 +60,6 @@ function Screen() {
         </Link>
       </div>
     </div>
+    </>
   )
 }

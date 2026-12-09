@@ -30,3 +30,10 @@ a.acc-contact b { color: var(--ink); }
   .lt-fit { height: auto !important; overflow: visible !important; border: 0 !important; box-shadow: none !important; }
   .lt-fit .lt { transform: none !important; }
 }
+
+/* Profile & Family: compact dependent rows, names in the text colour */
+details.pf-dep.card { padding: 0 !important; }
+.pf-dep summary { min-height: 52px; padding: 10px 16px; color: var(--text, var(--ink)); }
+.pf-dep summary b { color: var(--text, var(--ink)); }
+.pf-dep .pf-kv { padding: 0 16px 14px; }
+.pf-dep[open] { border-color: var(--p, var(--brand)); }
