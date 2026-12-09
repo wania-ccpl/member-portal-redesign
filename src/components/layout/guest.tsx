@@ -9,6 +9,7 @@ import { useSignOut } from '@/api/queries'
 import { Glyph } from '@/components/app/glyph'
 import { SosButton } from '@/components/app/sheets'
 import { Art } from '@/components/home/guest-art'
+import { Sheet } from '@/components/sheet'
 import type { Me } from '@/api/types'
 import { useSession } from '@/store/session'
 
@@ -138,6 +139,34 @@ export function GuestHeaderTools() {
         Sign up
       </button>
     </div>
+  )
+}
+
+/**
+ * Phones: the visitor's "Sign in" tab opens this sheet (2026-12-09): the one clear way in. Both buttons go to the
+ * sign-in page, which offers Google, Microsoft or email for a new account and the CNIC for corporate members.
+ */
+export function JoinSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const goSignIn = useGoSignIn()
+  return (
+    <Sheet open={open} onClose={onClose} label="Sign in or create a free account" title={<b style={{ fontSize: 19 }}>Welcome to Crescent Care</b>}>
+      <div className="m-sheet-body join-sheet">
+        <div className="join-sheet-top">
+          <Art name="join" size={64} />
+          <div>
+            <b>Create a free account</b>
+            <p>Book appointments, see a doctor online, save on medicines and keep your health history.</p>
+          </div>
+        </div>
+        <button type="button" className="m-btn" onClick={() => goSignIn()}>
+          Sign up, it&rsquo;s free
+        </button>
+        <button type="button" className="m-btn m-btn-ghost" onClick={() => goSignIn()}>
+          I have an account
+        </button>
+        <p className="join-sheet-corp">Covered by your employer? Sign in with the CNIC on your health card to see your card, claims and cover.</p>
+      </div>
+    </Sheet>
   )
 }
 

@@ -100,14 +100,14 @@
      The page keeps room for the bar. */
   .tabbar {
     --tb-pad: 12px; --tb-gap: 6px;
-    position: fixed; left: 0; right: 0; bottom: 0; z-index: 120; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 120; display: grid; grid-template-columns: repeat(var(--tb-n, 4), minmax(0, 1fr));
     gap: var(--tb-gap); padding: 8px var(--tb-pad) calc(10px + env(safe-area-inset-bottom));
     background: var(--card, #fff); border-radius: 22px 22px 0 0;
     box-shadow: 0 -1px 0 color-mix(in srgb, var(--border, #e6ebf3) 70%, transparent), 0 -10px 30px -14px rgba(20, 30, 60, .28);
   }
   .tb-pill {
     position: absolute; top: 8px; left: var(--tb-pad); height: 56px;
-    width: calc((100% - 2 * var(--tb-pad) - 3 * var(--tb-gap)) / 4);
+    width: calc((100% - 2 * var(--tb-pad) - (var(--tb-n, 4) - 1) * var(--tb-gap)) / var(--tb-n, 4));
     border-radius: 16px; background: var(--p-tint, var(--brand-soft));
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--p, var(--brand)) 14%, transparent);
     transform: translateX(calc(var(--tb-at, 0) * (100% + var(--tb-gap))));
@@ -132,6 +132,22 @@
   .tb-item:focus-visible { outline: 2px solid var(--p, var(--brand)); outline-offset: -2px; }
   body:has(.tabbar) #main { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
   @media (prefers-reduced-motion: reduce) { .tb-pill, .tb-item, .tb-ic { transition: none; } }
+
+  /* five tabs (the visitor's bar) on a small phone: less room round each tab so "Hospitals" fits */
+  @media (max-width: 400px) {
+    .tabbar:has(> .tb-item:nth-child(6)) { --tb-pad: 8px; --tb-gap: 2px; }
+    .tabbar:has(> .tb-item:nth-child(6)) .tb-item { padding-inline: 0; }
+    .tabbar:has(> .tb-item:nth-child(6)) .tb-label { font-size: 11.5px; letter-spacing: 0; }
+  }
+
+  /* the visitor's "Sign in" tab: a sheet with the free account first, then sign in, then the corporate way in */
+  .join-sheet { display: flex; flex-direction: column; gap: 10px; }
+  .join-sheet-top { display: flex; align-items: center; gap: 14px; margin-bottom: 6px; }
+  .join-sheet-top b { display: block; font-size: 16px; font-weight: 700; color: var(--text, var(--ink)); }
+  .join-sheet-top p { margin: 4px 0 0; font-size: 14px; line-height: 1.45; color: var(--text-2, var(--mute)); }
+  #app .join-sheet .m-btn, .join-sheet .m-btn { background: var(--p, var(--brand)); color: #fff; }
+  .join-sheet .m-btn.m-btn-ghost { background: var(--card, var(--surface)); color: var(--p, var(--brand)); box-shadow: inset 0 0 0 1.5px var(--border, var(--line)); }
+  .join-sheet-corp { margin: 6px 0 0; font-size: 13px; line-height: 1.45; text-align: center; color: var(--text-2, var(--mute)); }
 
   /* the account picture in the top bar: always a true circle, the same size as the bell beside it */
   .site-header .user-chip {

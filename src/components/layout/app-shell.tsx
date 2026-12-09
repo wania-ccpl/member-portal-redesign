@@ -30,7 +30,7 @@ import { dayMonth, initials } from "@/lib/format";
 import { install, useInstall } from "@/lib/install";
 import { setTheme, useTheme } from "@/lib/theme";
 import { useMediaQuery } from "@/lib/use-media-query";
-import { GuestHeaderTools, HeaderSearch, HeaderWho, SidePromo, useLockedNotice } from "@/components/layout/guest";
+import { GuestHeaderTools, HeaderSearch, HeaderWho, JoinSheet, SidePromo, useLockedNotice } from "@/components/layout/guest";
 import { type Access, allows, needFor, useAccess } from "@/lib/access";
 import { LockIcon } from "@/components/home/guest-home";
 import { HOME_TOUR, Tour } from "@/components/tour/tour";
@@ -443,69 +443,103 @@ function SideItem({
   );
 }
 
+/** One tab of the phone tab bar: a page, or a button (Services opens the side menu, Sign in opens JoinSheet). */
+type TabSlot = { label: string; icon: IconName; on: boolean } & (
+  | { to: NavTo }
+  | { onTap: () => void; controls?: string }
+);
+
 /**
- * Phones (< 768px): the tab bar along the foot of the screen (2026-12-09, user's design): Home, Hospitals, Services
- * (opens the side menu, where every service is) and Profile. The page under the viewer's feet is a soft pill. A tab
- * the viewer cannot use stays put and shows the same notice as the side menu's locks.
+ * Phones (< 768px): the tab bar along the foot of the screen (2026-12-09, user's design). The page under the
+ * viewer's feet is a soft pill. Who is looking decides the tabs:
+ *   visitor   Home, Hospitals, Health (BMI and health checks), Help and Sign in (opens JoinSheet): everything
+ *             works without an account, and the way in is always one tap away
+ *   member    Home, Hospitals, Services (opens the side menu, where every service is) and Profile. A tab the
+ *             viewer cannot use stays put and shows the same notice as the side menu's locks.
  */
 function TabBar({ services, onServices }: { services: boolean; onServices: () => void }) {
   const notice = useLockedNotice();
   const access = useContext(SideAccess);
   const { pathname } = useLocation();
-  const tabs: { to: NavTo; label: string; icon: IconName; on: boolean }[] = [
-    { to: "/", label: "Home", icon: "home", on: pathname === "/" },
-    { to: "/hospitals", label: "Hospitals", icon: "hospital", on: pathname.startsWith("/hospitals") || pathname.startsWith("/book") },
-    { to: "/profile", label: "Profile", icon: "user", on: pathname.startsWith("/profile") },
-  ];
-  // slot of the highlight: 0 Home, 1 Hospitals, 2 Services, 3 Profile, -1 none. It moves the moment a finger
-  // touches a tab, before the next page has drawn, and glides there in CSS (phone.css .tb-pill), which keeps
-  // running while a heavy page such as the map is being drawn (a JavaScript animation froze there).
+  const [join, setJoin] = useState(false);
+  const under = (...prefixes: string[]) => prefixes.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+  const home: TabSlot = { to: "/", label: "Home", icon: "home", on: pathname === "/" };
+  const hospitals: TabSlot = { to: "/hospitals", label: "Hospitals", icon: "hospital", on: under("/hospitals", "/book") };
+  const slots: TabSlot[] =
+    access === "guest"
+      ? [
+          home,
+          hospitals,
+          { to: "/bmi", label: "Health", icon: "heart", on: under("/bmi") },
+          { to: "/help", label: "Help", icon: "headset", on: under("/help") },
+          { onTap: () => setJoin(true), label: "Sign in", icon: "signin", on: join },
+        ]
+      : [
+          home,
+          hospitals,
+          { onTap: onServices, controls: "sidebar", label: "Services", icon: "grid", on: services },
+          { to: "/profile", label: "Profile", icon: "user", on: under("/profile") },
+        ];
+  // slot of the highlight (-1 none). A button that is open (Services, Sign in) takes it from the page's tab. It
+  // moves the moment a finger touches a tab, before the next page has drawn, and glides there in CSS (phone.css
+  // .tb-pill), which keeps running while a heavy page such as the map is being drawn (a JavaScript animation froze).
   const [press, setPress] = useState<number | null>(null);
   useEffect(() => setPress(null), [pathname, services]);
-  const current = services ? 2 : [tabs[0]!, tabs[1]!, null, tabs[2]!].findIndex((t) => t?.on);
+  const open = slots.findIndex((s) => !("to" in s) && s.on);
+  const current = open >= 0 ? open : slots.findIndex((s) => s.on);
   const at = press ?? current;
-  const inner = (icon: IconName, label: string) => (
+  const inner = (s: TabSlot) => (
     <>
       <span className="tb-ic">
-        <Icon name={icon} size={22} />
+        <Icon name={s.icon} size={22} />
       </span>
-      <span className="tb-label">{label}</span>
+      <span className="tb-label">{s.label}</span>
     </>
   );
-  const tab = (t: (typeof tabs)[number], slot: number) => {
-    const need = needFor(t.to);
+  const item = (s: TabSlot, slot: number) => {
+    const cls = `tb-item${at === slot ? " on" : ""}`;
+    if (!("to" in s))
+      return (
+        <button key={s.label} type="button" className={cls} aria-controls={s.controls} aria-expanded={s.on} onClick={s.onTap}>
+          {inner(s)}
+        </button>
+      );
+    const need = needFor(s.to);
     const locked = !allows(access, need);
     return (
       <Link
-        key={t.to}
-        to={t.to}
-        className={`tb-item${at === slot ? " on" : ""}`}
-        aria-current={t.on && !services ? "page" : undefined}
-        onPointerDown={locked || t.on ? undefined : () => setPress(slot)}
+        key={s.to}
+        to={s.to}
+        className={cls}
+        aria-current={s.on && open < 0 ? "page" : undefined}
+        onPointerDown={locked || s.on ? undefined : () => setPress(slot)}
         onPointerCancel={() => setPress(null)}
         onClick={
           locked
             ? (e) => {
                 e.preventDefault();
-                notice({ to: t.to, label: t.label, corporate: need === "corporate" });
+                notice({ to: s.to, label: s.label, corporate: need === "corporate" });
               }
             : undefined
         }
       >
-        {inner(t.icon, t.label)}
+        {inner(s)}
       </Link>
     );
   };
   return (
-    <nav className="tabbar no-print" aria-label="Quick tabs" data-tour="tabbar" style={{ "--tb-at": Math.max(at, 0) } as CSSProperties}>
-      <span className={`tb-pill${at < 0 ? " is-off" : ""}`} aria-hidden="true" />
-      {tab(tabs[0]!, 0)}
-      {tab(tabs[1]!, 1)}
-      <button type="button" className={`tb-item${at === 2 ? " on" : ""}`} aria-controls="sidebar" aria-expanded={services} onClick={onServices}>
-        {inner("grid", "Services")}
-      </button>
-      {tab(tabs[2]!, 3)}
-    </nav>
+    <>
+      <nav
+        className="tabbar no-print"
+        aria-label="Quick tabs"
+        data-tour="tabbar"
+        style={{ "--tb-at": Math.max(at, 0), "--tb-n": slots.length } as CSSProperties}
+      >
+        <span className={`tb-pill${at < 0 ? " is-off" : ""}`} aria-hidden="true" />
+        {slots.map(item)}
+      </nav>
+      {access === "guest" && <JoinSheet open={join} onClose={() => setJoin(false)} />}
+    </>
   );
 }
 
