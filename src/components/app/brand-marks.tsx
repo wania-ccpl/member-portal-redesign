@@ -1,6 +1,6 @@
 import type { SyntheticEvent } from "react";
 import { useCurrentPolicy, useLogoSrc } from "@/api/queries";
-import { LOGO } from "@/lib/assets";
+import { BRAND, sameAsBrand } from "@/lib/whitelabel";
 import { initials } from "@/lib/format";
 
 /**
@@ -17,7 +17,7 @@ export const fitInCircle = (e: SyntheticEvent<HTMLImageElement>) => {
 };
 
 /**
- * Crescent Care's logo and the selected policy's partner (insurer) logo, side by side in white circles with a thin
+ * The portal's logo (Crescent Care, or the white-label partner) and the selected policy's partner (insurer) logo, side by side in white circles with a thin
  * divider, as at the top of the laptop side menu. Phones and tablets show it at the top left of each screen.
  * `on="dark"` for the dark page headers, `on="light"` for the cream top bar.
  */
@@ -27,9 +27,9 @@ export function BrandMarks({ on = "dark" }: { on?: "dark" | "light" }) {
   return (
     <span className={`bm bm-${on}`}>
       <span className="bm-disc">
-        <img src={LOGO} alt="Crescent Care" />
+        <img src={BRAND.logo} alt={BRAND.name} />
       </span>
-      {policy && (
+      {policy && !sameAsBrand(policy.insurer) && (
         <>
           <span className="bm-div" aria-hidden="true" />
           <span className="bm-disc bm-partner" title={policy.insurer}>

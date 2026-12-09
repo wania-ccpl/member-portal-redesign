@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Downloads — HR Portal</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/ds.css">
+  <link rel="stylesheet" href="../assets/css/themes/hr.css">
+  <link rel="expect" href="#end" blocking="render">
+  <script src="../assets/js/ui.js"></script>
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/png" href="../assets/icons/icon-32.png">
+  <link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+  <meta name="theme-color" content="#F5EFFB">
+</head>
+<body data-portal="hr" data-page="downloads" data-title="Downloads">
+<main id="page">
+  <div class="page-head"><div><h1>Downloads</h1><p>Forms and panel lists for your employees.</p></div></div>
+  <div class="grid g-auto-lg" id="docs"></div>
+</main>
+
+<script src="../assets/js/core.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/hr.js"></script>
+<script>
+  if (HR.init()) {
+    CC.$('#docs').innerHTML = HR.data.downloads.map(([title, use, ic], i) => `
+      <div class="card doc-tile">
+        <div class="doc-tile-ic">${CC.icon(ic)}</div>
+        <div class="doc-tile-text"><strong>${title}</strong><span class="muted small">${use}</span></div>
+        <div class="doc-tile-foot"><span class="badge plain">PDF</span>
+          <button class="btn sm" data-i="${i}" aria-label="Download ${title}">${CC.icon('download', 'ic-sm')}Download</button></div>
+      </div>`).join('');
+    CC.$('#docs').addEventListener('click', e => {
+      const b = e.target.closest('[data-i]');
+      if (b) CC.fakeDownload(HR.data.downloads[b.dataset.i][0]);
+    });
+  }
+</script>
+<i id="end" hidden></i>
+</body>
+</html>

@@ -1,0 +1,41 @@
+/* HR Portal: token file. Palette (exact): Deep Plum #30113D, Dark Purple #542B78, Royal Purple #60358B, Lavender #9B82D0,
+   Soft Lavender #BCA8E8, Pale Lavender #F5EFFB, Light Purple #F9F5FD, White #FFFFFF, Dark Text #24152D, Muted Text #A69EAE.
+   Muted Text #A69EAE is 2.6:1 on white, so it is used only for placeholders, disabled states and decorative lines;
+   readable secondary text uses #6E6178 (5.8:1 on white, 5.1:1 on Pale Lavender). */
+html[data-portal="hr"][data-theme="light"] {
+  --canvas: #F5EFFB; --ink: #24152D; --muted: #6E6178;
+  --brand: #60358B; --brand-strong: #542B78; --brand-soft: #F5EFFB; --brand-text: #542B78;
+  --brand-fill: #60358B; --brand-fill-on: #FFFFFF;           /* white on Royal Purple: 8.8:1 */
+  --mesh-1: #F5EFFB; --mesh-2: rgba(188, 168, 232, .45); --mesh-3: #F9F5FD;
+  --hero-gradient: linear-gradient(135deg, #30113D, #60358B); --gauge-1: #BCA8E8; --gauge-2: #9B82D0;
+  --hero-scrim-1: rgba(20, 8, 32, .12); --hero-scrim-2: rgba(20, 8, 32, .3); --hero-radial: rgba(155, 130, 208, .14);
+  --glow: rgba(96, 53, 139, .30); --focus-ring: #60358B;
+  --chart-palette: #60358B, #9B82D0, #BCA8E8, #542B78, #30113D, #D9CBF0;
+}
+html[data-portal="hr"][data-theme="dark"] {
+  /* black with purple accents: near-black surfaces, purple only on actions, highlights and the hero */
+  --canvas: #0D0A12; --ink: #F5EFFB; --muted: #BCA8E8;
+  --brand: #9B82D0; --brand-strong: #BCA8E8; --brand-soft: rgba(155, 130, 208, .16); --brand-text: #BCA8E8;
+  --brand-fill: #9B82D0; --brand-fill-on: #24152D;           /* Dark Text on Lavender: 5.3:1 (white would be 3.2:1) */
+  --mesh-1: #0D0A12; --mesh-2: rgba(84, 43, 120, .38); --mesh-3: rgba(155, 130, 208, .08);
+  --hero-gradient: linear-gradient(135deg, #1A0A24 0%, #542B78 70%, #60358B 100%); --gauge-1: #BCA8E8; --gauge-2: #9B82D0;
+  --hero-scrim-1: rgba(20, 8, 32, .12); --hero-scrim-2: rgba(20, 8, 32, .3); --hero-radial: rgba(155, 130, 208, .12);
+  --glass-surface: rgba(255, 255, 255, .05); --hairline: rgba(255, 255, 255, .10); --glow: rgba(155, 130, 208, .30); --focus-ring: #BCA8E8;
+  --chart-palette: #9B82D0, #BCA8E8, #60358B, #D9CBF0, #7C55C4, #F5EFFB;
+}
+
+/* primary actions and the current nav item: Royal Purple (Lavender in dark) */
+html[data-portal="hr"][data-theme="light"] body { --ink-fill: #60358B; --ink-on: #FFFFFF; --primary: #60358B; }
+html[data-portal="hr"][data-theme="dark"] body { --ink-fill: #9B82D0; --ink-on: #24152D; --primary: #9B82D0; }
+
+/* light purple sidebar and header, white content cards */
+html[data-portal="hr"][data-theme="light"] body .sidebar,
+html[data-portal="hr"][data-theme="light"] body .topbar { background: rgba(249, 245, 253, .92); border-color: rgba(96, 53, 139, .10); }
+html[data-portal="hr"][data-theme] body .card, html[data-portal="hr"][data-theme] body .tile { transition: transform .2s ease, box-shadow .2s ease; }
+html[data-portal="hr"][data-theme] body .card:hover { box-shadow: 0 14px 34px -18px rgba(96, 53, 139, .35); }
+@media (prefers-reduced-motion: reduce) { html[data-portal="hr"][data-theme] body .card { transition: none; } }
+
+html[data-portal="hr"] { --paper-accent: #542B78; }   /* accent on the always-white briefing paper */
+
+/* dark rail: black, the purple kept for the current page */
+html[data-portal="hr"][data-theme="dark"] body .sidebar { background: #08060C; border-color: rgba(255, 255, 255, .08); }

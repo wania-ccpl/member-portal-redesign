@@ -4,7 +4,7 @@
 */
 import type { Me, Policy } from '@/api/types'
 import { cardBenefits, cardNo } from '@/components/health-card'
-import { LOGO } from '@/lib/assets'
+import { BRAND } from '@/lib/whitelabel'
 import { dmy } from '@/lib/format'
 import { downloadBlob } from '@/lib/share-files'
 
@@ -43,11 +43,11 @@ export async function downloadCard(me: Me, p: Policy, insurerLogo?: string | nul
   g.restore()
 
   const X = 100
-  const logo = await load(LOGO)
+  const logo = await load(BRAND.logo)
   if (logo) g.drawImage(logo, X, 30, 74, 74)
   g.fillStyle = '#111827'
   g.font = 'bold 20px Arial'
-  g.fillText('Crescent Care (Pvt) Ltd', X, 126)
+  g.fillText(BRAND.legalName, X, 126)
   const ins = insurerLogo ? await load(insurerLogo) : null
   if (ins) {
     const h = 90
@@ -93,5 +93,5 @@ export async function downloadCard(me: Me, p: Policy, insurerLogo?: string | nul
 
   const blob = await new Promise<Blob | null>((r) => c.toBlob(r, 'image/png'))
   if (!blob) throw new Error('The card image could not be made')
-  downloadBlob(blob, `Crescent-Care-card-${cardNo(me, p.id) || p.policyNo}.png`)
+  downloadBlob(blob, `${BRAND.name.replace(/[^A-Za-z0-9]+/g, '-')}-card-${cardNo(me, p.id) || p.policyNo}.png`)
 }

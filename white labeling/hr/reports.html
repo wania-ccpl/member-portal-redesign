@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reports — HR Portal</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/ds.css">
+  <link rel="stylesheet" href="../assets/css/themes/hr.css">
+  <link rel="expect" href="#end" blocking="render">
+  <script src="../assets/js/ui.js"></script>
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/png" href="../assets/icons/icon-32.png">
+  <link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+  <meta name="theme-color" content="#F5EFFB">
+</head>
+<body data-portal="hr" data-page="reports" data-title="Reports">
+<main id="page">
+  <div class="page-head"><div><h1>Reports</h1><p>The underlying records as filterable, exportable lists.</p></div></div>
+
+  <div id="bands"></div>
+  <div class="tabs" data-tabs="rep">
+    <button data-tab="insured" class="active">Insured Persons</button>
+    <button data-tab="processed">Processed Claims</button>
+    <button data-tab="submitted">Submitted Claims</button>
+  </div>
+
+  <!-- Insured Persons -->
+  <section data-tab-panel="rep:insured">
+    <div class="toolbar">
+      <select class="input" id="pol-ins" style="max-width:340px"></select>
+      <div class="grow"></div>
+      <button class="btn" data-export="insured"></button>
+    </div>
+    <details class="filters">
+      <summary>Filters</summary>
+      <div class="filters-body" id="f-ins">
+        <div class="form-grid">
+          <div class="field"><label>Person name</label><input class="input" name="name"></div>
+          <div class="field"><label>Health code</label><input class="input" name="healthCode"></div>
+          <div class="field"><label>Member code</label><input class="input" name="memberCode"></div>
+          <div class="field"><label>Employee ID</label><input class="input" name="employeeId"></div>
+        </div>
+        <div class="filters-actions"><button class="btn" data-clear="f-ins">Clear Filters</button></div>
+      </div>
+    </details>
+    <div class="card"><div id="t-ins"></div></div>
+  </section>
+
+  <!-- Processed Claims -->
+  <section data-tab-panel="rep:processed" class="hidden">
+    <div class="toolbar">
+      <select class="input" id="pol-proc" style="max-width:340px"></select>
+      <div class="grow"></div>
+      <button class="btn" data-export="processed"></button>
+    </div>
+    <details class="filters">
+      <summary>Filters</summary>
+      <div class="filters-body" id="f-proc">
+        <div class="form-grid">
+          <div class="field"><label>Patient name</label><input class="input" name="patient"></div>
+          <div class="field"><label>Claim number</label><input class="input" name="claimNo"></div>
+          <div class="field"><label>Service code</label><select class="input" name="serviceCode" id="svc"></select></div>
+          <div class="field"><label>Claim status</label><select class="input" name="status" id="sts"></select></div>
+        </div>
+        <div class="filters-actions"><button class="btn" data-clear="f-proc">Clear Filters</button></div>
+      </div>
+    </details>
+    <div class="card"><div id="t-proc"></div></div>
+  </section>
+
+  <!-- Submitted Claims -->
+  <section data-tab-panel="rep:submitted" class="hidden">
+    <div class="toolbar">
+      <select class="input" id="pol-sub" style="max-width:340px"></select>
+      <div class="grow"></div>
+      <button class="btn" data-export="submitted"></button>
+    </div>
+    <details class="filters">
+      <summary>Filters</summary>
+      <div class="filters-body" id="f-sub">
+        <div class="form-grid">
+          <div class="field"><label>Claimant name</label><input class="input" name="claimant"></div>
+          <div class="field"><label>Reference number</label><input class="input" name="ref"></div>
+        </div>
+        <div class="filters-actions"><button class="btn" data-clear="f-sub">Clear Filters</button></div>
+      </div>
+    </details>
+    <div class="card"><div id="t-sub"></div></div>
+  </section>
+</main>
+
+<script src="../assets/js/core.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/hr.js"></script>
+<script>
+  if (HR.init()) {
+    const H = HR.data, f = CC.fmt;
+    ['#pol-ins', '#pol-proc', '#pol-sub'].forEach(id => CC.$(id).innerHTML = HR.policyOptions(true));
+    CC.$('#svc').innerHTML = '<option value="">All</option>' + H.SERVICE_CODES.map(s => '<option>' + s + '</option>').join('');
+    CC.$('#sts').innerHTML = '<option value="">All</option>' + H.STATUSES.map(s => '<option>' + s + '</option>').join('');
+    CC.$$('[data-export]').forEach(b => b.innerHTML = CC.icon('download') + 'Download');
+    const view = () => '<button class="btn sm" data-action="view">' + CC.icon('eye', 'ic-sm') + 'View</button>';
+
+    /* Insured persons — grouped by employee (Self first, dependents indented) */
+    const REL_ORDER = ['Self', 'Spouse', 'Son', 'Daughter', 'Father', 'Mother'];
+    const insCols = [
+      { key: 'name', label: 'Person name', render: r => r.relation === 'Self' ? '<strong>' + f.esc(r.name) + '</strong>' : '<span class="muted">↳</span> ' + f.esc(r.name), csv: r => r.name },
+      { key: 'healthCode', label: 'Health code', render: r => '<span class="mono">' + r.healthCode + '</span>' },
+      { key: 'memberCode', label: 'Member code', render: r => '<span class="mono">' + r.memberCode + '</span>' },
+      { key: 'employeeId', label: 'Employee ID' },
+      { key: 'age', label: 'Age', num: true }, { key: 'gender', label: 'Gender' }, { key: 'relation', label: 'Relation' },
+      { key: 'policyNo', label: 'Policy', render: r => '<span class="badge plain">' + r.policyCode + '</span>' }
+    ];
+    const tIns = CC.table('#t-ins', { rows: [], columns: insCols, pageSize: 15 });
+    function renderIns() {
+      const q = CC.readForm(CC.$('#f-ins')), pol = CC.$('#pol-ins').value;
+      tIns.setRows(H.insured.filter(x => (!pol || x.policyNo === pol) && CC.has(x.name, q.name) && CC.has(x.healthCode, q.healthCode) && CC.has(x.memberCode, q.memberCode) && CC.has(x.employeeId, q.employeeId))
+        .sort((a, b) => a.employeeName.localeCompare(b.employeeName) || a.policyNo.localeCompare(b.policyNo) || REL_ORDER.indexOf(a.relation) - REL_ORDER.indexOf(b.relation)));
+    }
+
+    /* Processed claims */
+    const procCols = [
+      { key: 'claimNo', label: 'Claim no.', sort: true, render: r => '<span class="mono">' + r.claimNo + '</span>' },
+      { key: 'payable', label: 'Amount', num: true, sort: true, render: r => f.money(r.payable) },
+      { key: 'patient', label: 'Patient', sort: true, render: r => f.esc(r.patient) + '<div class="small muted">' + r.relation + ' of ' + f.esc(r.employeeName) + '</div>', csv: r => r.patient },
+      { key: 'relation', label: 'Relation' },
+      { key: 'serviceCode', label: 'Service code' },
+      { key: 'status', label: 'Status', render: r => CC.badge(r.status) }
+    ];
+    const tProc = CC.table('#t-proc', { rows: [], columns: procCols.filter(c => c.key !== 'relation'), pageSize: 12, sortKey: 'claimNo', sortDir: -1 });
+    function renderProc() {
+      const q = CC.readForm(CC.$('#f-proc')), pol = CC.$('#pol-proc').value;
+      tProc.setRows(H.claims.filter(c => (!pol || c.policyNo === pol) && CC.has(c.patient, q.patient) && CC.has(c.claimNo, q.claimNo) && (!q.serviceCode || c.serviceCode === q.serviceCode) && (!q.status || c.status === q.status)));
+    }
+
+    /* Submitted claims */
+    const subCols = [
+      { key: 'claimant', label: 'Claimant name', sort: true },
+      { key: 'ref', label: 'Reference no.', render: r => '<span class="mono">' + r.ref + '</span>' },
+      { key: 'date', label: 'Submitted', sort: true, render: r => f.datetime(r.date) },
+      { key: 'amount', label: 'Amount', num: true, sort: true, render: r => f.money(r.amount) },
+      { key: 'v', label: '', render: view, csv: () => '' }
+    ];
+    const tSub = CC.table('#t-sub', {
+      rows: [], columns: subCols, pageSize: 12,
+      onAction: (a, r) => CC.modal({
+        title: 'Submitted claim', subtitle: r.ref + ' · ' + f.esc(r.claimant), size: 'lg',
+        body: `<div class="kv"><div><span>National ID</span><strong>${r.cnic}</strong></div><div><span>Policy number</span><strong>${r.policyNo}</strong></div>
+          <div><span>Reference</span><strong>${r.ref}</strong></div><div><span>Date</span><strong>${f.datetime(r.date)}</strong></div><div><span>Claim amount</span><strong>${f.money(r.amount)}</strong></div></div>
+          <div class="section-title mt-24">Documents attached</div>
+          <ul class="list-plain file-list">${r.docs.map(d => `<li>${CC.icon('file')}<span class="grow">${f.esc(d.name)} <span class="badge plain">${d.type}</span></span><button class="btn sm icon ghost" data-dl="${f.esc(d.name)}">${CC.icon('download', 'ic-sm')}</button></li>`).join('')}</ul>`
+      }).el.addEventListener('click', e => { const b = e.target.closest('[data-dl]'); if (b) CC.fakeDownload(b.dataset.dl); })
+    });
+    function renderSub() {
+      const q = CC.readForm(CC.$('#f-sub')), pol = CC.$('#pol-sub').value;
+      tSub.setRows(H.submitted.filter(c => (!pol || c.policyNo === pol) && CC.has(c.claimant, q.claimant) && CC.has(c.ref, q.ref)));
+    }
+
+    const A0 = HR.agg(H.claims);
+    CC.$('#bands').innerHTML = CC.bandCards([
+      { title: 'Insured persons', value: f.num(H.insured.length), sub: H.employees.length + ' employees', tone: 'blue', key: 'insured' },
+      { title: 'Processed claims', value: f.num(H.claims.length), sub: A0.paid + ' paid', tone: 'green', key: 'processed' },
+      { title: 'Submitted claims', value: H.submitted.length, sub: 'Waiting with the insurer', tone: 'orange', key: 'submitted' },
+      { title: 'Outstanding', value: A0.outstanding, sub: f.compact(A0.outstandingAmt) + ' pending', tone: 'yellow', key: 'processed' }
+    ]);
+    CC.$('#bands').addEventListener('click', e => { const b = e.target.closest('[data-band]'); if (b) CC.activateTab('rep', b.dataset.band); });
+    const R = { ins: renderIns, proc: renderProc, sub: renderSub };
+    Object.keys(R).forEach(k => { CC.$('#f-' + k).addEventListener('input', R[k]); CC.$('#pol-' + k).addEventListener('change', R[k]); R[k](); });
+    CC.$$('[data-clear]').forEach(b => b.addEventListener('click', () => { CC.clearForm(CC.$('#' + b.dataset.clear)); R[b.dataset.clear.slice(2)](); }));
+    CC.$$('[data-export]').forEach(b => b.addEventListener('click', () => {
+      const k = b.dataset.export;
+      if (k === 'insured') CC.exportCsv('insured-persons.csv', insCols, tIns.getRows());
+      if (k === 'processed') CC.exportCsv('processed-claims.csv', procCols, tProc.getRows());
+      if (k === 'submitted') CC.exportCsv('submitted-claims.csv', subCols.slice(0, 4), tSub.getRows());
+      CC.toast('Export downloaded');
+    }));
+  }
+</script>
+<i id="end" hidden></i>
+</body>
+</html>

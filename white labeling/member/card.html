@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Card — Member Portal</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/ds.css">
+  <link rel="stylesheet" href="../assets/css/themes/member.css">
+  <link rel="expect" href="#end" blocking="render">
+  <script src="../assets/js/ui.js"></script>
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/png" href="../assets/icons/icon-32.png">
+  <link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+  <meta name="theme-color" content="#F8FAF8">
+</head>
+<body data-portal="member" data-page="card" data-title="My Card">
+<main id="page">
+  <div class="grid g-3">
+    <section class="span-2 stack" style="align-items:center">
+      <div class="policy-pills" id="pills"></div>
+      <div class="wallet-wrap">
+        <div class="wallet" id="wallet" role="button" tabindex="0" aria-label="Insurance card, press to flip">
+          <div class="wallet-face wallet-front" id="front"></div>
+          <div class="wallet-face wallet-back" id="back"></div>
+        </div>
+      </div>
+      <div class="small muted row" style="gap:6px"><svg class="ic ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg><span data-i18n>Tap the card to flip it</span></div>
+      <div class="row" id="card-actions" style="justify-content:center">
+        <button class="btn primary" id="show"></button>
+        <button class="btn" id="download"></button>
+        <button class="btn" id="install"></button>
+        <button class="btn" id="share"></button>
+      </div>
+    </section>
+
+    <aside class="stack">
+      <section class="card">
+        <div class="card-head"><h3>How hospitals use it</h3></div>
+        <div class="card-body">
+          <ol style="margin:0;padding-left:18px" class="stack small">
+            <li>Open <strong>My Card</strong> and tap <strong>Show at hospital</strong>.</li>
+            <li>The desk scans the QR code with the Provider Portal.</li>
+            <li>Your cover, family and remaining limits show up instantly. No plastic card or photocopies needed.</li>
+          </ol>
+        </div>
+      </section>
+      <section class="card">
+        <div class="card-head"><h3>On this card</h3></div>
+        <div class="card-body" id="covered"></div>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<script src="../assets/js/core.js"></script>
+<script src="../assets/vendor/qrcode.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/member.js"></script>
+<script>
+  if (Member.init()) {
+    const M = Member.data, P = M.profile, f = CC.fmt;
+    const COLORS = { OPD: ['#1e293b', '#0f172a'], HOS: ['#3b6bff', '#1737c4'], PHS: ['#5b3fd1', '#2a1a78'] };
+    let pol = M.policies.find(p => p.code === (CC.qs('p') || 'HOS')) || M.policies[0];
+    const wallet = CC.$('#wallet');
+    const holder = p => p.code === 'PHS' ? 'Raza Hussain & Nasreen Raza' : P.name;
+    const spaced = s => s.replace(/-/g, ' ');
+
+    CC.$('#show').innerHTML = CC.icon('maximize', 'ic-sm') + CC.t('Show at hospital');
+    CC.$('#download').innerHTML = CC.icon('download', 'ic-sm') + CC.t('Download card');
+    CC.$('#install').innerHTML = CC.icon('smartphone', 'ic-sm') + CC.t('Add to phone');
+    CC.$('#share').innerHTML = CC.icon('share', 'ic-sm') + CC.t('Share');
+
+    function render() {
+      const [a, b] = COLORS[pol.code];
+      wallet.style.setProperty('--card-a', a); wallet.style.setProperty('--card-b', b);
+      CC.$('#pills').innerHTML = M.policies.map(p => `<button class="chip ${p.no === pol.no ? 'active' : ''}" style="${p.no === pol.no ? 'background:var(--primary);color:#fff;border-color:var(--primary)' : ''}" data-p="${p.code}">${p.type}</button>`).join('');
+      CC.$('#front').innerHTML = `
+        <div class="w-top"><div class="w-brand"><img class="w-logo" src="../assets/brand/logo.png" alt="">Crescent Care</div><span class="w-type">${pol.code}</span></div>
+        <div class="w-chip"></div>
+        <div class="w-no">${spaced(pol.cardNo)}</div>
+        <div class="w-row"><div><span>Card holder</span><strong>${f.esc(holder(pol))}</strong></div><div style="text-align:right"><span>Valid thru</span><strong>${new Date(pol.expiry).toLocaleDateString('en-GB', { month: '2-digit', year: '2-digit' })}</strong></div></div>
+        <div class="w-row"><div><span>Policy</span><strong>${pol.no}</strong></div><div style="text-align:right"><span>Plan</span><strong>${pol.category}</strong></div></div>`;
+      CC.$('#back').innerHTML = `
+        <div class="w-back-grid">
+          <div class="w-qr">${Member.qrSvg(Member.qrPayload(pol))}</div>
+          <div class="w-help"><strong>Scan to verify cover</strong>
+            ${f.esc(P.employer)}<br>National ID ${P.cnic}<br><br>
+            24/7 helpline<br><strong style="font-size:16px">042-111-000-222</strong>
+            <div style="opacity:.7;font-size:11px;margin-top:6px">Present with a photo ID. Cashless at panel hospitals.</div></div>
+        </div>`;
+      const ppl = pol.members.map(k => M.people[k]);
+      CC.$('#covered').innerHTML = '<ul class="list-plain">' + ppl.map(p => `<li><span class="row" style="gap:10px"><span class="avatar" style="width:30px;height:30px;font-size:11px">${f.initials(p.name)}</span>${p.name}</span><span class="badge plain">${p.relation}</span></li>`).join('') + '</ul>' +
+        `<div class="kv cols-2 mt-16"><div><span>Hospital limit</span><strong>${pol.benefits.hospital ? f.money(pol.benefits.hospital) : 'NIL'}</strong></div><div><span>Outpatient limit</span><strong>${pol.benefits.opd ? f.money(pol.benefits.opd) : 'NIL'}</strong></div>
+         <div><span>Room</span><strong>${pol.benefits.room || 'NIL'}</strong></div><div><span>Valid</span><strong>${f.date(pol.effective)} – ${f.date(pol.expiry)}</strong></div></div>`;
+    }
+    CC.$('#pills').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) { pol = M.policies.find(p => p.code === b.dataset.p); wallet.classList.remove('flipped'); render(); } });
+    wallet.addEventListener('click', () => wallet.classList.toggle('flipped'));
+    wallet.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); wallet.classList.toggle('flipped'); } });
+
+    // Full-screen QR for the hospital desk
+    CC.$('#show').addEventListener('click', () => {
+      const m = CC.modal({
+        title: CC.t('Show at hospital'), subtitle: pol.type + ' · ' + pol.cardNo,
+        body: `<div class="qr-big">${Member.qrSvg(Member.qrPayload(pol), 8)}</div>
+          <div class="center mt-16"><h2>${f.esc(holder(pol))}</h2><div class="muted">${pol.cardNo} · valid until ${f.date(pol.expiry)}</div>
+          <div class="alert info mt-16" style="text-align:left">${CC.icon('sun')}<span>Turn your screen brightness up so the desk can scan it easily.</span></div></div>`
+      });
+      try { if (document.documentElement.requestFullscreen && innerWidth < 700) m.el.requestFullscreen(); } catch (e) { /* ignore */ }
+    });
+
+    // Download as a PNG image (drawn on a canvas: front + back)
+    CC.$('#download').addEventListener('click', () => {
+      const W = 1012, H = 638, G = 40, cv = document.createElement('canvas');
+      cv.width = W; cv.height = H * 2 + G;
+      const x = cv.getContext('2d');
+      const [ca, cb] = COLORS[pol.code];
+      const face = (y0) => {
+        const g = x.createLinearGradient(0, y0, W, y0 + H); g.addColorStop(0, ca); g.addColorStop(1, cb);
+        x.fillStyle = g; x.beginPath(); x.roundRect(0, y0, W, H, 44); x.fill();
+        x.fillStyle = 'rgba(255,255,255,.08)'; x.beginPath(); x.arc(W - 60, y0 + 20, 260, 0, Math.PI * 2); x.fill();
+      };
+      x.fillStyle = '#ffffff'; x.fillRect(0, 0, cv.width, cv.height);
+      face(0);
+      x.fillStyle = '#fff'; x.font = 'bold 40px Segoe UI, Arial'; x.fillText('Crescent Care', 56, 90);
+      x.font = 'bold 26px Segoe UI, Arial'; x.fillText(pol.type.toUpperCase(), 56, 136);
+      const cg = x.createLinearGradient(56, 190, 150, 260); cg.addColorStop(0, '#fde68a'); cg.addColorStop(1, '#d4a017');
+      x.fillStyle = cg; x.beginPath(); x.roundRect(56, 180, 96, 72, 12); x.fill();
+      x.fillStyle = '#fff'; x.font = '56px Consolas, monospace'; x.fillText(spaced(pol.cardNo), 56, 410);
+      x.font = '22px Segoe UI, Arial'; x.globalAlpha = .75; x.fillText('CARD HOLDER', 56, 480); x.fillText('POLICY', 56, 560); x.fillText('VALID THRU', W - 260, 480);
+      x.globalAlpha = 1; x.font = 'bold 32px Segoe UI, Arial'; x.fillText(holder(pol), 56, 518); x.fillText(pol.no, 56, 598); x.fillText(new Date(pol.expiry).toLocaleDateString('en-GB', { month: '2-digit', year: '2-digit' }), W - 260, 518);
+      const y1 = H + G; face(y1);
+      const mat = Member.qrMatrix(Member.qrPayload(pol)), n = mat.length, size = 400, cell = size / n, qx = 70, qy = y1 + (H - size) / 2;
+      x.fillStyle = '#fff'; x.beginPath(); x.roundRect(qx - 24, qy - 24, size + 48, size + 48, 24); x.fill();
+      x.fillStyle = '#0f172a'; mat.forEach((row, r) => row.forEach((d, c) => { if (d) x.fillRect(qx + c * cell, qy + r * cell, cell + .5, cell + .5); }));
+      x.fillStyle = '#fff'; x.font = 'bold 36px Segoe UI, Arial'; x.fillText('Scan to verify cover', 540, y1 + 200);
+      x.font = '26px Segoe UI, Arial'; [P.employer, 'National ID ' + P.cnic, '', '24/7 helpline', '042-111-000-222'].forEach((s, i) => x.fillText(s, 540, y1 + 260 + i * 40));
+      const a = document.createElement('a'); a.download = 'crescent-card-' + pol.code.toLowerCase() + '.png'; a.href = cv.toDataURL('image/png'); a.click();
+      CC.toast('Card saved as an image');
+    });
+
+    CC.$('#install').addEventListener('click', () => {
+      if (CC.install()) return;
+      CC.modal({
+        title: CC.t('Add to phone'),
+        body: `<p>Install the portal on your phone so your card opens with one tap, even with weak signal.</p>
+          <div class="grid g-2 mt-16">
+            <div class="card"><div class="card-body"><strong>Android (Chrome)</strong><ol class="small" style="padding-left:18px;margin:8px 0 0"><li>Open this page in Chrome</li><li>Tap the ⋮ menu</li><li>Choose <em>Install app</em></li></ol></div></div>
+            <div class="card"><div class="card-body"><strong>iPhone (Safari)</strong><ol class="small" style="padding-left:18px;margin:8px 0 0"><li>Open this page in Safari</li><li>Tap the Share button</li><li>Choose <em>Add to Home Screen</em></li></ol></div></div>
+          </div>`
+      });
+    });
+    CC.$('#share').addEventListener('click', async () => {
+      const text = 'Crescent Care card ' + pol.cardNo + ' · ' + holder(pol) + ' · Policy ' + pol.no + ' · valid until ' + f.date(pol.expiry);
+      try { if (navigator.share) { await navigator.share({ title: 'My insurance card', text }); return; } } catch (e) { return; }
+      try { await navigator.clipboard.writeText(text); CC.toast('Card details copied'); } catch (e) { CC.toast(text, 'info'); }
+    });
+    render();
+  }
+</script>
+<i id="end" hidden></i>
+</body>
+</html>

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useMe } from '@/api/queries'
-import { LOGO } from '@/lib/assets'
+import { BRAND } from '@/lib/whitelabel'
 import { firstName } from '@/lib/format'
 import { welcomeFor } from '@/lib/welcome'
 
@@ -63,7 +63,7 @@ export function Intro() {
           <circle className="m-intro-arc a2" cx="75" cy="75" r="68" pathLength="300" />
           <circle className="m-intro-arc a3" cx="75" cy="75" r="68" pathLength="300" />
         </svg>
-        <img src={LOGO} alt="" />
+        <img src={BRAND.logo} alt="" />
       </div>
       <div className="m-intro-hello">
         {hello ? (
@@ -71,7 +71,7 @@ export function Intro() {
             <span className="w1">{hello},</span> <span className="w2">{name}</span>
           </>
         ) : (
-          <span className="w1">Crescent Care</span>
+          <span className="w1">{BRAND.name}</span>
         )}
       </div>
       <div className="m-intro-sub">Your health cover, in one place</div>

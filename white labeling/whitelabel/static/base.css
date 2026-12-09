@@ -1,0 +1,31 @@
+/* Shared look for the app's own pages (accounts, network, password). */
+@font-face { font-family: Figtree; src: url("/assets/fonts/figtree-latin-wght.woff2") format("woff2"); font-weight: 300 900; }
+@font-face { font-family: Bricolage; src: url("/assets/fonts/bricolage-latin-wght.woff2") format("woff2"); font-weight: 200 800; }
+:root { --brand: #141A22; --on: #FFFFFF; --canvas: #F4F5F7; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--canvas); color: #141A22; font: 400 14.5px/1.55 Figtree, system-ui, sans-serif; }
+header { position: sticky; top: 16px; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; width: min(1000px, calc(100% - 32px)); margin: 16px auto 0; padding: 12px 14px 12px 24px; border-radius: 28px; background: #fff; box-shadow: 0 1px 2px rgba(20, 26, 34, .09), 0 12px 28px -22px rgba(20, 26, 34, .35); }
+header strong { display: flex; align-items: center; gap: 10px; font: 650 18px Bricolage, Figtree, sans-serif; }
+header img { width: 32px; height: 32px; object-fit: contain; }
+main { width: min(1000px, calc(100% - 32px)); margin: 0 auto; padding: 24px 0 96px; }
+main.narrow { width: min(420px, calc(100% - 32px)); }
+h1 { margin: 0 0 16px; font: 650 clamp(28px, 3.4vw, 38px)/1.1 Bricolage, Figtree, sans-serif; letter-spacing: -.03em; }
+h2 { margin: 0; font: 600 20px Bricolage, Figtree, sans-serif; }
+.card { margin-bottom: 16px; padding: 20px; border: 1px solid #E4E7EC; border-radius: 20px; background: #fff; }
+.head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 34px; padding: 0 14px; border: 1px solid #D5D9E0; border-radius: 999px; background: #fff; color: #141A22; font: 600 13px Figtree, sans-serif; text-decoration: none; cursor: pointer; }
+.btn.primary { border-color: var(--brand); background: var(--brand); color: var(--on); }
+.btn.danger { border-color: transparent; color: #B3243A; }
+input { width: 100%; height: 40px; padding: 0 12px; border: 1px solid #D5D9E0; border-radius: 10px; font: inherit; color: inherit; }
+input:focus-visible, .btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+label { display: block; margin: 12px 0 6px; font-size: 13px; font-weight: 600; }
+form.inline { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+form.inline input { flex: 1 1 180px; width: auto; }
+.list { margin: 12px 0 0; padding: 0; list-style: none; }
+.list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 0; border-top: 1px solid #EEF0F3; }
+.muted { color: #5B6472; }
+.swatches { display: inline-flex; gap: 4px; vertical-align: middle; }
+.swatches i { width: 22px; height: 22px; border-radius: 6px; }
+.notice { padding: 14px 16px; border-radius: 14px; background: #FDF0D8; overflow-wrap: anywhere; }
+.notice[hidden] { display: none; }
+.error { min-height: 1.5em; color: #B3243A; }

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Utilization — Member Portal</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/ds.css">
+  <link rel="stylesheet" href="../assets/css/themes/member.css">
+  <link rel="expect" href="#end" blocking="render">
+  <script src="../assets/js/ui.js"></script>
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/png" href="../assets/icons/icon-32.png">
+  <link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+  <meta name="theme-color" content="#F8FAF8">
+</head>
+<body data-portal="member" data-page="utilization" data-title="Utilization">
+<main id="page">
+  <div class="page-head">
+    <div><h1>Utilization</h1><p>How much of each limit has been spent, and how much is left.</p></div>
+    <select class="input" id="policy" style="max-width:340px"></select>
+  </div>
+
+  <!-- Policy summary card -->
+  <section class="card mb-16">
+    <div class="card-head"><div><h3 id="ptype"></h3><p id="pnote"></p></div><span class="badge primary" id="pno"></span></div>
+    <div class="card-body">
+      <div class="grid g-3" id="summary"></div>
+      <div class="progress mt-16"><div id="bar"></div></div>
+    </div>
+  </section>
+
+  <h2 class="mb-8" data-i18n>Individual statistics</h2>
+  <div class="grid g-auto-lg" id="people"></div>
+</main>
+
+<script src="../assets/js/core.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/member.js"></script>
+<script>
+  if (Member.init()) {
+    const M = Member.data, f = CC.fmt;
+    const sel = CC.$('#policy');
+    sel.innerHTML = Member.policyOptions(CC.qs('policy') || M.policies[0].no);
+
+    function render() {
+      const p = Member.policy(sel.value);
+      const limit = p.sharedLimit ? p.limit : p.limit * p.members.length;
+      const used = M.utilisation(p);
+      const isHosp = p.code !== 'OPD';
+      CC.$('#ptype').textContent = p.type;
+      CC.$('#pno').textContent = p.no;
+      CC.$('#pnote').textContent = p.sharedLimit ? 'One limit shared by the whole family' : 'Limit of ' + f.money(p.limit) + ' per covered person';
+      CC.$('#summary').innerHTML = [
+        ['wallet', 'Limit', limit, ''], ['activity', 'Utilization', used, 'warning'], ['check-circle', 'Balance', limit - used, 'success']
+      ].map(([ic, l, v, t]) => `<div class="tile" style="box-shadow:none"><div class="tile-ic ${t}">${CC.icon(ic)}</div><div><div class="label">${l}</div><div class="value">${f.money(v)}</div></div></div>`).join('');
+      CC.$('#bar').style.width = (used / limit * 100) + '%';
+
+      CC.$('#people').innerHTML = p.members.map(k => {
+        const per = M.people[k];
+        const u = M.utilisation(p, k);
+        const body = p.sharedLimit
+          ? `<div class="kv cols-2"><div><span>Utilization</span><strong>${f.money(u)}</strong></div><div><span>Share of family use</span><strong>${used ? f.pct(u / used * 100) : '0%'}</strong></div></div>`
+          : `<div class="kv" style="grid-template-columns:repeat(3,1fr)"><div><span>Limit</span><strong>${f.compact(p.limit)}</strong></div><div><span>Utilization</span><strong>${f.compact(u)}</strong></div><div><span>Balance</span><strong>${f.compact(p.limit - u)}</strong></div></div>
+             <div class="progress mt-16 ${u / p.limit > .8 ? 'danger' : u / p.limit > .5 ? 'warning' : ''}"><div style="width:${u / p.limit * 100}%"></div></div>`;
+        return `<div class="card"><div class="card-body">
+          <div class="row mb-16"><span class="avatar">${f.initials(per.name)}</span><div><strong>${per.name}</strong><div class="small muted">${per.relation} · ${per.age} yrs</div></div>
+          ${isHosp ? `<button class="btn sm soft" style="margin-left:auto" data-details="${k}">See Details</button>` : ''}</div>
+          ${body}</div></div>`;
+      }).join('');
+    }
+    sel.addEventListener('change', render);
+
+    CC.$('#people').addEventListener('click', e => {
+      const b = e.target.closest('[data-details]');
+      if (!b) return;
+      const p = Member.policy(sel.value), per = M.people[b.dataset.details], u = M.utilisation(p, per.key);
+      CC.modal({
+        title: per.name, subtitle: p.type + ' · ' + p.no,
+        body: `<div class="kv"><div><span>Gender</span><strong>${per.gender}</strong></div><div><span>Relation</span><strong>${per.relation}</strong></div>
+               <div><span>Age</span><strong>${per.age}</strong></div><div><span>Member code</span><strong class="mono">${per.memberCode}</strong></div></div>
+               <div class="section-title mt-24">Core benefits</div>
+               <table class="table"><thead><tr><th>Benefit</th><th class="num">Limit</th><th class="num">Utilization</th><th class="num">Balance</th></tr></thead>
+               <tbody><tr><td>Hospitalization</td><td class="num">${f.money(p.limit)}</td><td class="num">${f.money(u)}</td><td class="num">${f.money(p.limit - u)}</td></tr></tbody></table>`
+      });
+    });
+    render();
+  }
+</script>
+<i id="end" hidden></i>
+</body>
+</html>

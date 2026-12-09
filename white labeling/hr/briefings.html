@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Briefings — HR Portal</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/ds.css">
+  <link rel="stylesheet" href="../assets/css/themes/hr.css">
+  <link rel="expect" href="#end" blocking="render">
+  <script src="../assets/js/ui.js"></script>
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/png" href="../assets/icons/icon-32.png">
+  <link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+  <meta name="theme-color" content="#F5EFFB">
+</head>
+<body data-portal="hr" data-page="briefings" data-title="Briefings">
+<main id="page"></main>
+
+<script src="../assets/js/core.js"></script>
+<script src="../assets/js/charts.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/hr.js"></script>
+<script src="../assets/js/wellness.js"></script>
+<script src="../assets/js/cases.js"></script>
+<script src="../assets/js/briefings.js"></script>
+<script>
+  const user = HR.init();
+  if (user) Briefings.mount(document.getElementById('page'), user);
+</script>
+<i id="end" hidden></i>
+</body>
+</html>

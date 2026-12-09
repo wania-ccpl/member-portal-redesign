@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Family — Member Portal</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/ds.css">
+  <link rel="stylesheet" href="../assets/css/themes/member.css">
+  <link rel="expect" href="#end" blocking="render">
+  <script src="../assets/js/ui.js"></script>
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/png" href="../assets/icons/icon-32.png">
+  <link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+  <meta name="theme-color" content="#F8FAF8">
+</head>
+<body data-portal="member" data-page="family" data-title="Family">
+<main id="page">
+  <div class="page-head"><div><h1 data-i18n>Your family</h1><p>Everyone covered, and how much cover each person has left this year.</p></div></div>
+
+  <div class="family-grid mb-16" id="family-grid"></div>
+
+  <div class="grid g-3">
+    <section class="card span-2">
+      <div class="card-head"><div><h3 id="p-name"></h3><p id="p-sub"></p></div><a class="btn sm soft" href="claims.html">Submit a claim</a></div>
+      <div class="card-body">
+        <div id="p-policies" class="stack"></div>
+        <div class="section-title mt-24">Recent claims</div>
+        <div id="p-claims"></div>
+      </div>
+    </section>
+    <section class="card">
+      <div class="card-head"><h3 data-i18n>Reminders</h3></div>
+      <div class="card-body"><ul class="list-plain" id="reminders"></ul></div>
+    </section>
+  </div>
+</main>
+
+<script src="../assets/js/core.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/member.js"></script>
+<script>
+  if (Member.init()) {
+    const M = Member.data, f = CC.fmt;
+    const people = Object.values(M.people);
+    let sel = CC.qs('p') || 'self';
+    const COLORS = { self: '#0f766e', spouse: '#db2777', son: '#2563eb', daughter: '#f59e0b', father: '#7c3aed', mother: '#e11d48' };
+    if (document.documentElement.hasAttribute('data-wl')) {   // white-label: one color per person from the brand palette
+      const pal = getComputedStyle(document.body).getPropertyValue('--chart-palette').split(',').map(c => c.trim()).filter(Boolean);
+      if (pal.length) Object.keys(COLORS).forEach((k, i) => { COLORS[k] = pal[i % pal.length]; });
+    }
+
+    function pctLeft(key) {
+      const cov = Member.personCover(key);
+      const limit = cov.reduce((s, c) => s + c.limit, 0), left = cov.reduce((s, c) => s + c.left, 0);
+      return { pct: limit ? left / limit * 100 : 0, left, limit };
+    }
+    const ringTone = pct => 'var(--' + Member.coverTone(pct) + ')';
+    function ring(pct, color, inner) {
+      const r = 46, c = 2 * Math.PI * r;
+      return `<div class="ring"><svg viewBox="0 0 108 108"><circle cx="54" cy="54" r="${r}" fill="none" stroke="var(--neutral-soft)" stroke-width="9"/>
+        <circle cx="54" cy="54" r="${r}" fill="none" stroke="${color}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c * (1 - pct / 100)).toFixed(1)}" style="transition:stroke-dashoffset 1s ease"/></svg>
+        <div class="ring-in" style="background:color-mix(in srgb, ${color} 14%, var(--surface));color:${color}">${inner}</div></div>`;
+    }
+    function renderGrid() {
+      CC.$('#family-grid').innerHTML = people.map(p => {
+        const x = pctLeft(p.key);
+        return `<div class="card fam-card ${p.key === sel ? 'active' : ''}" data-k="${p.key}">${ring(x.pct, ringTone(x.pct), f.initials(p.name))}
+          <strong>${p.name}</strong><div class="small muted">${p.relation} · ${p.age} yrs</div>
+          <div class="mt-8"><strong style="color:${ringTone(x.pct)}">${f.pct(x.pct)}</strong> <span class="ring-label" data-i18n>Cover left</span></div></div>`;
+      }).join('');
+      CC.applyI18n(CC.$('#family-grid'));
+    }
+    function renderPerson() {
+      const p = M.people[sel];
+      CC.$('#p-name').textContent = p.name;
+      CC.$('#p-sub').textContent = p.relation + ' · ' + p.gender + ' · born ' + f.date(p.dob) + ' · member code ' + p.memberCode;
+      CC.$('#p-policies').innerHTML = Member.personCover(sel).map(c => {
+        const pct = c.limit ? (c.limit - c.left) / c.limit * 100 : 0;
+        return `<div><div class="row between"><strong>${c.policy.type}</strong><span class="small muted">${c.shared ? 'Shared family limit' : 'Personal limit'}</span></div>
+          <div class="progress mt-8 ${pct > 80 ? 'danger' : pct > 50 ? 'warning' : 'success'}"><div style="width:${pct}%"></div></div>
+          <div class="row between small mt-8"><span>${c.shared ? 'This person used ' + f.money(c.used) : 'Used ' + f.money(c.used)}</span><span><strong>${f.money(c.left)}</strong> left of ${f.money(c.limit)}</span></div></div>`;
+      }).join('');
+      const cl = M.processed.filter(c => c.personKey === sel).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4);
+      CC.$('#p-claims').innerHTML = cl.length ? '<ul class="list-plain">' + cl.map(c => `<li><span>${f.date(c.date)} · ${c.serviceCode}<div class="small muted">${c.provider}</div></span><span class="row">${f.money(c.amount)} ${CC.badge(c.status)}</span></li>`).join('') + '</ul>'
+        : '<div class="muted small">No claims this year. </div>';
+    }
+    CC.$('#family-grid').addEventListener('click', e => { const c = e.target.closest('[data-k]'); if (c) { sel = c.dataset.k; renderGrid(); renderPerson(); } });
+
+    // reminders
+    const phs = M.policies.find(p => p.code === 'PHS');
+    const renewIn = Math.round((new Date(phs.expiry) - MOCK.TODAY) / 864e5);
+    const nextBirthday = people.map(p => { const d = new Date(p.dob); d.setFullYear(MOCK.TODAY.getFullYear()); if (d < MOCK.TODAY) d.setFullYear(d.getFullYear() + 1); return { p, d }; }).sort((a, b) => a.d - b.d)[0];
+    const opd = Member.opdUse();
+    CC.$('#reminders').innerHTML = [
+      ['calendar', "Parents' cover renews in " + renewIn + ' days', 'On ' + f.date(phs.expiry) + ' for Raza Hussain and Nasreen Raza'],
+      ['heart', 'Free annual health check', 'Available for you and Sana. Book at a panel lab before 31 Dec.'],
+      ['activity', 'Family outpatient limit ' + f.pct(opd.pct) + ' used', f.money(opd.limit - opd.used) + ' left for the rest of the year'],
+      ['star', nextBirthday.p.name.split(' ')[0] + "'s birthday", f.date(nextBirthday.d) + ': a good time for a routine check-up'],
+      ['shield', 'Children covered until 25', 'Hamza and Ayesha are covered on the hospitalisation and outpatient policies']
+    ].map(([ic, t, s]) => `<li style="justify-content:flex-start;align-items:flex-start;gap:12px"><span class="tile-ic" style="width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:var(--primary-soft);color:var(--primary);flex:none">${CC.icon(ic, 'ic-sm')}</span><span><strong style="font-size:13.5px">${t}</strong><div class="small muted">${s}</div></span></li>`).join('');
+
+    renderGrid(); renderPerson();
+  }
+</script>
+<i id="end" hidden></i>
+</body>
+</html>

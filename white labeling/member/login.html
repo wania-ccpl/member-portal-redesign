@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in — Crescent Care</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/login.css">
+  <script src="../assets/js/login-shell.js"></script>
+  <script>LoginShell.mount(new URLSearchParams(location.search).get("as") === "hr" ? "hr" : "member");</script>
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/png" href="../assets/icons/icon-32.png">
+  <link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+  <meta name="theme-color" content="#0f766e">
+</head>
+<!-- Shared sign-in page for the Member and HR portals. ?as=hr opens the HR variant. -->
+<body data-portal="member" class="auth-page">
+  <main class="auth-card">
+    <section class="auth-art">
+      <div>
+        <h1 id="side-title">Your health cover, in one place.</h1>
+        <p id="side-text">Check your cover and your family's, see how much of each limit is left, and submit reimbursement claims online.</p>
+      </div>
+      <ul class="auth-points" id="side-list"></ul>
+      <div class="auth-foot">© 2026 Crescent Care. All rights reserved.</div>
+    </section>
+
+    <section class="auth-form">
+      <div class="auth-logo"><img src="../assets/brand/logo.png" alt="">Crescent Care</div>
+      <div class="seg" id="who">
+        <button type="button" data-who="member" class="active">Member</button>
+        <button type="button" data-who="hr">HR</button>
+      </div>
+      <h2 id="form-title">Sign in to Member Portal</h2>
+      <p class="auth-sub" id="form-sub">Use the username and password from your welcome email.</p>
+
+      <form id="login" class="auth-fields" novalidate>
+        <div class="alert danger hidden" id="err"></div>
+        <div class="field hidden" id="company-field">
+          <label for="company">Company code</label>
+          <input class="input" id="company" autocomplete="organization" placeholder="e.g. NTX001">
+        </div>
+        <div class="field">
+          <label for="username">Username</label>
+          <input class="input" id="username" autocomplete="username" placeholder="Username">
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input class="input" id="password" type="password" autocomplete="current-password" placeholder="Password">
+        </div>
+        <button class="btn primary block auth-submit" type="submit">Sign In <svg class="ic ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button>
+        <p class="auth-alt"><a href="#" id="support">Contact support</a></p>
+      </form>
+
+      <div class="demo-box" id="demo"></div>
+      <a class="auth-back" href="../index.html">← All portals</a>
+    </section>
+  </main>
+
+  <script src="../assets/js/core.js"></script>
+  <script src="../assets/js/data.js"></script>
+  <script>
+    const M = MOCK.member, H = MOCK.hr;
+    let who = CC.qs('as') === 'hr' ? 'hr' : 'member';
+
+    const COPY = {
+      member: {
+        title: 'Your health cover, in one place.',
+        text: "Check your cover and your family's, see how much of each limit is left, and submit reimbursement claims online.",
+        list: ['Insurance cards for every policy', 'Limit utilization per family member', 'Submit and track reimbursement claims'],
+        form: 'Sign in to Member Portal', sub: 'Use the username and password from your welcome email.',
+        demo: 'Demo: <button type="button" data-fill>ahmed.raza / demo123</button>'
+      },
+      hr: {
+        title: "Your company's health programme at a glance.",
+        text: 'Monitor people covered, premium, claims and costs. Filter, export and download forms.',
+        list: ['Headline KPIs and trends', 'Policy-wise and employee-wise claim analysis', 'Exportable reports and forms'],
+        form: 'Sign in to HR Portal', sub: 'HR users sign in with their company code, username and password.',
+        demo: 'Demo: <button type="button" data-fill>NTX001 / hr.admin / demo123</button>'
+      }
+    };
+
+    function apply() {
+      document.body.dataset.portal = who;
+      LoginShell.mount(who);
+      const c = COPY[who];
+      CC.$('#side-title').textContent = c.title;
+      CC.$('#side-text').textContent = c.text;
+      CC.$('#side-list').innerHTML = c.list.map(x => '<li>' + CC.icon('check-circle') + x + '</li>').join('');
+      CC.$('#form-title').textContent = c.form;
+      CC.$('#form-sub').textContent = c.sub;
+      CC.$('#demo').innerHTML = c.demo;
+      CC.$('#company-field').classList.toggle('hidden', who !== 'hr');
+      CC.$$('#who button').forEach(b => b.classList.toggle('active', b.dataset.who === who));
+      CC.$('#err').classList.add('hidden');
+      history.replaceState(null, '', who === 'hr' ? '?as=hr' : location.pathname);
+    }
+    CC.$('#who').addEventListener('click', e => { const b = e.target.closest('[data-who]'); if (b) { who = b.dataset.who; apply(); } });
+    CC.$('#demo').addEventListener('click', e => {
+      if (!e.target.matches('[data-fill]')) return;
+      if (who === 'hr') { CC.$('#company').value = H.credentials.company; CC.$('#username').value = H.credentials.username; }
+      else CC.$('#username').value = M.credentials.username;
+      CC.$('#password').value = 'demo123';
+    });
+    CC.$('#support').addEventListener('click', e => { e.preventDefault(); CC.toast('Support: support@crescentcare.example · 042-111-000-222', 'info'); });
+
+    CC.$('#login').addEventListener('submit', e => {
+      e.preventDefault();
+      const u = CC.$('#username').value.trim(), p = CC.$('#password').value, c = CC.$('#company').value.trim().toUpperCase();
+      const err = CC.$('#err');
+      const fail = msg => { err.innerHTML = CC.icon('alert') + '<span>' + msg + '</span>'; err.classList.remove('hidden'); };
+      if (!u || !p || (who === 'hr' && !c)) return fail('Please fill in all fields.');
+
+      if (who === 'member') {
+        if (u !== M.credentials.username || p !== M.credentials.password) return fail('Invalid username or password.');
+        CC.session.set('member', { name: M.profile.name, firstName: M.profile.firstName, subtitle: M.profile.employer, employer: M.profile.employer });
+        location.href = 'dashboard.html';
+      } else {
+        if (c !== H.credentials.company || u !== H.credentials.username || p !== H.credentials.password) return fail('Invalid company code, username or password.');
+        CC.session.set('hr', { name: H.user.name, firstName: H.user.firstName, subtitle: H.user.title + ' · ' + H.company.name, company: H.company });
+        location.href = '../hr/dashboard.html';
+      }
+    });
+    apply();
+  </script>
+</body>
+</html>

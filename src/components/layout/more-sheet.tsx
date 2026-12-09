@@ -7,9 +7,11 @@ import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { Glyph, type GlyphName } from "@/components/app/glyph";
 import { HELPLINE, HELPLINE_TEL } from "@/components/app/sheets";
+import { Icon } from "@/components/icon";
 import { Sheet } from "@/components/sheet";
 import { install, useInstall } from "@/lib/install";
 import { setTheme, useTheme } from "@/lib/theme";
+import { BRAND, WL, WL_PAGES, goToServer } from "@/lib/whitelabel";
 
 type To =
   | "/claims/new"
@@ -87,7 +89,7 @@ export function MoreSheet({ open, onClose, onSignOut }: { open: boolean; onClose
                       toast("To install: tap the Share button in Safari, then Add to Home Screen.", { duration: 8000 });
                       return;
                     }
-                    void install().then((ok) => ok && toast.success("Crescent Care is on your home screen."));
+                    void install().then((ok) => ok && toast.success(`${BRAND.name} is on your home screen.`));
                   }}
                 >
                   <Glyph name="download" />
@@ -125,6 +127,12 @@ export function MoreSheet({ open, onClose, onSignOut }: { open: boolean; onClose
               Dark
             </button>
           </div>
+          {WL && !WL.viewing && (
+            <button type="button" className="more-out wl-password" onClick={() => goToServer(WL_PAGES.password)}>
+              <Icon name="lock" size={18} />
+              Password
+            </button>
+          )}
           <button
             type="button"
             className="more-out"

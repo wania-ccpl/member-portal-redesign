@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard — Member Portal</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/ds.css">
+  <link rel="stylesheet" href="../assets/css/themes/member.css">
+  <link rel="expect" href="#end" blocking="render">
+  <script src="../assets/js/ui.js"></script>
+  <script src="../assets/js/hero-viz.js"></script>
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/png" href="../assets/icons/icon-32.png">
+  <link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+  <meta name="theme-color" content="#F8FAF8">
+</head>
+<body data-portal="member" data-page="dashboard" data-title="Dashboard">
+<main id="page">
+
+  <!-- Quick actions: the four things members do most -->
+  <nav class="quick mb-24" id="quick" aria-label="Quick actions"></nav>
+
+  <!-- ONE hero: cover used vs remaining -->
+  <section class="hero-card on-hero mb-24" aria-label="Your cover at a glance">
+    <div class="hero-gauge" id="gauge"></div>
+    <div class="hero-side">
+      <div class="hero-top"><div><span class="eyebrow">Your cover at a glance</span><h2>How much of your cover is left</h2></div><a class="btn sm" href="utilization.html">See utilization</a></div>
+      <dl class="legend" id="figures"></dl>
+      <p class="hero-note" id="gauge-note"></p>
+    </div>
+  </section>
+
+  <!-- For you: the top personal nudges (the rest live in the bell) -->
+  <section class="mb-24">
+    <div class="row between mb-8"><h2 data-i18n>For you</h2></div>
+    <div class="nudges" id="nudges"></div>
+  </section>
+
+  <!-- 1. Insurance cards + 2. Profile summary -->
+  <div class="grid g-3 mb-16">
+    <section class="span-2">
+      <div class="row between mb-8"><h2 data-i18n>My insurance cards</h2><span class="small muted">Tap a card behind to bring it forward</span></div>
+      <div class="wallet-row">
+        <div class="stack-cards" id="cards"></div>
+        <div class="stack-info" id="card-info"></div>
+      </div>
+      <div class="fam-strip">
+        <div class="row between mb-8"><h3>Family cover left</h3><a class="small" href="family.html">Open family hub →</a></div>
+        <div class="fam-strip-list" id="fam-strip"></div>
+      </div>
+    </section>
+    <section class="card profile-card">
+      <div class="card-head"><h3 data-i18n>Profile summary</h3><a class="btn sm soft" href="profile.html" data-i18n>More Details</a></div>
+      <div class="card-body" id="profile"></div>
+    </section>
+  </div>
+
+  <!-- 3. Utilization summary + 6. Available limits -->
+  <div class="grid g-3 mb-16">
+    <section class="card span-2">
+      <div class="card-head">
+        <div><h3 data-i18n>Utilization summary</h3><p>Policy year 2026</p></div>
+        <div class="tabs tabs-sm" data-tabs="util"><button data-tab="type" class="active">By policy</button><button data-tab="month">By month</button></div>
+      </div>
+      <div class="card-body">
+        <div data-tab-panel="util:type" class="util-type">
+          <div class="chart-box sm" id="ch-type"></div>
+          <div class="legend" id="type-legend"></div>
+        </div>
+        <div data-tab-panel="util:month" class="hidden"><div class="chart-box" id="ch-month"></div></div>
+        <div class="split-bar mt-16" id="overall"></div>
+      </div>
+    </section>
+    <section class="card">
+      <div class="card-head"><h3 data-i18n>Available limits</h3><a class="btn sm soft" href="utilization.html">Details</a></div>
+      <div class="card-body stack" id="avail"></div>
+    </section>
+  </div>
+
+  <!-- 4. Recent claims + 5. Claims summary -->
+  <div class="grid g-3">
+    <section class="card span-2">
+      <div class="card-head"><h3 data-i18n>Recent claims</h3><a class="btn sm soft" href="claims.html" data-i18n>View Claims</a></div>
+      <div class="card-body tight" id="recent"></div>
+    </section>
+    <section class="card">
+      <div class="card-head"><h3 data-i18n>Claims summary</h3></div>
+      <div class="card-body stack" id="claims-summary"></div>
+    </section>
+  </div>
+</main>
+
+<script src="../assets/js/core.js"></script>
+<script src="../assets/js/charts.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/member.js"></script>
+<script>
+  if (Member.init()) {
+    const M = Member.data, f = CC.fmt, P = M.profile;
+
+    // Quick actions
+    CC.$('#quick').innerHTML = [
+      ['card.html', 'qr', 'Show my card', 'At any panel hospital'],
+      ['claims.html', 'camera', 'Submit a claim', 'Snap a receipt'],
+      ['hospitals.html', 'map-pin', 'Find a hospital', 'Cashless, near you'],
+      ['doctor.html', 'video', 'Talk to a doctor', 'Free video consult']
+    ].map(([h, ic, t, s]) => `<a class="qa" href="${h}"><span class="qa-ic">${CC.icon(ic)}</span><span><strong>${t}</strong><small>${s}</small></span></a>`).join('');
+
+    // For you: top 3
+    CC.$('#nudges').innerHTML = Member.alerts().slice(0, 3).map(n => `<a class="nudge" href="${n.href}"><span class="tile-ic ${n.tone}">${CC.icon(n.icon)}</span><span><strong>${f.esc(n.title)}</strong><span>${f.esc(n.text)}</span></span></a>`).join('');
+
+    // hero gauge: cover used vs remaining across all policies (same totals as the rest of the page)
+    const TH = Member.totals();
+    DS.vizRings(CC.$('#gauge'), {
+      rings: TH.byPolicy.map((x, i) => ({ value: x.used, total: x.limit, tone: ['gauge-2', 'gauge-1', 'saffron'][i % 3] })),
+      center: { label: 'Cover left', value: TH.balance, prefix: 'Rs ', format: v => f.compact(v).replace(/^Rs /, ''), sub: Math.round(TH.balance / Math.max(1, TH.limit) * 100) + '% of ' + f.compact(TH.limit) },
+      aria: 'Cover used per policy: ' + TH.byPolicy.map(x => x.policy.type + ' ' + Math.round(x.used / Math.max(1, x.limit) * 100) + '%').join(', ') + '. Remaining ' + f.compact(TH.balance) + ' of ' + f.compact(TH.limit)
+    });
+    CC.$('#figures').innerHTML = TH.byPolicy.map((x, i) => `<div class="lg dot-${['gauge-2', 'gauge-1', 'saffron'][i % 3]}"><dt><i></i>${f.esc(x.policy.type)}</dt><dd class="figure">${f.compact(x.balance)}<span class="small muted" style="font-weight:500">left · ${Math.round(x.used / Math.max(1, x.limit) * 100)}% used</span></dd></div>`).join('');
+    CC.$('#gauge-note').textContent = 'Each ring is one policy: the filled part is what has been used.';
+
+    // 1. Insurance cards: health-card style, stacked; tap a card behind to bring it forward
+    const T0 = Member.totals();
+    let order = [2, 0, 1];                              // last = front card (hospitalisation)
+    const ICON = { OPD: 'activity', HOS: 'hospital', PHS: 'heart' };
+    const ecg = '<svg class="hc-ecg" viewBox="0 0 240 40" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="0,24 70,24 82,24 90,8 100,36 110,4 118,24 150,24 158,18 166,24 240,24"/></svg>';
+    function renderCards() {
+      CC.$('#cards').innerHTML = order.map((idx, pos) => {
+        const p = M.policies[idx], back = order.length - 1 - pos;
+        const holder = p.code === 'PHS' ? 'Raza Hussain & Nasreen Raza' : P.name;
+        return `<article class="scard hc hc-${p.code.toLowerCase()}" data-i="${idx}" style="--back:${back}" tabindex="0" aria-label="${p.type} health card">
+          <div class="hc-band">
+            <span class="hc-brand"><img src="../assets/brand/logo.png" alt="">Crescent Care</span>
+            <span class="hc-type">${CC.icon(ICON[p.code], 'ic-sm')}${p.type}</span>
+          </div>
+          <div class="hc-body">
+            <div class="hc-row">
+              <div><span class="hc-label">Member</span><strong class="hc-name">${f.esc(holder)}</strong></div>
+              <span class="hc-cross" aria-hidden="true">+</span>
+            </div>
+            <div class="hc-row hc-meta">
+              <div><span class="hc-label">Card no.</span><strong class="mono">${p.cardNo}</strong></div>
+              <div><span class="hc-label">Plan</span><strong>${p.category}</strong></div>
+              <div><span class="hc-label">Valid until</span><strong>${f.date(p.expiry)}</strong></div>
+            </div>
+            ${ecg}
+          </div>
+        </article>`;
+      }).join('');
+      const p = M.policies[order[order.length - 1]], x = T0.byPolicy[order[order.length - 1]];
+      const left = x.balance / x.limit * 100;
+      CC.$('#card-info').innerHTML = `<div class="small muted">${p.type} · ${p.no}</div>
+        <div class="hc-left mt-8"><span class="hc-label">Cover left</span><strong>${f.money(x.balance)}</strong></div>
+        <div class="progress success mt-8"><div style="width:${left}%"></div></div>
+        <div class="small muted mt-8">${f.pct(left)} of ${f.money(x.limit)} ${p.sharedLimit ? 'shared by the family' : 'across covered members'}</div>
+        <div class="sc-members mt-16">${p.members.map(k => `<span class="avatar" title="${M.people[k].name} · ${M.people[k].relation}">${f.initials(M.people[k].name)}</span>`).join('')}</div>
+        <div class="row mt-16"><a class="btn sm primary" href="card.html?p=${p.code}">${CC.icon('qr', 'ic-sm')}Show at hospital</a><a class="btn sm" href="card.html?p=${p.code}">Card details</a></div>`;
+    }
+    CC.$('#cards').addEventListener('click', e => {
+      const c = e.target.closest('.scard'); if (!c) return;
+      const i = +c.dataset.i;
+      if (i === order[order.length - 1]) { location.href = 'card.html?p=' + M.policies[i].code; return; }
+      order = order.filter(x => x !== i).concat(i);
+      renderCards();
+    });
+    CC.$('#cards').addEventListener('keydown', e => {
+      const c = e.target.closest('.scard');
+      if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); c.click(); }
+    });
+    renderCards();
+
+    // Family cover left: one chip per covered person (across their policies)
+    CC.$('#fam-strip').innerHTML = Object.values(M.people).map(pp => {
+      const cov = Member.personCover(pp.key);
+      const limit = cov.reduce((s, c) => s + c.limit, 0), left = cov.reduce((s, c) => s + c.left, 0);
+      const pct = limit ? left / limit * 100 : 0;
+      return `<a class="fam-chip" href="family.html?p=${pp.key}"><span class="avatar">${f.initials(pp.name)}</span>
+        <div class="fc-text"><strong>${f.esc(pp.name.split(' ')[0])} <small style="display:inline">· ${pp.relation}</small></strong>
+        <small>${f.compact(left)} left · ${f.pct(pct)}</small>
+        <div class="progress ${Member.coverTone(pct)}"><div style="width:${pct}%"></div></div></div></a>`;
+    }).join('');
+
+    // 2. Profile summary
+    const hos = M.policies[1];
+    CC.$('#profile').innerHTML = `
+      <div class="row" style="flex-wrap:nowrap;gap:14px"><span class="avatar" style="width:54px;height:54px;font-size:18px">${f.initials(P.name)}</span>
+        <div><strong style="font-size:16px">${f.esc(P.name)}</strong><div class="small muted">Self · ${P.gender}, ${P.age} · ${P.plan} plan</div></div></div>
+      <div class="kv cols-2 mt-16">
+        <div><span>National ID</span><strong>${P.cnic}</strong></div><div><span>Policy dates</span><strong>${f.date(hos.effective)} – ${f.date(hos.expiry)}</strong></div>
+      </div>
+      <div class="section-title mt-16" data-i18n>Family members</div>
+      <ul class="list-plain">${Object.values(M.people).filter(p => p.key !== 'self').map(p => `<li><span class="row" style="gap:10px;flex-wrap:nowrap"><span class="avatar" style="width:30px;height:30px;font-size:11px">${f.initials(p.name)}</span>${p.name}</span><span class="small muted">${p.relation} · ${p.gender[0]} · ${p.age}</span></li>`).join('')}</ul>`;
+    CC.applyI18n(CC.$('#profile'));
+
+    // 3. Utilization (one chart at a time) + overall used / remaining
+    const T = Member.totals();
+    const colors = CC.charts.palette();
+    CC.charts.doughnut('#ch-type', T.byPolicy.map(x => x.policy.type), T.byPolicy.map(x => x.used), { money: true, center: { value: f.compact(T.used), label: 'total spent' } });
+    CC.$('#type-legend').innerHTML = T.byPolicy.map((x, i) =>
+      `<div class="legend-item"><span class="dot" style="background:${colors[i]}"></span>${x.policy.type}<span class="lv">${f.money(x.used)} · ${f.pct(x.used / T.used * 100)}</span></div>`).join('');
+    const monthly = new Array(12).fill(0);
+    M.processed.filter(c => c.status !== 'Rejected').forEach(c => { monthly[new Date(c.date).getMonth()] += c.payable; });
+    CC.charts.bar('#ch-month', MOCK.MONTHS, [{ label: 'Spending', data: monthly, money: true }]);
+    const usedPct = T.used / T.limit * 100;
+    CC.$('#overall').innerHTML = `<div class="row between small"><span><strong>${f.pct(usedPct, 1)}</strong> used · ${f.money(T.used)}</span><span><strong>${f.pct(100 - usedPct, 1)}</strong> remaining · ${f.money(T.balance)}</span></div>
+      <div class="split"><div style="width:${usedPct}%"></div></div>`;
+
+    // 6. Available limits (per policy)
+    CC.$('#avail').innerHTML = T.byPolicy.map(x => {
+      const left = x.balance / x.limit * 100;
+      return `<div><div class="row between"><strong>${x.policy.type}</strong><span class="small muted">${f.pct(left)} left</span></div>
+        <div class="progress success mt-8"><div style="width:${left}%"></div></div><div class="small muted mt-8">${f.money(x.balance)} of ${f.money(x.limit)}</div></div>`;
+    }).join('');
+
+    // 4. Recent claims
+    const recent = M.processed.slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
+    CC.table('#recent', {
+      rows: recent, paging: false,
+      columns: [
+        { key: 'patient', label: 'Patient', render: r => f.esc(r.patient) + '<div class="small muted">' + r.relation + '</div>' },
+        { key: 'claimNo', label: 'Claim', render: r => '<span class="mono">' + r.claimNo + '</span><div class="small muted mono">' + r.policyNo + '</div>' },
+        { key: 'amount', label: 'Amount', num: true, render: r => f.money(r.amount) },
+        { key: 'status', label: 'Status', render: r => CC.badge(r.status) }
+      ]
+    });
+
+    // 5. Claims summary
+    const subs = Member.submitted(), proc = M.processed;
+    const approved = proc.filter(c => c.status !== 'Rejected'), rejected = proc.filter(c => c.status === 'Rejected');
+    const sum = a => a.reduce((s, c) => s + c.amount, 0);
+    CC.$('#claims-summary').innerHTML = `
+      <div class="row between"><div><div class="small muted">Approved</div><strong style="font-size:22px">${f.pct(approved.length / proc.length * 100)}</strong><div class="small muted">${f.money(sum(approved))}</div></div>
+        <div style="text-align:right"><div class="small muted">Rejected</div><strong style="font-size:22px">${f.pct(rejected.length / proc.length * 100)}</strong><div class="small muted">${f.money(sum(rejected))}</div></div></div>
+      <div class="split ok"><div style="width:${approved.length / proc.length * 100}%"></div></div>
+      <div class="mini-stats"><div><strong>${proc.length + subs.length}</strong><span>Total</span></div><div><strong>${subs.length}</strong><span>Submitted</span></div><div><strong>${proc.length}</strong><span>Processed</span></div></div>`;
+  }
+</script>
+<i id="end" hidden></i>
+</body>
+</html>

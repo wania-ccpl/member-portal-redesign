@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Board report — Group health insurance</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/png" href="../assets/icons/icon-32.png">
+  <meta name="theme-color" content="#4f46e5">
+  <style>
+    body { background: var(--bg); }
+    .report { max-width: 900px; margin: 0 auto; padding: 24px 16px 60px; }
+    .report-page { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow); padding: 36px 40px; margin-bottom: 20px; }
+    .r-cover { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; border-bottom: 3px solid var(--primary); padding-bottom: 18px; margin-bottom: 22px; }
+    .r-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .r-kpi { border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+    .r-kpi span { display: block; font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+    .r-kpi strong { font-size: 20px; }
+    .r-sec { font-size: 15px; margin: 26px 0 10px; color: var(--primary); }
+    .report .table { font-size: 12.5px; }
+    .report .table td, .report .table th { padding: 7px 10px; }
+    .toolbar-fixed { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 12px 0; display: flex; gap: 10px; justify-content: space-between; align-items: center; }
+    @media (max-width: 700px) { .r-kpis { grid-template-columns: 1fr 1fr; } .report-page { padding: 22px 18px; } }
+    @media print {
+      @page { size: A4; margin: 14mm; }
+      .report { max-width: none; padding: 0; }
+      .report-page { padding: 0; margin: 0; }
+      .toolbar-fixed { display: none; }
+      .chart-box { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body data-portal="hr">
+  <div class="report">
+    <div class="toolbar-fixed no-print">
+      <a class="btn" href="dashboard.html" id="back"></a>
+      <div class="row"><span class="small muted">Tip: choose "Save as PDF" as the printer</span><button class="btn primary" id="print"></button></div>
+    </div>
+
+    <div class="report-page">
+      <div class="r-cover">
+        <div>
+          <div class="small muted" style="text-transform:uppercase;letter-spacing:.08em">Board report · Group health insurance</div>
+          <h1 style="font-size:28px;margin-top:6px" id="r-company"></h1>
+          <div class="muted" id="r-period"></div>
+        </div>
+        <div style="text-align:right"><img src="../assets/brand/logo.png" alt="Crescent Care" style="width:52px;height:52px;display:block;margin-left:auto"><div class="small muted mt-8">Prepared by Crescent Care</div><div class="small muted" id="r-date"></div></div>
+      </div>
+
+      <div class="r-kpis" id="r-kpis"></div>
+
+      <h3 class="r-sec">Summary</h3>
+      <p id="r-head" style="font-size:15px"></p>
+      <ul id="r-bullets" style="padding-left:20px"></ul>
+
+      <h3 class="r-sec">Claims and cost by month</h3>
+      <div class="chart-box" id="r-trend"></div>
+    </div>
+
+    <div class="report-page report-break">
+      <h3 class="r-sec" style="margin-top:0">Policy-wise analysis</h3>
+      <div id="r-pol"></div>
+
+      <div class="grid g-2 mt-16">
+        <div><h3 class="r-sec">Claims by relation</h3><div class="chart-box sm" id="r-rel"></div></div>
+        <div><h3 class="r-sec">Top 5 providers by cost</h3><div class="chart-box sm" id="r-prov"></div></div>
+      </div>
+
+      <h3 class="r-sec">Top 5 employees by claim cost</h3>
+      <div id="r-emp"></div>
+
+      <h3 class="r-sec">Recommended actions</h3>
+      <ol id="r-actions" style="padding-left:20px"></ol>
+      <p class="small muted mt-24">Figures are year to date for policy year 2026, as reported to Crescent Care on the report date. Payable amounts are after deductions.</p>
+    </div>
+  </div>
+
+  <script src="../assets/js/core.js"></script>
+  <script src="../assets/js/charts.js"></script>
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/hr.js"></script>
+  <script>
+    if (!CC.session.get('hr')) location.replace('../member/login.html?as=hr');
+    else {
+      const H = HR.data, C = H.claims, f = CC.fmt, A = HR.agg(C), I = HR.insights();
+      CC.$('#back').innerHTML = CC.icon('arrow-left', 'ic-sm') + 'Dashboard';
+      CC.$('#print').innerHTML = CC.icon('printer', 'ic-sm') + 'Download PDF';
+      CC.$('#print').addEventListener('click', () => window.print());
+      CC.$('#r-company').textContent = H.company.name;
+      CC.$('#r-period').textContent = 'Policy year 2026 · year to date, January to ' + I.month;
+      CC.$('#r-date').textContent = f.date(MOCK.TODAY);
+      CC.$('#r-kpis').innerHTML = [
+        ['Lives covered', f.num(HR.lives())], ['Premium', f.compact(I.premium)], ['Claims payable', f.compact(A.payable)], ['Loss ratio', f.pct(I.lossRatio, 1)],
+        ['Total claims', f.num(A.claims)], ['Paid amount', f.compact(A.paidAmt)], ['Outstanding', f.compact(A.outstandingAmt)], ['Rejection rate', f.pct(I.rejRate, 1)]
+      ].map(([l, v]) => `<div class="r-kpi"><span>${l}</span><strong>${v}</strong></div>`).join('');
+      CC.$('#r-head').textContent = I.headline;
+      CC.$('#r-bullets').innerHTML = I.bullets.map(b => '<li style="margin:6px 0">' + b + '</li>').join('');
+      CC.$('#r-actions').innerHTML = I.actions.map(a => '<li style="margin:4px 0">' + a + '</li>').join('');
+
+      const months = MOCK.MONTHS.slice(0, MOCK.TODAY.getMonth() + 1);
+      const byM = i => C.filter(c => new Date(c.intimationDate).getMonth() === i);
+      CC.charts.combo('#r-trend', months, { label: 'Payable amount', data: months.map((_, i) => byM(i).reduce((s, c) => s + c.payable, 0)), money: true }, { label: 'Claims reported', data: months.map((_, i) => byM(i).length) });
+      const RELS = ['Self', 'Spouse', 'Son', 'Daughter', 'Mother', 'Father'];
+      CC.charts.bar('#r-rel', RELS, [{ label: 'Payable', data: RELS.map(r => C.filter(c => c.relation === r).reduce((s, c) => s + c.payable, 0)), money: true }]);
+      const prov = {}; C.forEach(c => { prov[c.provider] = (prov[c.provider] || 0) + c.payable; });
+      const tp = Object.entries(prov).sort((a, b) => b[1] - a[1]).slice(0, 5);
+      CC.charts.bar('#r-prov', tp.map(x => x[0]), [{ label: 'Payable', data: tp.map(x => x[1]), money: true }], { horizontal: true });
+
+      const rows = H.policies.map(p => Object.assign({ id: p.no, policy: p.type, premium: p.premium }, HR.agg(C.filter(c => c.policyNo === p.no))));
+      CC.table('#r-pol', { rows, paging: false, columns: [
+        { key: 'policy', label: 'Policy' }, { key: 'premium', label: 'Premium', num: true, render: r => f.money(r.premium) },
+        { key: 'claims', label: 'Claims', num: true }, { key: 'paid', label: 'Paid', num: true }, { key: 'outstanding', label: 'Open', num: true },
+        { key: 'payable', label: 'Payable', num: true, render: r => f.money(r.payable) }, { key: 'lr', label: 'Loss ratio', num: true, render: r => f.pct(r.payable / r.premium * 100, 1) }
+      ] });
+      const emp = H.employees.map(e => Object.assign({ id: e.id, name: e.name }, HR.agg(C.filter(c => c.employeeId === e.id)))).sort((a, b) => b.payable - a.payable).slice(0, 5);
+      CC.table('#r-emp', { rows: emp, paging: false, columns: [
+        { key: 'name', label: 'Employee' }, { key: 'id', label: 'ID' }, { key: 'claims', label: 'Claims', num: true },
+        { key: 'payable', label: 'Payable', num: true, render: r => f.money(r.payable) }, { key: 'paidAmt', label: 'Paid', num: true, render: r => f.money(r.paidAmt) }
+      ] });
+      if (CC.qs('print')) setTimeout(() => window.print(), 800);
+    }
+  </script>
+</body>
+</html>

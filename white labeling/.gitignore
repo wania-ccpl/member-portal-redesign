@@ -1,0 +1,18 @@
+# Local editor / Claude Code settings
+.claude/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Secrets and installed packages
+.env
+node_modules/
+
+# White-label platform runtime data (accounts, logos, login sheet)
+whitelabel/data/
+__pycache__/
+
+# Generated files and local runtime data
+.pytest_cache/

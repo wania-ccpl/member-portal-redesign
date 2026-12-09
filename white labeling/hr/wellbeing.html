@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wellbeing — HR Portal</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/ds.css">
+  <link rel="stylesheet" href="../assets/css/themes/hr.css">
+  <link rel="expect" href="#end" blocking="render">
+  <script src="../assets/js/ui.js"></script>
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/png" href="../assets/icons/icon-32.png">
+  <link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+  <meta name="theme-color" content="#F5EFFB">
+</head>
+<body data-portal="hr" data-page="wellbeing" data-title="Wellbeing">
+<main id="page">
+  <div class="page-head"><div><h1>Wellbeing</h1><p>Where preventive care could help your people most, shown as anonymous group totals.</p></div></div>
+  <div class="alert info">
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    <span><strong>Privacy first.</strong> This page only shows group totals. Groups smaller than 5 people are hidden, and no individual health information is ever shown to HR.</span>
+  </div>
+
+  <div class="grid g-4 mt-16" id="tiles"></div>
+
+  <div class="grid g-2 mt-16">
+    <section class="card"><div class="card-head"><div><h3>People by age band</h3><p>Employees and dependents covered</p></div></div><div class="card-body"><div class="chart-box" id="ch-age" style="height:260px"></div><div class="small muted" id="age-note"></div></div></section>
+    <section class="card"><div class="card-head"><div><h3>Where claims money goes</h3><p>Payable amount by service, year to date</p></div></div><div class="card-body"><div class="chart-box" id="ch-cat" style="height:260px"></div></div></section>
+  </div>
+
+  <section class="card mt-16"><div class="card-head"><div><h3>Preventive care opportunities</h3><p>People due for routine care this year, by type</p></div></div>
+    <div class="card-body"><ul class="list-plain" id="due"></ul></div></section>
+
+  <section class="card mt-16"><div class="card-head"><div><h3>Suggested actions for HR</h3><p>Low-cost ideas, based on the totals above</p></div></div>
+    <div class="card-body"><ul class="care-list" id="acts"></ul></div></section>
+</main>
+
+<script src="../assets/js/core.js"></script>
+<script src="../assets/js/charts.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/hr.js"></script>
+<script src="../assets/js/wellness.js"></script>
+<script src="../assets/js/cases.js"></script>
+<script>
+  if (HR.init()) {
+    const f = CC.fmt, ic = CC.icon, C = Wellness.cohort(HR.data);
+    CC.$('#tiles').innerHTML = [
+      ['People covered', f.num(C.lives), 'users', C.employees + ' employees · ' + f.num(HR.data.insured.length) + ' policy enrolments'],
+      ['Dependents', f.num(C.dependents), 'heart', f.pct(C.dependents / C.lives * 100) + ' of people covered'],
+      ['Average age', C.avgAge + ' years', 'calendar', 'Across all covered people'],
+      ['Aged 40 and over', f.num(C.over40), 'activity', f.pct(C.over40 / C.lives * 100) + ' of people covered']
+    ].map(t => '<div class="tile"><span class="tile-ic">' + ic(t[2]) + '</span><div><div class="label">' + t[0] + '</div><div class="value">' + t[1] + '</div><div class="sub">' + t[3] + '</div></div></div>').join('');
+
+    CC.charts.bar(CC.$('#ch-age'), C.bands.map(b => b.label), [{ label: 'People', data: C.bands.map(b => b.n === null ? 0 : b.n) }]);
+    CC.$('#age-note').textContent = C.hiddenBands ? C.hiddenBands + ' band(s) with fewer than ' + Wellness.MIN_GROUP + ' people are hidden to protect privacy.' : '';
+    const cats = C.cats.slice(0, 5);
+    CC.charts.doughnut(CC.$('#ch-cat'), cats.map(c => c[0]), cats.map(c => c[1]), { money: true, legend: true });
+
+    CC.$('#due').innerHTML = C.due.map(d => '<li><span><strong>' + f.esc(d.title) + '</strong></span><span>' + (d.n === null ? '<span class="muted small">Hidden (fewer than ' + Wellness.MIN_GROUP + ')</span>' : '<strong>' + f.num(d.n) + '</strong> <span class="muted small">people</span>') + '</span></li>').join('');
+
+    const acts = [];
+    const ch = C.due.find(x => x.id === 'bp'), ck = C.due.find(x => x.id === 'check'), kids = C.due.find(x => x.id === 'vacc');
+    if (ch && ch.n) acts.push(['calendar', 'Host a screening day', f.num(ch.n) + ' covered people are 40 or over and due for blood pressure and sugar screening. A single on-site day with a panel lab is usually cheaper than separate visits.']);
+    if (ck && ck.n) acts.push(['mail', 'Remind everyone about the free yearly check-up', 'Each of the ' + f.num(ck.n) + ' adults has a free annual check-up under the plan. A short email in the first quarter lifts uptake.']);
+    if (kids && kids.n) acts.push(['heart', 'Share the children\'s vaccination reminder', f.num(kids.n) + ' children are covered. Parents see a vaccination reminder in their care plan.']);
+    acts.push(['shield', 'Keep the panel hospital list handy', 'Cashless care means fewer out-of-pocket surprises. Share the list from Downloads with new joiners.']);
+    CC.$('#acts').innerHTML = acts.map(a => '<li class="care-item"><span class="care-ic">' + ic(a[0], 'ic-sm') + '</span><div class="care-main"><strong>' + a[1] + '</strong><div class="small muted">' + a[2] + '</div></div></li>').join('');
+  }
+</script>
+<i id="end" hidden></i>
+</body>
+</html>

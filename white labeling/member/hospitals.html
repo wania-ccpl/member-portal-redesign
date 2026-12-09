@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hospitals — Member Portal</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/ds.css">
+  <link rel="stylesheet" href="../assets/css/themes/member.css">
+  <link rel="expect" href="#end" blocking="render">
+  <script src="../assets/js/ui.js"></script>
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/png" href="../assets/icons/icon-32.png">
+  <link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+  <meta name="theme-color" content="#F8FAF8">
+</head>
+<body data-portal="member" data-page="hospitals" data-title="Find a hospital">
+<main id="page">
+  <div class="finder" id="finder">
+    <section class="f-map" id="fmapbox" aria-label="Map of panel hospitals and labs">
+      <div id="leaf" class="f-leaf" dir="ltr"></div>
+      <div class="f-live"><i></i><span data-i18n>Live · Karachi</span></div>
+      <div class="f-leg" aria-hidden="true">
+        <span><i class="hos"></i><span data-i18n>Hospital</span></span>
+        <span><i class="lab"></i><span data-i18n>Lab</span></span>
+        <span><i class="you"></i><span data-i18n>You</span></span>
+      </div>
+      <div class="f-offline hidden" id="offline" role="status"><strong data-i18n>The map needs an internet connection. The list still works.</strong></div>
+    </section>
+
+    <aside class="f-panel" aria-label="Places">
+      <div class="f-head">
+        <div><strong id="cnt" class="f-count" aria-live="polite"></strong><div class="small muted" id="from"></div></div>
+        <button class="btn icon" id="loc" type="button" aria-label="Use my location" title="Use my location"></button>
+      </div>
+      <div class="f-filters">
+        <div class="seg" id="seg" role="group" aria-label="Type">
+          <button type="button" data-t="a" class="active" aria-pressed="true" data-i18n>All</button><button type="button" data-t="h" aria-pressed="false" data-i18n>Hospitals</button><button type="button" data-t="l" aria-pressed="false" data-i18n>Labs</button>
+        </div>
+        <label class="check"><input type="checkbox" id="cl" checked> <span data-i18n>Cashless</span></label>
+        <label class="check"><input type="checkbox" id="op"> <span data-i18n>Open now</span></label>
+        <select id="sp" class="input f-sel" aria-label="Specialty"></select>
+        <div class="input-group f-search"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="search" id="q" class="input" placeholder="Search by name or area" aria-label="Search by name or area"></div>
+      </div>
+      <div class="f-list" id="list" role="list"></div>
+    </aside>
+  </div>
+</main>
+
+<script src="../assets/js/core.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/member.js"></script>
+<script>
+  if (Member.init()) {
+    const f = CC.fmt, ic = CC.icon, t = CC.t, P = Member.HOSPITALS;
+    const CENTER = [24.86, 67.01], ZOOM = 13;               // Karachi
+    /* Tile source: one place to change. 'esri' labels places in English (OpenStreetMap shows local-language names, so Karachi
+       appeared in Urdu script). 'carto' = the specified CARTO Voyager / dark_all, but CARTO now needs an API key: set
+       TILE_SOURCE = 'carto' and fill in CARTO_KEY to use it. 'osm' = OpenStreetMap standard tiles (local-language labels). */
+    const TILE_SOURCE = 'esri', CARTO_KEY = '';
+    const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
+    const TILES = {
+      esri: {
+        light: [ESRI + 'World_Street_Map/MapServer/tile/{z}/{y}/{x}'],
+        dark: [ESRI + 'Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', ESRI + 'Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}'],
+        sub: '', attr: 'Tiles © Esri, HERE, Garmin, © OpenStreetMap contributors', maxZoom: 19
+      },
+      osm: { light: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'], dark: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'], sub: 'abc', attr: '© OpenStreetMap contributors', maxZoom: 19 },
+      carto: {
+        light: ['https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png' + (CARTO_KEY ? '?api_key=' + CARTO_KEY : '')],
+        dark: ['https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png' + (CARTO_KEY ? '?api_key=' + CARTO_KEY : '')],
+        sub: 'abcd', attr: '© OpenStreetMap contributors © CARTO', maxZoom: 20
+      }
+    };
+    const qType = CC.qs('type');
+    let T = qType === 'lab' ? 'l' : qType === 'hospital' ? 'h' : 'a', sel = null, me = Object.assign({}, Member.HOME);
+    let map = null, tile = [], meMark = null, route = null, marks = {};
+    const $ = id => document.getElementById(id);
+    const themeNow = () => document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+
+    $('loc').innerHTML = ic('navigation', 'ic-sm');
+    CC.$$('#seg button').forEach(b => { const on = b.dataset.t === T; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); });
+    $('sp').innerHTML = '<option value="">' + t('All specialties') + '</option>' + Array.from(new Set(P.flatMap(p => p.specialties))).sort().map(s => '<option>' + s + '</option>').join('');
+    $('q').placeholder = t('Search by name or area');
+    $('loc').setAttribute('aria-label', t('Use my location')); $('loc').title = t('Use my location');
+
+    /* ---------- data ---------- */
+    function visible() {
+      const q = $('q').value, cash = $('cl').checked, open = $('op').checked, sp = $('sp').value;
+      return P.filter(p => (T === 'a' || (T === 'h') === (p.type === 'hospital')) && (!cash || p.cashless) && (!open || Member.isOpen(p)) && (!sp || p.specialties.includes(sp)) &&
+        (CC.has(p.name, q) || CC.has(p.area, q))).map(p => Object.assign({ km: Member.distanceKm(me, p) }, p)).sort((a, b) => a.km - b.km);
+    }
+    function hoursLabel(p) {
+      if (p.hours === '24/7') return t('Open 24/7');
+      return (Member.isOpen(p) ? t('Open') : t('Closed')) + ' · ' + p.hours;
+    }
+
+    /* ---------- list ---------- */
+    function renderList(v) {
+      $('cnt').textContent = v.length + ' ' + t('places');
+      $('from').textContent = t('Distances from') + ': ' + me.label;
+      $('list').innerHTML = v.length ? v.map(p => {
+        const open = Member.isOpen(p), lab = p.type === 'lab';
+        return '<article class="f-card' + (p.id === sel ? ' sel' : '') + '" role="listitem" tabindex="0" data-id="' + p.id + '" aria-label="' + f.esc(p.name) + ', ' + p.km.toFixed(1) + ' km">' +
+          '<div class="f-top"><div><h3 class="f-nm">' + f.esc(p.name) + '</h3><div class="small muted">' + t(lab ? 'Lab' : 'Hospital') + ' · ' + f.esc(p.area) + ' · <span class="f-star">★</span> ' + p.rating + '</div></div>' +
+          '<span class="f-dist">' + p.km.toFixed(1) + ' km</span></div>' +
+          '<div class="f-tags">' + (p.cashless ? CC.badge(t('Cashless'), 'success') : CC.badge('Reimbursement only', '')) + CC.badge(hoursLabel(p), open ? 'info' : 'danger') +
+          p.specialties.slice(0, 2).map(s => '<span class="badge plain">' + s + '</span>').join('') + '</div>' +
+          '<div class="f-acts"><a class="btn sm primary" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=' + p.lat + ',' + p.lng + '">' + ic('navigation', 'ic-sm') + t('Directions') + '</a>' +
+          '<a class="btn sm" href="tel:' + p.phone.replace(/[^0-9+]/g, '') + '">' + ic('phone', 'ic-sm') + t('Call') + '</a>' +
+          '<a class="btn sm ghost" href="card.html">' + ic('qr', 'ic-sm') + t('Card') + '</a></div></article>';
+      }).join('') : '<div class="empty-state">' + ic('map-pin') + '<div>' + t('No places match. Clear a filter to see more.') + '</div></div>';
+    }
+
+    /* ---------- map (Leaflet) ---------- */
+    const pinIcon = (p, on, dim) => L.divIcon({
+      className: 'f-pin ' + (p.type === 'lab' ? 'lab ' : 'hos ') + (on ? 'sel ' : '') + (dim ? 'dim ' : ''),
+      html: '<span class="halo"></span><span class="dot"></span>' + (on ? '<span class="lbl">' + f.esc(p.name) + '</span>' : ''), iconSize: [28, 28], iconAnchor: [14, 14]
+    });
+    function setTiles() {
+      if (!map) return;
+      tile.forEach(l => map.removeLayer(l));
+      const src = TILES[TILE_SOURCE];
+      tile = src[themeNow()].map((u, i) => L.tileLayer(u, { subdomains: src.sub || 'abc', maxZoom: src.maxZoom, attribution: i === 0 ? src.attr : '' }).addTo(map));
+    }
+    function renderMap(v) {
+      if (!map) return;
+      const ids = v.map(p => p.id);
+      P.forEach(p => { if (marks[p.id]) marks[p.id].setIcon(pinIcon(p, p.id === sel, ids.indexOf(p.id) < 0)); });
+      const s = P.find(p => p.id === sel);
+      if (route) { map.removeLayer(route); route = null; }
+      if (s) route = L.polyline([[me.lat, me.lng], [s.lat, s.lng]], { className: 'f-route', weight: 3, interactive: false }).addTo(map);
+      meMark.setLatLng([me.lat, me.lng]);
+    }
+    function initMap() {
+      map = L.map('leaf', { center: CENTER, zoom: ZOOM, zoomControl: false, attributionControl: false });
+      L.control.attribution({ prefix: false, position: 'bottomright' }).addTo(map);
+      L.control.zoom({ position: 'bottomright', zoomInTitle: t('Zoom in'), zoomOutTitle: t('Zoom out') }).addTo(map);
+      setTiles();
+      P.forEach(p => {
+        marks[p.id] = L.marker([p.lat, p.lng], { icon: pinIcon(p, false, false), title: p.name, alt: p.name, keyboard: true, riseOnHover: true }).addTo(map);
+        marks[p.id].on('click', () => pick(p.id, true));
+      });
+      meMark = L.marker([me.lat, me.lng], { icon: L.divIcon({ className: 'f-me', html: '<span class="pulse"></span><span class="sq"></span>', iconSize: [20, 20], iconAnchor: [10, 10] }), title: t('You'), keyboard: false, zIndexOffset: 500 }).addTo(map);
+      renderMap(visible());
+      // keep the map correct when the panel resizes (rotation, window resize)
+      if (window.ResizeObserver) new ResizeObserver(() => map.invalidateSize()).observe($('leaf'));
+    }
+    function loadLeaflet() {
+      return new Promise((resolve, reject) => {
+        if (window.L) return resolve();
+        const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(css);
+        const js = document.createElement('script'); js.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'; js.onload = resolve; js.onerror = reject; document.head.appendChild(js);
+      });
+    }
+
+    /* ---------- behaviour ---------- */
+    function render() { const v = visible(); renderList(v); renderMap(v); }
+    function pick(id, fromMap) {
+      sel = sel === id ? null : id; render();
+      const p = P.find(x => x.id === sel);
+      if (p && map) map.flyTo([p.lat, p.lng], Math.max(map.getZoom(), 14), { duration: .6 });
+      if (p && fromMap) { const el = CC.$('.f-card[data-id="' + id + '"]'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+    }
+    $('list').addEventListener('click', e => { const c = e.target.closest('.f-card'); if (!c || e.target.closest('a')) return; pick(c.dataset.id); });
+    $('list').addEventListener('keydown', e => {
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('f-card')) { e.preventDefault(); pick(e.target.dataset.id); }
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && sel && !document.querySelector('.modal-overlay')) { sel = null; render(); } });
+    $('seg').addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return; T = b.dataset.t;
+      CC.$$('#seg button').forEach(x => { x.classList.toggle('active', x === b); x.setAttribute('aria-pressed', x === b); }); render();
+    });
+    ['cl', 'op', 'sp'].forEach(id => $(id).addEventListener('change', render));
+    $('q').addEventListener('input', render);
+    $('loc').addEventListener('click', () => {
+      if (!navigator.geolocation) return CC.toast('Location is not available in this browser', 'info');
+      navigator.geolocation.getCurrentPosition(pos => {
+        const p = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        if (Member.distanceKm(p, Member.HOME) > 60) { CC.toast('You seem to be outside Karachi, so distances stay from your office', 'info'); return; }
+        me = Object.assign(p, { label: 'Your current location' }); render();
+        if (map) map.flyTo([me.lat, me.lng], 14, { duration: .6 });
+        CC.toast('Showing places nearest to you');
+      }, () => CC.toast('Location permission was not given', 'info'), { timeout: 8000 });
+    });
+    document.addEventListener('themechange', setTiles);
+
+    $('fmapbox').classList.toggle('osm', TILE_SOURCE === 'osm');
+    render();
+    loadLeaflet().then(initMap).catch(() => { $('offline').classList.remove('hidden'); });
+  }
+</script>
+<i id="end" hidden></i>
+</body>
+</html>

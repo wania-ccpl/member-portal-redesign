@@ -9,6 +9,7 @@ import type { SignInResult } from '@/api/types'
 import { Field, PasswordInput } from '@/components/fields'
 import { formatCnic } from '@/lib/format'
 import { cnicSchema, errorsOf, nameSchema, newPasswordSchema } from '@/lib/validation'
+import { BRAND } from '@/lib/whitelabel'
 
 const schema = z.object({ cnic: cnicSchema, name: nameSchema, password: newPasswordSchema })
 type FieldName = keyof z.input<typeof schema>
@@ -76,7 +77,7 @@ export function SetupFlow({ submit, passwordLabel, submitLabel, done }: SetupFlo
           />
         )}
       </Field>
-      <Field label="Full name" error={errors?.name} hint="As printed on your Crescent Care health card.">
+      <Field label="Full name" error={errors?.name} hint={`As printed on your ${BRAND.name} health card.`}>
         {(p) => (
           <input
             {...p}

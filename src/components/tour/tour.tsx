@@ -8,6 +8,7 @@ import { useNavigate, useLocation } from '@tanstack/react-router'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import '@/styles/tour.css'
+import { BRAND } from '@/lib/whitelabel'
 
 export interface TourStep {
   target: string
@@ -17,7 +18,7 @@ export interface TourStep {
 
 export const HOME_TOUR: TourStep[] = [
   { target: 'welcome', title: 'Welcome to your Member Portal', text: 'This short tour shows where everything is. It takes about a minute; you can skip it and replay it any time from "Take a tour" in your profile menu (top right).' },
-  { target: 'sidebar', title: 'Your menu', text: 'Every part of the portal is here: claims, your health card, utilization, panel hospitals, appointments, Doctor online, health records, discounts and your profile. At the top, Crescent Care with your policy partner.' },
+  { target: 'sidebar', title: 'Your menu', text: `Every part of the portal is here: claims, your health card, utilization, panel hospitals, appointments, Doctor online, health records, discounts and your profile. At the top, ${BRAND.name} with your policy partner.` },
   { target: 'cover', title: 'Your cover at a glance', text: 'How much hospital cover is left this year, your OPD balance, room entitlement and how many family members are covered. Open Full utilization for every benefit.' },
   { target: 'card', title: 'Your health card', text: 'Show this card at any panel hospital for cashless treatment. Download it to your device or open it to see the back and your family. Arrows switch between policies.' },
   { target: 'attention', title: 'Things that need you', text: 'When a claim needs more documents it shows here in red. Click Send to upload them so your claim can continue.' },

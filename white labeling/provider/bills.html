@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bills — Provider Portal</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/ds.css">
+  <link rel="stylesheet" href="../assets/css/themes/provider.css">
+  <link rel="expect" href="#end" blocking="render">
+  <script src="../assets/js/ui.js"></script>
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/png" href="../assets/icons/icon-32.png">
+  <link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+  <meta name="theme-color" content="#F8FAFC">
+</head>
+<body data-portal="provider" data-page="bills" data-title="Bills">
+<main id="page">
+  <div class="page-head"><div><h1>Bills</h1><p>Send the bill for a treated patient and follow its progress.</p></div></div>
+
+  <div class="tabs" data-tabs="bl">
+    <button data-tab="submitted" class="active">Submitted Bills <span class="tab-count" id="b-count"></span></button>
+    <button data-tab="new">Bills Submission</button>
+  </div>
+
+  <!-- Submitted bills -->
+  <section data-tab-panel="bl:submitted">
+    <details class="filters">
+      <summary>Filters</summary>
+      <div class="filters-body" id="f-b">
+        <div class="form-grid">
+          <div class="field"><label>Claim number</label><input class="input" name="claimNo"></div>
+          <div class="field"><label>Patient name</label><input class="input" name="patient"></div>
+          <div class="field"><label>National ID</label><input class="input" name="cnic" id="f-cnic"></div>
+          <div class="field"><label>Card number</label><input class="input" name="cardNo"></div>
+          <div class="field"><label>Diagnosis</label><select class="input" name="diagnosis" id="f-dx"></select></div>
+          <div class="field"><label>Submission date</label><input class="input" type="date" name="date"></div>
+        </div>
+        <div class="filters-actions"><button class="btn" id="f-clear">Clear Filters</button></div>
+      </div>
+    </details>
+    <div class="card"><div id="t-bills"></div></div>
+  </section>
+
+  <!-- Bills submission -->
+  <section data-tab-panel="bl:new" class="hidden">
+    <div class="card">
+      <div class="card-body">
+        <div class="radio-row mb-16">
+          <label><input type="radio" name="by" value="patient" checked> Search by patient name</label>
+          <label><input type="radio" name="by" value="claim"> Search by claim number</label>
+        </div>
+        <div class="input-group" style="max-width:520px">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input class="input" id="bq" placeholder="Start typing a patient name…" autocomplete="off">
+        </div>
+        <div class="mt-16" id="results"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="../assets/js/core.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/provider.js"></script>
+<script>
+  const user = Provider.init();
+  if (user) {
+    const D = Provider.data, f = CC.fmt;
+    CC.$('#f-dx').innerHTML = '<option value="">All</option>' + D.DIAGNOSES.map(s => '<option>' + s + '</option>').join('');
+    Provider.cnicMask(CC.$('#f-cnic'));
+
+    /* ---------- Submitted bills ---------- */
+    const tB = CC.table('#t-bills', {
+      rows: [], rowNumbers: true, pageSize: 12,
+      columns: [
+        { key: 'claimNo', label: 'Claim no.', sort: true, render: r => '<span class="mono">' + r.claimNo + '</span>' },
+        { key: 'amount', label: 'Amount', num: true, sort: true, render: r => f.money(r.amount) },
+        { key: 'patient', label: 'Patient name', sort: true },
+        { key: 'submittedBy', label: 'Submitted by' },
+        { key: 'submittedOn', label: 'Submitted on', sort: true, render: r => f.datetime(r.submittedOn) },
+        { key: 'status', label: 'Status', render: r => CC.badge(r.status) }
+      ],
+      onRowClick: r => { const c = D.claims.find(x => x.claimNo === r.claimNo); if (c) Provider.claimModal(c); }
+    });
+    function renderBills() {
+      const q = CC.readForm(CC.$('#f-b')), all = Provider.bills();
+      CC.$('#b-count').textContent = all.length;
+      tB.setRows(all.filter(b => CC.has(b.claimNo, q.claimNo) && CC.has(b.patient, q.patient) && CC.has(b.cnic, q.cnic) && CC.has(b.cardNo, q.cardNo) &&
+        (!q.diagnosis || b.diagnosis === q.diagnosis) && (!q.date || b.submittedOn.slice(0, 10) === q.date)));
+    }
+    CC.$('#f-b').addEventListener('input', renderBills);
+    CC.$('#f-clear').addEventListener('click', () => { CC.clearForm(CC.$('#f-b')); renderBills(); });
+
+    /* ---------- Bills submission (search-as-you-type) ---------- */
+    const bq = CC.$('#bq');
+    const by = () => CC.$('input[name=by]:checked').value;
+    CC.$$('input[name=by]').forEach(r => r.addEventListener('change', () => {
+      bq.placeholder = by() === 'patient' ? 'Start typing a patient name…' : 'Start typing a claim number, e.g. CLM-26-30';
+      bq.value = ''; search(); bq.focus();
+    }));
+    function billable() {
+      const billed = new Set(Provider.bills().map(b => b.claimNo));
+      return D.claims.filter(c => !billed.has(c.claimNo) && c.status !== 'Rejected Claim' && c.status !== 'Paid');
+    }
+    function search() {
+      const v = bq.value.trim(), box = CC.$('#results');
+      if (v.length < 2) { box.innerHTML = '<div class="muted small">Type at least 2 characters to search claims that have not been billed yet.</div>'; return; }
+      const hits = billable().filter(c => by() === 'patient' ? CC.has(c.patientName, v) : CC.has(c.claimNo, v)).slice(0, 8);
+      if (!hits.length) { box.innerHTML = '<div class="empty-state">' + CC.icon('search') + '<div><strong>No patient found</strong></div><div class="small">Check the spelling, or search by ' + (by() === 'patient' ? 'claim number' : 'patient name') + ' instead.</div></div>'; return; }
+      box.innerHTML = '<div class="table-wrap"><table class="table"><thead><tr><th>Claim no.</th><th>Patient</th><th>Diagnosis</th><th>Treatment</th><th>Status</th><th></th></tr></thead><tbody>' +
+        hits.map(c => `<tr><td class="mono">${c.claimNo}</td><td>${f.esc(c.patientName)}<div class="small muted">${c.relation} of ${f.esc(c.insuredName)}</div></td><td>${c.diagnosis}</td>
+          <td class="nowrap">${f.date(c.from)}</td><td>${CC.badge(c.status)}</td><td><button class="btn sm primary" data-bill="${c.claimNo}">Submit bill</button></td></tr>`).join('') + '</tbody></table></div>';
+    }
+    bq.addEventListener('input', search);
+    CC.$('#results').addEventListener('click', e => {
+      const b = e.target.closest('[data-bill]');
+      if (!b) return;
+      const c = D.claims.find(x => x.claimNo === b.dataset.bill);
+      const m = CC.modal({
+        title: 'Submit bill', subtitle: c.claimNo + ' · ' + f.esc(c.patientName), size: 'lg',
+        body: `<div class="kv mb-16"><div><span>Insured</span><strong>${f.esc(c.insuredName)}</strong></div><div><span>Diagnosis</span><strong>${c.diagnosis}</strong></div>
+            <div><span>Treatment</span><strong>${f.date(c.from)} – ${f.date(c.to)}</strong></div><div><span>Service code</span><strong>${c.serviceCode}</strong></div></div>
+          <div class="form-grid">
+            <div class="field"><label>Bill amount (Rs) <span class="req">*</span></label><input class="input" type="number" min="1" id="b-amt" value="${c.amount}"></div>
+            <div class="field"><label>Invoice number <span class="req">*</span></label><input class="input" id="b-inv" placeholder="INV-…"></div>
+            <div class="field full"><label>Itemised bill and discharge summary <span class="req">*</span></label><input type="file" id="b-file" multiple></div>
+            <div class="field full"><label>Remarks</label><textarea class="input" id="b-rem"></textarea></div>
+          </div><div class="alert danger hidden mt-16" id="b-err"></div>`,
+        actions: [{ label: 'Cancel' }, {
+          label: CC.icon('send', 'ic-sm') + 'Submit bill', cls: 'primary', onClick: (mm) => {
+            const amt = Number(CC.$('#b-amt').value), inv = CC.$('#b-inv').value.trim(), files = CC.$('#b-file').files.length;
+            if (!(amt > 0) || !inv || !files) { const e = CC.$('#b-err'); e.innerHTML = CC.icon('alert') + '<span>Enter the amount and invoice number, and attach the bill.</span>'; e.classList.remove('hidden'); return; }
+            Provider.addBill({ id: 'BL-26-' + Date.now().toString().slice(-5), claimNo: c.claimNo, amount: amt, patient: c.patientName, cnic: c.insuredId, cardNo: c.cardNo,
+              diagnosis: c.diagnosis, submittedBy: user.name, submittedOn: new Date().toISOString(), status: 'Under Review' });
+            mm.close(); CC.toast('Bill submitted for ' + c.claimNo);
+            bq.value = ''; search(); renderBills(); CC.activateTab('bl', 'submitted');
+          }
+        }]
+      });
+    });
+
+    renderBills(); search();
+  }
+</script>
+<i id="end" hidden></i>
+</body>
+</html>

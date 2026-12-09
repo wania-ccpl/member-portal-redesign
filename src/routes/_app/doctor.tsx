@@ -2,6 +2,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { Icon } from '@/components/icon'
 import { HELPLINE, HELPLINE_TEL } from '@/components/app/sheets'
 import { useAccess } from '@/lib/access'
+import { BRAND } from '@/lib/whitelabel'
 
 export const Route = createFileRoute('/_app/doctor')({
   staticData: { title: 'Doctor Online' },
@@ -28,7 +29,7 @@ const FREE_FACTS = [
 ] as const
 
 const STEPS = [
-  'Tap Start consultation to open the Crescent Care consultation app.',
+  `Tap Start consultation to open the ${BRAND.name} consultation app.`,
   'Sign in and choose who the consultation is for.',
   'A general physician joins you on video and can send a prescription.',
 ]
@@ -74,7 +75,7 @@ function Screen() {
         <Icon name="phone" size={20} />
         <span className="grow">
           <b>Need help or an emergency?</b>
-          <span>Call Crescent Care {HELPLINE}</span>
+          <span>Call {BRAND.name} {HELPLINE}</span>
         </span>
         <Icon name="chev" size={18} />
       </a>

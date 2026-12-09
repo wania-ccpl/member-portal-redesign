@@ -11,6 +11,7 @@ import { SosButton } from '@/components/app/sheets'
 import { Art } from '@/components/home/guest-art'
 import type { Me } from '@/api/types'
 import { useSession } from '@/store/session'
+import { BRAND } from '@/lib/whitelabel'
 
 /**
  * Open the sign-in page, then come back to `next`. A visitor just goes there; someone already signed in (a free
@@ -27,7 +28,7 @@ export function useGoSignIn() {
 }
 
 const CORPORATE_TEXT =
-  'Your health card, claims, cover and family come with a company health policy. If your employer covers you with Crescent Care, sign in with the CNIC on your health card to see them.'
+  `Your health card, claims, cover and family come with a company health policy. If your employer covers you with ${BRAND.name}, sign in with the CNIC on your health card to see them.`
 
 /**
  * A locked side-menu item, clicked: the page stays as it is and a notice says what it takes to use that service,

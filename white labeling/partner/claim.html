@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Claim details — Partner Portal</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/ds.css">
+  <link rel="stylesheet" href="../assets/css/themes/partner-in.css">
+  <link rel="expect" href="#end" blocking="render">
+  <script src="../assets/js/ui.js"></script>
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/png" href="../assets/icons/icon-32.png">
+  <link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+  <meta name="theme-color" content="#FFF5EC">
+</head>
+<body data-portal="partner" data-page="claims" data-title="Claim details">
+<main id="page">
+  <a href="claims.html" class="small row mb-16" style="gap:4px" id="back"></a>
+  <div id="body"></div>
+</main>
+
+<script src="../assets/js/core.js"></script>
+<script src="../assets/js/partner-store.js"></script>
+<script src="../assets/js/partner.js"></script>
+<script>
+  const user = Partner.init();
+  if (user) {
+    const f = CC.fmt;
+    CC.$('#back').innerHTML = CC.icon('arrow-left', 'ic-sm') + 'Back to claims';
+
+    function render() {
+      PStore.load();
+      const c = PStore.claim(CC.qs('key'));
+      if (!c || c.partner !== user.partner) {
+        CC.$('#body').innerHTML = '<div class="card"><div class="empty-state">' + CC.icon('file') + '<div><strong>Claim not found</strong></div><div class="small">It may belong to another insurer, or the link is wrong.</div></div></div>';
+        return;
+      }
+      const latest = PStore.isLatest(c);
+      const newer = latest ? null : PStore.state.claims.filter(x => x.id === c.id).sort((a, b) => b.version - a.version)[0];
+      const prev = c.previous.map(PStore.claim).filter(Boolean);
+      const canAct = PStore.can.review(user) && c.status === 'pending_review' && latest;
+      const dedTotal = c.deductions.reduce((s, d) => s + d.amount, 0);
+
+      CC.$('#body').innerHTML = `
+        <div class="page-head">
+          <div>
+            <div class="row"><h1 class="mono" style="font-size:22px">${c.id}</h1>${c.version > 1 ? '<span class="badge plain">Version ' + c.version + '</span>' : ''}${Partner.statusBadge(c)}</div>
+            <p>${c.type === 'cashless' ? 'Cashless' : 'Reimbursement'} claim · received ${f.datetime(c.received)}</p>
+          </div>
+          <div class="row">
+            ${canAct ? `<button class="btn primary" id="review">${CC.icon('check-circle', 'ic-sm')}${user.role === 'reviewer' ? 'Review and propose' : 'Review and decide'}</button>` : ''}
+          </div>
+        </div>
+        ${!latest ? `<div class="alert warning mb-16">${CC.icon('alert-triangle')}<span>This version was superseded. Only the latest version can be decided. <a href="claim.html?key=${encodeURIComponent(newer.key)}">Open version ${newer.version}</a></span></div>` : ''}
+        ${c.requirement && (c.status === 'returned' || c.status === 'cancelled' || c.status === 'superseded') ? `<div class="alert warning mb-16">${CC.icon('undo')}<span><strong>Requirement:</strong> ${f.esc(c.requirement)}</span></div>` : ''}
+        ${c.proposalRef ? `<div class="alert info mb-16">${CC.icon('clock')}<span>Waiting on proposal <a href="approvals.html?ref=${c.proposalRef}"><strong>${c.proposalRef}</strong></a> for a partner admin's approval.</span></div>` : ''}
+        ${c.bridgeRef && c.status === 'bridge_funding' ? `<div class="alert info mb-16">${CC.icon('bridge')}<span>On bridge funding request <a href="bridge.html?open=${c.bridgeRef}"><strong>${c.bridgeRef}</strong></a>.</span></div>` : ''}
+        ${PStore.flags(c).map(x => `<div class="alert ${x.kind === 'outlier' ? 'warning' : 'danger'} mb-16">${CC.icon(x.kind === 'outlier' ? 'alert-triangle' : 'flag')}<span><strong>${x.label}:</strong> ${f.esc(x.note)}${x.other ? ` · <a href="claim.html?key=${encodeURIComponent(x.other)}">Compare</a>` : ''}</span></div>`).join('')}
+        ${c.financeIssue && c.status === 'pending_review' ? `<div class="alert danger mb-16">${CC.icon('alert')}<span><strong>Finance note:</strong> ${f.esc(c.financeIssue)}</span></div>` : ''}
+
+        <div class="grid g-3">
+          <div class="span-2 stack">
+            <section class="card">
+              <div class="card-head"><h3>Amounts</h3></div>
+              <div class="card-body">
+                <table class="table">
+                  <tbody>
+                    <tr><td>Claimed amount</td><td class="num">${f.money(c.claimed)}</td></tr>
+                    ${c.deductions.map(d => `<tr><td class="muted">− ${f.esc(d.reason)}</td><td class="num" style="color:var(--danger)">− ${f.money(d.amount)}</td></tr>`).join('')}
+                    ${c.deductions.length ? '' : '<tr><td class="muted">No deductions</td><td class="num muted">—</td></tr>'}
+                  </tbody>
+                  <tfoot><tr><td>Approved amount</td><td class="num">${f.money(c.approved)}</td></tr></tfoot>
+                </table>
+                ${dedTotal ? `<p class="small muted mt-8">Deductions total ${f.money(dedTotal)} (${f.pct(dedTotal / c.claimed * 100, 1)} of claimed).</p>` : ''}
+              </div>
+            </section>
+            <section class="card">
+              <div class="card-head"><h3>Claim information</h3></div>
+              <div class="card-body"><div class="kv">
+                <div><span>Client</span><strong>${f.esc(c.client)}</strong></div>
+                <div><span>Client type</span><strong>${c.clientType === 'corporate' ? 'Corporate' : 'Individual'}</strong></div>
+                <div><span>Member</span><strong>${f.esc(c.member)}</strong></div>
+                <div><span>Policy</span><strong class="mono">${c.policy}</strong></div>
+                <div><span>Payee</span><strong>${f.esc(c.payee)}</strong></div>
+                <div><span>Payee type</span><strong>${c.payeeType === 'hospital' ? 'Hospital' : 'Member'}</strong></div>
+                <div><span>Claim type</span><strong>${c.type === 'cashless' ? 'Cashless' : 'Reimbursement'}</strong></div>
+                <div><span>Source of money</span><strong>${Partner.sourceLabel(c)}</strong></div>
+                <div><span>Pool</span><strong>${f.esc(PStore.pool(c.pool).name)}</strong></div>
+                <div><span>Decided by</span><strong>${c.decidedBy ? f.esc(c.decidedBy) + '<div class="small muted">' + f.datetime(c.decidedAt) + '</div>' : '—'}</strong></div>
+                <div><span>Payment date</span><strong>${c.paidAt ? f.date(c.paidAt) : '—'}</strong></div>
+                <div><span>Payment reference</span><strong class="mono">${c.paymentRef || '—'}</strong></div>
+              </div>
+              <p class="small muted mt-16">${CC.icon('lock', 'ic-sm')} Payee bank details are not shown in this portal.</p></div>
+            </section>
+            ${prev.length ? `<section class="card"><div class="card-head"><h3>Earlier versions</h3></div><div class="card-body tight table-wrap"><table class="table">
+              <thead><tr><th>Version</th><th>Received</th><th class="num">Approved amount</th><th>Status</th><th>Requirement</th></tr></thead><tbody>
+              ${prev.map(p => `<tr class="clickable" onclick="location.href='claim.html?key=${encodeURIComponent(p.key)}'"><td>v${p.version}</td><td>${f.date(p.received)}</td><td class="num">${f.money(p.approved)}</td><td>${Partner.statusBadge(p)}</td><td class="small">${f.esc(p.requirement || '—')}</td></tr>`).join('')}
+              </tbody></table></div></section>` : ''}
+          </div>
+          <section class="card">
+            <div class="card-head"><h3>Timeline</h3></div>
+            <div class="card-body"><ul class="timeline">
+              ${c.timeline.slice().reverse().map(e => `<li><div class="t-title">${f.esc(e.event)}</div><div class="t-meta">${f.datetime(e.at)} · ${f.esc(e.by)}</div>${e.note ? '<div class="t-note">' + f.esc(e.note) + '</div>' : ''}</li>`).join('')}
+            </ul></div>
+          </section>
+        </div>`;
+      const rb = CC.$('#review');
+      if (rb) rb.addEventListener('click', () => Partner.review(user, [c.key], render));
+    }
+    render();
+  }
+</script>
+<i id="end" hidden></i>
+</body>
+</html>

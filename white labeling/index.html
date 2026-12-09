@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Crescent Care Portals</title>
+  <link rel="stylesheet" href="assets/css/main.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="assets/icons/icon-32.png">
+  <link rel="apple-touch-icon" href="assets/icons/icon-180.png">
+  <meta name="theme-color" content="#0f766e">
+</head>
+<body>
+  <div class="launcher">
+    <div class="hero">
+      <img src="assets/brand/logo.png" alt="Crescent Care" style="width:72px;height:72px;display:block;margin:0 auto">
+      <span class="eyebrow"><i></i>Interactive prototype</span>
+      <h1>One platform.<br><em>Four portals.</em></h1>
+      <p class="muted">Pick a portal to explore Crescent Care. Everything runs on demo data, so click around freely.</p>
+    </div>
+
+    <div class="grid g-4" id="cards"></div>
+
+    <details class="card demo">
+      <summary>Demo sign-in details</summary>
+      <div class="card-body table-wrap">
+        <table class="table">
+          <thead><tr><th>Portal</th><th>Sign in with</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td>Member</td><td class="mono">ahmed.raza / demo123</td><td class="muted">Insured employee with 3 policies and 5 dependents</td></tr>
+            <tr><td>HR (Client)</td><td class="mono">NTX001 / hr.admin / demo123</td><td class="muted">Same sign-in page as Member, with a company code</td></tr>
+            <tr><td>Provider</td><td class="mono">greenview.desk / demo123</td><td class="muted">Greenview Medical Centre</td></tr>
+            <tr><td>Partner</td><td class="mono">admin@alphagen.example</td><td class="muted">Also reviewer@, reviewer2@, viewer@ and disabled@alphagen.example; portal admin: admin@crescentcare.example</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+    <div class="foot">Crescent Care &middot; Frontend prototype</div>
+  </div>
+
+  <script src="assets/js/core.js"></script>
+  <script>
+    const portals = [
+      { href: 'member/login.html', name: 'Member Portal', who: 'Insured employees', icon: 'heart', color: '#2dd4bf',
+        items: ['Insurance cards and family cover', 'Limit utilization', 'Submit and track reimbursement claims'] },
+      { href: 'member/login.html?as=hr', name: 'HR Portal', who: 'Employer HR staff (client)', icon: 'briefcase', color: '#8b7bff',
+        items: ['Lives, premium and claim KPIs', 'Insured persons and claims reports', 'Forms and panel lists'] },
+      { href: 'provider/login.html', name: 'Provider Portal', who: 'Hospitals and clinics', icon: 'hospital', color: '#38bdf8',
+        items: ['Claims by status', 'Pre-authorization requests', 'Bill submission'] },
+      { href: 'partner/login.html', name: 'Partner Portal', who: 'Insurer staff', icon: 'shield', color: '#f59e0b',
+        items: ['Pool health and claim pipeline', 'Review and decide on claims (maker-checker)', 'Bridge funding requests'] }
+    ];
+    document.getElementById('cards').innerHTML = portals.map((p, i) =>
+      '<a class="card portal-card" href="' + p.href + '" style="--accent:' + p.color + ';--i:' + i + '">' +
+        '<div class="p-ic">' + CC.icon(p.icon, 'ic-lg') + '</div>' +
+        '<div><h2>' + p.name + '</h2><div class="muted small">' + p.who + '</div></div>' +
+        '<ul>' + p.items.map(i => '<li>' + i + '</li>').join('') + '</ul>' +
+        '<div class="go">Open portal ' + CC.icon('arrow-right', 'ic-sm') + '</div>' +
+      '</a>').join('');
+  </script>
+</body>
+</html>

@@ -14,6 +14,7 @@ import { SoonSheet, SosSheet } from '@/components/app/sheets'
 import { useGoSignIn, useLockedNotice } from '@/components/layout/guest'
 import { useAccess } from '@/lib/access'
 import { Art, type ArtName } from './guest-art'
+import { BRAND, WL } from '@/lib/whitelabel'
 
 /** Services that are on the way: their tile opens a short note instead of a page. */
 const SOON = {
@@ -106,7 +107,8 @@ export function GuestDeskHome() {
 
   return (
     <div className="ga">
-      <Banners />
+      {/* white label: the partner's own welcome instead of other insurers' offers */}
+      {WL ? <PartnerSlide /> : <Banners />}
 
       <Section id="ga-find" title="Find care" all={<Link className="ga-all" to="/hospitals">See all <Glyph name="chev" size={16} /></Link>}>
         {FIND_CARE.map(tile)}
@@ -153,7 +155,7 @@ export function GuestDeskHome() {
 
       {access === 'member' && (
         <section className="ga-join is-corp-only" aria-label="Corporate member sign in">
-          <CorporateJoin onSignIn={() => goSignIn()} text="Your health card, claims, cover and family come with a company health policy. If your employer covers you with Crescent Care, sign in with the CNIC on your health card." />
+          <CorporateJoin onSignIn={() => goSignIn()} text={`Your health card, claims, cover and family come with a company health policy. If your employer covers you with ${BRAND.name}, sign in with the CNIC on your health card.`} />
         </section>
       )}
 
@@ -224,6 +226,31 @@ export function LockIcon() {
 }
 
 // ------------------------------------------------------------------------------------------------ banners
+
+/** White label (lib/whitelabel.ts): one slide in the partner's colors with its logo, in place of the offers below. */
+function PartnerSlide() {
+  return (
+    <section className="ga-hero" aria-label={`Welcome to ${BRAND.name}`}>
+      <div className="ga-slides">
+        <div className="ga-slide is-deep on wl-slide">
+          <div>
+            <span className="ga-eyebrow">{BRAND.name} Member Portal</span>
+            <h2>Your health cover, always with you.</h2>
+            <p>Your health card, claims, cover and panel hospitals, for you and your family, in one place.</p>
+            <Link className="btn btn-primary" to="/card">
+              View my health card
+            </Link>
+          </div>
+          <div className="ga-slide-art">
+            <span className="wl-slide-logo">
+              <img src={BRAND.logo} alt="" />
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
 
 /** Partner banners, as pictures (public/assets/images/banners). Their words and buttons are part of the picture. */
 const SLIDES = [

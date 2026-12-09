@@ -27,6 +27,7 @@ import './styles/motion.css'
 import './styles/refresh.css' // the reference-style colours and boxes sit on top of the sheets above
 import './styles/desk.css' // the laptop frame and the guest Home (>= 1024px only)
 import './styles/palette.css' // last: the laptop light-mode colours (>= 1024px only)
+import './styles/whitelabel.css' // white label: the admin's preview bar (colours come from the server's /wl/theme.css)
 
 setUpPwa()
 

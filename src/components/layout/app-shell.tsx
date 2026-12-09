@@ -25,7 +25,7 @@ import { MoreSheet } from "@/components/layout/more-sheet";
 import { Glyph, type GlyphName } from "@/components/app/glyph";
 import { Icon, type IconName } from "@/components/icon";
 import { dropdownMotion } from "@/components/motion";
-import { LOGO } from "@/lib/assets";
+import { BRAND, sameAsBrand } from "@/lib/whitelabel";
 import { isOpen } from "@/lib/claim-status";
 import { dayMonth, initials } from "@/lib/format";
 import { install, useInstall } from "@/lib/install";
@@ -111,7 +111,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     return () => clearTimeout(t);
   }, [pathname]);
   useEffect(() => {
-    document.title = `${title || "Home"} · Crescent Care Member Portal`;
+    document.title = `${title || "Home"} · ${BRAND.name} Member Portal`;
   }, [title]);
 
   // idle sign-out (design doc: 15 minutes); an interval also catches a laptop waking from sleep
@@ -226,9 +226,9 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="s-head">
           <div className="row s-brand" style={{ gap: 10 }}>
             {/* Crescent Care's logo; on laptops the selected policy's partner (insurer) logo follows a divider */}
-            <img src={LOGO} alt="Crescent Care" style={{ height: 32 }} />
+            <img src={BRAND.logo} alt={BRAND.name} style={{ height: 32 }} />
             <b className="s-title" style={{ fontSize: 16 }}>Member Portal</b>
-            {policy && (
+            {policy && !sameAsBrand(policy.insurer) && (
               <>
                 <span className="s-divider" aria-hidden="true" />
                 <span className="s-partner" title={policy.insurer}>
@@ -443,7 +443,7 @@ function InstallItem() {
           toast("To install: tap the Share button in Safari, then Add to Home Screen.", { duration: 8000 });
           return;
         }
-        void install().then((ok) => ok && toast.success("Crescent Care is on your home screen."));
+        void install().then((ok) => ok && toast.success(`${BRAND.name} is on your home screen.`));
       }}
     >
       <Icon name="download" />
@@ -482,7 +482,7 @@ function SideFoot({ onSignOut }: { onSignOut: () => void }) {
           <Icon name="phone" size={16} />
           <span>
             <b>{HELPLINE}</b>
-            <small>Crescent Care helpline · 24/7</small>
+            <small>{BRAND.name} helpline · 24/7</small>
           </span>
         </a>
         <a className="s-help-sos" href="tel:1122">

@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bridge funding — Partner Portal</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/ds.css">
+  <link rel="stylesheet" href="../assets/css/themes/partner-in.css">
+  <link rel="expect" href="#end" blocking="render">
+  <script src="../assets/js/ui.js"></script>
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/png" href="../assets/icons/icon-32.png">
+  <link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+  <meta name="theme-color" content="#FFF5EC">
+</head>
+<body data-portal="partner" data-page="bridge" data-title="Bridge funding">
+<main id="page">
+  <div class="page-head"><div><h1>Bridge funding</h1><p>When the pool cannot cover claims, the company pays them from its own money and invoices you later.</p></div></div>
+  <div class="stat-row" id="kpis"></div>
+  <section class="life-card" aria-label="Request lifecycle">
+    <div class="row between mb-8"><h2>Where your requests are</h2><span class="small muted">Every request moves left to right</span></div>
+    <ol class="life" id="life"></ol>
+  </section>
+  <div class="tabs" data-tabs="bf" style="margin-top:var(--s6)">
+    <button data-tab="open" class="active">Open <span class="tab-count" id="n-open"></span></button>
+    <button data-tab="closed">Closed or not approved <span class="tab-count" id="n-closed"></span></button>
+  </div>
+  <div class="card"><div id="table"></div></div>
+</main>
+
+<script src="../assets/js/core.js"></script>
+<script src="../assets/js/partner-store.js"></script>
+<script src="../assets/js/partner.js"></script>
+<script>
+  const user = Partner.init();
+  if (user) {
+    const f = CC.fmt;
+    let tab = 'open';
+    const OPEN = ['awaiting_finance', 'awaiting_selection'];
+    const mine = () => PStore.state.bridges.filter(b => b.partner === user.partner);
+    const tone = { awaiting_finance: 'warning', awaiting_selection: 'violet', closed: '', not_approved: 'danger' };
+    const sBadge = b => CC.badge(PStore.BRIDGE_STATUS[b.status], tone[b.status]);
+
+    const t = CC.table('#table', {
+      rows: [], pageSize: 12, rowKey: r => r.ref, empty: 'No requests here',
+      columns: [
+        { key: 'ref', label: 'Reference', sort: true, render: r => '<span class="mono">' + r.ref + '</span>' },
+        { key: 'pool', label: 'Pool', render: r => f.esc(PStore.pool(r.pool).name) },
+        { key: 'at', label: 'Date', sort: true, render: r => f.date(r.at) },
+        { key: 'claims', label: 'Claims', num: true, render: r => r.claimKeys.length || '—' },
+        { key: 'requested', label: 'Requested', num: true, sort: true, render: r => f.money(r.requested) },
+        { key: 'selected', label: 'Selected for funding', num: true, render: r => r.selected === null ? '—' : f.money(r.selected) },
+        { key: 'owed', label: 'Owed', num: true, render: r => r.owed ? f.money(r.owed) : '—' },
+        { key: 'status', label: 'Status', render: sBadge },
+        { key: 'action', label: '', render: r => r.status === 'awaiting_selection'
+            ? (user.role === 'admin' ? '<button class="btn sm primary" data-select="' + r.ref + '">Select claims</button>' : '<button class="btn sm" data-select="' + r.ref + '">View request</button>') : '' }
+      ],
+      onRowClick: b => open(b.ref)
+    });
+    // the call-to-action opens the request directly and does not trigger the row click as well
+    document.getElementById('page').addEventListener('click', e => {
+      const b = e.target.closest('[data-select]'); if (!b) return;
+      e.stopPropagation(); open(b.dataset.select, true);
+    }, true);
+
+    function render() {
+      PStore.load();
+      const all = mine();
+      const open = all.filter(b => OPEN.includes(b.status));
+      CC.$('#n-open').textContent = open.length;
+      CC.$('#n-closed').textContent = all.length - open.length;
+      t.setRows(all.filter(b => tab === 'open' ? OPEN.includes(b.status) : !OPEN.includes(b.status)), true);
+      const F = PStore.poolFigures(user.partner);
+      CC.$('#kpis').innerHTML = [
+        ['saffron', 'Awaiting finance head', all.filter(b => b.status === 'awaiting_finance').reduce((s, b) => s + b.requested, 0)],
+        ['iris', 'Approved, awaiting selection', all.filter(b => b.status === 'awaiting_selection').reduce((s, b) => s + b.requested, 0)],
+        ['rose', 'Owed to the company', F.owed]
+      ].map(([tn, l, v]) => `<div class="stat ${tn}"><i></i><span>${l}</span><b>${f.money(v)}</b></div>`).join('');
+      // lifecycle: how many requests sit at each step
+      const closedFunded = all.filter(b => b.status === 'closed' && b.selected), invoiced = all.filter(b => b.owed > 0);
+      const steps = [['Requested', all.length, ''], ['Finance head', all.filter(b => b.status === 'awaiting_finance').length, 'now'],
+        ['Select claims', all.filter(b => b.status === 'awaiting_selection').length, 'now'], ['Funded', closedFunded.length, ''], ['Invoiced', invoiced.length, '']];
+      CC.$('#life').innerHTML = steps.map(([l, n, k], i) => `<li class="${n && k ? 'active' : ''} ${i === 0 ? 'first' : ''}"><span class="life-dot">${i + 1}</span><span class="life-label">${l}</span><b>${n}</b></li>`).join('');
+    }
+    CC.$('[data-tabs="bf"]').addEventListener('tabchange', e => { tab = e.detail; render(); });
+
+    function open(ref, selectMode) {
+      PStore.load();
+      const b = PStore.bridge(ref);
+      if (!b || b.partner !== user.partner) return;
+      const claims = b.claimKeys.map(PStore.claim).filter(Boolean);
+      const isAdmin = PStore.can.bridgeSelect(user);
+      const canSelect = isAdmin && b.status === 'awaiting_selection';
+      const paidByCompany = claims.filter(c => c.source === 'bridge' && c.status === 'paid').reduce((s, c) => s + c.approved, 0);
+
+      const m = CC.modal({
+        title: 'Bridge funding request ' + b.ref + ' ' + sBadge(b), size: 'xl',
+        body: `<div class="kv">
+            <div><span>Pool</span><strong>${f.esc(PStore.pool(b.pool).name)}</strong></div>
+            <div><span>Requested amount</span><strong>${f.money(b.requested)}</strong></div>
+            <div><span>Finance head decision</span><strong>${b.finance ? (b.finance.approved ? CC.badge('Approved', 'success') : CC.badge('Not approved', 'danger')) : CC.badge('Waiting', 'warning')}</strong></div>
+            <div><span>Amount selected</span><strong>${b.selected === null ? '—' : f.money(b.selected)}</strong></div>
+            <div><span>Owed to the company</span><strong>${f.money(b.owed || 0)}</strong></div>
+            <div><span>Paid by company / invoiced</span><strong>${f.money(paidByCompany)} / ${f.money(b.status === 'closed' ? b.owed : 0)}</strong></div>
+          </div>
+          <div class="grid g-2 mt-16">
+            <div><div class="section-title">Reason sent to the finance head</div><div style="background:var(--surface-2);padding:10px 12px;border-radius:8px">${f.esc(b.reason)}</div></div>
+            <div><div class="section-title">Finance head's note</div><div style="background:var(--surface-2);padding:10px 12px;border-radius:8px">${b.finance ? f.esc(b.finance.note || '—') : 'No decision yet.'}</div></div>
+          </div>
+          ${canSelect ? `<div class="alert info mt-16">${CC.icon('alert')}<span>Select the claims the company should fund. You can do this <strong>once</strong>: selected claims become Approved; the rest go back to Pending review and the request closes.</span></div>` : ''}
+          <div class="section-title mt-24">Claims (${claims.length})</div>
+          <div class="table-wrap"><table class="table" id="bf-claims">
+            <thead><tr>${canSelect ? '<th style="width:36px"><input type="checkbox" id="bf-all" checked></th>' : ''}<th>Claim</th><th>Member</th><th>Payee</th><th class="num">Approved amount</th><th>Status</th>${isAdmin && !canSelect ? '<th></th>' : ''}</tr></thead>
+            <tbody>${claims.map(c => `<tr>${canSelect ? `<td><input type="checkbox" data-k="${c.key}" checked></td>` : ''}<td>${Partner.claimLink(c)}</td><td>${f.esc(c.member)}</td><td>${f.esc(c.payee)}</td>
+              <td class="num">${f.money(c.approved)}</td><td>${Partner.statusBadge(c)}</td>
+              ${isAdmin && !canSelect ? `<td>${PStore.canTakeOff(c) && b.status !== 'not_approved' ? `<button class="btn sm" data-off="${c.key}">Take off</button>` : '<span class="small muted">' + (c.status === 'in_payment' || c.status === 'paid' ? 'In payment' : '') + '</span>'}</td>` : ''}</tr>`).join('') ||
+              '<tr><td colspan="6" class="empty">No claims on this request</td></tr>'}</tbody>
+          </table></div>
+          <div class="section-title mt-24">History</div>
+          <ul class="timeline">${b.history.slice().reverse().map(h => `<li><div class="t-title">${h.event}${h.amount ? ' · ' + f.money(h.amount) : ''}</div><div class="t-meta">${f.datetime(h.at)} · ${f.esc(h.by)}</div>${h.note ? '<div class="t-note">' + f.esc(h.note) + '</div>' : ''}</li>`).join('')}</ul>`,
+        actions: canSelect ? [{ label: 'Cancel' }, { label: 'Fund selected', cls: 'primary', id: 'fund' }] : [{ label: 'Close' }]
+      });
+
+      if (canSelect) {
+        const boxes = () => CC.$$('[data-k]', m.el);
+        const upd = () => {
+          const sel = boxes().filter(x => x.checked).map(x => PStore.claim(x.dataset.k));
+          const btn = CC.$('#fund', m.el);
+          btn.textContent = 'Fund ' + sel.length + ' of ' + claims.length + ' · ' + f.money(PStore.sumApproved(sel));
+          btn.disabled = !sel.length;
+          CC.$('#bf-all', m.el).checked = sel.length === claims.length;
+        };
+        CC.$('#bf-all', m.el).addEventListener('change', e => { boxes().forEach(x => x.checked = e.target.checked); upd(); });
+        m.el.addEventListener('change', e => { if (e.target.matches('[data-k]')) upd(); });
+        CC.$('#fund', m.el).addEventListener('click', () => {
+          const keys = boxes().filter(x => x.checked).map(x => x.dataset.k);
+          const sel = keys.map(PStore.claim);
+          CC.confirm('Confirm selection',
+            `<div class="kv cols-2"><div><span>Claims funded by the company</span><strong>${keys.length}</strong></div><div><span>Amount</span><strong>${f.money(PStore.sumApproved(sel))}</strong></div>
+             <div><span>Returned to Pending review</span><strong>${claims.length - keys.length}</strong></div><div><span>After this</span><strong>The request closes</strong></div></div>`, 'Confirm selection')
+            .then(ok => {
+              if (!ok) return;
+              const r = PStore.selectBridge(user, b.ref, keys);
+              if (!r.ok) { CC.toast(r.error, 'error'); return; }
+              m.close(); CC.toast(r.selected + ' claim(s) funded, ' + r.released + ' returned to Pending review. ' + b.ref + ' closed.');
+              render();
+            });
+        });
+        upd();
+      }
+      m.el.addEventListener('click', e => {
+        const off = e.target.closest('[data-off]');
+        if (!off) return;
+        const c = PStore.claim(off.dataset.off);
+        CC.confirm('Take claim off request', `Take <strong>${c.id}</strong> (${f.money(c.approved)}) off ${b.ref}? It returns to Pending review.`, 'Take off', 'danger').then(ok => {
+          if (!ok) return;
+          const r = PStore.takeOff(user, b.ref, c.key);
+          if (!r.ok) { CC.toast(r.error, 'error'); return; }
+          m.close(); CC.toast(c.id + ' taken off ' + b.ref); render(); open(b.ref);
+        });
+      });
+    }
+
+    render();
+    const sel = CC.qs('select') || CC.qs('open');
+    if (sel) open(sel);
+  }
+</script>
+<i id="end" hidden></i>
+</body>
+</html>

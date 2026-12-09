@@ -2,6 +2,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
 import { Tile } from '@/components/app/glyph'
 import { useAccess } from '@/lib/access'
+import { BRAND } from '@/lib/whitelabel'
 
 export const Route = createFileRoute('/_app/discounts')({
   staticData: { title: 'Discount Locator', back: { to: '/', label: 'Home' } },
@@ -39,7 +40,7 @@ function Screen() {
       <div className="m-empty">
         <Tile name="tag" tone="amber" size={64} />
         <b>Partners coming soon</b>
-        <span>Crescent Care is adding discount partners in your city. They will appear here with their address, discount and directions.</span>
+        <span>{BRAND.name} is adding discount partners in your city. They will appear here with their address, discount and directions.</span>
       </div>
     </div>
   )

@@ -6,9 +6,9 @@ import type { Claim, Me } from "@/api/types";
 import { DocFit } from "@/components/doc-fit";
 import { Icon } from "@/components/icon";
 import { ErrorState, LoadingCards } from "@/components/states";
-import { LOGO } from "@/lib/assets";
 import { RELATION_LABEL, amount, date } from "@/lib/format";
 import "@/styles/claims.css";
+import { BRAND } from "@/lib/whitelabel";
 
 export const Route = createFileRoute("/_app/letter/$claimNo")({
   staticData: { title: "Approval Letter", back: false },
@@ -92,7 +92,7 @@ function Letter({ claim: c, me }: { claim: Claim; me: Me }) {
             Letter No: <b>{L.no}</b> | Date: {date(L.issued)}
           </div>
         </div>
-        <img src={LOGO} alt="Logo" style={{ height: 44 }} />
+        <img src={BRAND.logo} alt="Logo" style={{ height: 44 }} />
       </div>
 
       <div
@@ -172,7 +172,7 @@ function Letter({ claim: c, me }: { claim: Claim; me: Me }) {
         <div>
           Approved By:
           <br />
-          <b>{L.approvedBy ?? 'Crescent Care'}</b>
+          <b>{L.approvedBy ?? BRAND.name}</b>
           <br />
           Medical Claims Department
         </div>

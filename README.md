@@ -56,6 +56,21 @@ Health card `/card` · Claims `/claims` · New claim `/claims/new` · Claim deta
 My family `/family` · Hospitals `/hospitals` · Doctor online `/doctor` · Help `/help` · Profile `/profile` ·
 Notifications `/notifications`.
 
+## White label
+
+The same app is the Member Portal of the white-label server in `white labeling/whitelabel` (see its README): each
+partner's members see the partner's name, logo, helpline and approved colors instead of Crescent Care's.
+
+```powershell
+npm run build:whitelabel   # dist-whitelabel/, served by the white-label server at /member/ (demo data)
+```
+
+When the server serves the page it sets `window.WL` and adds a style sheet with the partner's look. Everything the app
+does with it is in `src/lib/whitelabel.ts` (`BRAND`, `WL`), `src/api/mock/whitelabel.ts` (the account's names in the
+demo data), `src/components/whitelabel/preview-bar.tsx` (the admin's preview bar) and `src/styles/whitelabel.css`.
+Without `window.WL` (`npm run dev`, a normal build, the prototype) nothing changes: the portal is Crescent Care's.
+Brand text and logos in components come from `BRAND`, never a hard-coded "Crescent Care", so they follow the partner.
+
 ## How cover is modelled
 
 One CNIC can be on several policies (for example an employer's group policy and one bought personally).

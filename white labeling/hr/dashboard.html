@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard — HR Portal</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/ds.css">
+  <link rel="stylesheet" href="../assets/css/themes/hr.css">
+  <link rel="expect" href="#end" blocking="render">
+  <script src="../assets/js/ui.js"></script>
+  <script src="../assets/js/hero-viz.js"></script>
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/png" href="../assets/icons/icon-32.png">
+  <link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+  <meta name="theme-color" content="#F5EFFB">
+</head>
+<body data-portal="hr" data-page="dashboard" data-title="Dashboard">
+<main id="page">
+  <!-- ONE hero: claims cost against the premium (budget) -->
+  <section class="hero-card on-hero mb-24" aria-label="Utilization against budget">
+    <div class="hero-gauge" id="gauge"></div>
+    <div class="hero-side">
+      <div class="hero-top"><div><span class="eyebrow">Utilization vs budget</span><h2>How much of the premium claims have used</h2></div><a class="btn sm" href="reports.html">Open reports</a></div>
+      <dl class="legend" id="figures"></dl>
+      <p class="hero-note" id="gauge-note"></p>
+    </div>
+  </section>
+
+  <!-- AI summary (with the main actions) + calendar -->
+  <div class="grid g-3 mb-24">
+    <section class="card ai-summary span-2" id="ai-summary">
+      <div class="card-head" style="border-bottom:0">
+        <div><span class="ai-tag" id="ai-tag"></span><h2 class="mt-8" id="ai-head"></h2></div>
+      </div>
+      <div class="card-body" style="padding-top:0">
+        <ul id="ai-bullets"></ul>
+        <button class="btn sm ghost hidden" id="ai-more" style="padding-left:0"></button>
+        <div class="row mt-16">
+          <a class="btn primary" href="board-report.html?print=1" id="board-btn" target="_blank"></a>
+          <a class="btn" href="reports.html">Open reports</a>
+          <a class="btn" href="downloads.html">Downloads</a>
+          <button class="btn ghost" id="ai-regen"></button>
+        </div>
+      </div>
+    </section>
+    <section class="card"><div class="card-body" id="calendar"></div></section>
+  </div>
+
+  <!-- Headline figures: 8 shown, the rest on demand -->
+  <div class="row between mb-8"><h2>Headline figures</h2><span class="small muted">Pills compare this month with last month</span></div>
+  <div class="grid g-4" id="tiles"></div>
+  <button class="show-more mb-24" id="tiles-more" style="border-top:0"></button>
+
+  <!-- Claim analysis tables in one card -->
+  <section class="card mb-24">
+    <div class="card-head">
+      <div><h3>Claim analysis</h3><p>With a total row</p></div>
+      <div class="tabs tabs-sm" data-tabs="ana"><button data-tab="pol" class="active">By policy</button><button data-tab="emp">By employee</button></div>
+    </div>
+    <div data-tab-panel="ana:pol">
+      <div class="row" style="justify-content:flex-end;padding:0 22px"><button class="btn sm" id="exp-pol"></button></div>
+      <div id="t-policy"></div>
+    </div>
+    <div data-tab-panel="ana:emp" class="hidden">
+      <div class="row" style="justify-content:flex-end;padding:0 22px">
+        <div class="input-group"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input class="input" id="emp-q" placeholder="Search employee"></div>
+        <button class="btn sm" id="exp-emp"></button>
+      </div>
+      <div id="t-emp"></div>
+    </div>
+  </section>
+
+  <!-- 8 charts in 3 tabs -->
+  <section class="card">
+    <div class="card-head">
+      <div><h3>Trends and breakdowns</h3><p>Policy year 2026</p></div>
+      <div class="tabs tabs-sm" data-tabs="ch"><button data-tab="time" class="active">Over time</button><button data-tab="who">Who claims</button><button data-tab="top">Top 5</button></div>
+    </div>
+    <div class="card-body">
+      <div data-tab-panel="ch:time">
+        <h4 class="mb-8">Claims and payable over time</h4><div class="chart-box" id="c-combo"></div>
+        <div class="grid g-2 mt-24">
+          <div><h4 class="mb-8">Intimation vs payment trend</h4><div class="chart-box sm" id="c-trend"></div></div>
+          <div><h4 class="mb-8">Claims intimation by month</h4><div class="chart-box sm" id="c-int"></div></div>
+        </div>
+      </div>
+      <div data-tab-panel="ch:who" class="hidden grid g-2">
+        <div><h4 class="mb-8">Claims by relation</h4><div class="chart-box" id="c-rel"></div></div>
+        <div><h4 class="mb-8">Claims by age group</h4><div class="chart-box" id="c-age"></div></div>
+      </div>
+      <div data-tab-panel="ch:top" class="hidden grid g-3">
+        <div><h4 class="mb-8">Top 5 employees by claims</h4><div class="chart-box sm" id="c-topemp"></div></div>
+        <div><h4 class="mb-8">Top 5 providers by cost</h4><p class="small muted">Non-panel hospitals grouped as one</p><div class="chart-box sm" id="c-topprov"></div></div>
+        <div><h4 class="mb-8">Top 5 by reimbursement</h4><div class="chart-box sm" id="c-topreimb"></div></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="../assets/js/core.js"></script>
+<script src="../assets/js/charts.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/hr.js"></script>
+<script>
+  const user = HR.init();
+  if (user) {
+    const H = HR.data, f = CC.fmt, C = H.claims;
+    CC.$('#calendar').innerHTML = CC.monthCalendar(MOCK.TODAY);
+    CC.$('#board-btn').innerHTML = CC.icon('printer', 'ic-sm') + 'Board report (PDF)';
+
+    // Monthly summary
+    const I = HR.insights();
+    CC.$('#ai-tag').innerHTML = CC.icon('file-text', 'ic-sm') + 'Monthly summary · ' + I.month + ' 2026';
+    CC.$('#ai-regen').innerHTML = CC.icon('refresh', 'ic-sm') + 'Refresh';
+    function typeOut() {
+      const head = CC.$('#ai-head'), list = CC.$('#ai-bullets');
+      head.textContent = I.headline;
+      list.innerHTML = I.bullets.map((b, k) => '<li class="' + (k > 2 ? 'hidden extra' : '') + '">' + b + '</li>').join('');
+      const more = CC.$('#ai-more');
+      more.dataset.open = '';
+      more.classList.toggle('hidden', I.bullets.length <= 3);
+      more.textContent = 'Show ' + (I.bullets.length - 3) + ' more';
+    }
+    typeOut();
+    CC.$('#ai-regen').addEventListener('click', typeOut);
+    CC.$('#ai-more').addEventListener('click', e => {
+      const open = e.currentTarget.dataset.open === '1';
+      CC.$$('#ai-bullets .extra').forEach(li => li.classList.toggle('hidden', open));
+      e.currentTarget.dataset.open = open ? '' : '1';
+      e.currentTarget.textContent = open ? 'Show ' + CC.$$('#ai-bullets .extra').length + ' more' : 'Show less';
+    });
+
+    // hero gauge: claims cost (payable) against the premium paid, same figures as the loss ratio
+    const budget = H.policies.reduce((s, p) => s + p.premium, 0), usedV = Math.min(HR.agg(C).payable, budget), leftV = Math.max(0, budget - HR.agg(C).payable);
+    const nowM = MOCK.TODAY.getMonth(), MN = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
+    const perMonth = MN.map((_, m) => m > nowM ? null : HR.agg(C.filter(c => new Date(c.intimationDate).getMonth() === m)).payable);
+    DS.vizBars(CC.$('#gauge'), {
+      values: perMonth, labels: MN, line: budget / 12, lineLabel: 'Monthly budget ' + f.compact(budget / 12), title: 'Claims cost by month',
+      aria: 'Claims cost by month against a monthly budget of ' + f.compact(budget / 12) + '. Year to date ' + f.compact(usedV) + ' of ' + f.compact(budget)
+    });
+    CC.$('#figures').innerHTML = [['Claims cost', usedV, 'gauge-2'], ['Premium left', leftV, 'gauge-1'], ['Premium paid', budget, 'mute']].map(([l, v, d]) => `<div class="lg dot-${d}"><dt><i></i>${l}</dt><dd class="figure">${f.compact(v)}</dd></div>`).join('');
+    CC.$('#gauge-note').textContent = 'Claims cost is the payable amount year to date, across ' + H.policies.length + ' policies.';
+
+    // Headline tiles
+    const A = HR.agg(C);
+    const premium = H.policies.reduce((s, p) => s + p.premium, 0);
+    // month-over-month trend pills (claims by intimation month)
+    const cm = MOCK.TODAY.getMonth();
+    const monthAgg = m => HR.agg(C.filter(c => new Date(c.intimationDate).getMonth() === m));
+    const NOW = monthAgg(cm), PREV = monthAgg(cm - 1);
+    const dl = (k, invert) => CC.delta(NOW[k], PREV[k], { invert });
+    const SERIES = {};
+    for (let m = Math.max(0, cm - 6); m <= cm; m++) { const a = monthAgg(m); Object.keys(a).forEach(k => (SERIES[k] = SERIES[k] || []).push(a[k])); }
+    const sp = k => k ? CC.spark(SERIES[k]) : '';
+    const SPARK_OF = { 'Total Claims': 'claims', 'Paid Amount': 'paidAmt', 'Outstanding Amount': 'outstandingAmt', 'Paid Claims': 'paid', 'Outstanding Claims': 'outstanding', 'Reimbursement Claims': 'reimbursement', 'Cashless Claims': 'cashless', 'Pre-Auth Claims': 'preauth', 'Requirement Claims': 'requirement', 'Rejected Claims': 'rejected' };
+    const tiles = [
+      ['Total Premium', f.compact(premium), 'wallet', '', '', 'Across ' + H.policies.length + ' policies'],
+      ['Total Claims', f.num(A.claims), 'file-text', '', dl('claims', true)],
+      ['Paid Amount', f.compact(A.paidAmt), 'wallet', '', dl('paidAmt')],
+      ['Outstanding Amount', f.compact(A.outstandingAmt), 'clock', '', dl('outstandingAmt', true)],
+      ['Total Lives', f.num(HR.lives()), 'users', '', '', 'Employees and dependents'],
+      ['Policies', H.policies.length, 'layers', '', '', 'Active this year'],
+      ['Paid Claims', f.num(A.paid), 'check-circle', '', dl('paid')],
+      ['Outstanding Claims', A.outstanding, 'clock', '', dl('outstanding', true)],
+      ['Reimbursement Claims', A.reimbursement, 'undo', '', dl('reimbursement', true)],
+      ['Cashless Claims', A.cashless, 'card', '', dl('cashless')],
+      ['Pre-Auth Claims', A.preauth, 'clipboard', '', dl('preauth', true)],
+      ['Requirement Claims', A.requirement, 'alert', '', dl('requirement', true)],
+      ['Rejected Claims', A.rejected, 'x-circle', '', dl('rejected', true)]
+    ];
+    CC.$('#tiles').innerHTML = tiles.map(([l, v, ic, t, d, sub], n) => `<div class="tile ${n > 7 ? 'hidden extra' : ''}"><div class="tile-ic ${t}">${CC.icon(ic)}</div><div style="min-width:0"><div class="label">${l}</div><div class="value">${v}${d || ''}</div><div class="vs">${d ? 'vs last month' : sub || ''}</div></div>${sp(SPARK_OF[l])}</div>`).join('');
+    const tm = CC.$('#tiles-more'), extra = CC.$$('#tiles .extra');
+    tm.textContent = 'Show all ' + tiles.length + ' figures';
+    tm.addEventListener('click', () => {
+      const open = tm.dataset.open === '1';
+      extra.forEach(x => x.classList.toggle('hidden', open));
+      tm.dataset.open = open ? '' : '1';
+      tm.textContent = open ? 'Show all ' + tiles.length + ' figures' : 'Show fewer';
+    });
+
+
+    // Analysis tables
+    const COLS = [
+      { key: 'claims', label: 'Claims', num: true, sort: true }, { key: 'paid', label: 'Paid', num: true, sort: true },
+      { key: 'outstanding', label: 'Outstanding', num: true, sort: true }, { key: 'reimbursement', label: 'Reimb.', num: true },
+      { key: 'cashless', label: 'Cashless', num: true }, { key: 'rejected', label: 'Rejected', num: true }, { key: 'requirement', label: 'Requirement', num: true },
+      { key: 'payable', label: 'Total payable', num: true, sort: true, render: r => f.money(r.payable) },
+      { key: 'paidAmt', label: 'Total paid', num: true, sort: true, render: r => f.money(r.paidAmt) },
+      { key: 'saving', label: 'Total saving', num: true, sort: true, render: r => f.money(r.saving) }
+    ];
+    const totalRow = (rows, lead) => {
+      const t = HR.agg([]); rows.forEach(r => COLS.forEach(c => t[c.key] += r[c.key])); if (rows[0].premium !== undefined) t.premium = rows.reduce((s, r) => s + r.premium, 0);
+      return '<tr><td' + (lead > 1 ? ' colspan="' + lead + '"' : '') + '>Total</td>' + (t.premium !== undefined ? '<td class="num">' + f.money(t.premium) + '</td>' : '') +
+        COLS.map(c => '<td class="num">' + (c.render ? c.render(t) : f.num(t[c.key])) + '</td>').join('') + '</tr>';
+    };
+    const polRows = H.policies.map(p => Object.assign({ id: p.no, policy: p.no + ' — ' + p.type, premium: p.premium }, HR.agg(C.filter(c => c.policyNo === p.no))));
+    const polCols = [{ key: 'policy', label: 'Policy' }, { key: 'premium', label: 'Premium', num: true, render: r => f.money(r.premium) }].concat(COLS);
+    CC.table('#t-policy', { rows: polRows, columns: polCols, paging: false, footer: rows => totalRow(rows, 1) });
+
+    const empRows = H.employees.map(e => Object.assign({ id: e.id, employee: e.name, employeeId: e.id }, HR.agg(C.filter(c => c.employeeId === e.id)))).filter(r => r.claims);
+    const empCols = [{ key: 'employee', label: 'Employee', sort: true, render: r => '<strong>' + f.esc(r.employee) + '</strong><div class="small muted">' + r.employeeId + '</div>' }].concat(COLS);
+    const tEmp = CC.table('#t-emp', { rows: empRows, columns: empCols, pageSize: 8, sortKey: 'payable', sortDir: -1, footer: rows => totalRow(rows, 1) });
+    CC.$('#emp-q').addEventListener('input', e => tEmp.setRows(empRows.filter(r => CC.has(r.employee + ' ' + r.employeeId, e.target.value))));
+
+    CC.$('#exp-pol').innerHTML = CC.icon('download', 'ic-sm') + 'Export';
+    CC.$('#exp-emp').innerHTML = CC.icon('download', 'ic-sm') + 'Export';
+    const csvCols = cols => cols.map(c => ({ label: c.label, key: c.key, csv: r => r[c.key] }));
+    CC.$('#exp-pol').addEventListener('click', () => CC.exportCsv('policy-wise-claims.csv', csvCols(polCols), polRows));
+    CC.$('#exp-emp').addEventListener('click', () => CC.exportCsv('employee-wise-claims.csv', csvCols(empCols), tEmp.getRows()));
+
+    // Charts
+    const RELS = ['Self', 'Spouse', 'Son', 'Daughter', 'Mother', 'Father'];
+    const by = (keys, fn) => keys.map(k => { const l = C.filter(c => fn(c) === k); return { n: l.length, amt: l.reduce((s, c) => s + c.payable, 0) }; });
+    const rel = by(RELS, c => c.relation);
+    CC.charts.combo('#c-rel', RELS, { label: 'Payable amount', data: rel.map(x => x.amt), money: true }, { label: 'No. of claims', data: rel.map(x => x.n) });
+
+    const BANDS = ['0–17', '18–30', '31–45', '46–60', '60+'];
+    const band = a => a < 18 ? BANDS[0] : a <= 30 ? BANDS[1] : a <= 45 ? BANDS[2] : a <= 60 ? BANDS[3] : BANDS[4];
+    const age = by(BANDS, c => band(c.age));
+    CC.charts.combo('#c-age', BANDS, { label: 'Payable amount', data: age.map(x => x.amt), money: true }, { label: 'No. of claims', data: age.map(x => x.n) });
+
+    const top = (keyFn, valFn, filter) => {
+      const m = {}; C.filter(filter || (() => true)).forEach(c => { const k = keyFn(c); m[k] = (m[k] || 0) + valFn(c); });
+      return Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 5);
+    };
+    const te = top(c => c.employeeName, () => 1);
+    CC.charts.bar('#c-topemp', te.map(x => x[0]), [{ label: 'Claims', data: te.map(x => x[1]) }], { horizontal: true });
+    const tp = top(c => c.provider, c => c.payable);
+    CC.charts.bar('#c-topprov', tp.map(x => x[0]), [{ label: 'Payable', data: tp.map(x => x[1]), money: true, color: '#6366f1' }], { horizontal: true });
+    const tr = top(c => c.patient + ' (' + c.relation + ')', c => c.payable, c => c.mode === 'Reimbursement');
+    CC.charts.bar('#c-topreimb', tr.map(x => x[0]), [{ label: 'Reimbursement payable', data: tr.map(x => x[1]), money: true, color: '#f59e0b' }], { horizontal: true });
+
+    const months = MOCK.MONTHS.slice(0, 11);
+    const intim = months.map((_, i) => C.filter(c => new Date(c.intimationDate).getMonth() === i).length);
+    const paidM = months.map((_, i) => C.filter(c => c.paidDate && new Date(c.paidDate).getMonth() === i).length);
+    const payM = months.map((_, i) => C.filter(c => new Date(c.intimationDate).getMonth() === i).reduce((s, c) => s + c.payable, 0));
+    CC.charts.line('#c-trend', months, [{ label: 'Claims reported', data: intim }, { label: 'Claims paid', data: paidM, color: '#10b981' }]);
+    CC.charts.bar('#c-int', months, [{ label: 'Claims reported', data: intim }]);
+    CC.charts.combo('#c-combo', months, { label: 'Payable amount', data: payM, money: true }, { label: 'No. of claims', data: intim });
+  }
+</script>
+<i id="end" hidden></i>
+</body>
+</html>
