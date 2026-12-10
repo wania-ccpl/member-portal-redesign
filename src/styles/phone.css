@@ -36,10 +36,44 @@
   .header-tools.hd-guest > .hd-sos,
   .header-tools.hd-guest > .btn { width: auto; height: 42px !important; min-height: 42px; padding: 0 16px !important; }
 
-  /* ---------- sign in, activate, reset: the blue fills the whole screen, edge to edge, with the form card on it
-     (2026-12-09, user: "the background whole should be blue") ---------- */
-  #main.m-auth { background: var(--a-block, var(--p-dark)) !important; }
-  #app .m-auth-main { flex: 1 1 0; min-width: 0; margin: 0 !important; border-radius: 0 !important; min-height: 100dvh; }
+  /* ---------- sign in, activate, reset: one page, no card on a backdrop (2026-12-10: the lead turned down the tile).
+     The page itself is the form: a soft blue circle fading into the page at the top left, the logo, a big title on
+     the left, the fields, a full-width button, and the helpline at the foot. ---------- */
+  #main.m-auth { background: var(--a-card) !important; }
+  #app .m-auth-main {
+    position: relative; z-index: 0; overflow: hidden; overflow: clip; display: block; flex: 1 1 0; min-width: 0; min-height: 100dvh;
+    margin: 0 !important; padding: 0 !important; border-radius: 0 !important; background: var(--a-card) !important;
+  }
+  /* the soft circle: brand blue at its top, fading to the page colour, cut off by the top left corner */
+  #app .m-auth-main::before {
+    content: "" !important; position: absolute; z-index: -1; top: -230px; left: -150px; right: auto; bottom: auto;
+    width: 480px; height: 480px; border-radius: 50%; box-shadow: none !important; border: 0; outline: 0;
+    background: linear-gradient(170deg, color-mix(in srgb, var(--accent) 42%, var(--a-card)) 25%, var(--a-card) 95%);
+  }
+  #app .m-auth-main::before { animation: authDrift 18s ease-in-out infinite alternate; }
+  /* a second, fainter circle in the bottom right, in the logo's green */
+  #app .m-auth-main::after {
+    content: "" !important; display: block !important; position: absolute; z-index: -1; right: -170px; bottom: -190px; left: auto; top: auto;
+    width: 380px; height: 380px; border-radius: 50%; border: 0 !important; outline: 0 !important; box-shadow: none !important;
+    background: linear-gradient(-15deg, color-mix(in srgb, #2e9a5a 20%, var(--a-card)) 25%, var(--a-card) 90%);
+    animation: authDrift2 22s ease-in-out infinite alternate;
+  }
+  #app .m-auth-sheet {
+    display: flex; flex-direction: column; max-width: 480px; min-height: 100dvh; margin: 0 auto;
+    padding: calc(env(safe-area-inset-top) + 22px) 24px calc(env(safe-area-inset-bottom) + 22px) !important;
+    border: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; animation: none;
+  }
+  #app .m-auth-sheet::after { display: none; }
+  #app .m-auth-mode { top: calc(env(safe-area-inset-top) + 22px); right: 24px; width: 44px; height: 44px; background: var(--a-card); }
+  /* the logo and the moon button: the same 44px, side by side on one line */
+  #app .m-auth-head { text-align: left; margin: 0 0 26px; }
+  /* the logo on its own, no white disc behind it (and no pulsing ring) */
+  #app .m-logo-disc { width: 44px; height: 44px; margin: 0 0 clamp(36px, 9vh, 72px); background: none; box-shadow: none; }
+  #app .m-logo-disc::after { display: none; }
+  #app .m-logo-disc img { width: 100%; }
+  #app .m-auth-sheet h1 { font-size: clamp(30px, 8.6vw, 36px); }
+  #app .m-auth-lead { margin-top: 8px; text-wrap: pretty; }
+  #app .m-auth-help { margin-top: auto; padding-top: 24px; }
 
   /* ---------- the page ---------- */
   #main > .container { padding-left: 16px; padding-right: 16px; }

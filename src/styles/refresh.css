@@ -1109,3 +1109,21 @@ a.uz-kpi .uz-kpi-s { color: var(--brand); font-weight: 600; }
 .nv-glass .nv-dot { background: #c93a33; }
 /* the dim layer behind sheets: a deep green-black instead of the old blue-black */
 :root:not([data-theme="dark"]) { --scrim: rgba(16, 28, 26, .55); }
+
+/* Sign in <-> Create account: the link in the line under the title */
+.m-auth-switch { font-weight: 700; color: var(--a-acc-2, var(--accent-ink)); text-decoration: none; }
+.m-auth-switch:hover { text-decoration: underline; text-underline-offset: 3px; }
+/* Create account: the terms box, and the pointer for corporate members */
+.m-auth-agree label { display: flex; align-items: flex-start; gap: 10px; padding: 2px 2px 0; font-size: 14px; line-height: 1.45; color: var(--a-ink); cursor: pointer; }
+.m-auth-agree input { flex: none; width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--accent); cursor: pointer; }
+.m-auth-agree input[aria-invalid="true"] { outline: 2px solid rgba(239, 91, 91, .75); outline-offset: 1px; }
+.m-auth-agree .field-error { display: block; margin-top: 6px; padding: 0 4px; }
+.m-auth-corp { margin: 4px 0 0; text-align: center; font-size: 13px; line-height: 1.5; color: var(--a-mute); text-wrap: balance; }
+.m-auth-corp a { font-weight: 600; color: var(--a-acc-2, var(--accent-ink)); }
+
+/* the circles drift very slowly (one way over 18 seconds, then back); still with reduced motion */
+@keyframes authDrift { to { translate: 26px 20px; scale: 1.05; } }
+@keyframes authDrift2 { to { translate: -22px -16px; scale: 1.06; } }
+@media (prefers-reduced-motion: reduce) {
+  #app .m-auth-main::before, #app .m-auth-main::after, #app .m-auth-show::before { animation: none !important; }
+}

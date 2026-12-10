@@ -1,6 +1,6 @@
 import type {
   AppNotification, Appointment, AppointmentInput, BmiInput, BmiResult, Claim, ClaimOption, Doctor, HealthRecord,
-  Hospital, ID, Me, NewClaimInput, RecordsShare, RecordsShareInput, SalientFeatures, SharedRecords, SignInResult,
+  Hospital, ID, Me, NewClaimInput, RecordsShare, RecordsShareInput, SalientFeatures, SharedRecords, SignInResult, SignUpInput,
   UtilizationPool,
 } from './types'
 
@@ -17,6 +17,8 @@ export interface MemberApi {
   activate(cnic: string, name: string, password: string): Promise<SignInResult>
   /** forgot password: the same CNIC + name proof; sets a new password and signs in */
   resetPassword(cnic: string, name: string, password: string): Promise<SignInResult>
+  /** a free account (no company policy): name, CNIC, date of birth, mobile, optional email and a password; signs them in */
+  signUp(input: SignUpInput): Promise<SignInResult>
   signOut(): Promise<void>
 
   // --- member (home, card, profile)

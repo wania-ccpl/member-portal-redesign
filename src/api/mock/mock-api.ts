@@ -110,11 +110,27 @@ async function authed(): Promise<void> {
   reload like a real session does.
 */
 const FREE_TOKEN = 'mock.free.'
+
+/*
+  Accounts made with Sign up in this demo. The profile (masked CNIC and phone, as the API returns them) is kept in
+  sessionStorage so a reload keeps the new member signed in; the CNIC and password stay in memory only, so they can
+  sign in again until the page is reloaded. Nothing typed into the form is stored in full.
+*/
+const SIGNUPS_KEY = 'mp-mock-signups'
+const signUpLogins = new Map<string, { key: string; password: string }>() // CNIC digits -> account
+function signedUp(): { key: string; me: Me }[] {
+  try {
+    return JSON.parse(sessionStorage.getItem(SIGNUPS_KEY) ?? '[]') as { key: string; me: Me }[]
+  } catch {
+    return []
+  }
+}
+
 function freeAccount() {
   const token = useSession.getState().token
   if (!token?.startsWith(FREE_TOKEN)) return null
   const key = token.slice(FREE_TOKEN.length).split('.')[0]
-  return seed.FREE_ACCOUNTS.find((a) => a.key === key) ?? seed.FREE_ACCOUNTS[0]!
+  return seed.FREE_ACCOUNTS.find((a) => a.key === key) ?? signedUp().find((a) => a.key === key) ?? seed.FREE_ACCOUNTS[0]!
 }
 const isFree = () => freeAccount() !== null
 const meNow = (): Me => freeAccount()?.me ?? seed.me
@@ -275,7 +291,9 @@ export const mockApi: MemberApi = {
       throw new ApiError(429, 'TOO_MANY_REQUESTS', 'Too many wrong passwords. Try again in 15 minutes, or use Forgot password.')
     }
     // the free account keeps the demo password (activation and reset only change the corporate member's)
-    const free = seed.FREE_ACCOUNTS.find((a) => digits(a.cnic) === digits(cnic) && pass === seed.DEMO_PASSWORD)
+    const made = signUpLogins.get(digits(cnic))
+    const free = seed.FREE_ACCOUNTS.find((a) => digits(a.cnic) === digits(cnic) && pass === seed.DEMO_PASSWORD) ??
+      (made && made.password === pass ? made : undefined)
     if (!free && (digits(cnic) !== digits(seed.DEMO_CNIC) || pass !== password)) {
       failedSignIns++
       throw new ApiError(401, 'AUTH_FAILURE', 'That CNIC and password don’t match. Check them and try again.')
@@ -299,6 +317,44 @@ export const mockApi: MemberApi = {
     password = newPassword
     failedSignIns = 0
     return { token: newToken() }
+  },
+
+  // Demo: a new free account, signed in at once. A CNIC that already has an account is told to sign in instead.
+  async signUp({ name, cnic, dob, phone, email, password: pass }) {
+    await wait()
+    const id = digits(cnic)
+    const born = new Date(dob)
+    if (id.length !== 13) throw invalid('Enter your 13-digit CNIC.')
+    if (Number.isNaN(born.getTime()) || born > new Date()) throw invalid('Enter your date of birth.')
+    if (id === digits(seed.DEMO_CNIC) || seed.FREE_ACCOUNTS.some((a) => digits(a.cnic) === id) || signUpLogins.has(id)) {
+      throw new ApiError(409, 'ACCOUNT_EXISTS', 'This CNIC already has an account. Sign in, or use Forgot password.')
+    }
+    const key = `new${(db.seq += 1)}${Date.now().toString(36)}`
+    save()
+    const tel = digits(phone)
+    // Pakistani CNIC: the last digit is odd for men and even for women
+    const gender = Number(id.at(-1)) % 2 === 1 ? 'M' : 'F'
+    const me: Me = {
+      id: `m-${key}`,
+      name: name.trim(),
+      cnicMasked: `${id.slice(0, 5)}-•••••••-${id.slice(12)}`,
+      email: email.trim(),
+      phoneMasked: `${tel.slice(0, 4)} •••• ${tel.slice(-3)}`,
+      dob,
+      gender,
+      company: null,
+      employeeNo: null,
+      people: [{ id: `p-${key}-self`, name: name.trim(), relation: 'self', gender, dob, cards: [] }],
+      policies: [],
+    }
+    signUpLogins.set(id, { key, password: pass })
+    try {
+      sessionStorage.setItem(SIGNUPS_KEY, JSON.stringify([...signedUp(), { key, me }]))
+    } catch {
+      // storage blocked: the account lasts until the page is reloaded
+    }
+    failedSignIns = 0
+    return { token: newToken(`${FREE_TOKEN}${key}.`) }
   },
 
   async signOut() {

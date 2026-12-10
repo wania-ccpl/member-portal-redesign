@@ -11,7 +11,7 @@ import { Link } from '@tanstack/react-router'
 import { type ReactNode, useEffect, useState } from 'react'
 import { Glyph } from '@/components/app/glyph'
 import { SoonSheet, SosSheet } from '@/components/app/sheets'
-import { useGoSignIn, useLockedNotice } from '@/components/layout/guest'
+import { useGoSignIn, useGoSignUp, useLockedNotice } from '@/components/layout/guest'
 import { useAccess } from '@/lib/access'
 import { useMediaQuery } from '@/lib/use-media-query'
 import { Art, type ArtName } from './guest-art'
@@ -59,6 +59,7 @@ const LOCKED: Item[] = [
 
 export function GuestDeskHome() {
   const goSignIn = useGoSignIn()
+  const goSignUp = useGoSignUp()
   // a locked service, clicked: Home stays put and a notice says to sign in (same as the side menu's locks)
   const notice = useLockedNotice()
   const { access } = useAccess()
@@ -167,9 +168,9 @@ export function GuestDeskHome() {
           <Art name="join" size={88} />
           <div>
             <h2>Create a free account</h2>
-            <p>Book appointments, see a doctor online, save on medicines and keep your health history, with Google, Microsoft or email.</p>
+            <p>Book appointments, see a doctor online, save on medicines and keep your health history.</p>
             <div className="ga-join-acts">
-              <button type="button" className="btn btn-primary" onClick={() => goSignIn()}>
+              <button type="button" className="btn btn-primary" onClick={() => goSignUp()}>
                 Sign up, it&rsquo;s free
               </button>
               <button type="button" className="btn btn-secondary" onClick={() => goSignIn()}>

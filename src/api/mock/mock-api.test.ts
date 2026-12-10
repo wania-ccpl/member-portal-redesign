@@ -26,6 +26,19 @@ describe('mock member API', () => {
     expect(token).toMatch(/^mock\./)
   })
 
+  it('signs up a free account, signs it in, and refuses a CNIC that already has one', async () => {
+    const input = { name: 'Sana Malik', cnic: '42101-9876543-2', dob: '1995-04-20', phone: '0321-1234567', email: '', password: 'Health2026' }
+    const { token } = await run(mockApi.signUp(input))
+    expect(token).toMatch(/^mock\.free\./)
+    useSession.getState().signIn(token)
+    const me = await run(mockApi.me())
+    expect(me).toMatchObject({ name: 'Sana Malik', gender: 'F', company: null, policies: [], cnicMasked: '42101-•••••••-2', phoneMasked: '0321 •••• 567' })
+    useSession.getState().signOut()
+    await expect(run(mockApi.signIn('4210198765432', 'Health2026'))).resolves.toHaveProperty('token')
+    await expect(run(mockApi.signUp(input))).rejects.toMatchObject({ status: 409 })
+    await expect(run(mockApi.signUp({ ...input, cnic: seed.DEMO_CNIC }))).rejects.toMatchObject({ status: 409 })
+  })
+
   it('refuses member data without a session, and unknown ids with 404', async () => {
     await expect(run(mockApi.me())).rejects.toMatchObject({ status: 401 })
     useSession.getState().signIn('mock.t')

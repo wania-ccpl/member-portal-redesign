@@ -80,6 +80,7 @@ export const httpApi: MemberApi = {
   signIn: (cnic, password) => call('POST', '/auth/login', { cnic, password }),
   activate: (cnic, name, password) => call('POST', '/auth/activate', { cnic, name, password }),
   resetPassword: (cnic, name, password) => call('POST', '/auth/reset', { cnic, name, password }),
+  signUp: (input) => call('POST', '/auth/signup', { ...input }),
   signOut: () => call('POST', '/auth/logout'),
 
   me: () => call('GET', '/me'),

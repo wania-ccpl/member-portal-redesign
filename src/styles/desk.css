@@ -558,3 +558,42 @@
   .s-theme-guest { display: none !important; }
 }
 .s-theme-guest { margin-bottom: 10px; }
+
+/* ---------- sign in, create account, activate, reset on laptops: one calm page (2026-12-10) ----------
+   Like the phone: no card on a coloured block, no floating cards or chips. The page itself is white (or dark), with
+   the soft blue circle in the top left corner; the logo and one line about the portal on the left, the form on the
+   right, sitting straight on the page. */
+@media (min-width: 1024px) {
+  #app #main.m-auth { background: var(--a-card) !important; }
+  #app .m-auth-show { justify-content: flex-start; gap: 0; }
+  #app .m-auth-show::before {
+    top: -320px; left: -220px; bottom: auto; width: 760px; height: 760px;
+    background: linear-gradient(165deg, color-mix(in srgb, var(--accent) 40%, var(--a-card)) 25%, var(--a-card) 92%);
+    animation: authDrift 18s ease-in-out infinite alternate;
+  }
+  #app .m-auth-pitch { margin-block: auto; padding-bottom: 6vh; }
+  #app .m-auth-float, #app .m-auth-chips, #app .m-auth-foot { display: none; }
+  #app .m-auth-pitch p { margin-bottom: 0; }
+  #app .m-auth-mark { background: none; width: 44px; height: 44px; }
+  #app .m-auth-mark img { width: 100%; }
+  #app .m-auth-main { margin: 0 !important; padding: 56px 48px !important; border-radius: 0 !important; background: transparent !important; overflow: hidden; overflow: clip; }
+  #app .m-auth-main::before { display: none !important; }
+  #app .m-auth-main::after {
+    content: ""; display: block; position: absolute; z-index: -1; right: -200px; bottom: -240px; left: auto; top: auto;
+    width: 520px; height: 520px; border-radius: 50%; border: 0; outline: 0; box-shadow: none;
+    background: linear-gradient(-15deg, color-mix(in srgb, #2e9a5a 18%, var(--a-card)) 25%, var(--a-card) 90%);
+    animation: authDrift2 22s ease-in-out infinite alternate;
+  }
+  #app .m-auth-sheet {
+    max-width: 400px; padding: 0 !important; border: 0 !important; border-radius: 0 !important;
+    background: transparent !important; box-shadow: none !important; animation: none;
+  }
+  #app .m-auth-sheet::after { display: none; }
+  /* the brand on the left already shows the logo: the form starts with its title */
+  #app .m-auth-sheet .m-logo-disc { display: none; }
+  #app .m-auth-head { text-align: left; margin-bottom: 24px; }
+  #app .m-auth-sheet h1 { font-size: 34px; }
+  /* light / night: in the page's top right corner, not on the form */
+  #app .m-auth-mode { position: fixed; top: 24px; right: 28px; width: 44px; height: 44px; background: var(--a-card); }
+  #app .m-auth-help { align-items: flex-start; text-align: left; }
+}

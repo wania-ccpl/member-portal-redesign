@@ -32,6 +32,12 @@ export function useGoSignIn() {
   }
 }
 
+/** Open the Create account page (a visitor), then come back to `next`. */
+export function useGoSignUp() {
+  const navigate = useNavigate()
+  return (next?: string) => void navigate({ to: '/signup', search: { next } })
+}
+
 const CORPORATE_TEXT =
   `Your health card, claims, cover and family come with a company health policy. If your employer covers you with ${BRAND.name}, sign in with the CNIC on your health card to see them.`
 
@@ -135,6 +141,7 @@ export function HeaderWho({ me }: { me: Me | undefined }) {
 /** Top bar for a visitor: SOS stays, and Sign in / Sign up take the place of the bell and the account menu. */
 export function GuestHeaderTools() {
   const goSignIn = useGoSignIn()
+  const goSignUp = useGoSignUp()
   const { theme, toggle } = useTheme()
   const dark = theme === 'dark'
   return (
@@ -154,7 +161,7 @@ export function GuestHeaderTools() {
       <button type="button" className="btn btn-secondary hd-signin" onClick={() => goSignIn()}>
         Sign in
       </button>
-      <button type="button" className="btn btn-primary hd-signup" onClick={() => goSignIn()}>
+      <button type="button" className="btn btn-primary hd-signup" onClick={() => goSignUp()}>
         Sign up
       </button>
     </div>
@@ -167,6 +174,7 @@ export function GuestHeaderTools() {
  */
 export function JoinSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const goSignIn = useGoSignIn()
+  const goSignUp = useGoSignUp()
   return (
     <Sheet open={open} onClose={onClose} label="Sign in or create a free account" title={<b style={{ fontSize: 19 }}>Welcome to Crescent Care</b>}>
       <div className="m-sheet-body join-sheet">
@@ -177,7 +185,7 @@ export function JoinSheet({ open, onClose }: { open: boolean; onClose: () => voi
             <p>Book appointments, see a doctor online, save on medicines and keep your health history.</p>
           </div>
         </div>
-        <button type="button" className="m-btn" onClick={() => goSignIn()}>
+        <button type="button" className="m-btn" onClick={() => goSignUp()}>
           Sign up, it&rsquo;s free
         </button>
         <button type="button" className="m-btn m-btn-ghost" onClick={() => goSignIn()}>
@@ -191,13 +199,13 @@ export function JoinSheet({ open, onClose }: { open: boolean; onClose: () => voi
 
 /** The card at the foot of the side menu for a visitor. */
 export function SidePromo() {
-  const goSignIn = useGoSignIn()
+  const goSignUp = useGoSignUp()
   return (
     <div className="s-promo">
       <Art name="join" size={44} />
       <b>Create a free account</b>
       <span>Book doctors and save on medicines.</span>
-      <button type="button" className="s-promo-btn" onClick={() => goSignIn()}>
+      <button type="button" className="s-promo-btn" onClick={() => goSignUp()}>
         Sign up
       </button>
       <button type="button" className="s-promo-tour" onClick={startTour}>

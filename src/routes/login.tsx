@@ -50,9 +50,18 @@ function Login() {
     setPassword(DEMO_PASSWORD)
     go({ cnic: account, password: DEMO_PASSWORD })
   }
-
   return (
-    <AuthLayout title="Sign in" sub="Use the CNIC printed on your health card">
+    <AuthLayout
+      title="Sign in"
+      sub={
+        <>
+          Don&rsquo;t have an account?{' '}
+          <Link to="/signup" search={{ next }} className="m-auth-switch">
+            Sign up
+          </Link>
+        </>
+      }
+    >
       <form className="stack" onSubmit={submit} noValidate>
         {signIn.isError && (
           <div className="form-error" role="alert">
@@ -73,8 +82,10 @@ function Login() {
           )}
         </Field>
         <Field label="Password" error={errors?.password}>
-          {(p) => <PasswordInput {...p} autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />}
-        </Field>
+            {(p) => (
+            <PasswordInput {...p} autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+            )}
+          </Field>
         <div className="row between">
           <Link className="small" to="/activate">
             First time? Activate

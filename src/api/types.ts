@@ -18,6 +18,19 @@ export interface SignInResult {
   token: string
 }
 
+/** A free account, made by the person themself (no company policy). They sign in with this CNIC afterwards. */
+export interface SignUpInput {
+  name: string
+  cnic: string
+  /** ISO date */
+  dob: string
+  /** Pakistani mobile, 03XX-XXXXXXX */
+  phone: string
+  /** optional: '' when left out */
+  email: string
+  password: string
+}
+
 
 // ----------------------------------------------------------------------------------------------- member
 

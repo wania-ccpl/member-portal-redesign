@@ -13,6 +13,7 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as ActivateRouteImport } from './routes/activate'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as SignupRouteImport } from './routes/signup'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppAppointmentsRouteImport } from './routes/_app/appointments'
 import { Route as AppBmiRouteImport } from './routes/_app/bmi'
@@ -54,6 +55,11 @@ const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignupRoute = SignupRouteImport.update({
+  id: '/signup',
+  path: '/signup',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppIndexRoute = AppIndexRouteImport.update({
@@ -178,6 +184,7 @@ export interface FileRoutesByFullPath {
   '/activate': typeof ActivateRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
+  '/signup': typeof SignupRoute
   '/appointments': typeof AppAppointmentsRoute
   '/bmi': typeof AppBmiRoute
   '/card': typeof AppCardRoute
@@ -205,6 +212,7 @@ export interface FileRoutesByTo {
   '/activate': typeof ActivateRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
+  '/signup': typeof SignupRoute
   '/appointments': typeof AppAppointmentsRoute
   '/bmi': typeof AppBmiRoute
   '/card': typeof AppCardRoute
@@ -235,6 +243,7 @@ export interface FileRoutesById {
   '/activate': typeof ActivateRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
+  '/signup': typeof SignupRoute
   '/_app/appointments': typeof AppAppointmentsRoute
   '/_app/bmi': typeof AppBmiRoute
   '/_app/card': typeof AppCardRoute
@@ -266,6 +275,7 @@ export interface FileRouteTypes {
     | '/activate'
     | '/forgot-password'
     | '/login'
+    | '/signup'
     | '/appointments'
     | '/bmi'
     | '/card'
@@ -293,6 +303,7 @@ export interface FileRouteTypes {
     | '/activate'
     | '/forgot-password'
     | '/login'
+    | '/signup'
     | '/appointments'
     | '/bmi'
     | '/card'
@@ -322,6 +333,7 @@ export interface FileRouteTypes {
     | '/activate'
     | '/forgot-password'
     | '/login'
+    | '/signup'
     | '/_app/appointments'
     | '/_app/bmi'
     | '/_app/card'
@@ -352,6 +364,7 @@ export interface RootRouteChildren {
   ActivateRoute: typeof ActivateRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   LoginRoute: typeof LoginRoute
+  SignupRoute: typeof SignupRoute
   SharedTokenRoute: typeof SharedTokenRoute
 }
 
@@ -383,6 +396,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/signup': {
+      id: '/signup'
+      path: '/signup'
+      fullPath: '/signup'
+      preLoaderRoute: typeof SignupRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_app/': {
@@ -606,6 +626,7 @@ const rootRouteChildren: RootRouteChildren = {
   ActivateRoute: ActivateRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   LoginRoute: LoginRoute,
+  SignupRoute: SignupRoute,
   SharedTokenRoute: SharedTokenRoute,
 }
 export const routeTree = rootRouteImport

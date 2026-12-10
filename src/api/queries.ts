@@ -21,6 +21,7 @@ import type {
   NewClaimInput,
   Policy,
   RecordsShareInput,
+  SignUpInput,
 } from "@/api/types";
 import { useSession } from "@/store/session";
 
@@ -232,6 +233,15 @@ export function useActivate() {
   const signIn = useSession((s) => s.signIn);
   return useMutation({
     mutationFn: ({ cnic, name, password }: SetPasswordInput) => api.activate(cnic, name, password),
+    onSuccess: ({ token }) => signIn(token),
+  });
+}
+
+/** Sign up: a free account (no company policy); signs the new member in. */
+export function useSignUp() {
+  const signIn = useSession((s) => s.signIn);
+  return useMutation({
+    mutationFn: (input: SignUpInput) => api.signUp(input),
     onSuccess: ({ token }) => signIn(token),
   });
 }

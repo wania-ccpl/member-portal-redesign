@@ -1,17 +1,13 @@
 import { type ReactNode, useEffect } from 'react'
-import { API_MODE } from '@/api'
-import { Icon } from '@/components/icon'
 import { BRAND } from '@/lib/whitelabel'
-import { useTheme } from '@/lib/theme'
 
 /**
- * Sign-in, activation and reset (after the "Login – Desktop / Mobile" reference). Laptops: a brand panel on the left
- * and the form card on the right. Phones and tablets: the form card alone, centred, with the logo at its top.
+ * Sign in, create account, activation and reset: one page, no card (2026-12-10). Laptops: the logo and one line
+ * about the portal on the left, the form straight on the page on the right. Phones and tablets: the form alone.
  * The form itself (fields, links and buttons) comes from each page and is unchanged.
  */
+/* No light / night switch here (2026-12-10): the page follows the setting chosen elsewhere in the portal. */
 export function AuthLayout({ title, sub, children }: { title: string; sub?: ReactNode; children: ReactNode }) {
-  const { theme, toggle } = useTheme()
-  const dark = theme === 'dark'
   useEffect(() => {
     document.title = `${title} · ${BRAND.name} Member Portal`
   }, [title])
@@ -61,16 +57,6 @@ export function AuthLayout({ title, sub, children }: { title: string; sub?: Reac
 
       <div className="m-auth-main">
         <div className="m-auth-sheet">
-          {/* Light / Dark: the portal's own setting, so the choice carries on after signing in */}
-          <button
-            type="button"
-            className="m-auth-mode"
-            onClick={toggle}
-            aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
-            title={dark ? 'Light mode' : 'Dark mode'}
-          >
-            <Icon name={dark ? 'sun' : 'moon'} size={18} />
-          </button>
           <div className="m-auth-head">
             <div className="m-logo-disc">
               <img src={BRAND.logo} alt={BRAND.name} />
@@ -79,7 +65,6 @@ export function AuthLayout({ title, sub, children }: { title: string; sub?: Reac
             {sub && <p className="m-auth-lead">{sub}</p>}
           </div>
           <div className="m-auth-form">{children}</div>
-          {API_MODE === 'mock' && <p className="m-auth-demo">Demo: corporate member CNIC 35202-1234567-1; free account CNIC 37405-2468135-7; password Member@123 for both. To activate or reset, use name Ahmed Raza.</p>}
           <p className="m-auth-help">
             <span className="m-auth-secure">
               <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
